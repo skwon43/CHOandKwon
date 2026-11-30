@@ -1,0 +1,36 @@
+# KC 디자인 방향
+
+## 제품 인상
+
+FIRST STAGE는 독립 음악 커뮤니티의 작은 지하 공연장을 지향한다. 검정, 차콜, 낮은 채도의 보라색을 사용하고 공연자와 음악을 먼저 보여준다. 시각적 기준은 얼터너티브 공연 포스터, 낮은 조도의 무대와 가까이 모인 관객이다. 과도한 네온, 장식 위주의 게임 UI, 범용 SaaS 대시보드 패턴을 피한다.
+
+## Phase 00 랜딩
+
+- 영어 제목과 짧은 소개문으로 첫 관객을 만나는 제품 목적을 보여준다. `How it works`는 같은 페이지의 Listen → Earn → Perform → Connect 설명으로 이동한다.
+- 로컬 프로토타입임을 헤더에 표시한다. 화면 텍스트는 `src/i18n/messages.ts`에, 팔레트와 반응형 스타일은 `src/app/globals.css`에 둔다.
+- 헤드라인은 굵은 시스템 글꼴을 사용한다. 키보드 포커스 표시, 시맨틱 제목과 목록, 텍스트 뒤 명암 오버레이를 적용한다. 넓은 화면에서는 네 열, 좁은 화면에서는 두 열로 순환 과정을 표시한다.
+- 히어로는 내장 이미지 생성 도구로 만든 공연장 콘셉트 정지 이미지다. 1536 × 1024 WebP를 프로젝트에 둔다. [공연장 이미지](public/underground-stage.webp)
+
+## Phase 02 공연장
+
+- 지하 공연장을 고정된 시점에서 보여준다. 앞쪽 관객 구역과 뒤쪽의 높은 무대를 구분하고, 보라색 계열의 무대 조명과 무채색 벽을 사용한다.
+- 로컬 아바타의 발밑에 밝은 원을 표시한다. 참가자 카드에서도 아바타 색상과 본인 표시를 확인할 수 있다.
+- 이동 버튼과 포커스된 상태의 방향키·WASD를 지원한다. 경량 모드에서는 3D 화면 대신 공연장 사진, 오디오, 참가자 목록을 제공한다.
+
+## 후속 공연장 원칙
+
+- 무대와 현재 아티스트를 쉽게 찾을 수 있는 소형 공연장을 구성한다. 로우폴리 3D, 제한된 조명 효과, 단순하고 익명성이 있는 아바타를 사용한다.
+- 공연장 입장·퇴장, 접속자와 이동, 현재·다음 공연자, 반응, 채팅, 크레딧 잔액을 찾기 쉽게 배치한다.
+- 일반적인 노트북과 스마트폰에서 공동 청취를 먼저 검증한다. 모션 감소 및 경량 모드를 제공하고, 3D를 꺼도 주요 기능에 접근할 수 있어야 한다.
+
+## 원문의 참고 이미지
+
+- [iF Design · Cloud Music Immersive Community Building](https://images.openai.com/static-rsc-4/9qPC9dT57bDc-X60yjDT3GyZ4SbeXTtK_M4M25CjbpAnRou80fGPgF5-LPoB2vsGJ0-0b7-0LDZXNcQ04vyTztxIf8QYFvCiqC2CrOs5sGhimMpWm_UtBDItgmKZk4kW8gXdKNBLCXFQFzvl3sar60t72ousp5paeyRjcoa-Guw?purpose=inline)
+- [Anton Prostiakov · Music Landing page](https://images.openai.com/static-rsc-4/Hibq4yV3NLXbztLxyXWcVp9KuhI1ZsRoLY11ligEu6daziqiYOealeiTR_f2Tp_900nzrrAK2Y49ebglFSpM_Zj4NLx_CfP92ewt7XBp3eA2QA0jXENx7dGYPTxNs99-pjkkI4yq0dXlH0u-HZrFAO7T-z56Fjj93hq3xsA665A?purpose=inline)
+- [Rec_Rhythm](https://images.openai.com/static-rsc-4/W1huAQ5tdiLXSJ9WhS7TLWb3_XIRhRPBC7Etzf6RbVjoLfC8hqzY6Nv_NscIGeli2-VwSv3bI66TOaYC1ZSdXgbLZx_KOj4c-YpWSENgUs2Gtwx2OgSfuaTt1WAkb-kKxvL8r8_qjJwOC-ggF_jjkxG61FgrFZk_41LxSjYCiw?purpose=inline)
+
+## Phase 00 이미지 생성 프롬프트
+
+```text
+Create one photorealistic editorial film still for the wide hero of an independent music project's local prototype. A tiny standing-room underground music club, seen at eye level from behind an intimate shoulder-to-shoulder audience. A single anonymous performer at a small low stage on the right third, near black silhouettes and gritty old brick, sparse muted violet beams and a few warm white highlights through subtle haze. Wide 3:2 landscape that can be cropped to cinematic panoramic and also cropped to its right side: keep the performer around 70% of the width and 55% down, with the left half shadowy, subdued, and almost empty of highlights for large light text. Restrained alternative music editorial look, tactile subtle 35 mm film grain, charcoal black and smoky gray-purple. Emphasize the close scale of an independent basement gig, not an arena. No readable text, signage, logos, borders, watermark, colored neon signage, or interface.
+```

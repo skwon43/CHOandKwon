@@ -1,0 +1,107 @@
+"use client";
+
+import { useSharedPlayback } from "../../audio/use-shared-playback";
+import { audioPocMessages } from "../../i18n/audio-poc-messages";
+import { defaultLocale } from "../../i18n/messages";
+import styles from "./audio-room.module.css";
+
+const copy = audioPocMessages[defaultLocale];
+const relativeTime = new Intl.NumberFormat(defaultLocale, {
+  style: "unit",
+  unit: "second",
+  unitDisplay: "short",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+export default function AudioRoom() {
+  const player = useSharedPlayback();
+  const buttonLabel = player.listening
+    ? copy.pause
+    : player.playback === "error"
+      ? copy.retry
+      : copy.join;
+
+  return (
+    <section className={styles.player} aria-labelledby="session-track">
+      <div className={styles.track}>
+        <p className={styles.sessionLabel}>{copy.sessionLabel}</p>
+        <h2 id="session-track">{player.track?.title ?? copy.trackLoading}</h2>
+        <p>{copy.trackDescription}</p>
+      </div>
+
+      <div className={styles.playerBody}>
+        {/* biome-ignore lint/a11y/useMediaCaption: The original test track is instrumental. */}
+        <audio
+          ref={player.audioRef}
+          src={player.track?.src}
+          preload="auto"
+          loop
+          onPlaying={player.onPlaying}
+          onWaiting={player.onWaiting}
+          onError={player.onError}
+          onTimeUpdate={(event) => player.onTimeUpdate(event.currentTarget.currentTime)}
+        />
+
+        <dl className={styles.statuses}>
+          <div>
+            <dt>{copy.connectionLabel}</dt>
+            <dd
+              role="status"
+              className={styles.connection}
+              data-connection={player.connection}
+            >
+              {copy.connection[player.connection]}
+            </dd>
+          </div>
+          <div>
+            <dt>{copy.playbackLabel}</dt>
+            <dd aria-live="polite">{copy.playback[player.playback]}</dd>
+          </div>
+        </dl>
+
+        <div className={styles.progress}>
+          <div className={styles.position}>
+            <span>{copy.position}</span>
+            <span>
+              {relativeTime.format(player.position)}
+              {player.track &&
+                ` / ${relativeTime.format(player.track.durationSeconds)}`}
+            </span>
+          </div>
+          <progress
+            aria-label={copy.position}
+            value={player.position}
+            max={player.track?.durationSeconds ?? 1}
+          />
+        </div>
+
+        <div className={styles.controls}>
+          <button
+            type="button"
+            className={styles.playButton}
+            disabled={!player.listening && player.connection !== "connected"}
+            onClick={player.toggleListening}
+          >
+            {buttonLabel}
+          </button>
+          <label className={styles.volume}>
+            <span>{copy.volume}</span>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              defaultValue="100"
+              onChange={(event) => {
+                if (player.audioRef.current) {
+                  player.audioRef.current.volume =
+                    event.currentTarget.valueAsNumber / 100;
+                }
+              }}
+            />
+          </label>
+        </div>
+      </div>
+    </section>
+  );
+}
