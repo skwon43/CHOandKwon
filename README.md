@@ -4,7 +4,7 @@
 
 ## 현재 상태
 
-**Phase 03 Authentication & Profiles까지 완료했다. Phase 04 Showcase System은 제품 소유자의 승인을 기다린다.**
+**Phase 04 Audio Upload & Track Management까지 완료했다. Phase 05는 제품 소유자의 명시적 승인을 기다린다.**
 
 프로젝트를 처음 보는 사람이나 개발 에이전트는 [REPORT.md](REPORT.md)에서 제품 목표, 구현 범위와 검증 결과를 확인한다. 작업을 시작할 때는 [AGENTS.md](AGENTS.md)를 읽고 [ROADMAP.md](ROADMAP.md)에서 승인 범위와 다음 완료 기준을 확인한다.
 
@@ -26,6 +26,8 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 
 `BETTER_AUTH_URL`은 실제 로컬 주소와 포트를 사용한다. 기본값은 `http://127.0.0.1:3000`이다. `npm run dev`와 `npm start`는 시작 전에 마이그레이션을 자동 실행한다. 데이터는 기본적으로 Git에서 제외된 `.data/kc-postgres.tar.gz`에 저장된다.
 
+음원 파일은 기본적으로 `.data/tracks`에 저장된다. 다른 로컬 경로를 사용할 때만 `KC_TRACK_STORAGE_DIR`을 설정한다. 이 경로와 데이터베이스 스냅샷은 Git에 포함하지 않는다.
+
 브라우저에서 [로컬 랜딩](http://127.0.0.1:3000)을 연다. 3000번 포트가 점유되어 있으면 `.env.local`의 URL과 실행 포트를 함께 바꾸고 `npm run dev -- --port 3001`처럼 실행한다. 외부 계정이나 유료 서비스는 필요하지 않다.
 
 ## 계정과 프로필
@@ -33,6 +35,17 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 1. 랜딩의 `Sign in` 또는 [`/auth`](http://127.0.0.1:3000/auth)에서 계정을 만든다. 이메일, 10~128자 비밀번호, 표시 이름은 필수이며 아티스트 이름과 소개는 선택 사항이다.
 2. [`/profile`](http://127.0.0.1:3000/profile)에서 표시 이름, 아티스트 이름, 소개, 활동 지역, 시간대와 선호 언어를 수정한다. 표시 이름은 중복될 수 있고 공개 UUID가 계정을 구분한다.
 3. 로그인한 상태로 `/venue`에 들어가면 다른 참가자에게 공개 표시 이름이 보인다. 이메일과 내부 사용자 ID는 전달되지 않는다. 로그아웃해도 비로그인 게스트로 공동 청취와 공연장 이용을 계속할 수 있다.
+
+## 음원 업로드와 트랙 관리
+
+1. 로그인 후 [`/tracks`](http://127.0.0.1:3000/tracks)를 연다.
+2. 제목, 선택 설명, Human-made·AI-assisted·AI-generated 분류, MP3 또는 WAV 파일과 권리 보유 확인을 제출한다.
+3. 서버는 확장자·선언 MIME과 실제 MP3 프레임 또는 RIFF/WAVE 청크, 50MB 크기 제한과 10분 길이 제한을 확인한다.
+4. 목록에서 메타데이터와 향후 쇼케이스 사용 가능 상태를 수정하거나 파일을 삭제한다. 같은 파일의 중복 등록은 현재 허용한다.
+
+트랙은 계정 소유자만 목록·수정·삭제할 수 있다. 활성 트랙의 공개 API는 제목, 설명, 길이, 콘텐츠 유형과 공개 아티스트 정보만 반환하며 이메일, 내부 사용자 ID, 저장 경로와 원본 파일명은 제외한다. 현재 업로드 파일을 공연장 음원으로 자동 연결하지 않는다.
+
+각 트랙의 `Private preview` 오디오 컨트롤은 로그인한 소유자에게만 원본을 전달한다. `/api/tracks/[publicId]/audio`는 브라우저 탐색을 위한 Range 요청을 지원하고 다른 계정에는 파일 존재 여부를 숨긴다. 현재 코드는 구현돼 있으나 브라우저 실제 재생·탐색 자동 검증은 인수인계 후 추가로 실행해야 한다.
 
 ## 공동 청취 데모
 
@@ -74,6 +87,15 @@ npm run test:auth -- http://127.0.0.1:3001
 
 `npm run test:auth-persistence -- http://127.0.0.1:3001 restart-proof`는 동일한 `KC_DATABASE_FILE`로 서버를 재시작한 뒤 위 테스트가 만든 기존 계정과 프로필을 확인한다. `KC_SESSION_EXPIRES_IN=2`로 별도 서버를 시작하고 `npm run test:auth-expiry -- http://127.0.0.1:3001`을 실행하면 3.1초 뒤 만료를 확인할 수 있다. 이 만료 변수는 테스트 전용이며 기본값은 604800초다.
 
+Phase 04 검증은 비어 있는 테스트 데이터베이스와 저장 경로를 지정한 서버에서 실행한다.
+
+```powershell
+$env:KC_TRACK_TEST_ID="phase04-local"
+npm run test:tracks -- http://127.0.0.1:3001
+```
+
+서버를 같은 `KC_DATABASE_FILE`과 `KC_TRACK_STORAGE_DIR`로 재시작한 뒤 출력된 테스트 이메일과 제목을 사용해 `npm run test:tracks-persistence -- http://127.0.0.1:3001 <email> "<title>"`을 실행한다. 테스트는 WAV·MP3 정상 등록, 위조 형식, 과대 파일, 초과 길이, 권리 누락, 중복 정책, 소유권·출처 검증, 공개 응답 분리, 새로고침과 390px 화면을 확인한다.
+
 ## 프로젝트 문서
 
 | 문서 | 내용 |
@@ -84,5 +106,5 @@ npm run test:auth -- http://127.0.0.1:3001
 | [ROADMAP.md](ROADMAP.md) | 단계별 작업, 완료 기준과 검증 기록 |
 | [DECISIONS.md](DECISIONS.md) | 적용한 선택, 잠정 수치와 미정 사양 |
 | [DESIGN.md](DESIGN.md) | 시각 방향, 랜딩과 공연장 원칙 |
-| [REPORT.md](REPORT.md) | Phase 00~03 개발 보고 요약과 인수인계 |
+| [REPORT.md](REPORT.md) | Phase 00~04 개발 보고 요약과 인수인계 |
 | [Virtual_Concert_Platform.md](Virtual_Concert_Platform.md) | 저장소의 초기 기획 및 플랫폼 탐색 기록. 현재 제품 범위는 [PRODUCT.md](PRODUCT.md) 기준 |

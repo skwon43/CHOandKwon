@@ -32,8 +32,27 @@ export type ArtistProfileTable = {
   updated_at: DefaultTimestamp;
 };
 
+export type TrackTable = {
+  id: string;
+  public_id: string;
+  user_id: string;
+  title: string;
+  description: string | null;
+  original_filename: string;
+  storage_key: string;
+  mime_type: "audio/mpeg" | "audio/wav";
+  file_size: number;
+  duration_seconds: number;
+  content_type: "human" | "ai_assisted" | "ai_generated";
+  rights_confirmed: boolean;
+  active: boolean;
+  created_at: DefaultTimestamp;
+  updated_at: DefaultTimestamp;
+};
+
 export type Database = {
   user: UserTable;
   profiles: ProfileTable;
   artist_profiles: ArtistProfileTable;
+  tracks: TrackTable;
 };

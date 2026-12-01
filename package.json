@@ -22,6 +22,8 @@
     "test:auth": "node tests/auth.browser.mjs",
     "test:auth-expiry": "node tests/auth-expiry.browser.mjs",
     "test:auth-persistence": "node tests/auth-persistence.browser.mjs",
+    "test:tracks": "node tests/tracks.browser.mjs",
+    "test:tracks-persistence": "node tests/tracks-persistence.browser.mjs",
     "test:watch": "vitest"
   },
   "dependencies": {

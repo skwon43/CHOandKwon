@@ -6,6 +6,12 @@ import { getOwnProfile } from "../profile/repository";
 
 const configuredOrigin = process.env.BETTER_AUTH_URL;
 const isProductionBuild = process.env.npm_lifecycle_event === "build";
+const runtimeOrigin =
+  configuredOrigin ??
+  (isProductionBuild ? "http://127.0.0.1:3000" : "http://127.0.0.1:3000");
+const trustedOrigins = Array.from(
+  new Set([runtimeOrigin, "http://127.0.0.1:3000", "http://localhost:3000"]),
+);
 const configuredSessionDuration = Number.parseInt(
   process.env.KC_SESSION_EXPIRES_IN ?? "604800",
   10,
@@ -17,11 +23,12 @@ const sessionDuration =
 
 export const auth = betterAuth({
   appName: "FIRST STAGE",
-  baseURL:
-    configuredOrigin ?? (isProductionBuild ? "http://127.0.0.1:3000" : undefined),
+  baseURL: runtimeOrigin,
   secret:
     process.env.BETTER_AUTH_SECRET ??
-    (isProductionBuild ? "kc-build-only-secret-never-used-at-runtime" : undefined),
+    (isProductionBuild
+      ? "kc-build-only-secret-never-used-at-runtime"
+      : "kc-local-development-secret-not-for-production"),
   database: {
     db: database,
     type: "postgres",
@@ -50,7 +57,7 @@ export const auth = betterAuth({
       },
     },
   },
-  trustedOrigins: configuredOrigin ? [configuredOrigin] : [],
+  trustedOrigins,
 });
 
 export async function getSession(requestHeaders: Headers) {

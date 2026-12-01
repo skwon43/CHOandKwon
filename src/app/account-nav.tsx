@@ -10,8 +10,15 @@ const copy = authMessages[defaultLocale];
 export default function AccountNav() {
   const { data, isPending } = authClient.useSession();
   return (
-    <Link className="account-link" href={data?.user ? "/profile" : "/auth"}>
-      {isPending ? copy.account : data?.user ? copy.profile : copy.signIn}
-    </Link>
+    <div className="header-actions">
+      {data?.user && (
+        <Link className="account-link" href="/tracks">
+          Tracks
+        </Link>
+      )}
+      <Link className="account-link" href={data?.user ? "/profile" : "/auth"}>
+        {isPending ? copy.account : data?.user ? copy.profile : copy.signIn}
+      </Link>
+    </div>
   );
 }

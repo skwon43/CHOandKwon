@@ -1,0 +1,257 @@
+.page {
+  min-height: 100vh;
+  background: #100e13;
+  color: #f7f3f8;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(100% - 2.5rem, 78rem);
+  margin: auto;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid #3a303f;
+}
+.wordmark {
+  color: #f7f3f8;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+.hero {
+  width: min(100% - 2.5rem, 78rem);
+  margin: auto;
+  padding: clamp(3rem, 8vw, 7rem) 0 clamp(2.5rem, 6vw, 5rem);
+}
+.hero p,
+.kicker {
+  color: #d8bef0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.hero h1 {
+  max-width: 12ch;
+  margin: 0.75rem 0 1.25rem;
+  font-family: "Arial Black", Arial, sans-serif;
+  font-size: clamp(2.8rem, 7vw, 6.4rem);
+  line-height: 0.92;
+  letter-spacing: -0.065em;
+  text-transform: uppercase;
+}
+.hero span,
+.intro,
+.hint,
+.empty {
+  color: #c9c0ca;
+  line-height: 1.55;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(17rem, 0.75fr) minmax(22rem, 1.25fr);
+  gap: 1.25rem;
+  width: min(100% - 2.5rem, 78rem);
+  margin: auto;
+  padding-bottom: 5rem;
+  align-items: start;
+}
+.uploadCard,
+.library {
+  border: 1px solid #3a303f;
+  background: #19151d;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+.uploadCard {
+  display: grid;
+  gap: 1rem;
+  position: sticky;
+  top: 1rem;
+}
+.uploadCard h2,
+.library h2 {
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  letter-spacing: -0.035em;
+}
+.intro {
+  margin-top: -0.5rem;
+}
+.field {
+  display: grid;
+  gap: 0.42rem;
+}
+.field label {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  min-height: 2.8rem;
+  border: 1px solid #594966;
+  background: #0e0c10;
+  color: #f7f3f8;
+  padding: 0.68rem 0.75rem;
+}
+.field textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+.hint {
+  font-size: 0.82rem;
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: #e7dee9;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.check input {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-top: 0.12rem;
+  accent-color: #d8bef0;
+}
+.primary,
+.secondary,
+.danger {
+  min-height: 2.75rem;
+  padding: 0.6rem 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.primary {
+  background: #d8bef0;
+  color: #1e1525;
+}
+.secondary {
+  border: 1px solid #876f96;
+  background: #302438;
+  color: #f7f3f8;
+}
+.danger {
+  border: 1px solid #7f4d55;
+  background: transparent;
+  color: #ffc5ca;
+}
+.primary:disabled,
+.secondary:disabled,
+.danger:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.libraryHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid #3a303f;
+}
+.libraryHeading span {
+  display: grid;
+  place-items: center;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: #2a2130;
+  font-weight: 800;
+}
+.notice {
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border-left: 3px solid #8fcaa3;
+  background: #17231b;
+}
+.notice[data-error="true"] {
+  border-color: #e98f97;
+  background: #29171b;
+}
+.empty {
+  padding: 2rem 0;
+}
+.trackList {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.trackCard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #44384b;
+  background: #130f16;
+}
+.trackCard .field:nth-of-type(2) {
+  grid-column: 1 / -1;
+}
+.trackStatus,
+.preview,
+.toggles,
+.actions {
+  grid-column: 1 / -1;
+}
+.trackStatus {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+}
+.trackStatus span {
+  color: #c6a8d8;
+  font-weight: 800;
+}
+.trackStatus span[data-active="true"] {
+  color: #9ed6af;
+}
+.trackStatus small {
+  color: #a99fab;
+  text-align: right;
+}
+.preview {
+  display: grid;
+  gap: 0.45rem;
+}
+.preview span {
+  color: #c9c0ca;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.preview audio {
+  width: 100%;
+  min-height: 3.25rem;
+}
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+}
+.actions {
+  display: flex;
+  gap: 0.65rem;
+}
+@media (max-width: 48rem) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .uploadCard {
+    position: static;
+  }
+  .trackCard {
+    grid-template-columns: 1fr;
+  }
+  .trackCard .field:nth-of-type(2) {
+    grid-column: auto;
+  }
+  .trackStatus {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .trackStatus small {
+    text-align: left;
+  }
+}
