@@ -50,6 +50,15 @@
 
 Phase 03의 PGlite, Better Auth, 세션 기간과 비로그인 정책은 잠정 선택이다. 운영 전에는 이메일 확인·복구, 계정 삭제, 비밀 회전, 다중 프로세스 PostgreSQL, RLS, 감사 로그, 요청 제한 저장소와 개인정보 보존 정책을 별도로 결정한다. [Next.js 인증 가이드](https://nextjs.org/docs/app/guides/authentication) · [Better Auth 이메일·비밀번호 문서](https://better-auth.com/docs/authentication/email-password) · [PGlite 파일시스템 문서](https://pglite.dev/docs/filesystems)
 
+## Supabase + Vercel 공유 배포 전환
+
+| 선택 | 근거와 적용 범위 |
+| --- | --- |
+| Supabase PostgreSQL과 Storage를 배포 후보로 사용 | 로컬 PGlite와 파일 디렉터리는 여러 컴퓨터가 계정·트랙을 공유할 수 없고 서버리스 재시작 간 파일을 보존하지 않는다. 환경 변수가 있으면 PostgreSQL과 비공개 Storage를 사용한다. |
+| service role key는 서버 전용 | 키를 브라우저와 Git에 넣지 않는다. 업로드·삭제·재생은 세션과 소유자 검사를 거친 서버 Route Handler가 수행한다. |
+| 배포 마이그레이션 분리 | 로컬은 기존 PGlite 마이그레이션을 유지한다. Supabase는 `npm run db:migrate:supabase`로 SQL과 checksum을 적용한다. |
+| 기본 트랙 버킷 비공개 | 기본 버킷명은 `tracks`이다. 원본 파일은 공개 버킷 URL로 제공하지 않는다. |
+
 ## Stage Credits 잠정 실험값
 
 | 항목 | 원문 제안 |

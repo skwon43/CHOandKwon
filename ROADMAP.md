@@ -160,6 +160,17 @@ Windows 로컬 개발 서버에서 Chrome 158.0.8127.37과 Edge 158.0.4370.45의
 
 검증은 한 컴퓨터, 단일 Node.js 프로세스와 로컬 파일 시스템에서 진행했다. 실제 모바일 기기, Safari·Firefox, VBR·특수 MP3/WAV 전체 호환성, 악성 파일 검사, 업로드 동시성·중단 복구, 스토리지 할당량, 다중 서버, 운영 PostgreSQL/RLS와 오브젝트 스토리지는 아직 검증하지 않았다. 업로드 트랙은 공연장 활성 음원이나 쇼케이스에 자동 연결하지 않는다. Phase 05는 제품 소유자의 명시적 승인을 기다린다.
 
+### Supabase + Vercel 배포 전환 준비
+
+**코드 준비 완료 · 실제 프로젝트 연결 전**
+
+- Kysely PostgreSQL 경로와 PGlite 로컬 경로를 분기했다.
+- Supabase Storage 비공개 버킷 업로드·다운로드·삭제를 서버에 추가했다.
+- Supabase 마이그레이션 명령 `npm run db:migrate:supabase`와 Vercel 빌드 설정을 추가했다.
+- 공유 데이터베이스 테이블에 기본 RLS 활성화를 위한 0005 마이그레이션을 추가했다.
+- 실제 Supabase 프로젝트 생성, 마이그레이션 적용, 서비스 역할 키 설정, Vercel 프로젝트 연결 및 공개 배포는 아직 실행하지 않았다.
+- 검증: 프로덕션 빌드와 로컬 트랙 브라우저 테스트를 통과했다. Supabase/PostgreSQL/Storage 실사용과 별도 기기 간 공동 청취는 미검증이다.
+
 ### 추가 미리 듣기 작업 상태
 
 - 소유자 인증 후에만 원본 음원을 반환하는 `/api/tracks/[publicId]/audio`와 `/tracks`의 HTML 오디오 컨트롤을 추가했다.

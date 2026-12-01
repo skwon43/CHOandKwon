@@ -2,7 +2,11 @@ import { unlink } from "node:fs/promises";
 import { getSession } from "../../../../auth/server";
 import { deleteTrack, updateTrack } from "../../../../tracks/repository";
 import { trackUpdateSchema } from "../../../../tracks/schema";
-import { trackFilePath } from "../../../../tracks/storage";
+import {
+  deleteTrackFile,
+  trackFilePath,
+  useSupabaseTrackStorage,
+} from "../../../../tracks/storage";
 
 function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
@@ -36,6 +40,10 @@ export async function DELETE(
   if (!session) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const key = await deleteTrack(session.user, (await params).publicId);
   if (!key) return Response.json({ error: "Not found" }, { status: 404 });
-  await unlink(trackFilePath(key)).catch(() => undefined);
+  if (useSupabaseTrackStorage) {
+    await deleteTrackFile(key);
+  } else {
+    await unlink(trackFilePath(key)).catch(() => undefined);
+  }
   return new Response(null, { status: 204 });
 }
