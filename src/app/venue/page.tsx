@@ -4,6 +4,7 @@ import { defaultLocale, messages } from "../../i18n/messages";
 import { venueMessages } from "../../i18n/venue-messages";
 import VenueExperience from "./venue-experience";
 import styles from "./venue.module.css";
+import AccountNav from "../account-nav";
 
 const copy = venueMessages[defaultLocale];
 const brand = messages[defaultLocale];
@@ -22,9 +23,12 @@ export default function VenuePage() {
             <span className="wordmark-mark" aria-hidden="true" />
             {brand.productName}
           </span>
-          <Link className={styles.secondaryButton} href="/">
-            {copy.leave}
-          </Link>
+          <div className="header-actions">
+            <AccountNav />
+            <Link className={styles.secondaryButton} href="/">
+              {copy.leave}
+            </Link>
+          </div>
         </div>
       </header>
 

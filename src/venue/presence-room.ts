@@ -3,6 +3,7 @@ import {
   avatarColors,
   type Guest,
   type Position,
+  type PresenceIdentity,
   type PresenceSnapshot,
 } from "./presence";
 
@@ -14,7 +15,8 @@ export function createPresenceRoom() {
 
   return {
     sync(
-      key: string,
+      membershipKey: string,
+      identity: PresenceIdentity | null,
       position: Position | undefined,
       now: number,
     ): PresenceSnapshot | null {
@@ -22,10 +24,13 @@ export function createPresenceRoom() {
         if (member.expiresAt <= now) members.delete(memberKey);
       }
 
-      let member = members.get(key);
+      let member = members.get(membershipKey);
       if (!member) {
         if (members.size >= MAX_GUESTS) return null;
-        const id = createHash("sha256").update(key).digest("hex").slice(0, 12);
+        const id =
+          identity?.publicId ??
+          createHash("sha256").update(membershipKey).digest("hex").slice(0, 12);
+        const colorHash = createHash("sha256").update(id).digest("hex");
         const spawnIndex = Number.parseInt(id.slice(0, 8), 16) % 66;
         const occupied = Array.from(members.values(), ({ guest }) => guest);
         let spawn: Position = { x: 0, z: 0.2 };
@@ -45,23 +50,31 @@ export function createPresenceRoom() {
         member = {
           guest: {
             id,
-            colorIndex: Number.parseInt(id.slice(8), 16) % avatarColors.length,
+            colorIndex:
+              Number.parseInt(colorHash.slice(0, 8), 16) % avatarColors.length,
+            displayName: identity?.displayName ?? null,
+            authenticated: Boolean(identity),
             ...spawn,
           },
           expiresAt: 0,
         };
       }
 
-      const guest = position ? { ...member.guest, ...position } : member.guest;
-      members.set(key, { guest, expiresAt: now + VENUE_LEASE_MS });
+      const namedGuest = {
+        ...member.guest,
+        displayName: identity?.displayName ?? null,
+        authenticated: Boolean(identity),
+      };
+      const guest = position ? { ...namedGuest, ...position } : namedGuest;
+      members.set(membershipKey, { guest, expiresAt: now + VENUE_LEASE_MS });
       return {
         selfId: guest.id,
         guests: Array.from(members.values(), (entry) => entry.guest),
       };
     },
 
-    leave(key: string) {
-      members.delete(key);
+    leave(membershipKey: string) {
+      members.delete(membershipKey);
     },
   };
 }

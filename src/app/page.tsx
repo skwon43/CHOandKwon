@@ -3,6 +3,7 @@ import Link from "next/link";
 import { audioPocMessages } from "../i18n/audio-poc-messages";
 import { communitySteps, defaultLocale, messages } from "../i18n/messages";
 import { venueMessages } from "../i18n/venue-messages";
+import AccountNav from "./account-nav";
 
 const content = messages[defaultLocale];
 
@@ -15,7 +16,10 @@ export default function Home() {
             <span className="wordmark-mark" aria-hidden="true" />
             {content.productName}
           </div>
-          <span className="prototype-status">{content.prototypeStatus}</span>
+          <div className="header-actions">
+            <span className="prototype-status">{content.prototypeStatus}</span>
+            <AccountNav />
+          </div>
         </div>
       </header>
 

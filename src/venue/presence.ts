@@ -3,6 +3,13 @@ export type Position = { x: number; z: number };
 export type Guest = Position & {
   id: string;
   colorIndex: number;
+  displayName: string | null;
+  authenticated: boolean;
+};
+
+export type PresenceIdentity = {
+  publicId: string;
+  displayName: string;
 };
 
 export type PresenceSnapshot = { selfId: string; guests: Guest[] };

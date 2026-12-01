@@ -4,6 +4,7 @@ import { audioPocMessages } from "../../i18n/audio-poc-messages";
 import { defaultLocale, messages } from "../../i18n/messages";
 import AudioRoom from "./audio-room";
 import styles from "./audio-room.module.css";
+import AccountNav from "../account-nav";
 
 const copy = audioPocMessages[defaultLocale];
 const brand = messages[defaultLocale];
@@ -22,7 +23,10 @@ export default function AudioPoc() {
             <span className="wordmark-mark" aria-hidden="true" />
             {brand.productName}
           </Link>
-          <span className="prototype-status">{brand.prototypeStatus}</span>
+          <div className="header-actions">
+            <span className="prototype-status">{brand.prototypeStatus}</span>
+            <AccountNav />
+          </div>
         </div>
       </header>
 

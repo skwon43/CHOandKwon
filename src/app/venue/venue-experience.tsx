@@ -137,7 +137,8 @@ export default function VenueExperience() {
                       aria-hidden="true"
                     />
                     <span>
-                      {copy.guest} {guest.id.slice(0, 6).toUpperCase()}
+                      {guest.displayName ??
+                        `${copy.guest} ${guest.id.slice(0, 6).toUpperCase()}`}
                     </span>
                     {local && <span className={styles.you}>{copy.you}</span>}
                   </li>

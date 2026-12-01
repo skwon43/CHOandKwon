@@ -23,26 +23,26 @@ describe("venue presence", () => {
 
   test("shares independent guests and reflects validated movement", () => {
     const room = createPresenceRoom();
-    const first = room.sync(alice, undefined, 0);
-    const second = room.sync(bob, { x: 3, z: 2 }, 100);
+    const first = room.sync(alice, null, undefined, 0);
+    const second = room.sync(bob, null, { x: 3, z: 2 }, 100);
 
     expect(first?.guests).toHaveLength(1);
     expect(second?.guests).toHaveLength(2);
     expect(first?.selfId).not.toBe(second?.selfId);
-    expect(room.sync(alice, undefined, 200)?.guests).toContainEqual(
+    expect(room.sync(alice, null, undefined, 200)?.guests).toContainEqual(
       expect.objectContaining({ id: second?.selfId, x: 3, z: 2 }),
     );
   });
 
   test("expires a disconnected guest and restores its identity on a later heartbeat", () => {
     const room = createPresenceRoom();
-    const first = room.sync(alice, undefined, 0);
-    const stillPresent = room.sync(bob, undefined, VENUE_LEASE_MS - 1);
-    const expired = room.sync(bob, undefined, VENUE_LEASE_MS);
+    const first = room.sync(alice, null, undefined, 0);
+    const stillPresent = room.sync(bob, null, undefined, VENUE_LEASE_MS - 1);
+    const expired = room.sync(bob, null, undefined, VENUE_LEASE_MS);
 
     expect(stillPresent?.guests).toHaveLength(2);
     expect(expired?.guests).toHaveLength(1);
-    const returned = room.sync(alice, { x: -1, z: 2 }, VENUE_LEASE_MS + 100);
+    const returned = room.sync(alice, null, { x: -1, z: 2 }, VENUE_LEASE_MS + 100);
     expect(returned?.selfId).toBe(first?.selfId);
     expect(returned?.guests).toContainEqual(
       expect.objectContaining({ id: first?.selfId, x: -1, z: 2 }),
@@ -50,12 +50,12 @@ describe("venue presence", () => {
   });
 
   test("places a new avatar away from an occupied spawn point", () => {
-    const preferred = createPresenceRoom().sync(bob, undefined, 0)?.guests[0];
+    const preferred = createPresenceRoom().sync(bob, null, undefined, 0)?.guests[0];
     if (!preferred) throw new Error("Expected a preferred spawn position");
 
     const room = createPresenceRoom();
-    room.sync(alice, { x: preferred.x, z: preferred.z }, 0);
-    const joined = room.sync(bob, undefined, 100);
+    room.sync(alice, null, { x: preferred.x, z: preferred.z }, 0);
+    const joined = room.sync(bob, null, undefined, 100);
     const alternate = joined?.guests.find((guest) => guest.id === joined.selfId);
     if (!alternate) throw new Error("Expected a second spawn position");
     expect(
@@ -65,11 +65,29 @@ describe("venue presence", () => {
 
   test("only the matching membership key removes its guest", () => {
     const room = createPresenceRoom();
-    const first = room.sync(alice, undefined, 0);
-    const second = room.sync(bob, undefined, 10);
+    const first = room.sync(alice, null, undefined, 0);
+    const second = room.sync(bob, null, undefined, 10);
     room.leave(second?.selfId ?? "");
-    expect(room.sync(alice, undefined, 20)?.guests).toHaveLength(2);
+    expect(room.sync(alice, null, undefined, 20)?.guests).toHaveLength(2);
     room.leave(bob);
-    expect(room.sync(alice, undefined, 30)?.guests).toEqual(first?.guests);
+    expect(room.sync(alice, null, undefined, 30)?.guests).toEqual(first?.guests);
+  });
+
+  test("shows a stable public profile without exposing the membership key", () => {
+    const room = createPresenceRoom();
+    const identity = {
+      publicId: "3a82b690-45db-4d73-8051-69e02050c30e",
+      displayName: "Alice Noise",
+    };
+    const joined = room.sync(`account:${alice}`, identity, undefined, 0);
+    expect(joined?.selfId).toBe(identity.publicId);
+    expect(joined?.guests[0]).toEqual(
+      expect.objectContaining({
+        id: identity.publicId,
+        displayName: identity.displayName,
+        authenticated: true,
+      }),
+    );
+    expect(JSON.stringify(joined)).not.toContain(alice);
   });
 });

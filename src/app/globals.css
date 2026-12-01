@@ -63,6 +63,29 @@ body {
   font-size: 0.875rem;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.account-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.42rem 0.7rem;
+  border: 1px solid #594966;
+  background: #211a29;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.account-link:hover {
+  border-color: var(--accent);
+  background: #35273f;
+}
+
 .hero {
   position: relative;
   isolation: isolate;

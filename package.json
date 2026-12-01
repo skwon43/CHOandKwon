@@ -9,6 +9,9 @@
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
+    "db:migrate": "node scripts/migrate-database.mjs",
+    "predev": "npm run db:migrate",
+    "prestart": "npm run db:migrate",
     "lint": "biome lint .",
     "format": "biome format --write .",
     "format:check": "biome format .",
@@ -16,13 +19,20 @@
     "test": "vitest run",
     "test:audio-poc": "node tests/audio-poc.browser.mjs",
     "test:venue": "node tests/venue.browser.mjs",
+    "test:auth": "node tests/auth.browser.mjs",
+    "test:auth-expiry": "node tests/auth-expiry.browser.mjs",
+    "test:auth-persistence": "node tests/auth-persistence.browser.mjs",
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "better-auth": "^1.7.29",
+    "kysely": "^0.29.9",
     "next": "^16.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.0.0",
