@@ -3,7 +3,11 @@ import { stat } from "node:fs/promises";
 import { Readable } from "node:stream";
 import { getSession } from "../../../../../auth/server";
 import { getOwnedTrackAudio } from "../../../../../tracks/repository";
-import { trackFilePath } from "../../../../../tracks/storage";
+import {
+  downloadTrackFile,
+  trackFilePath,
+  useSupabaseTrackStorage,
+} from "../../../../../tracks/storage";
 
 type RouteContext = { params: Promise<{ publicId: string }> };
 
@@ -52,28 +56,49 @@ async function trackAudio(request: Request, context: RouteContext, headOnly: boo
   const track = await getOwnedTrackAudio(session.user, publicId);
   if (!track) return Response.json({ error: "Not found" }, { status: 404 });
 
-  const filePath = trackFilePath(track.storageKey);
-  const file = await stat(filePath).catch(() => null);
-  if (!file?.isFile() || file.size !== track.fileSize)
-    return Response.json({ error: "Audio unavailable" }, { status: 404 });
+  let bytes: Buffer | null = null;
+  let fileSize: number;
+  if (useSupabaseTrackStorage) {
+    bytes = await downloadTrackFile(track.storageKey);
+    if (!bytes || bytes.length !== track.fileSize)
+      return Response.json({ error: "Audio unavailable" }, { status: 404 });
+    fileSize = bytes.length;
+  } else {
+    const filePath = trackFilePath(track.storageKey);
+    const file = await stat(filePath).catch(() => null);
+    if (!file?.isFile() || file.size !== track.fileSize)
+      return Response.json({ error: "Audio unavailable" }, { status: 404 });
+    fileSize = file.size;
+  }
 
-  const range = parseRange(request.headers.get("range"), file.size);
+  const range = parseRange(request.headers.get("range"), fileSize);
   if (range === undefined) {
     const headers = responseHeaders(track.mimeType, publicId, 0);
-    headers.set("Content-Range", `bytes */${file.size}`);
+    headers.set("Content-Range", `bytes */${fileSize}`);
     return new Response(null, { status: 416, headers });
   }
   if (!range) {
-    const headers = responseHeaders(track.mimeType, publicId, file.size);
+    const headers = responseHeaders(track.mimeType, publicId, fileSize);
     if (headOnly) return new Response(null, { status: 200, headers });
+    if (bytes) {
+      return new Response(new Uint8Array(bytes), { status: 200, headers });
+    }
+    const filePath = trackFilePath(track.storageKey);
     const stream = Readable.toWeb(createReadStream(filePath)) as ReadableStream;
     return new Response(stream, { status: 200, headers });
   }
-
   const length = range.end - range.start + 1;
   const headers = responseHeaders(track.mimeType, publicId, length);
-  headers.set("Content-Range", `bytes ${range.start}-${range.end}/${file.size}`);
+  headers.set("Content-Range", `bytes ${range.start}-${range.end}/${fileSize}`);
   if (headOnly) return new Response(null, { status: 206, headers });
+  if (bytes) {
+    const rangedBytes = new Uint8Array(bytes.subarray(range.start, range.end + 1));
+    return new Response(rangedBytes, {
+      status: 206,
+      headers,
+    });
+  }
+  const filePath = trackFilePath(track.storageKey);
   const stream = Readable.toWeb(
     createReadStream(filePath, { start: range.start, end: range.end }),
   ) as ReadableStream;

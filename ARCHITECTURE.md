@@ -71,3 +71,11 @@ Phase 04까지 로컬 PostgreSQL 호환 엔진에 인증·프로필·트랙 마�
 Supabase의 PostgreSQL·Auth·Realtime·Storage는 검토 후보이며 Cloudflare R2는 저장소 대안이다. Phase 02 렌더러는 Three.js다. 목표 부하 검증에 따라 실시간 전송 방식과 Colyseus 도입 여부를 평가한다. 오디오 PoC는 HTML Audio와 Playwright를 사용한다. Web Audio 및 FFmpeg는 구체적 필요가 생겼을 때 평가한다. LiveKit/WebRTC, Stripe, WebXR은 향후 별도 검토 대상이다.
 
 Phase 03 런타임도 외부 계정이나 유료 서비스 없이 로컬 웹 서버와 데이터베이스 스냅샷만 사용한다. 후속 단계의 주요 인프라 변수는 오디오 파일 크기와 전송량, 동시 실시간 연결 및 갱신 빈도, 미디어 검사 비용, 관람 원장 쓰기량이다. 20~30명 목표의 수용 여부는 부하 테스트 후 판단한다. [리스크 및 결정 기준](DECISIONS.md)
+
+## Phase 04 공유 배포 전환
+
+- 로컬 기본값은 PGlite 스냅샷과 `.data/tracks/` 파일 시스템을 유지한다.
+- `DATABASE_URL`, `POSTGRES_URL` 또는 `SUPABASE_DATABASE_URL`이 있으면 Kysely가 PostgreSQL 풀로 전환한다.
+- `SUPABASE_URL`과 `SUPABASE_SERVICE_ROLE_KEY`가 있으면 트랙 파일을 비공개 Supabase Storage 버킷에 저장한다.
+- 로컬 계정과 음원은 공유 PostgreSQL이나 Storage로 자동 이전되지 않는다. 공유 환경은 별도 마이그레이션과 업로드로 검증한다.
+- 트랙 Route Handler는 세션과 소유자 일치 여부를 검사한 뒤 파일을 제공한다. 공개 API는 메타데이터만 제공하고 개인정보를 포함하지 않는다.

@@ -28,6 +28,23 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 
 음원 파일은 기본적으로 `.data/tracks`에 저장된다. 다른 로컬 경로를 사용할 때만 `KC_TRACK_STORAGE_DIR`을 설정한다. 이 경로와 데이터베이스 스냅샷은 Git에 포함하지 않는다.
 
+공용 Supabase + Vercel 배포를 사용하려면 다음 서버 전용 환경 변수를 프로젝트 설정에 추가한다.
+
+- `DATABASE_URL`: Supabase PostgreSQL 직접 연결 또는 세션 풀러 연결 문자열
+- `BETTER_AUTH_SECRET`: 배포 환경 전용 고유 시크릿
+- `BETTER_AUTH_URL`: 배포 도메인의 전체 HTTPS 주소
+- `SUPABASE_URL`: Supabase 프로젝트 URL
+- `SUPABASE_SERVICE_ROLE_KEY`: 서버 전용 service role key
+- `SUPABASE_TRACK_BUCKET`: 기본값 `tracks`
+
+환경 변수와 비밀 키는 Git 또는 브라우저 코드에 넣지 않는다. Supabase 마이그레이션은 다음 명령으로 실행한다.
+
+```sh
+npm run db:migrate:supabase
+```
+
+Supabase 모드에서는 트랙 파일을 비공개 `tracks` Storage 버킷에 저장한다. 로컬 PGlite 계정과 업로드 파일은 Supabase로 자동 이전되지 않는다.
+
 브라우저에서 [로컬 랜딩](http://127.0.0.1:3000)을 연다. 3000번 포트가 점유되어 있으면 `.env.local`의 URL과 실행 포트를 함께 바꾸고 `npm run dev -- --port 3001`처럼 실행한다. 외부 계정이나 유료 서비스는 필요하지 않다.
 
 ## 계정과 프로필

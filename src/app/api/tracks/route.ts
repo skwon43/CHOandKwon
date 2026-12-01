@@ -9,7 +9,12 @@ import {
 } from "../../../tracks/audio-inspection";
 import { createTrack, listOwnTracks } from "../../../tracks/repository";
 import { trackInputSchema } from "../../../tracks/schema";
-import { trackFilePath } from "../../../tracks/storage";
+import {
+  deleteTrackFile,
+  trackFilePath,
+  uploadTrackFile,
+  useSupabaseTrackStorage,
+} from "../../../tracks/storage";
 
 const headers = { "Cache-Control": "no-store" };
 
@@ -53,9 +58,13 @@ export async function POST(request: Request) {
       { status: 415, headers },
     );
   const storageKey = `${session.user.id}/${randomUUID()}${path.extname(file.name).toLowerCase()}`;
-  const filePath = trackFilePath(storageKey);
-  await mkdir(path.dirname(filePath), { recursive: true });
-  await writeFile(filePath, bytes, { flag: "wx" });
+  if (useSupabaseTrackStorage) {
+    await uploadTrackFile(storageKey, bytes, audio.mimeType);
+  } else {
+    const filePath = trackFilePath(storageKey);
+    await mkdir(path.dirname(filePath), { recursive: true });
+    await writeFile(filePath, bytes, { flag: "wx" });
+  }
   let publicId: string;
   try {
     publicId = await createTrack(session.user, {
@@ -67,7 +76,11 @@ export async function POST(request: Request) {
       durationSeconds: audio.durationSeconds,
     });
   } catch (error) {
-    await unlink(filePath).catch(() => undefined);
+    if (!useSupabaseTrackStorage) {
+      await unlink(trackFilePath(storageKey)).catch(() => undefined);
+    } else {
+      await deleteTrackFile(storageKey).catch(() => undefined);
+    }
     throw error;
   }
   return Response.json({ publicId }, { status: 201, headers });

@@ -3,7 +3,8 @@ import "server-only";
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
-import { Kysely, PGliteDialect } from "kysely";
+import { Kysely, PostgresDialect, PGliteDialect } from "kysely";
+import pg from "pg";
 import type { Database } from "./types";
 
 type DatabaseGlobals = typeof globalThis & {
@@ -14,6 +15,10 @@ type DatabaseGlobals = typeof globalThis & {
 
 const globals = globalThis as DatabaseGlobals;
 const isProductionBuild = process.env.npm_lifecycle_event === "build";
+const connectionString =
+  process.env.DATABASE_URL ??
+  process.env.POSTGRES_URL ??
+  process.env.SUPABASE_DATABASE_URL;
 const snapshotPath = path.resolve(
   /* turbopackIgnore: true */
   process.cwd(),
@@ -31,22 +36,39 @@ async function readSnapshot() {
   return null;
 }
 
-async function openDatabase() {
+async function openPglite() {
   if (isProductionBuild) return new PGlite();
   const snapshot = await readSnapshot();
   return snapshot ? new PGlite({ loadDataDir: snapshot }) : new PGlite();
 }
 
-const pglitePromise = globals.kcPglitePromise ?? openDatabase();
-
-export const database =
-  globals.kcDatabase ??
-  new Kysely<Database>({
-    dialect: new PGliteDialect({ pglite: () => pglitePromise }),
+function openPostgres() {
+  const pool = new pg.Pool({
+    connectionString,
+    max: 5,
+    ssl: /supabase\.(?:co|com)/.test(connectionString ?? "")
+      ? { rejectUnauthorized: false }
+      : undefined,
   });
+  return new Kysely<Database>({
+    dialect: new PostgresDialect({ pool }),
+  });
+}
+
+const pglitePromise = connectionString
+  ? undefined
+  : (globals.kcPglitePromise ?? openPglite());
+
+export const database: Kysely<Database> =
+  globals.kcDatabase ??
+  (connectionString
+    ? openPostgres()
+    : new Kysely<Database>({
+        dialect: new PGliteDialect({ pglite: () => pglitePromise as Promise<PGlite> }),
+      }));
 
 async function writeSnapshot() {
-  if (isProductionBuild) return;
+  if (isProductionBuild || !pglitePromise) return;
   const pglite = await pglitePromise;
   const dump = await pglite.dumpDataDir("gzip");
   const bytes = Buffer.from(await dump.arrayBuffer());
@@ -65,6 +87,7 @@ async function writeSnapshot() {
 }
 
 export function persistDatabase() {
+  if (connectionString) return Promise.resolve();
   const previous = globals.kcPersistChain ?? Promise.resolve();
   const current = previous.then(writeSnapshot, writeSnapshot);
   globals.kcPersistChain = current;

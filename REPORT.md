@@ -17,6 +17,7 @@ KC는 신진·독립 아티스트가 첫 관객을 만나는 공동 청취 및 �
 | 02 · Virtual Venue | `/venue`, Three.js 로우폴리 지하 공연장, 임시 참가자와 아바타, 이동·퇴장·복구, 경량 모드와 기존 오디오 플레이어 | 최종 빌드의 공연장 재생 위치 차이 231ms, 중간 입장 120ms, 재접속 185ms. 상대 아바타 이동 659ms, 명시적 퇴장 241ms, 연결 끊김 제거 4.40초, 재등장 818ms. 단위 테스트 총 14건과 기존 오디오 회귀 테스트 통과 |
 | 03 · Authentication & Profiles | Better Auth 가입·로그인·로그아웃, PGlite PostgreSQL 마이그레이션과 압축 스냅샷, 공개·비공개 프로필, 계정 기반 공연장 신원 | Chrome·Edge 독립 계정과 권한 경계 통과, 2초 세션 만료와 서버 재시작 후 계정·프로필 유지 확인. 공연장·오디오 회귀 통과, 단위 테스트 총 17건 |
 | 04 · Audio Upload & Track Management | `/tracks`, 계정별 MP3·WAV 등록·수정·비활성화·삭제, 파일 헤더·프레임·크기·길이·권리 검증, 로컬 비공개 저장 | Chrome·Edge에서 정상·위조·초과·권한 시나리오와 재시작 유지 통과. 프로덕션 빌드, Vitest 총 20건, 인증·공연장·오디오 회귀 통과 |
+| Shared Deployment Preparation | Supabase PostgreSQL/Kysely 분기, Supabase Storage 트랙 전송, Supabase 마이그레이션·RLS 준비, Vercel 설정 | 로컬 빌드와 트랙 브라우저 회귀 통과. 실제 Supabase/Vercel 프로젝트 연결과 공개 배포는 미실행 |
 
 Phase 01과 02의 로컬 기준은 재생 위치 차이 500ms 이내와 중간 입장·재접속 각 5초 이내다. Phase 03 회귀에서 `/venue` 최대 차이는 416ms, `/audio-poc`은 393ms였고 중간 입장과 재접속은 200ms 이하였다. WebGL을 끈 390px 화면, 모션 감소 설정과 390px 인증 화면도 확인했다. 브라우저 미디어 위치를 측정했으며, 실제 스피커 출력 시차, 서로 다른 기기, 외부 네트워크, 20~30명 부하는 향후 검증 항목이다. [측정 방법과 회차별 결과](ROADMAP.md)
 

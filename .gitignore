@@ -9,3 +9,6 @@ npm-debug.log*
 .env*
 !.env.example
 .data/
+
+.vercel
+.env*
