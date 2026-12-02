@@ -6,6 +6,7 @@ export type ShowcasePerformanceView = {
   id: string;
   title: string;
   artistName: string;
+  artistPublicId: string;
   durationSeconds: number;
   startsAt: string;
   endsAt: string;
@@ -17,5 +18,6 @@ export type ShowcaseSession = {
   track: AudioTrack | null;
   startedAtMs: number | null;
   serverTimeMs: number;
+  loop: false;
   schedule: ShowcasePerformanceView[];
 };

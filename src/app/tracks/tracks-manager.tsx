@@ -176,6 +176,7 @@ export default function TracksManager() {
         throw new Error(body?.error ?? copy.queueFailed);
       }
       setNotice({ error: false, text: copy.queued });
+      window.location.assign("/venue");
     } catch (error) {
       setNotice({
         error: true,

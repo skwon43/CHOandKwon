@@ -33,15 +33,16 @@
 - 공연장 접속 API는 세션 쿠키를 서버에서 확인한다. 로그인 사용자는 계정의 비공개 ID로 상태를 갱신하지만 참가자 목록에는 별도 공개 ID와 표시 이름만 전달된다. 비로그인 사용자는 기존 임시 ID로 입장하고 공동 청취와 접속자 확인을 계속 사용할 수 있다.
 - 페이지의 계정·프로필 UI는 인증 클라이언트와 분리하고, 실제 권한 경계는 Route Handler와 프로필 저장소에 둔다. 프로필 화면의 정적 껍데기가 열리더라도 비로그인 사용자는 데이터와 수정 권한을 받지 못하며 로그인 화면으로 돌아간다.
 
-## Phase 04 음원 업로드와 트랙 관리
+## Phase 04 음원·쇼케이스·라이브 상호작용
 
-- `/tracks`는 서버에서 세션을 확인하는 보호 화면이다. UI는 등록·목록·수정·활성 상태·삭제를 제공하며 실제 소유권 검증은 `/api/tracks` Route Handler와 트랙 저장소에서 수행한다.
-- multipart 요청은 최대 50MB 파일만 메모리로 읽는다. 확장자와 선언 MIME을 먼저 비교하고, WAV는 RIFF/WAVE 청크와 PCM·부동소수 형식·byte rate·data 크기로 길이를 계산한다. MP3는 ID3v2를 건너뛴 뒤 연속 MPEG 오디오 프레임의 버전·레이어·비트레이트·샘플레이트와 프레임 길이를 검사해 재생 시간을 합산한다. 최대 길이는 600초다.
+- `/tracks`는 서버에서 세션을 확인하는 보호 화면이다. UI는 등록·목록·수정·활성 상태·삭제와 쇼케이스 신청을 제공하며 실제 소유권 검증은 Route Handler와 저장소에서 수행한다. 신청 성공 후 공연장으로 바로 이동한다.
+- 로컬 모드는 multipart 파일을 서버에서 검사한다. Supabase 모드는 Vercel 요청 크기 제한을 피하도록 서명된 주소로 Storage에 직접 업로드한 뒤 서버가 파일을 다시 내려받아 실제 MP3 프레임 또는 RIFF/WAVE 구조, 최대 50MB와 600초를 검증한 경우에만 메타데이터를 확정한다.
 - `tracks`는 내부 ID, 공개 UUID, 계정 외래 키, 제목·설명, 서버 생성 저장 키, 실제 형식·크기·길이, Human-made·AI-assisted·AI-generated 분류, 권리 확인, 활성 상태와 UTC 타임스탬프를 저장한다. 공개 API는 활성·권리 확인 트랙만 공개 프로필과 결합하고 저장 키·원본 파일명·이메일·내부 사용자 ID를 제외한다.
 - 파일은 로컬 검증용 `KC_TRACK_STORAGE_DIR` 아래에 계정별 디렉터리와 서버 생성 UUID로 저장한다. 저장 경로 해석 결과가 루트를 벗어나면 거부한다. DB 기록 실패 시 방금 쓴 파일을 제거하고, 소유자 삭제 시 메타데이터와 파일을 함께 제거한다.
-- 로컬 파일 시스템과 PGlite 스냅샷은 단일 Node.js 프로세스 전용이다. 운영 전에는 비공개 오브젝트 스토리지, 직접 업로드 또는 스트리밍 검사, 악성 파일 검사, 원자적 정리 작업, 용량 할당량, 백업·보존 정책과 PostgreSQL/RLS로 교체한다.
-- 업로드 트랙은 Phase 01의 테스트 음원이나 공연장 활성 트랙에 자동 연결하지 않는다. 쇼케이스 일정과 공연 전환은 이번 단계 범위가 아니다.
-- 소유자 미리 듣기는 `/api/tracks/[publicId]/audio`가 세션과 트랙 소유권을 확인한 뒤 전체 또는 단일 바이트 범위를 스트리밍한다. `Accept-Ranges`, `Content-Range`, 비공개 무캐시와 MIME 고정 헤더를 사용하며 공개 트랙 API와 원본 파일 전달 경로를 분리한다.
+- `showcases`와 `performances`가 하나의 커뮤니티 쇼케이스, 공연자·트랙·순서·서버 시작/종료 시각과 상태를 저장한다. 쇼케이스 행 잠금으로 동시 신청을 직렬화하며 진행 중인 공연이 끝나면 같은 아티스트가 다시 신청할 수 있다. 진행 중·예정 트랙만 변경·삭제를 막고 완료 뒤에는 삭제를 허용한다.
+- `/api/showcase/session`은 현재 트랙과 일회성 서버 타임라인 및 순서를 제공한다. `/venue`의 모든 관객은 같은 녹음 트랙 위치로 합류하며 공연 시간이 아닐 때 원본 오디오 API는 404를 반환한다.
+- 현재 공연자는 브라우저 권한을 승인한 뒤 WebRTC로 마이크 음성을 관객에게 단방향 전송한다. 녹음 트랙과 마이크는 서로 다른 오디오 요소로 재생된다. 로컬에서는 단일 서버 메모리 폴링, Supabase 설정 시 Realtime Broadcast를 신호 전달에 사용한다. 관객은 박수·하트·불꽃 반응을 같은 채널로 전송한다.
+- WebRTC 미디어는 P2P이며 기본 TURN 서버가 없다. localhost·같은 네트워크 PoC 범위를 넘어 NAT가 다른 실제 인터넷 사용자 연결을 보장하지 않는다. 공개 운영 전 TURN/미디어 서버, 인증된 신호 채널, 음성 신고·차단·녹음 고지와 비용 검토가 필요하다.
 
 ## MVP 설계 원칙
 
@@ -64,11 +65,11 @@
 - 관람과 원장: `listening_sessions`, `credit_transactions`
 - 참여와 운영: `reactions`, `chat_messages`, `reports`, `moderation_actions`, `analytics_events`
 
-Phase 04까지 로컬 PostgreSQL 호환 엔진에 인증·프로필·트랙 마이그레이션, 외래 키와 고유 제약을 적용했다. 시간은 UTC로 저장하고 사용자 시간대에서 표시한다. 운영 PostgreSQL로 이전할 때 Row Level Security를 추가하며 나머지 테이블과 마이그레이션은 해당 기능 단계에서 생성한다.
+Phase 04까지 인증·프로필·트랙·업로드 의도·오디오 세션·쇼케이스·공연 마이그레이션과 외래 키·고유 제약을 적용했다. 시간은 UTC로 저장하고 사용자 시간대에서 표시한다. 공유 테이블은 RLS를 활성화했으며 브라우저는 DB에 직접 접근하지 않는다.
 
 ## 기술 후보와 규모 검증
 
-Supabase의 PostgreSQL·Auth·Realtime·Storage는 검토 후보이며 Cloudflare R2는 저장소 대안이다. Phase 02 렌더러는 Three.js다. 목표 부하 검증에 따라 실시간 전송 방식과 Colyseus 도입 여부를 평가한다. 오디오 PoC는 HTML Audio와 Playwright를 사용한다. Web Audio 및 FFmpeg는 구체적 필요가 생겼을 때 평가한다. LiveKit/WebRTC, Stripe, WebXR은 향후 별도 검토 대상이다.
+공유 배포 후보로 Supabase PostgreSQL·Realtime·Storage와 Vercel 경로를 구현했지만 실제 프로젝트 연결은 아직 검증하지 않았다. 인증은 Better Auth를 유지한다. Phase 02 렌더러는 Three.js이며 녹음 트랙은 HTML Audio, 공연자 음성 PoC는 WebRTC를 사용한다. 목표 부하와 NAT 통과 검증 결과에 따라 TURN 또는 LiveKit 같은 미디어 서버를 별도 승인 후 평가한다.
 
 Phase 03 런타임도 외부 계정이나 유료 서비스 없이 로컬 웹 서버와 데이터베이스 스냅샷만 사용한다. 후속 단계의 주요 인프라 변수는 오디오 파일 크기와 전송량, 동시 실시간 연결 및 갱신 빈도, 미디어 검사 비용, 관람 원장 쓰기량이다. 20~30명 목표의 수용 여부는 부하 테스트 후 판단한다. [리스크 및 결정 기준](DECISIONS.md)
 
@@ -76,6 +77,6 @@ Phase 03 런타임도 외부 계정이나 유료 서비스 없이 로컬 웹 서
 
 - 로컬 기본값은 PGlite 스냅샷과 `.data/tracks/` 파일 시스템을 유지한다.
 - `DATABASE_URL`, `POSTGRES_URL` 또는 `SUPABASE_DATABASE_URL`이 있으면 Kysely가 PostgreSQL 풀로 전환한다.
-- `SUPABASE_URL`과 `SUPABASE_SERVICE_ROLE_KEY`가 있으면 트랙 파일을 비공개 Supabase Storage 버킷에 저장한다.
+- `SUPABASE_URL`과 `SUPABASE_SECRET_KEY` 또는 기존 service role key가 있으면 트랙 파일을 비공개 Supabase Storage 버킷에 저장한다.
 - 로컬 계정과 음원은 공유 PostgreSQL이나 Storage로 자동 이전되지 않는다. 공유 환경은 별도 마이그레이션과 업로드로 검증한다.
 - 트랙 Route Handler는 세션과 소유자 일치 여부를 검사한 뒤 파일을 제공한다. 공개 API는 메타데이터만 제공하고 개인정보를 포함하지 않는다.

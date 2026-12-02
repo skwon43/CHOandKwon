@@ -25,6 +25,13 @@ export async function queueTrackForShowcase(
       .executeTakeFirstOrThrow();
 
     const now = new Date();
+    await transaction
+      .updateTable("performances")
+      .set({ status: "completed", updated_at: now })
+      .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
+      .where("status", "in", ["scheduled", "live"])
+      .where("ends_at", "<=", now)
+      .execute();
     const track = await transaction
       .selectFrom("tracks")
       .select(["id", "duration_seconds as durationSeconds"])
@@ -41,6 +48,7 @@ export async function queueTrackForShowcase(
       .select("id")
       .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
       .where("artist_user_id", "=", user.id)
+      .where("status", "in", ["scheduled", "live"])
       .executeTakeFirst();
     if (existing) return { status: "already-queued" } as const;
 
@@ -138,6 +146,7 @@ export async function getShowcaseSession(now = new Date()): Promise<ShowcaseSess
       "performances.ends_at as endsAt",
       "performances.status",
       "profiles.display_name as displayName",
+      "profiles.public_id as artistPublicId",
       "artist_profiles.artist_name as artistName",
     ])
     .where("performances.showcase_id", "=", COMMUNITY_SHOWCASE_ID)
@@ -150,6 +159,7 @@ export async function getShowcaseSession(now = new Date()): Promise<ShowcaseSess
     id: row.id,
     title: row.title,
     artistName: row.artistName ?? row.displayName,
+    artistPublicId: row.artistPublicId,
     durationSeconds: Number(row.durationSeconds),
     startsAt: new Date(row.startsAt).toISOString(),
     endsAt: new Date(row.endsAt).toISOString(),
@@ -169,8 +179,27 @@ export async function getShowcaseSession(now = new Date()): Promise<ShowcaseSess
       : null,
     startedAtMs: current ? Date.parse(current.startsAt) : null,
     serverTimeMs: now.getTime(),
+    loop: false,
     schedule,
   };
+}
+
+export async function canBroadcastLivePerformance(
+  performancePublicId: string,
+  userId: string,
+  now = new Date(),
+) {
+  const performance = await database
+    .selectFrom("performances")
+    .select("id")
+    .where("public_id", "=", performancePublicId)
+    .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
+    .where("artist_user_id", "=", userId)
+    .where("status", "in", ["scheduled", "live"])
+    .where("starts_at", "<=", now)
+    .where("ends_at", ">", now)
+    .executeTakeFirst();
+  return Boolean(performance);
 }
 
 export async function getLivePerformanceAudio(

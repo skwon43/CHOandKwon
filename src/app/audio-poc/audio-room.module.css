@@ -204,6 +204,101 @@
   white-space: nowrap;
 }
 
+.livePanel {
+  display: grid;
+  gap: 1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border));
+  padding: 1rem;
+  background: color-mix(in srgb, var(--panel) 88%, var(--accent) 12%);
+}
+
+.liveHeading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.liveHeading h3,
+.reactions h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.liveHeading > span {
+  color: #e8bc88;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.liveHeading > span[data-connected="true"] {
+  color: #ade0be;
+}
+
+.liveEyebrow {
+  margin: 0 0 0.25rem;
+  color: #e89b9b;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.voiceControls {
+  display: grid;
+  justify-items: start;
+  gap: 0.65rem;
+}
+
+.voiceControls p {
+  margin: 0;
+}
+
+.voiceControls audio {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.liveHint {
+  min-height: 1.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.reactions {
+  display: grid;
+  gap: 0.65rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.85rem;
+}
+
+.reactions > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.reactions button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  background: #17131d;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.reactions button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.reactions button strong {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 32rem) {
   .schedule li {
     grid-template-columns: auto minmax(0, 1fr);
