@@ -99,6 +99,50 @@ try {
   });
   assert.equal(first.tracks[0].durationSeconds, 2);
   const publicId = first.tracks[0].publicId;
+  const preview = await owner.evaluate(async (id) => {
+    const full = await fetch(`/api/tracks/${id}/audio`);
+    const fullBytes = await full.arrayBuffer();
+    const range = await fetch(`/api/tracks/${id}/audio`, {
+      headers: { Range: "bytes=0-9" },
+    });
+    const rangeBytes = await range.arrayBuffer();
+    const invalid = await fetch(`/api/tracks/${id}/audio`, {
+      headers: { Range: "bytes=999999-1000000" },
+    });
+    const head = await fetch(`/api/tracks/${id}/audio`, { method: "HEAD" });
+    return {
+      fullStatus: full.status,
+      fullLength: fullBytes.byteLength,
+      contentType: full.headers.get("content-type"),
+      rangeStatus: range.status,
+      rangeLength: rangeBytes.byteLength,
+      contentRange: range.headers.get("content-range"),
+      invalidStatus: invalid.status,
+      invalidRange: invalid.headers.get("content-range"),
+      headStatus: head.status,
+    };
+  }, publicId);
+  assert.deepEqual(preview, {
+    fullStatus: 200,
+    fullLength: wav(2).length,
+    contentType: "audio/wav",
+    rangeStatus: 206,
+    rangeLength: 10,
+    contentRange: `bytes 0-9/${wav(2).length}`,
+    invalidStatus: 416,
+    invalidRange: `bytes */${wav(2).length}`,
+    headStatus: 200,
+  });
+  const previewPlayer = owner.locator(`audio[src="/api/tracks/${publicId}/audio"]`);
+  await previewPlayer.evaluate(async (audio) => {
+    audio.currentTime = 1;
+    await audio.play();
+  });
+  await owner.waitForFunction((id) => {
+    const audio = document.querySelector(`audio[src="/api/tracks/${id}/audio"]`);
+    return audio instanceof HTMLAudioElement && audio.currentTime > 1;
+  }, publicId);
+  await previewPlayer.evaluate((audio) => audio.pause());
   const publicTrack = await owner.evaluate(async (id) => {
     const response = await fetch(`/api/tracks/public/${id}`);
     return { status: response.status, body: await response.json() };
@@ -129,6 +173,13 @@ try {
     duplicateId,
   );
   assert.equal(ownDelete, 204);
+  assert.equal(
+    await owner.evaluate(
+      async (id) => (await fetch(`/api/tracks/${id}/audio`)).status,
+      duplicateId,
+    ),
+    404,
+  );
   const afterDelete = await owner.evaluate(async () =>
     (await fetch("/api/tracks")).json(),
   );
@@ -187,6 +238,13 @@ try {
   );
   assert.equal(inactive, 404);
   await register(other, secondEmail, "Other Artist");
+  assert.equal(
+    await other.evaluate(
+      async (id) => (await fetch(`/api/tracks/${id}/audio`)).status,
+      publicId,
+    ),
+    404,
+  );
   const forbidden = await other.evaluate(async (id) => {
     const update = await fetch(`/api/tracks/${id}`, {
       method: "PUT",
@@ -231,6 +289,13 @@ try {
       .then((x) => x.join(",")),
     "401,401",
   );
+  assert.equal(
+    await anonymous.evaluate(
+      async (id) => (await fetch(`/api/tracks/${id}/audio`)).status,
+      publicId,
+    ),
+    401,
+  );
   await owner.setViewportSize({ width: 390, height: 840 });
   await owner.goto(new URL("/tracks", base).href);
   assert.equal(
@@ -253,6 +318,10 @@ try {
         rightsRequired: true,
         longDurationRejected: true,
         publicResponseRedacted: true,
+        ownerPreviewPlayback: true,
+        rangeAndHeadPreview: true,
+        previewAuthorization: true,
+        deletedPreviewBlocked: true,
         ownerUpdate: true,
         ownerDelete: true,
         inactivePublicTrackHidden: true,

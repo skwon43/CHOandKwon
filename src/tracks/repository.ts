@@ -1,9 +1,106 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { database, persistDatabase } from "../db/database";
-import type { TrackInput } from "./schema";
+import type { TrackInput, TrackUploadIntentInput } from "./schema";
 
 export type TrackOwner = { id: string };
+
+export async function createTrackUploadIntent(
+  user: TrackOwner,
+  input: TrackUploadIntentInput & { storageKey: string; expiresAt: Date },
+) {
+  const id = randomUUID();
+  await database
+    .insertInto("track_upload_intents")
+    .values({
+      id,
+      user_id: user.id,
+      storage_key: input.storageKey,
+      original_filename: input.filename,
+      declared_mime_type: input.mimeType,
+      file_size: input.fileSize,
+      title: input.title,
+      description: input.description || null,
+      content_type: input.contentType,
+      rights_confirmed: true,
+      expires_at: input.expiresAt,
+    })
+    .executeTakeFirstOrThrow();
+  await persistDatabase();
+  return id;
+}
+
+export async function getOwnedTrackUploadIntent(user: TrackOwner, id: string) {
+  return database
+    .selectFrom("track_upload_intents")
+    .selectAll()
+    .where("id", "=", id)
+    .where("user_id", "=", user.id)
+    .executeTakeFirst();
+}
+
+export async function deleteTrackUploadIntent(user: TrackOwner, id: string) {
+  const deleted = await database
+    .deleteFrom("track_upload_intents")
+    .where("id", "=", id)
+    .where("user_id", "=", user.id)
+    .returning("storage_key")
+    .executeTakeFirst();
+  if (deleted) await persistDatabase();
+  return deleted?.storage_key ?? null;
+}
+
+export async function deleteExpiredTrackUploadIntents(now = new Date()) {
+  const deleted = await database
+    .deleteFrom("track_upload_intents")
+    .where("expires_at", "<=", now)
+    .returning("storage_key")
+    .execute();
+  if (deleted.length) await persistDatabase();
+  return deleted.map((entry) => entry.storage_key);
+}
+
+export async function finalizeTrackUpload(
+  user: TrackOwner,
+  intentId: string,
+  audio: {
+    mimeType: "audio/mpeg" | "audio/wav";
+    durationSeconds: number;
+  },
+) {
+  const publicId = await database.transaction().execute(async (transaction) => {
+    const intent = await transaction
+      .deleteFrom("track_upload_intents")
+      .where("id", "=", intentId)
+      .where("user_id", "=", user.id)
+      .where("expires_at", ">", new Date())
+      .returningAll()
+      .executeTakeFirst();
+    if (!intent) return null;
+    const publicId = randomUUID();
+    await transaction
+      .insertInto("tracks")
+      .values({
+        id: randomUUID(),
+        public_id: publicId,
+        user_id: user.id,
+        title: intent.title,
+        description: intent.description,
+        original_filename: intent.original_filename,
+        storage_key: intent.storage_key,
+        mime_type: audio.mimeType,
+        file_size: intent.file_size,
+        duration_seconds: audio.durationSeconds,
+        content_type: intent.content_type,
+        rights_confirmed: true,
+        active: true,
+      })
+      .executeTakeFirstOrThrow();
+    return publicId;
+  });
+  if (publicId) await persistDatabase();
+  return publicId;
+}
 
 export async function listOwnTracks(user: TrackOwner) {
   return database

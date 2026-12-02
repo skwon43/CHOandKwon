@@ -50,9 +50,33 @@ export type TrackTable = {
   updated_at: DefaultTimestamp;
 };
 
+export type TrackUploadIntentTable = {
+  id: string;
+  user_id: string;
+  storage_key: string;
+  original_filename: string;
+  declared_mime_type: "audio/mpeg" | "audio/wav";
+  file_size: number;
+  title: string;
+  description: string | null;
+  content_type: "human" | "ai_assisted" | "ai_generated";
+  rights_confirmed: boolean;
+  expires_at: Timestamp;
+  created_at: DefaultTimestamp;
+};
+
+export type AudioSessionTable = {
+  id: string;
+  track_id: string;
+  started_at: Timestamp;
+  updated_at: DefaultTimestamp;
+};
+
 export type Database = {
   user: UserTable;
   profiles: ProfileTable;
   artist_profiles: ArtistProfileTable;
   tracks: TrackTable;
+  track_upload_intents: TrackUploadIntentTable;
+  audio_sessions: AudioSessionTable;
 };

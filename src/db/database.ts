@@ -19,6 +19,18 @@ const connectionString =
   process.env.DATABASE_URL ??
   process.env.POSTGRES_URL ??
   process.env.SUPABASE_DATABASE_URL;
+const supabaseCaCertificateBase64 = process.env.SUPABASE_DB_CA_CERT_BASE64;
+const supabaseCaCertificate = supabaseCaCertificateBase64
+  ? Buffer.from(supabaseCaCertificateBase64, "base64").toString("utf8")
+  : undefined;
+if (
+  supabaseCaCertificateBase64 &&
+  !supabaseCaCertificate?.includes("-----BEGIN CERTIFICATE-----")
+) {
+  throw new Error(
+    "SUPABASE_DB_CA_CERT_BASE64 must contain a base64-encoded PEM certificate.",
+  );
+}
 const snapshotPath = path.resolve(
   /* turbopackIgnore: true */
   process.cwd(),
@@ -43,11 +55,24 @@ async function openPglite() {
 }
 
 function openPostgres() {
+  const configuredPoolMax = Number.parseInt(process.env.KC_DB_POOL_MAX ?? "", 10);
+  const poolMax =
+    Number.isSafeInteger(configuredPoolMax) && configuredPoolMax > 0
+      ? configuredPoolMax
+      : process.env.VERCEL
+        ? 1
+        : 5;
   const pool = new pg.Pool({
     connectionString,
-    max: 5,
+    max: poolMax,
+    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 10_000,
+    allowExitOnIdle: true,
     ssl: /supabase\.(?:co|com)/.test(connectionString ?? "")
-      ? { rejectUnauthorized: false }
+      ? {
+          ...(supabaseCaCertificate ? { ca: supabaseCaCertificate } : {}),
+          rejectUnauthorized: true,
+        }
       : undefined,
   });
   return new Kysely<Database>({

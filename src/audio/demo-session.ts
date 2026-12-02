@@ -1,7 +1,7 @@
 import { performance } from "node:perf_hooks";
 import type { PlaybackSession } from "./timeline";
 
-const demoTrack = {
+export const demoTrack = {
   id: "basement-signal",
   title: "Basement Signal",
   src: "/audio/basement-signal.wav",

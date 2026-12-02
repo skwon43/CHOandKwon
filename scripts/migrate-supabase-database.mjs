@@ -14,10 +14,25 @@ if (!connectionString) {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const migrationDirectory = path.join(root, "src", "db", "migrations");
+const supabaseCaCertificateBase64 = process.env.SUPABASE_DB_CA_CERT_BASE64;
+const supabaseCaCertificate = supabaseCaCertificateBase64
+  ? Buffer.from(supabaseCaCertificateBase64, "base64").toString("utf8")
+  : undefined;
+if (
+  supabaseCaCertificateBase64 &&
+  !supabaseCaCertificate?.includes("-----BEGIN CERTIFICATE-----")
+) {
+  throw new Error(
+    "SUPABASE_DB_CA_CERT_BASE64 must contain a base64-encoded PEM certificate.",
+  );
+}
 const pool = new pg.Pool({
   connectionString,
   ssl: /supabase\.(?:co|com)/.test(connectionString)
-    ? { rejectUnauthorized: false }
+    ? {
+        ...(supabaseCaCertificate ? { ca: supabaseCaCertificate } : {}),
+        rejectUnauthorized: true,
+      }
     : undefined,
 });
 

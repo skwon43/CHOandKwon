@@ -25,6 +25,8 @@ const english = {
   delete: "Delete",
   uploaded: "Track uploaded and validated.",
   uploadFailed: "The track could not be uploaded.",
+  storageUnavailable:
+    "Track storage is not fully configured. Add the Supabase publishable key before uploading.",
   saved: "Track changes saved.",
   saveFailed: "The changes could not be saved.",
   deleted: "Track deleted.",
