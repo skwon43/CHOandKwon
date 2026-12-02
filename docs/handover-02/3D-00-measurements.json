@@ -1,0 +1,823 @@
+{
+  "commit": "8b059027923b40c631bfea1662b18812e373091e",
+  "buildId": "jAc9kvh4oMDaSuliAuRPL",
+  "environment": {
+    "os": "Windows_NT 10.0.26200",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+    "logicalCpus": 12,
+    "physicalMemoryBytes": 16847945728,
+    "node": "v24.14.1",
+    "next": "16.4.6",
+    "three": "0.187.0",
+    "playwright": "1.65.1",
+    "chrome": "158.0.8127.88",
+    "headless": true,
+    "chromeArgs": [
+      "--enable-unsafe-swiftshader"
+    ]
+  },
+  "method": {
+    "guests": 1,
+    "warmupMs": 3000,
+    "heapSamplesPerCase": 3,
+    "nominalWindowMs": 8000,
+    "dpr": 1,
+    "idle": "No movement or audio playback; venue and audio-session polls active.",
+    "renderTime": "CPU elapsed from WebGL clear entry to last draw return. Excludes full Three.js render time, GPU completion, compositor.",
+    "heap": "CDP Performance JSHeapUsedSize for the page isolate. Excludes full browser and GPU memory."
+  },
+  "screenshots": [
+    {
+      "file": "1920x1080-home.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 801664
+    },
+    {
+      "file": "1920x1080-venue-3d.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 150462
+    },
+    {
+      "file": "1920x1080-stage-detail.png",
+      "width": 1026,
+      "height": 488,
+      "bytes": 14738,
+      "sourceClip": {
+        "width": 513,
+        "height": 244
+      },
+      "magnification": 2
+    },
+    {
+      "file": "1920x1080-avatar-detail.png",
+      "width": 282,
+      "height": 306,
+      "bytes": 6004,
+      "sourceClip": {
+        "width": 94,
+        "height": 102
+      },
+      "magnification": 3
+    },
+    {
+      "file": "1920x1080-venue-lite.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 329480
+    },
+    {
+      "file": "1280x720-home.png",
+      "width": 1280,
+      "height": 720,
+      "bytes": 569067
+    },
+    {
+      "file": "1280x720-venue-3d.png",
+      "width": 1280,
+      "height": 720,
+      "bytes": 132209
+    },
+    {
+      "file": "1280x720-venue-lite.png",
+      "width": 1280,
+      "height": 720,
+      "bytes": 269723
+    },
+    {
+      "file": "390x844-home.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 156046
+    },
+    {
+      "file": "390x844-venue-3d.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 73060
+    },
+    {
+      "file": "390x844-venue-3d-full.png",
+      "width": 390,
+      "height": 1337,
+      "bytes": 89103
+    },
+    {
+      "file": "390x844-venue-lite.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 134250
+    },
+    {
+      "file": "390x844-venue-lite-full.png",
+      "width": 390,
+      "height": 1082,
+      "bytes": 140258
+    }
+  ],
+  "measurements": [
+    {
+      "resolution": "1920x1080",
+      "mode": "3d",
+      "mobileEmulation": false,
+      "windowMs": 8028.5,
+      "presenceResponses": 20,
+      "audioStateResponses": 8,
+      "heapSamples": [
+        {
+          "usedBytes": 10011828,
+          "totalBytes": 13770752,
+          "nodes": 319
+        },
+        {
+          "usedBytes": 10513488,
+          "totalBytes": 14295040,
+          "nodes": 319
+        },
+        {
+          "usedBytes": 10962800,
+          "totalBytes": 14557184,
+          "nodes": 319
+        }
+      ],
+      "frames": 20,
+      "renderHz": 2.491125365884038,
+      "cpuClearToLastDrawMs": {
+        "min": 0.40000009536743164,
+        "median": 1.1999998092651367,
+        "p95": 1.6000001430511475,
+        "max": 1.6999998092651367
+      },
+      "drawCallsPerRender": {
+        "min": 37,
+        "median": 37,
+        "p95": 37,
+        "max": 37
+      },
+      "trianglesPerRender": {
+        "min": 520,
+        "median": 520,
+        "p95": 520,
+        "max": 520
+      },
+      "usedJsHeapBytes": {
+        "min": 10011828,
+        "median": 10513488,
+        "p95": 10962800,
+        "max": 10962800
+      },
+      "windowEnd": 14591,
+      "records": [
+        {
+          "startedMs": 6730.700000047684,
+          "cpuClearToLastDrawMs": 1.5,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 7118.400000095367,
+          "cpuClearToLastDrawMs": 1.1999998092651367,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 7523.299999952316,
+          "cpuClearToLastDrawMs": 0.9000000953674316,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 7929.299999952316,
+          "cpuClearToLastDrawMs": 0.7000000476837158,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 8328.799999952316,
+          "cpuClearToLastDrawMs": 0.6000001430511475,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 8726.900000095367,
+          "cpuClearToLastDrawMs": 0.6999998092651367,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 9134,
+          "cpuClearToLastDrawMs": 1.4000000953674316,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 9529.099999904633,
+          "cpuClearToLastDrawMs": 1.6000001430511475,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 9933.900000095367,
+          "cpuClearToLastDrawMs": 1.6999998092651367,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 10342.299999952316,
+          "cpuClearToLastDrawMs": 1.2999999523162842,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 10727.200000047684,
+          "cpuClearToLastDrawMs": 0.7000000476837158,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 11121.900000095367,
+          "cpuClearToLastDrawMs": 0.8999998569488525,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 11521.299999952316,
+          "cpuClearToLastDrawMs": 0.6000001430511475,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 11910.799999952316,
+          "cpuClearToLastDrawMs": 0.40000009536743164,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 12324.400000095367,
+          "cpuClearToLastDrawMs": 1.0999999046325684,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 12732.5,
+          "cpuClearToLastDrawMs": 1.4000000953674316,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 13126.400000095367,
+          "cpuClearToLastDrawMs": 1.3999998569488525,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 13540.5,
+          "cpuClearToLastDrawMs": 1.5,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 13917.900000095367,
+          "cpuClearToLastDrawMs": 1.5,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 14336.799999952316,
+          "cpuClearToLastDrawMs": 1.5,
+          "drawCalls": 37,
+          "triangles": 520
+        }
+      ],
+      "gl": {
+        "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "vendor": "Google Inc. (Intel)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "antialias": true
+      },
+      "canvas": {
+        "cssWidth": 824,
+        "cssHeight": 530,
+        "bufferWidth": 824,
+        "bufferHeight": 530
+      },
+      "dpr": 1,
+      "innerWidth": 1920,
+      "innerHeight": 1080,
+      "guests": 1
+    },
+    {
+      "resolution": "1920x1080",
+      "mode": "lite",
+      "mobileEmulation": false,
+      "windowMs": 8035.700000047684,
+      "presenceResponses": 20,
+      "audioStateResponses": 8,
+      "heapSamples": [
+        {
+          "usedBytes": 6191680,
+          "totalBytes": 9052160,
+          "nodes": 289
+        },
+        {
+          "usedBytes": 6482484,
+          "totalBytes": 9314304,
+          "nodes": 289
+        },
+        {
+          "usedBytes": 6766140,
+          "totalBytes": 9576448,
+          "nodes": 289
+        }
+      ],
+      "frames": 0,
+      "renderHz": 0,
+      "cpuClearToLastDrawMs": null,
+      "drawCallsPerRender": null,
+      "trianglesPerRender": null,
+      "usedJsHeapBytes": {
+        "min": 6191680,
+        "median": 6482484,
+        "p95": 6766140,
+        "max": 6766140
+      },
+      "windowEnd": 11345.799999952316,
+      "records": [],
+      "gl": null,
+      "canvas": null,
+      "dpr": 1,
+      "innerWidth": 1920,
+      "innerHeight": 1080,
+      "guests": 1
+    },
+    {
+      "resolution": "1280x720",
+      "mode": "3d",
+      "mobileEmulation": false,
+      "windowMs": 8038.5,
+      "presenceResponses": 20,
+      "audioStateResponses": 8,
+      "heapSamples": [
+        {
+          "usedBytes": 8444908,
+          "totalBytes": 12984320,
+          "nodes": 322
+        },
+        {
+          "usedBytes": 9892680,
+          "totalBytes": 12984320,
+          "nodes": 322
+        },
+        {
+          "usedBytes": 10427856,
+          "totalBytes": 13508608,
+          "nodes": 322
+        }
+      ],
+      "frames": 20,
+      "renderHz": 2.4880263730795544,
+      "cpuClearToLastDrawMs": {
+        "min": 0.20000004768371582,
+        "median": 0.7999999523162842,
+        "p95": 2.200000047683716,
+        "max": 4.1000001430511475
+      },
+      "drawCallsPerRender": {
+        "min": 37,
+        "median": 37,
+        "p95": 37,
+        "max": 37
+      },
+      "trianglesPerRender": {
+        "min": 520,
+        "median": 520,
+        "p95": 520,
+        "max": 520
+      },
+      "usedJsHeapBytes": {
+        "min": 8444908,
+        "median": 9892680,
+        "p95": 10427856,
+        "max": 10427856
+      },
+      "windowEnd": 11730.5,
+      "records": [
+        {
+          "startedMs": 3853.800000190735,
+          "cpuClearToLastDrawMs": 0.5999999046325684,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 4263,
+          "cpuClearToLastDrawMs": 0.8000001907348633,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 4669.400000095367,
+          "cpuClearToLastDrawMs": 2.200000047683716,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 5060.900000095367,
+          "cpuClearToLastDrawMs": 0.5999999046325684,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 5466.5,
+          "cpuClearToLastDrawMs": 4.1000001430511475,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 5863.600000143051,
+          "cpuClearToLastDrawMs": 2,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 6246.900000095367,
+          "cpuClearToLastDrawMs": 1.4000000953674316,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 6665.200000047684,
+          "cpuClearToLastDrawMs": 1.4000000953674316,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 7061.300000190735,
+          "cpuClearToLastDrawMs": 1,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 7458.5,
+          "cpuClearToLastDrawMs": 0.5,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 7860.700000047684,
+          "cpuClearToLastDrawMs": 0.20000004768371582,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 8267.800000190735,
+          "cpuClearToLastDrawMs": 0.8999998569488525,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 8658.600000143051,
+          "cpuClearToLastDrawMs": 0.7000000476837158,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 9058.600000143051,
+          "cpuClearToLastDrawMs": 0.2999999523162842,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 9462.5,
+          "cpuClearToLastDrawMs": 0.6000001430511475,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 9856.800000190735,
+          "cpuClearToLastDrawMs": 1.0999999046325684,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 10247.900000095367,
+          "cpuClearToLastDrawMs": 0.5999999046325684,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 10664.700000047684,
+          "cpuClearToLastDrawMs": 0.7999999523162842,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 11065,
+          "cpuClearToLastDrawMs": 0.6000001430511475,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 11462.900000095367,
+          "cpuClearToLastDrawMs": 0.9000000953674316,
+          "drawCalls": 37,
+          "triangles": 520
+        }
+      ],
+      "gl": {
+        "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "vendor": "Google Inc. (Intel)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "antialias": true
+      },
+      "canvas": {
+        "cssWidth": 722,
+        "cssHeight": 464,
+        "bufferWidth": 722,
+        "bufferHeight": 464
+      },
+      "dpr": 1,
+      "innerWidth": 1280,
+      "innerHeight": 720,
+      "guests": 1
+    },
+    {
+      "resolution": "1280x720",
+      "mode": "lite",
+      "mobileEmulation": false,
+      "windowMs": 8039.200000047684,
+      "presenceResponses": 20,
+      "audioStateResponses": 8,
+      "heapSamples": [
+        {
+          "usedBytes": 6209920,
+          "totalBytes": 8527872,
+          "nodes": 289
+        },
+        {
+          "usedBytes": 6494776,
+          "totalBytes": 8790016,
+          "nodes": 289
+        },
+        {
+          "usedBytes": 5747536,
+          "totalBytes": 8003584,
+          "nodes": 289
+        }
+      ],
+      "frames": 0,
+      "renderHz": 0,
+      "cpuClearToLastDrawMs": null,
+      "drawCallsPerRender": null,
+      "trianglesPerRender": null,
+      "usedJsHeapBytes": {
+        "min": 5747536,
+        "median": 6209920,
+        "p95": 6494776,
+        "max": 6494776
+      },
+      "windowEnd": 11391.099999904633,
+      "records": [],
+      "gl": null,
+      "canvas": null,
+      "dpr": 1,
+      "innerWidth": 1280,
+      "innerHeight": 720,
+      "guests": 1
+    },
+    {
+      "resolution": "390x844",
+      "mode": "3d",
+      "mobileEmulation": true,
+      "windowMs": 8018.099999904633,
+      "presenceResponses": 20,
+      "audioStateResponses": 8,
+      "heapSamples": [
+        {
+          "usedBytes": 8842616,
+          "totalBytes": 13508608,
+          "nodes": 311
+        },
+        {
+          "usedBytes": 9787524,
+          "totalBytes": 13508608,
+          "nodes": 311
+        },
+        {
+          "usedBytes": 10281032,
+          "totalBytes": 13770752,
+          "nodes": 311
+        }
+      ],
+      "frames": 20,
+      "renderHz": 2.4943565184068395,
+      "cpuClearToLastDrawMs": {
+        "min": 0.2999999523162842,
+        "median": 1.1000001430511475,
+        "p95": 3.3999998569488525,
+        "max": 4.099999904632568
+      },
+      "drawCallsPerRender": {
+        "min": 37,
+        "median": 37,
+        "p95": 37,
+        "max": 37
+      },
+      "trianglesPerRender": {
+        "min": 520,
+        "median": 520,
+        "p95": 520,
+        "max": 520
+      },
+      "usedJsHeapBytes": {
+        "min": 8842616,
+        "median": 9787524,
+        "p95": 10281032,
+        "max": 10281032
+      },
+      "windowEnd": 11733.5,
+      "records": [
+        {
+          "startedMs": 3871.2000000476837,
+          "cpuClearToLastDrawMs": 3,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 4267.299999952316,
+          "cpuClearToLastDrawMs": 1.1000001430511475,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 4667.900000095367,
+          "cpuClearToLastDrawMs": 3.3999998569488525,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 5072.299999952316,
+          "cpuClearToLastDrawMs": 3.200000047683716,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 5480.900000095367,
+          "cpuClearToLastDrawMs": 4.099999904632568,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 5869.799999952316,
+          "cpuClearToLastDrawMs": 0.6000001430511475,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 6257.799999952316,
+          "cpuClearToLastDrawMs": 0.7000000476837158,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 6675.5,
+          "cpuClearToLastDrawMs": 1.4000000953674316,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 7062.599999904633,
+          "cpuClearToLastDrawMs": 1.1000001430511475,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 7465.700000047684,
+          "cpuClearToLastDrawMs": 0.5,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 7870.299999952316,
+          "cpuClearToLastDrawMs": 1.7999999523162842,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 8276.400000095367,
+          "cpuClearToLastDrawMs": 1.3999998569488525,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 8663.700000047684,
+          "cpuClearToLastDrawMs": 0.8999998569488525,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 9071.900000095367,
+          "cpuClearToLastDrawMs": 1.7999999523162842,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 9469.400000095367,
+          "cpuClearToLastDrawMs": 0.5999999046325684,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 9855.099999904633,
+          "cpuClearToLastDrawMs": 0.6000001430511475,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 10276.700000047684,
+          "cpuClearToLastDrawMs": 1.0999999046325684,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 10664.799999952316,
+          "cpuClearToLastDrawMs": 0.2999999523162842,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 11072.099999904633,
+          "cpuClearToLastDrawMs": 2.5,
+          "drawCalls": 37,
+          "triangles": 520
+        },
+        {
+          "startedMs": 11472.700000047684,
+          "cpuClearToLastDrawMs": 1,
+          "drawCalls": 37,
+          "triangles": 520
+        }
+      ],
+      "gl": {
+        "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "vendor": "Google Inc. (Intel)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "antialias": true
+      },
+      "canvas": {
+        "cssWidth": 348,
+        "cssHeight": 258,
+        "bufferWidth": 348,
+        "bufferHeight": 258
+      },
+      "dpr": 1,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "guests": 1
+    },
+    {
+      "resolution": "390x844",
+      "mode": "lite",
+      "mobileEmulation": true,
+      "windowMs": 8039.599999904633,
+      "presenceResponses": 20,
+      "audioStateResponses": 8,
+      "heapSamples": [
+        {
+          "usedBytes": 6250816,
+          "totalBytes": 9052160,
+          "nodes": 289
+        },
+        {
+          "usedBytes": 6543664,
+          "totalBytes": 9314304,
+          "nodes": 289
+        },
+        {
+          "usedBytes": 5806648,
+          "totalBytes": 8003584,
+          "nodes": 289
+        }
+      ],
+      "frames": 0,
+      "renderHz": 0,
+      "cpuClearToLastDrawMs": null,
+      "drawCallsPerRender": null,
+      "trianglesPerRender": null,
+      "usedJsHeapBytes": {
+        "min": 5806648,
+        "median": 6250816,
+        "p95": 6543664,
+        "max": 6543664
+      },
+      "windowEnd": 11494.399999856949,
+      "records": [],
+      "gl": null,
+      "canvas": null,
+      "dpr": 1,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "guests": 1
+    }
+  ]
+}
