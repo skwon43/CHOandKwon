@@ -1,4 +1,5 @@
 "use client";
+import { createClient } from "@supabase/supabase-js";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { defaultLocale } from "../../i18n/messages";
 import { trackMessages } from "../../i18n/track-messages";
@@ -17,11 +18,22 @@ type Track = {
   active: boolean;
   updatedAt: string;
 };
+type UploadMode = "server" | "direct" | "unavailable";
+type SignedUpload = {
+  intentId: string;
+  bucket: string;
+  path: string;
+  token: string;
+  supabaseUrl: string;
+  publishableKey: string;
+  contentType: "audio/mpeg" | "audio/wav";
+};
 const copy = trackMessages[defaultLocale];
 
 export default function TracksManager() {
   const [tracks, setTracks] = useState<Track[]>([]);
   const [loading, setLoading] = useState(true);
+  const [uploadMode, setUploadMode] = useState<UploadMode | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
   const loadTracks = useCallback(async () => {
@@ -29,8 +41,15 @@ export default function TracksManager() {
     if (response.status === 401)
       return window.location.assign("/auth?returnTo=/tracks");
     if (!response.ok) throw new Error();
-    const data = (await response.json()) as { tracks: Track[] };
+    const data = (await response.json()) as {
+      tracks: Track[];
+      uploadMode: UploadMode;
+    };
     setTracks(data.tracks);
+    setUploadMode(data.uploadMode);
+    if (data.uploadMode === "unavailable") {
+      setNotice({ error: true, text: copy.storageUnavailable });
+    }
     setLoading(false);
   }, []);
   useEffect(() => {
@@ -46,18 +65,72 @@ export default function TracksManager() {
     setNotice(null);
     const form = new FormData(formElement);
     form.set("rightsConfirmed", String(form.get("rightsConfirmed") === "on"));
-    const response = await fetch("/api/tracks", { method: "POST", body: form });
-    if (response.ok) {
+    try {
+      let response: Response;
+      if (uploadMode === "direct") {
+        const file = form.get("file");
+        if (!(file instanceof File)) throw new Error(copy.uploadFailed);
+        const lowerName = file.name.toLowerCase();
+        const mimeType =
+          file.type || (lowerName.endsWith(".mp3") ? "audio/mpeg" : "audio/wav");
+        const intentResponse = await fetch("/api/tracks/upload-intent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: form.get("title"),
+            description: form.get("description"),
+            contentType: form.get("contentType"),
+            rightsConfirmed: form.get("rightsConfirmed") === "true",
+            filename: file.name,
+            fileSize: file.size,
+            mimeType,
+          }),
+        });
+        const intentBody = (await intentResponse.json().catch(() => null)) as
+          | (SignedUpload & { error?: string })
+          | null;
+        if (!intentResponse.ok || !intentBody) {
+          throw new Error(intentBody?.error ?? copy.uploadFailed);
+        }
+        const supabase = createClient(
+          intentBody.supabaseUrl,
+          intentBody.publishableKey,
+          { auth: { persistSession: false, autoRefreshToken: false } },
+        );
+        const uploaded = await supabase.storage
+          .from(intentBody.bucket)
+          .uploadToSignedUrl(intentBody.path, intentBody.token, file, {
+            contentType: intentBody.contentType,
+          });
+        if (uploaded.error) throw new Error(uploaded.error.message);
+        response = await fetch("/api/tracks/upload-finalize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ intentId: intentBody.intentId }),
+        });
+      } else if (uploadMode === "server") {
+        response = await fetch("/api/tracks", { method: "POST", body: form });
+      } else {
+        throw new Error(copy.storageUnavailable);
+      }
+
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(body?.error ?? copy.uploadFailed);
+      }
       formElement.reset();
       await loadTracks();
       setNotice({ error: false, text: copy.uploaded });
-    } else {
-      const body = (await response.json().catch(() => null)) as {
-        error?: string;
-      } | null;
-      setNotice({ error: true, text: body?.error ?? copy.uploadFailed });
+    } catch (error) {
+      setNotice({
+        error: true,
+        text: error instanceof Error ? error.message : copy.uploadFailed,
+      });
+    } finally {
+      setPending(null);
     }
-    setPending(null);
   }
   async function update(event: FormEvent<HTMLFormElement>, track: Track) {
     event.preventDefault();
@@ -120,7 +193,13 @@ export default function TracksManager() {
           <p className={styles.hint}>{copy.fileHint}</p>
         </Field>
         <Check name="rightsConfirmed" label={copy.rights} required />
-        <button className={styles.primary} type="submit" disabled={pending !== null}>
+        <button
+          className={styles.primary}
+          type="submit"
+          disabled={
+            pending !== null || uploadMode === null || uploadMode === "unavailable"
+          }
+        >
           {pending === "upload" ? copy.validating : copy.upload}
         </button>
       </form>

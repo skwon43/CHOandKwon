@@ -3,7 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import path from "node:path";
 
 export const useSupabaseTrackStorage = Boolean(
-  process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY,
+  process.env.SUPABASE_URL &&
+    (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY),
 );
 
 export const trackStorageRoot = useSupabaseTrackStorage
@@ -14,15 +15,28 @@ export const trackStorageRoot = useSupabaseTrackStorage
       process.env.KC_TRACK_STORAGE_DIR ?? ".data/tracks",
     );
 
-const bucket = process.env.SUPABASE_TRACK_BUCKET ?? "tracks";
+export const trackStorageBucket = process.env.SUPABASE_TRACK_BUCKET ?? "tracks";
+const signedAudioUrlLifetimeSeconds = 15 * 60;
+
+function supabaseSecret() {
+  return process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+}
 
 function supabaseAdmin() {
-  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  const secret = supabaseSecret();
+  if (!process.env.SUPABASE_URL || !secret) {
     throw new Error("Supabase track storage is not configured");
   }
-  return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+  return createClient(process.env.SUPABASE_URL, secret, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+}
+
+export function getSupabaseBrowserConfiguration() {
+  const publishableKey =
+    process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY;
+  if (!process.env.SUPABASE_URL || !publishableKey) return null;
+  return { url: process.env.SUPABASE_URL, publishableKey };
 }
 
 export function trackFilePath(storageKey: string) {
@@ -45,17 +59,8 @@ export async function uploadTrackFile(
 ) {
   if (!useSupabaseTrackStorage) return null;
   const supabase = supabaseAdmin();
-  const bucketResult = await supabase.storage.createBucket(bucket, {
-    public: false,
-  });
-  if (
-    bucketResult.error &&
-    bucketResult.error.message !== "The resource already exists"
-  ) {
-    throw new Error(bucketResult.error.message);
-  }
   const upload = await supabase.storage
-    .from(bucket)
+    .from(trackStorageBucket)
     .upload(storageKey, bytes, { contentType, upsert: false });
   if (upload.error) throw new Error(upload.error.message);
   return storageKey;
@@ -64,13 +69,37 @@ export async function uploadTrackFile(
 export async function downloadTrackFile(storageKey: string) {
   if (!useSupabaseTrackStorage) return null;
   const supabase = supabaseAdmin();
-  const downloaded = await supabase.storage.from(bucket).download(storageKey);
+  const downloaded = await supabase.storage
+    .from(trackStorageBucket)
+    .download(storageKey);
   if (downloaded.error) return null;
   return Buffer.from(await downloaded.data.arrayBuffer());
+}
+
+export async function createTrackUploadUrl(storageKey: string) {
+  if (!useSupabaseTrackStorage) return null;
+  const result = await supabaseAdmin()
+    .storage.from(trackStorageBucket)
+    .createSignedUploadUrl(storageKey, { upsert: false });
+  if (result.error) throw new Error(result.error.message);
+  return result.data;
+}
+
+export async function createTrackDownloadUrl(
+  storageKey: string,
+  expiresInSeconds = signedAudioUrlLifetimeSeconds,
+) {
+  if (!useSupabaseTrackStorage) return null;
+  const result = await supabaseAdmin()
+    .storage.from(trackStorageBucket)
+    .createSignedUrl(storageKey, expiresInSeconds, { download: false });
+  if (result.error) return null;
+  return result.data.signedUrl;
 }
 
 export async function deleteTrackFile(storageKey: string) {
   if (!useSupabaseTrackStorage) return;
   const supabase = supabaseAdmin();
-  await supabase.storage.from(bucket).remove([storageKey]);
+  const result = await supabase.storage.from(trackStorageBucket).remove([storageKey]);
+  if (result.error) throw new Error(result.error.message);
 }

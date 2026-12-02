@@ -10,9 +10,8 @@ import {
 import { createTrack, listOwnTracks } from "../../../tracks/repository";
 import { trackInputSchema } from "../../../tracks/schema";
 import {
-  deleteTrackFile,
+  getSupabaseBrowserConfiguration,
   trackFilePath,
-  uploadTrackFile,
   useSupabaseTrackStorage,
 } from "../../../tracks/storage";
 
@@ -29,7 +28,15 @@ export async function GET(request: Request) {
   const session = await getSession(request.headers);
   if (!session)
     return Response.json({ error: "Unauthorized" }, { status: 401, headers });
-  return Response.json({ tracks: await listOwnTracks(session.user) }, { headers });
+  const uploadMode = useSupabaseTrackStorage
+    ? getSupabaseBrowserConfiguration()
+      ? "direct"
+      : "unavailable"
+    : "server";
+  return Response.json(
+    { tracks: await listOwnTracks(session.user), uploadMode },
+    { headers },
+  );
 }
 
 export async function POST(request: Request) {
@@ -38,6 +45,12 @@ export async function POST(request: Request) {
   const session = await getSession(request.headers);
   if (!session)
     return Response.json({ error: "Unauthorized" }, { status: 401, headers });
+  if (useSupabaseTrackStorage) {
+    return Response.json(
+      { error: "Use the signed direct-upload flow" },
+      { status: 409, headers },
+    );
+  }
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File) || file.size === 0 || file.size > MAX_TRACK_BYTES)
@@ -58,13 +71,9 @@ export async function POST(request: Request) {
       { status: 415, headers },
     );
   const storageKey = `${session.user.id}/${randomUUID()}${path.extname(file.name).toLowerCase()}`;
-  if (useSupabaseTrackStorage) {
-    await uploadTrackFile(storageKey, bytes, audio.mimeType);
-  } else {
-    const filePath = trackFilePath(storageKey);
-    await mkdir(path.dirname(filePath), { recursive: true });
-    await writeFile(filePath, bytes, { flag: "wx" });
-  }
+  const filePath = trackFilePath(storageKey);
+  await mkdir(path.dirname(filePath), { recursive: true });
+  await writeFile(filePath, bytes, { flag: "wx" });
   let publicId: string;
   try {
     publicId = await createTrack(session.user, {
@@ -76,11 +85,7 @@ export async function POST(request: Request) {
       durationSeconds: audio.durationSeconds,
     });
   } catch (error) {
-    if (!useSupabaseTrackStorage) {
-      await unlink(trackFilePath(storageKey)).catch(() => undefined);
-    } else {
-      await deleteTrackFile(storageKey).catch(() => undefined);
-    }
+    await unlink(trackFilePath(storageKey)).catch(() => undefined);
     throw error;
   }
   return Response.json({ publicId }, { status: 201, headers });

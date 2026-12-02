@@ -43,9 +43,19 @@ async function openPglite() {
 }
 
 function openPostgres() {
+  const configuredPoolMax = Number.parseInt(process.env.KC_DB_POOL_MAX ?? "", 10);
+  const poolMax =
+    Number.isSafeInteger(configuredPoolMax) && configuredPoolMax > 0
+      ? configuredPoolMax
+      : process.env.VERCEL
+        ? 1
+        : 5;
   const pool = new pg.Pool({
     connectionString,
-    max: 5,
+    max: poolMax,
+    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 10_000,
+    allowExitOnIdle: true,
     ssl: /supabase\.(?:co|com)/.test(connectionString ?? "")
       ? { rejectUnauthorized: false }
       : undefined,
