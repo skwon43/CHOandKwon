@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { defaultLocale } from "../../i18n/messages";
@@ -151,8 +152,38 @@ export default function TracksManager() {
     if (response.ok) {
       await loadTracks();
       setNotice({ error: false, text: copy.saved });
-    } else setNotice({ error: true, text: copy.saveFailed });
+    } else
+      setNotice({
+        error: true,
+        text: response.status === 409 ? copy.trackInShowcase : copy.saveFailed,
+      });
     setPending(null);
+  }
+  async function queuePerformance(track: Track) {
+    setPending(track.publicId);
+    setNotice(null);
+    try {
+      const response = await fetch("/api/showcase/queue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ trackPublicId: track.publicId }),
+      });
+      if (response.status === 409) throw new Error(copy.alreadyQueued);
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(body?.error ?? copy.queueFailed);
+      }
+      setNotice({ error: false, text: copy.queued });
+    } catch (error) {
+      setNotice({
+        error: true,
+        text: error instanceof Error ? error.message : copy.queueFailed,
+      });
+    } finally {
+      setPending(null);
+    }
   }
   async function remove(track: Track) {
     if (!window.confirm(copy.deleteConfirm)) return;
@@ -164,7 +195,11 @@ export default function TracksManager() {
         current.filter((item) => item.publicId !== track.publicId),
       );
       setNotice({ error: false, text: copy.deleted });
-    } else setNotice({ error: true, text: copy.deleteFailed });
+    } else
+      setNotice({
+        error: true,
+        text: response.status === 409 ? copy.trackInShowcase : copy.deleteFailed,
+      });
     setPending(null);
   }
   return (
@@ -284,6 +319,16 @@ export default function TracksManager() {
                 </div>
                 <div className={styles.actions}>
                   <button
+                    className={styles.primary}
+                    type="button"
+                    disabled={
+                      pending !== null || !track.active || !track.rightsConfirmed
+                    }
+                    onClick={() => queuePerformance(track)}
+                  >
+                    {pending === track.publicId ? copy.queueing : copy.queue}
+                  </button>
+                  <button
                     className={styles.secondary}
                     type="submit"
                     disabled={pending !== null}
@@ -303,6 +348,9 @@ export default function TracksManager() {
             ))}
           </div>
         )}
+        <p>
+          <Link href="/venue">{copy.openVenue}</Link>
+        </p>
       </div>
     </section>
   );

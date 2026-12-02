@@ -21,6 +21,12 @@ describe("shared audio timeline", () => {
     expect(getSharedPosition(sample, 38_250)).toBe(0.25);
   });
 
+  test("does not wrap an individual showcase performance after its duration", () => {
+    const sample = sampleClock({ ...session, loop: false }, 0, 0);
+
+    expect(getSharedPosition(sample, 38_000)).toBe(session.track.durationSeconds);
+  });
+
   test("measures the shortest gap across the repeat boundary", () => {
     expect(getPositionGap(47.9, 0.1, 48)).toBeCloseTo(0.2);
     expect(getPositionGap(0.1, 47.9, 48)).toBeCloseTo(0.2);

@@ -4,7 +4,7 @@
 
 ## 현재 상태
 
-**Phase 04 Audio Upload & Track Management까지 완료했다. Phase 05는 제품 소유자의 명시적 승인을 기다린다.**
+**Phase 04 쇼케이스 핵심 흐름을 구현·로컬 검증했다. Supabase의 새 마이그레이션은 미적용 상태이며 Stage Credits는 Phase 05 범위다.**
 
 프로젝트를 처음 보는 사람이나 개발 에이전트는 [REPORT.md](REPORT.md)에서 제품 목표, 구현 범위와 검증 결과를 확인한다. 작업을 시작할 때는 [AGENTS.md](AGENTS.md)를 읽고 [ROADMAP.md](ROADMAP.md)에서 승인 범위와 다음 완료 기준을 확인한다.
 
@@ -68,9 +68,9 @@ Supabase 모드에서 브라우저는 서명된 업로드 주소로 파일을 �
 3. 서버는 확장자·선언 MIME과 실제 MP3 프레임 또는 RIFF/WAVE 청크, 50MB 크기 제한과 10분 길이 제한을 확인한다.
 4. 목록에서 메타데이터와 향후 쇼케이스 사용 가능 상태를 수정하거나 파일을 삭제한다. 같은 파일의 중복 등록은 현재 허용한다.
 
-트랙은 계정 소유자만 목록·수정·삭제할 수 있다. 활성 트랙의 공개 API는 제목, 설명, 길이, 콘텐츠 유형과 공개 아티스트 정보만 반환하며 이메일, 내부 사용자 ID, 저장 경로와 원본 파일명은 제외한다. 현재 업로드 파일을 공연장 음원으로 자동 연결하지 않는다.
+트랙은 계정 소유자만 목록·수정·삭제할 수 있다. 활성 트랙의 공개 API는 제목, 설명, 길이, 콘텐츠 유형과 공개 아티스트 정보만 반환하며 이메일, 내부 사용자 ID, 저장 경로와 원본 파일명은 제외한다. 사용자는 권리 확인된 활성 트랙을 커뮤니티 쇼케이스 대기열에 한 번 등록할 수 있다.
 
-각 트랙의 `Private preview` 오디오 컨트롤은 로그인한 소유자에게만 원본을 전달한다. `/api/tracks/[publicId]/audio`는 브라우저 탐색을 위한 Range 요청을 지원하고 다른 계정에는 파일 존재 여부를 숨긴다. 현재 코드는 구현돼 있으나 브라우저 실제 재생·탐색 자동 검증은 인수인계 후 추가로 실행해야 한다.
+각 트랙의 `Private preview` 오디오 컨트롤은 로그인한 소유자에게만 원본을 전달한다. `/api/tracks/[publicId]/audio`는 브라우저 탐색을 위한 Range 요청을 지원하고 다른 계정에는 파일 존재 여부를 숨긴다. 쇼케이스 대기열은 한 공연장에 공유되며, 첫 곡은 즉시 시작하고 뒤의 공연은 앞 곡의 실제 서버 검증 길이 뒤에 차례로 배정된다. 아티스트당 한 번만 신청할 수 있고 공연 중이거나 예정된 트랙은 비활성화·삭제할 수 없다. 다른 참가자는 `/venue`에서 현재 곡과 순서를 보고 같은 서버 시각으로 청취하며, 곡 파일은 공연이 실제 진행 중일 때만 공개된다. Stage Credits 차감·예약과 미래 날짜의 쇼케이스 개설은 이 단계에 포함하지 않는다.
 
 ## 공동 청취 데모
 
@@ -84,7 +84,7 @@ Supabase 모드에서 브라우저는 서명된 업로드 주소로 파일을 �
 
 1. 독립된 두 브라우저에서 같은 로컬 서버의 [`/venue`](http://127.0.0.1:3000/venue)를 연다. 참가자 목록과 발밑 원으로 자신의 아바타를 찾는다.
 2. 한 브라우저에서 이동 버튼을 누르거나, 버튼에 포커스를 두고 방향키 또는 WASD로 움직인다. 두 화면에서 아바타 위치를 비교한다.
-3. 두 브라우저에서 `Join listening`을 누른다. `Use lightweight mode`로 전환한 뒤에도 재생 상태와 참가자 목록을 확인할 수 있다.
+3. 쇼케이스에 등록된 현재 공연에서 두 브라우저가 `Join listening`을 누르면 같은 곡과 위치로 청취한다. 대기열은 `/tracks`에서 등록하며, 공연장 일정에서 순서·예정 시각을 확인한다. 한 곡이 끝나면 다음 곡으로 자동 전환된다. `Use lightweight mode`에서도 청취와 참가자 목록을 확인할 수 있다.
 4. `Leave venue`로 나가거나, 개발자 도구의 Offline을 켰다가 해제해 다른 브라우저의 참가자 표시를 확인한다.
 
 ## 검사
@@ -97,7 +97,7 @@ npm test
 npm run build
 ```
 
-`npm run format`은 소스와 설정 파일의 포맷을 정리한다. `npm run test:watch`는 테스트를 변경할 때 다시 실행한다. 단위 테스트는 랜딩 문구, 서버 시간 기준, 반복 재생 경계, WAV 길이, 공연장 접속 상태와 프로필 입력 검증을 확인한다.
+`npm run format`은 소스와 설정 파일의 포맷을 정리한다. `npm run test:watch`는 테스트를 변경할 때 다시 실행한다. 단위 테스트는 랜딩 문구, 서버 시간 기준, 반복·일회성 재생 경계, WAV 길이, 공연장 접속 상태와 프로필 입력 검증을 확인한다.
 
 브라우저 실측에는 설치된 Chrome과 Edge가 필요하다. `npm run build` 후 첫 터미널에서 `npm start -- --port 3001`, 두 번째 터미널에서 `npm run test:audio-poc -- http://127.0.0.1:3001`을 실행한다. 정상 재생·중간 입장·재접속의 측정 방법과 기록은 [ROADMAP.md](ROADMAP.md)에 있다.
 
@@ -120,6 +120,42 @@ npm run test:tracks -- http://127.0.0.1:3001
 ```
 
 서버를 같은 `KC_DATABASE_FILE`과 `KC_TRACK_STORAGE_DIR`로 재시작한 뒤 출력된 테스트 이메일과 제목을 사용해 `npm run test:tracks-persistence -- http://127.0.0.1:3001 <email> "<title>"`을 실행한다. 테스트는 WAV·MP3 정상 등록, 위조 형식, 과대 파일, 초과 길이, 권리 누락, 중복 정책, 소유권·출처 검증, 공개 응답 분리, 새로고침과 390px 화면을 확인한다.
+
+쇼케이스 브라우저 검증은 비어 있는 임시 DB와 저장 경로에서 실행한다. `.env.local`의 원격 자격 증명이 섞이지 않도록 PowerShell의 빈 환경 변수를 그대로 넘기는 대신 Node `--env-file`을 사용한다. 아래 설정은 테스트용 로컬 자격 증명만 담으며 저장소에 추가하지 않는다. 첫 터미널에서 다음을 실행한다.
+
+```powershell
+$testRoot = Join-Path $env:TEMP "kc-phase04-showcase"
+New-Item -ItemType Directory -Force -Path $testRoot | Out-Null
+$envFile = Join-Path $testRoot "isolation.env"
+@"
+DATABASE_URL=
+POSTGRES_URL=
+SUPABASE_DATABASE_URL=
+SUPABASE_DB_CA_CERT_BASE64=
+SUPABASE_URL=
+SUPABASE_SECRET_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+SUPABASE_PUBLISHABLE_KEY=
+SUPABASE_ANON_KEY=
+NODE_ENV=production
+BETTER_AUTH_SECRET=local-only-showcase-test-secret-change-before-deploy
+BETTER_AUTH_URL=http://127.0.0.1:3001
+KC_DATABASE_FILE=$testRoot\showcase-db.tar.gz
+KC_TRACK_STORAGE_DIR=$testRoot\tracks
+"@ | Set-Content -Path $envFile -Encoding Ascii
+'DATABASE_URL','POSTGRES_URL','SUPABASE_DATABASE_URL','SUPABASE_DB_CA_CERT_BASE64','SUPABASE_URL','SUPABASE_SECRET_KEY','SUPABASE_SERVICE_ROLE_KEY','SUPABASE_PUBLISHABLE_KEY','SUPABASE_ANON_KEY','NODE_ENV','BETTER_AUTH_SECRET','BETTER_AUTH_URL','KC_DATABASE_FILE','KC_TRACK_STORAGE_DIR' | ForEach-Object { Remove-Item "Env:$_" -ErrorAction SilentlyContinue }
+node --env-file="$envFile" scripts/migrate-database.mjs
+node --env-file="$envFile" node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3001
+```
+
+서버를 실행한 채 두 번째 터미널에서 테스트를 실행한다. 계정 둘이 각자 WAV를 등록하고, 공연 순서·겹침 방지·권한 경계·청취 중 자동 곡 전환을 확인한다.
+
+```powershell
+$env:KC_SHOWCASE_TEST_ID="phase04-showcase-local"
+npm run test:showcase -- http://127.0.0.1:3001
+```
+
+Supabase 배포 DB에는 새 `0008_phase04_showcase.sql` 마이그레이션을 적용해야 한다. 배포 전에 로컬에서 검증하고, 승인된 배포 DB에 `npm run db:migrate:supabase`를 실행한다.
 
 ## 프로젝트 문서
 

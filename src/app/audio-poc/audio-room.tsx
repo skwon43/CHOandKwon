@@ -3,9 +3,11 @@
 import { useSharedPlayback } from "../../audio/use-shared-playback";
 import { audioPocMessages } from "../../i18n/audio-poc-messages";
 import { defaultLocale } from "../../i18n/messages";
+import { showcaseMessages } from "../../i18n/showcase-messages";
 import styles from "./audio-room.module.css";
 
 const copy = audioPocMessages[defaultLocale];
+const showcaseCopy = showcaseMessages[defaultLocale];
 const relativeTime = new Intl.NumberFormat(defaultLocale, {
   style: "unit",
   unit: "second",
@@ -13,9 +15,16 @@ const relativeTime = new Intl.NumberFormat(defaultLocale, {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
+const timeOfDay = new Intl.DateTimeFormat(defaultLocale, {
+  hour: "numeric",
+  minute: "2-digit",
+});
 
-export default function AudioRoom() {
-  const player = useSharedPlayback();
+export default function AudioRoom({ mode = "demo" }: { mode?: "demo" | "showcase" }) {
+  const isShowcase = mode === "showcase";
+  const player = useSharedPlayback(
+    isShowcase ? "/api/showcase/session" : "/api/audio-poc/session",
+  );
   const buttonLabel = player.listening
     ? copy.pause
     : player.playback === "error"
@@ -23,11 +32,16 @@ export default function AudioRoom() {
       : copy.join;
 
   return (
-    <section className={styles.player} aria-labelledby="session-track">
+    <section className={styles.player} aria-labelledby="session-track" data-mode={mode}>
       <div className={styles.track}>
-        <p className={styles.sessionLabel}>{copy.sessionLabel}</p>
-        <h2 id="session-track">{player.track?.title ?? copy.trackLoading}</h2>
-        <p>{copy.trackDescription}</p>
+        <p className={styles.sessionLabel}>
+          {isShowcase ? showcaseCopy.sessionLabel : copy.sessionLabel}
+        </p>
+        <h2 id="session-track">
+          {player.track?.title ??
+            (isShowcase ? showcaseCopy.noLivePerformance : copy.trackLoading)}
+        </h2>
+        <p>{isShowcase ? showcaseCopy.description : copy.trackDescription}</p>
       </div>
 
       <div className={styles.playerBody}>
@@ -36,7 +50,7 @@ export default function AudioRoom() {
           ref={player.audioRef}
           src={player.track?.src}
           preload="auto"
-          loop
+          loop={!isShowcase}
           onPlaying={player.onPlaying}
           onWaiting={player.onWaiting}
           onError={player.onError}
@@ -56,7 +70,11 @@ export default function AudioRoom() {
           </div>
           <div>
             <dt>{copy.playbackLabel}</dt>
-            <dd aria-live="polite">{copy.playback[player.playback]}</dd>
+            <dd aria-live="polite">
+              {isShowcase && !player.track
+                ? showcaseCopy.waiting
+                : copy.playback[player.playback]}
+            </dd>
           </div>
         </dl>
 
@@ -80,7 +98,9 @@ export default function AudioRoom() {
           <button
             type="button"
             className={styles.playButton}
-            disabled={!player.listening && player.connection !== "connected"}
+            disabled={
+              !player.listening && (player.connection !== "connected" || !player.track)
+            }
             onClick={player.toggleListening}
           >
             {buttonLabel}
@@ -101,6 +121,33 @@ export default function AudioRoom() {
             />
           </label>
         </div>
+
+        {isShowcase && (
+          <section className={styles.schedule} aria-labelledby="showcase-schedule">
+            <h3 id="showcase-schedule">{showcaseCopy.schedule}</h3>
+            {player.schedule.length === 0 ? (
+              <p>{showcaseCopy.empty}</p>
+            ) : (
+              <ol>
+                {player.schedule.map((performance) => (
+                  <li key={performance.id} data-status={performance.status}>
+                    <time dateTime={performance.startsAt}>
+                      {timeOfDay.format(new Date(performance.startsAt))}
+                    </time>
+                    <span>
+                      <strong>{performance.artistName}</strong>
+                      {" · "}
+                      {performance.title}
+                    </span>
+                    <span className={styles.scheduleStatus}>
+                      {showcaseCopy.status[performance.status]}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        )}
       </div>
     </section>
   );

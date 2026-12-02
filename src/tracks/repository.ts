@@ -203,33 +203,69 @@ export async function updateTrack(
     active?: boolean;
   },
 ) {
-  const updated = await database
-    .updateTable("tracks")
-    .set({
-      title: input.title,
-      description: input.description || null,
-      content_type: input.contentType,
-      rights_confirmed: input.rightsConfirmed,
-      ...(input.active === undefined ? {} : { active: input.active }),
-      updated_at: new Date(),
-    })
-    .where("public_id", "=", publicId)
-    .where("user_id", "=", user.id)
-    .returning("public_id")
-    .executeTakeFirst();
-  if (!updated) return null;
-  await persistDatabase();
-  return updated.public_id;
+  const result = await database.transaction().execute(async (transaction) => {
+    const track = await transaction
+      .selectFrom("tracks")
+      .select("id")
+      .where("public_id", "=", publicId)
+      .where("user_id", "=", user.id)
+      .forUpdate()
+      .executeTakeFirst();
+    if (!track) return null;
+
+    if (!input.rightsConfirmed || input.active === false) {
+      const queued = await transaction
+        .selectFrom("performances")
+        .select("id")
+        .where("track_id", "=", track.id)
+        .where("status", "in", ["scheduled", "live"])
+        .where("ends_at", ">", new Date())
+        .executeTakeFirst();
+      if (queued) return { status: "in-showcase" } as const;
+    }
+
+    const updated = await transaction
+      .updateTable("tracks")
+      .set({
+        title: input.title,
+        description: input.description || null,
+        content_type: input.contentType,
+        rights_confirmed: input.rightsConfirmed,
+        ...(input.active === undefined ? {} : { active: input.active }),
+        updated_at: new Date(),
+      })
+      .where("id", "=", track.id)
+      .returning("public_id")
+      .executeTakeFirst();
+    return updated
+      ? ({ status: "updated", publicId: updated.public_id } as const)
+      : null;
+  });
+  if (result?.status === "updated") await persistDatabase();
+  return result;
 }
 
 export async function deleteTrack(user: TrackOwner, publicId: string) {
-  const deleted = await database
-    .deleteFrom("tracks")
-    .where("public_id", "=", publicId)
-    .where("user_id", "=", user.id)
-    .returning("storage_key")
-    .executeTakeFirst();
-  if (!deleted) return null;
-  await persistDatabase();
-  return deleted.storage_key;
+  const result = await database.transaction().execute(async (transaction) => {
+    const track = await transaction
+      .selectFrom("tracks")
+      .select(["id", "storage_key as storageKey"])
+      .where("public_id", "=", publicId)
+      .where("user_id", "=", user.id)
+      .forUpdate()
+      .executeTakeFirst();
+    if (!track) return null;
+
+    const scheduled = await transaction
+      .selectFrom("performances")
+      .select("id")
+      .where("track_id", "=", track.id)
+      .executeTakeFirst();
+    if (scheduled) return { status: "in-showcase" } as const;
+
+    await transaction.deleteFrom("tracks").where("id", "=", track.id).execute();
+    return { status: "deleted", storageKey: track.storageKey } as const;
+  });
+  if (result?.status === "deleted") await persistDatabase();
+  return result;
 }

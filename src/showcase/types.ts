@@ -1,0 +1,21 @@
+import type { AudioTrack } from "../audio/timeline";
+
+export type ShowcasePerformanceStatus = "scheduled" | "live" | "completed";
+
+export type ShowcasePerformanceView = {
+  id: string;
+  title: string;
+  artistName: string;
+  durationSeconds: number;
+  startsAt: string;
+  endsAt: string;
+  status: ShowcasePerformanceStatus;
+};
+
+export type ShowcaseSession = {
+  title: string;
+  track: AudioTrack | null;
+  startedAtMs: number | null;
+  serverTimeMs: number;
+  schedule: ShowcasePerformanceView[];
+};

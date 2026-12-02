@@ -26,9 +26,14 @@ export async function PUT(
   const parsed = trackUpdateSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success)
     return Response.json({ error: "Invalid track" }, { status: 400 });
-  const id = await updateTrack(session.user, (await params).publicId, parsed.data);
-  if (!id) return Response.json({ error: "Not found" }, { status: 404 });
-  return Response.json({ publicId: id });
+  const result = await updateTrack(session.user, (await params).publicId, parsed.data);
+  if (!result) return Response.json({ error: "Not found" }, { status: 404 });
+  if (result.status === "in-showcase")
+    return Response.json(
+      { error: "A scheduled or live showcase track cannot be deactivated." },
+      { status: 409 },
+    );
+  return Response.json({ publicId: result.publicId });
 }
 export async function DELETE(
   request: Request,
@@ -38,12 +43,17 @@ export async function DELETE(
     return Response.json({ error: "Forbidden" }, { status: 403 });
   const session = await getSession(request.headers);
   if (!session) return Response.json({ error: "Unauthorized" }, { status: 401 });
-  const key = await deleteTrack(session.user, (await params).publicId);
-  if (!key) return Response.json({ error: "Not found" }, { status: 404 });
+  const result = await deleteTrack(session.user, (await params).publicId);
+  if (!result) return Response.json({ error: "Not found" }, { status: 404 });
+  if (result.status === "in-showcase")
+    return Response.json(
+      { error: "A track used in the showcase cannot be deleted." },
+      { status: 409 },
+    );
   if (useSupabaseTrackStorage) {
-    await deleteTrackFile(key);
+    await deleteTrackFile(result.storageKey);
   } else {
-    await unlink(trackFilePath(key)).catch(() => undefined);
+    await unlink(trackFilePath(result.storageKey)).catch(() => undefined);
   }
   return new Response(null, { status: 204 });
 }

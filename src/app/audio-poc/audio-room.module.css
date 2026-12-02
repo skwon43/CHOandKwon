@@ -152,3 +152,63 @@
   accent-color: var(--accent);
   cursor: pointer;
 }
+
+.schedule {
+  display: grid;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1.25rem;
+}
+
+.schedule h3 {
+  font-size: 1.1rem;
+}
+
+.schedule > p {
+  color: var(--muted);
+}
+
+.schedule ol {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.schedule li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: baseline;
+  border-left: 2px solid var(--border);
+  padding: 0.55rem 0.7rem;
+  color: var(--muted);
+}
+
+.schedule li[data-status="live"] {
+  border-color: #ade0be;
+  color: var(--foreground);
+}
+
+.schedule time {
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule strong {
+  color: var(--foreground);
+}
+
+.scheduleStatus {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 32rem) {
+  .schedule li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .scheduleStatus {
+    grid-column: 2;
+  }
+}

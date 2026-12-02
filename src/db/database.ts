@@ -16,9 +16,10 @@ type DatabaseGlobals = typeof globalThis & {
 const globals = globalThis as DatabaseGlobals;
 const isProductionBuild = process.env.npm_lifecycle_event === "build";
 const connectionString =
-  process.env.DATABASE_URL ??
-  process.env.POSTGRES_URL ??
-  process.env.SUPABASE_DATABASE_URL;
+  process.env.DATABASE_URL ||
+  process.env.POSTGRES_URL ||
+  process.env.SUPABASE_DATABASE_URL ||
+  undefined;
 const supabaseCaCertificateBase64 = process.env.SUPABASE_DB_CA_CERT_BASE64;
 const supabaseCaCertificate = supabaseCaCertificateBase64
   ? Buffer.from(supabaseCaCertificateBase64, "base64").toString("utf8")
