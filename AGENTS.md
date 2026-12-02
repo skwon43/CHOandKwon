@@ -164,6 +164,16 @@ Do not implement the following during MVP:
 Do not add these features without explicit
 product owner approval.
 
+Owner-approved exception (2026-12-02):
+
+- Phase 04 may include a limited one-way artist
+  microphone proof of concept alongside the
+  recorded showcase track.
+- Audience members may send lightweight reactions.
+- Audience microphone audio, recording, paid relay
+  infrastructure, and public deployment remain out
+  of scope until separately approved.
+
 
 ## 7. Recommended Technology Stack
 

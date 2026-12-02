@@ -6,6 +6,10 @@ export async function GET(request: Request) {
   const session = await getSession(request.headers);
   const identity = session ? await getPresenceProfile(session.user) : null;
   const configuration = getSupabaseBrowserConfiguration();
+  const iceServers = (process.env.WEBRTC_STUN_URLS ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter((entry) => /^stuns?:\/\//.test(entry));
   return Response.json(
     configuration
       ? {
@@ -13,8 +17,9 @@ export async function GET(request: Request) {
           identity,
           supabaseUrl: configuration.url,
           publishableKey: configuration.publishableKey,
+          iceServers,
         }
-      : { mode: "local", identity },
+      : { mode: "local", identity, iceServers },
     { headers: { "Cache-Control": "private, no-store" } },
   );
 }

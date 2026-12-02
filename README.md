@@ -38,10 +38,11 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 - `SUPABASE_PUBLISHABLE_KEY`: 브라우저 직접 업로드와 Realtime에 쓰는 공개 키
 - `SUPABASE_SECRET_KEY`: 서버 전용 Secret key. 기존 프로젝트는 `SUPABASE_SERVICE_ROLE_KEY`를 사용할 수 있다.
 - `SUPABASE_TRACK_BUCKET`: 비공개 버킷 이름. 기본값은 `tracks`
+- `WEBRTC_STUN_URLS`: 선택 항목. 쉼표로 구분한 `stun:` 또는 `stuns:` URL. 로컬 검증에는 필요 없으며 TURN 자격 증명은 지원하지 않는다.
 
 DB 주소와 Secret key는 서버 전용이며 Git이나 브라우저 코드에 넣지 않는다. Supabase Storage 설정 스크립트는 비공개 버킷, MP3/WAV 형식과 50MB 크기 제한을 설정한다. DB 마이그레이션과 버킷 설정은 배포 전에 로컬에서 실행한다. 두 스크립트는 `.env.local`을 자동으로 읽는다.
 
-Supabase Dashboard의 **Database → Settings → SSL Configuration**에서 CA 인증서를 내려받아 PowerShell에서 Base64로 인코딩한다. 결과를 `.env.local`과 Vercel의 Preview/Production에 `SUPABASE_DB_CA_CERT_BASE64`로 등록한다. 인증서 자체는 비밀 키가 아니지만, 연결 대상 확인을 위해 필요한 신뢰 정보이므로 프로젝트의 인증서만 사용한다. 앱과 마이그레이션 스크립트는 인증서 검증을 항상 활성화하며, 이 설정이 없거나 올바르지 않으면 연결을 안전하지 않게 우회하지 않고 오류를 반환한다.
+Supabase Dashboard의 **Database → Settings → SSL Configuration**에서 CA 인증서를 내려받아 PowerShell에서 Base64로 인코딩하는 방식을 권장한다. 결과를 `.env.local`과 Vercel의 Preview/Production에 `SUPABASE_DB_CA_CERT_BASE64`로 등록한다. 인증서 자체는 비밀 키가 아니지만 연결 대상 확인을 위한 신뢰 정보이므로 해당 프로젝트의 인증서만 사용한다. 값이 없으면 운영체제의 신뢰 저장소로 검증하고, 값을 제공했는데 올바르지 않으면 안전하지 않게 우회하지 않고 오류를 반환한다.
 
 ```powershell
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\Downloads\prod-ca-2021.crt"))
@@ -68,9 +69,9 @@ Supabase 모드에서 브라우저는 서명된 업로드 주소로 파일을 �
 3. 서버는 확장자·선언 MIME과 실제 MP3 프레임 또는 RIFF/WAVE 청크, 50MB 크기 제한과 10분 길이 제한을 확인한다.
 4. 목록에서 메타데이터와 향후 쇼케이스 사용 가능 상태를 수정하거나 파일을 삭제한다. 같은 파일의 중복 등록은 현재 허용한다.
 
-트랙은 계정 소유자만 목록·수정·삭제할 수 있다. 활성 트랙의 공개 API는 제목, 설명, 길이, 콘텐츠 유형과 공개 아티스트 정보만 반환하며 이메일, 내부 사용자 ID, 저장 경로와 원본 파일명은 제외한다. 사용자는 권리 확인된 활성 트랙을 커뮤니티 쇼케이스 대기열에 한 번 등록할 수 있다.
+트랙은 계정 소유자만 목록·수정·삭제할 수 있다. 활성 트랙의 공개 API는 제목, 설명, 길이, 콘텐츠 유형과 공개 아티스트 정보만 반환하며 이메일, 내부 사용자 ID, 저장 경로와 원본 파일명은 제외한다. 사용자는 권리 확인된 활성 트랙을 커뮤니티 쇼케이스 대기열에 등록할 수 있다. 진행 중이거나 예정된 공연이 끝난 뒤에는 같은 아티스트도 다시 신청할 수 있다.
 
-각 트랙의 `Private preview` 오디오 컨트롤은 로그인한 소유자에게만 원본을 전달한다. `/api/tracks/[publicId]/audio`는 브라우저 탐색을 위한 Range 요청을 지원하고 다른 계정에는 파일 존재 여부를 숨긴다. 쇼케이스 대기열은 한 공연장에 공유되며, 첫 곡은 즉시 시작하고 뒤의 공연은 앞 곡의 실제 서버 검증 길이 뒤에 차례로 배정된다. 아티스트당 한 번만 신청할 수 있고 공연 중이거나 예정된 트랙은 비활성화·삭제할 수 없다. 다른 참가자는 `/venue`에서 현재 곡과 순서를 보고 같은 서버 시각으로 청취하며, 곡 파일은 공연이 실제 진행 중일 때만 공개된다. Stage Credits 차감·예약과 미래 날짜의 쇼케이스 개설은 이 단계에 포함하지 않는다.
+각 트랙의 `Private preview` 오디오 컨트롤은 로그인한 소유자에게만 원본을 전달한다. `/api/tracks/[publicId]/audio`는 브라우저 탐색을 위한 Range 요청을 지원하고 다른 계정에는 파일 존재 여부를 숨긴다. 쇼케이스 신청에 성공하면 `/venue`로 이동한다. 첫 곡은 즉시 시작하고 뒤의 공연은 앞 곡의 실제 서버 검증 길이 뒤에 배정된다. 진행 중이거나 예정된 트랙만 비활성화·삭제를 막고 완료 뒤에는 다시 관리할 수 있다. 다른 참가자는 현재 곡과 순서를 보고 같은 서버 시각으로 청취하며, 곡 파일은 공연이 실제 진행 중일 때만 공개된다. Stage Credits 차감·예약과 미래 날짜의 쇼케이스 개설은 이 단계에 포함하지 않는다.
 
 ## 공동 청취 데모
 
@@ -84,8 +85,11 @@ Supabase 모드에서 브라우저는 서명된 업로드 주소로 파일을 �
 
 1. 독립된 두 브라우저에서 같은 로컬 서버의 [`/venue`](http://127.0.0.1:3000/venue)를 연다. 참가자 목록과 발밑 원으로 자신의 아바타를 찾는다.
 2. 한 브라우저에서 이동 버튼을 누르거나, 버튼에 포커스를 두고 방향키 또는 WASD로 움직인다. 두 화면에서 아바타 위치를 비교한다.
-3. 쇼케이스에 등록된 현재 공연에서 두 브라우저가 `Join listening`을 누르면 같은 곡과 위치로 청취한다. 대기열은 `/tracks`에서 등록하며, 공연장 일정에서 순서·예정 시각을 확인한다. 한 곡이 끝나면 다음 곡으로 자동 전환된다. `Use lightweight mode`에서도 청취와 참가자 목록을 확인할 수 있다.
-4. `Leave venue`로 나가거나, 개발자 도구의 Offline을 켰다가 해제해 다른 브라우저의 참가자 표시를 확인한다.
+3. 쇼케이스에 등록된 현재 공연에서 두 브라우저가 `Join listening`을 누르면 같은 곡과 위치로 청취한다. 대기열은 `/tracks`에서 등록하며, 신청 성공 시 공연장으로 이동한다. 한 곡이 끝나면 다음 곡으로 자동 전환된다. `Use lightweight mode`에서도 청취와 참가자 목록을 확인할 수 있다.
+4. 현재 공연자의 브라우저에서 `Start microphone`을 누르고 권한을 허용한다. 관객 브라우저의 별도 라이브 음성 플레이어에 마이크가 연결되며, 관객의 박수·하트·불꽃 반응은 공연자 화면에도 표시된다. 피드백 방지를 위해 헤드폰을 사용한다.
+5. `Leave venue`로 나가거나, 개발자 도구의 Offline을 켰다가 해제해 다른 브라우저의 참가자 표시를 확인한다.
+
+마이크는 녹음 트랙과 분리된 단방향 WebRTC PoC다. `localhost` 또는 HTTPS에서만 브라우저 권한을 정상적으로 사용할 수 있다. 기본 구성에는 TURN 서버가 없으므로 서로 다른 NAT의 인터넷 사용자 연결은 보장하지 않으며, Supabase Realtime Broadcast 신호도 권위 있는 인증 채널로 취급하지 않는다. 관객 음성, 녹음, 텍스트 채팅과 음성 신고·차단은 아직 구현하지 않았다.
 
 ## 검사
 
@@ -148,14 +152,14 @@ node --env-file="$envFile" scripts/migrate-database.mjs
 node --env-file="$envFile" node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3001
 ```
 
-서버를 실행한 채 두 번째 터미널에서 테스트를 실행한다. 계정 둘이 각자 WAV를 등록하고, 공연 순서·겹침 방지·권한 경계·청취 중 자동 곡 전환을 확인한다.
+서버를 실행한 채 두 번째 터미널에서 테스트를 실행한다. 계정 둘이 각자 WAV를 등록하고, 공연 순서·겹침 방지·권한 경계·청취 중 자동 곡 전환, 가상 마이크 연결과 관객 반응 전달을 확인한다.
 
 ```powershell
 $env:KC_SHOWCASE_TEST_ID="phase04-showcase-local"
 npm run test:showcase -- http://127.0.0.1:3001
 ```
 
-Supabase 배포 DB에는 새 `0008_phase04_showcase.sql` 마이그레이션을 적용해야 한다. 배포 전에 로컬에서 검증하고, 승인된 배포 DB에 `npm run db:migrate:supabase`를 실행한다.
+Supabase 배포 DB에는 `0008_phase04_showcase.sql`과 `0009_phase04_showcase_lifecycle.sql` 마이그레이션을 적용해야 한다. 배포 전에 로컬에서 검증하고, 승인된 배포 DB에 `npm run db:migrate:supabase`를 실행한다.
 
 ## 프로젝트 문서
 

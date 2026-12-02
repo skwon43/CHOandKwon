@@ -64,7 +64,10 @@ async function queue(page, trackPublicId) {
   }, trackPublicId);
 }
 
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch({
+  channel: "chrome",
+  args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+});
 try {
   const firstContext = await browser.newContext();
   const secondContext = await browser.newContext();
@@ -72,6 +75,7 @@ try {
   const firstArtist = await firstContext.newPage();
   const secondArtist = await secondContext.newPage();
   const listener = await listenerContext.newPage();
+  await firstContext.grantPermissions(["microphone"], { origin: base.origin });
   for (const page of [firstArtist, secondArtist, listener])
     page.setDefaultTimeout(10_000);
 
@@ -113,6 +117,18 @@ try {
     };
   }, schedule.track.id);
   assert.deepEqual(audioRange, { status: 206, bytes: 10 });
+
+  await firstArtist.goto(new URL("/venue", base).href);
+  await firstArtist.getByRole("heading", { name: "Showcase First" }).waitFor();
+  await firstArtist.getByRole("button", { name: "Start microphone" }).click();
+  await firstArtist
+    .getByText("Your microphone is live for connected audience members.")
+    .waitFor();
+  await listener.getByText("Artist microphone connected.").waitFor({
+    timeout: 12_000,
+  });
+  await listener.getByRole("button", { name: /Applause/ }).click();
+  await firstArtist.getByText("Audience · Applause").waitFor();
 
   assert.equal(
     await listener.evaluate(
@@ -165,6 +181,8 @@ try {
         ownerOnlyQueueAuthorization: true,
         scheduledAudioHiddenUntilLive: true,
         activeAudioRangePlayback: true,
+        liveMicrophoneWebRtc: true,
+        audienceReactionDelivered: true,
         trackCannotBeDeletedDuringPerformance: true,
         automaticTrackTransition: true,
         sharedListenerPlayback: true,

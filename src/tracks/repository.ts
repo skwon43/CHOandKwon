@@ -260,6 +260,8 @@ export async function deleteTrack(user: TrackOwner, publicId: string) {
       .selectFrom("performances")
       .select("id")
       .where("track_id", "=", track.id)
+      .where("status", "in", ["scheduled", "live"])
+      .where("ends_at", ">", new Date())
       .executeTakeFirst();
     if (scheduled) return { status: "in-showcase" } as const;
 

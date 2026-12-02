@@ -4,6 +4,7 @@ import { useSharedPlayback } from "../../audio/use-shared-playback";
 import { audioPocMessages } from "../../i18n/audio-poc-messages";
 import { defaultLocale } from "../../i18n/messages";
 import { showcaseMessages } from "../../i18n/showcase-messages";
+import { useLivePerformance } from "../../showcase/use-live-performance";
 import styles from "./audio-room.module.css";
 
 const copy = audioPocMessages[defaultLocale];
@@ -30,6 +31,24 @@ export default function AudioRoom({ mode = "demo" }: { mode?: "demo" | "showcase
     : player.playback === "error"
       ? copy.retry
       : copy.join;
+  const currentPerformance =
+    isShowcase && player.track
+      ? (player.schedule.find((entry) => entry.id === player.track?.id) ?? null)
+      : null;
+  const live = useLivePerformance(
+    currentPerformance?.id ?? null,
+    currentPerformance?.artistPublicId ?? null,
+  );
+  const voiceStatus =
+    live.voice === "connecting"
+      ? showcaseCopy.audienceVoiceConnecting
+      : live.voice === "live"
+        ? showcaseCopy.audienceVoiceLive
+        : live.voice === "blocked"
+          ? showcaseCopy.audienceVoiceBlocked
+          : live.voice === "error"
+            ? showcaseCopy.audienceVoiceError
+            : showcaseCopy.audienceVoiceWaiting;
 
   return (
     <section className={styles.player} aria-labelledby="session-track" data-mode={mode}>
@@ -121,6 +140,89 @@ export default function AudioRoom({ mode = "demo" }: { mode?: "demo" | "showcase
             />
           </label>
         </div>
+
+        {isShowcase && currentPerformance && (
+          <section className={styles.livePanel} aria-labelledby="live-voice-title">
+            <div className={styles.liveHeading}>
+              <div>
+                <p className={styles.liveEyebrow}>LIVE</p>
+                <h3 id="live-voice-title">{showcaseCopy.liveVoiceTitle}</h3>
+              </div>
+              <span data-connected={live.transportConnected}>
+                {live.transportConnected
+                  ? copy.connection.connected
+                  : copy.connection.reconnecting}
+              </span>
+            </div>
+
+            {live.isPerformer ? (
+              <div className={styles.voiceControls}>
+                <p>{showcaseCopy.performerLive}</p>
+                <p className={styles.liveHint}>{showcaseCopy.headphoneHint}</p>
+                <button
+                  type="button"
+                  className={styles.playButton}
+                  disabled={live.microphone === "requesting"}
+                  onClick={() =>
+                    live.microphone === "live"
+                      ? live.stopMicrophone()
+                      : void live.startMicrophone()
+                  }
+                >
+                  {live.microphone === "live"
+                    ? showcaseCopy.microphoneStop
+                    : showcaseCopy.microphoneStart}
+                </button>
+                <p role="status">
+                  {live.microphone === "requesting"
+                    ? showcaseCopy.microphoneRequesting
+                    : live.microphone === "live"
+                      ? showcaseCopy.microphoneLive
+                      : live.microphone === "error"
+                        ? showcaseCopy.microphoneError
+                        : showcaseCopy.audienceVoiceWaiting}
+                </p>
+              </div>
+            ) : (
+              <div className={styles.voiceControls}>
+                {/* biome-ignore lint/a11y/useMediaCaption: Live artist speech has no generated caption track in this POC. */}
+                <audio ref={live.remoteAudioRef} autoPlay controls />
+                <p role="status">{voiceStatus}</p>
+                {live.voice === "blocked" && (
+                  <button
+                    type="button"
+                    className={styles.playButton}
+                    onClick={live.enableVoice}
+                  >
+                    {showcaseCopy.enableVoice}
+                  </button>
+                )}
+              </div>
+            )}
+
+            <div className={styles.reactions}>
+              <h4>{showcaseCopy.reactions}</h4>
+              <div>
+                {(["clap", "heart", "fire"] as const).map((reaction) => (
+                  <button
+                    type="button"
+                    key={reaction}
+                    onClick={() => live.sendReaction(reaction)}
+                    disabled={!live.transportConnected}
+                  >
+                    {reaction === "clap" ? "👏" : reaction === "heart" ? "♥" : "🔥"}
+                    <span>{showcaseCopy.reaction[reaction]}</span>
+                    <strong>{live.reactions[reaction]}</strong>
+                  </button>
+                ))}
+              </div>
+              <p aria-live="polite" className={styles.liveHint}>
+                {live.lastReaction &&
+                  `${live.lastReaction.displayName} · ${showcaseCopy.reaction[live.lastReaction.reaction]}`}
+              </p>
+            </div>
+          </section>
+        )}
 
         {isShowcase && (
           <section className={styles.schedule} aria-labelledby="showcase-schedule">
