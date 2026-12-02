@@ -31,6 +31,7 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 공용 Supabase + Vercel 배포에는 다음 환경 변수가 필요하다.
 
 - `DATABASE_URL`: Vercel용 Supabase Transaction Pooler 연결 문자열
+- `SUPABASE_DB_CA_CERT_BASE64`: Supabase Database settings의 SSL Configuration에서 내려받은 CA 인증서를 Base64로 인코딩한 값. TLS 인증서 검증에 사용한다.
 - `BETTER_AUTH_SECRET`: 배포 환경 전용 고유 시크릿
 - `BETTER_AUTH_URL`: 실제 프로덕션 도메인의 전체 HTTPS 주소
 - `SUPABASE_URL`: Supabase 프로젝트 URL
@@ -40,7 +41,10 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 
 DB 주소와 Secret key는 서버 전용이며 Git이나 브라우저 코드에 넣지 않는다. Supabase Storage 설정 스크립트는 비공개 버킷, MP3/WAV 형식과 50MB 크기 제한을 설정한다. DB 마이그레이션과 버킷 설정은 배포 전에 로컬에서 실행한다. 두 스크립트는 `.env.local`을 자동으로 읽는다.
 
+Supabase Dashboard의 **Database → Settings → SSL Configuration**에서 CA 인증서를 내려받아 PowerShell에서 Base64로 인코딩한다. 결과를 `.env.local`과 Vercel의 Preview/Production에 `SUPABASE_DB_CA_CERT_BASE64`로 등록한다. 인증서 자체는 비밀 키가 아니지만, 연결 대상 확인을 위해 필요한 신뢰 정보이므로 프로젝트의 인증서만 사용한다. 앱과 마이그레이션 스크립트는 인증서 검증을 항상 활성화하며, 이 설정이 없거나 올바르지 않으면 연결을 안전하지 않게 우회하지 않고 오류를 반환한다.
+
 ```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\Downloads\prod-ca-2021.crt"))
 npm run db:migrate:supabase
 npm run storage:setup:supabase
 ```
