@@ -56,7 +56,7 @@ Phase 03의 PGlite, Better Auth, 세션 기간과 비로그인 정책은 잠정 
 | --- | --- |
 | Supabase PostgreSQL과 Storage를 배포 후보로 사용 | 로컬 PGlite와 파일 디렉터리는 여러 컴퓨터가 계정·트랙을 공유할 수 없고 서버리스 재시작 간 파일을 보존하지 않는다. 환경 변수가 있으면 PostgreSQL과 비공개 Storage를 사용한다. |
 | service role key는 서버 전용 | 키를 브라우저와 Git에 넣지 않는다. 업로드·삭제·재생은 세션과 소유자 검사를 거친 서버 Route Handler가 수행한다. |
-| 배포 마이그레이션 분리 | 로컬은 기존 PGlite 마이그레이션을 유지한다. Supabase는 `npm run db:migrate:supabase`로 SQL과 checksum을 적용한다. |
+| 배포 마이그레이션 분리 | 로컬은 PGlite, Supabase는 `npm run db:migrate:supabase`를 사용한다. Supabase는 전용 연결에서 파일별 SQL과 체크섬을 원자적으로 기록한다. 두 실행기는 원본 체크섬과 동일 SQL의 LF·CRLF 변환만 허용하며 기존 원장 값을 보존한다. |
 | 기본 트랙 버킷 비공개 | 기본 버킷명은 `tracks`이다. 원본 파일은 공개 버킷 URL로 제공하지 않는다. |
 
 ## Stage Credits 잠정 실험값

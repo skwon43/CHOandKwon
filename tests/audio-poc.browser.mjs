@@ -1,29 +1,44 @@
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
+import {
+  browserTestBase,
+  requireIsolatedShowcaseOrigin,
+  seedActiveShowcase,
+  verifyEmptyShowcase,
+} from "./showcase-browser-fixture.mjs";
 
-const base = new URL(process.argv[2] ?? "http://127.0.0.1:3000");
-assert.equal(base.hostname, "127.0.0.1", "Use the local loopback server.");
+const base = browserTestBase(process.argv[2]);
 const roomPath = process.argv[3] ?? "/audio-poc";
 assert.ok(
   roomPath === "/audio-poc" || roomPath === "/venue",
-  "Use an audio-enabled demo route.",
+  "Use /audio-poc or /venue as the listening route.",
 );
+const isShowcase = roomPath === "/venue";
+if (isShowcase) requireIsolatedShowcaseOrigin(base);
 const roomUrl = new URL(roomPath, base).href;
+const playerSelector = isShowcase ? '[data-mode="showcase"]' : '[data-mode="demo"]';
+const recordedAudioSelector = `${playerSelector} audio`;
 const maxGapSeconds = 0.5;
 const maxJoinMs = 5_000;
 const joinLabel = "Join listening";
 
 async function readPlayback(page) {
-  return page.locator("audio").evaluate((audio) => ({
-    atMs: performance.timeOrigin + performance.now(),
-    src: audio.currentSrc,
-    duration: audio.duration,
-    position: audio.currentTime,
-    paused: audio.paused,
-    playing: !audio.paused && !audio.seeking && audio.readyState >= 3,
-    audible: !audio.muted && audio.volume > 0,
-  }));
+  return page
+    .locator(recordedAudioSelector)
+    .first()
+    .evaluate((audio) => ({
+      atMs: performance.timeOrigin + performance.now(),
+      src: audio.currentSrc,
+      duration: audio.duration,
+      loop: audio.loop,
+      position: audio.currentTime,
+      paused: audio.paused,
+      seeking: audio.seeking,
+      readyState: audio.readyState,
+      playing: !audio.paused && !audio.seeking && audio.readyState >= 3,
+      audible: !audio.muted && audio.volume > 0,
+    }));
 }
 
 function getGap(first, second) {
@@ -33,39 +48,44 @@ function getGap(first, second) {
     first.position + (first.playing ? (commonTime - first.atMs) / 1000 : 0);
   const secondPosition =
     second.position + (second.playing ? (commonTime - second.atMs) / 1000 : 0);
-  const directGap = Math.abs(firstPosition - secondPosition) % first.duration;
-  return Math.min(directGap, first.duration - directGap);
+  const directGap = Math.abs(firstPosition - secondPosition);
+  if (!first.loop) return directGap;
+  const loopGap = directGap % first.duration;
+  return Math.min(loopGap, first.duration - loopGap);
 }
 
 async function readPair(firstPage, secondPage) {
   return Promise.all([readPlayback(firstPage), readPlayback(secondPage)]);
 }
 
-function activeSameTrack([first, second]) {
+function activeSameTrack([first, second], track) {
   return (
     first.playing &&
     second.playing &&
     first.audible &&
     second.audible &&
-    first.src === new URL("/audio/basement-signal.wav", base).href &&
+    first.src === track.src &&
     first.src === second.src &&
-    first.duration === 48 &&
-    first.duration === second.duration
+    first.duration === track.duration &&
+    first.duration === second.duration &&
+    first.loop === track.loop &&
+    first.loop === second.loop
   );
 }
 
 function advanced(first, second) {
-  const elapsed = (second.position - first.position + first.duration) % first.duration;
+  const delta = second.position - first.position;
+  const elapsed = first.loop ? (delta + first.duration) % first.duration : delta;
   return elapsed > 0.03 && elapsed < 0.6;
 }
 
-async function waitForAlignment(firstPage, secondPage, startedAt) {
+async function waitForAlignment(firstPage, secondPage, startedAt, track) {
   let previous;
   let lastPair;
 
   do {
     lastPair = await readPair(firstPage, secondPage);
-    if (activeSameTrack(lastPair) && getGap(...lastPair) <= maxGapSeconds) {
+    if (activeSameTrack(lastPair, track) && getGap(...lastPair) <= maxGapSeconds) {
       if (
         previous &&
         lastPair.every((sample, index) => advanced(previous[index], sample))
@@ -86,21 +106,25 @@ async function waitForAlignment(firstPage, secondPage, startedAt) {
   );
 }
 
-async function openRoom(context, navigateFromHome = false) {
+async function openRoom(context, track, navigateFromHome = false) {
   const page = await context.newPage();
   if (navigateFromHome) {
     await page.goto(base.href);
-    const entryLink =
-      roomPath === "/venue" ? "Enter the venue" : "Try shared listening";
+    const entryLink = isShowcase ? "Enter the venue" : "Try shared listening";
     await page.getByRole("link", { name: entryLink, exact: true }).click();
     await page.waitForURL(roomUrl);
   } else {
     await page.goto(roomUrl);
   }
 
-  const join = page.getByRole("button", { name: joinLabel, exact: true });
+  const player = page.locator(playerSelector);
+  await player.getByRole("heading", { name: track.title, exact: true }).waitFor();
+  const join = player.getByRole("button", { name: joinLabel, exact: true });
   await join.waitFor();
-  await page.getByText("Connected", { exact: true }).waitFor();
+  await player
+    .locator('[data-connection="connected"]')
+    .filter({ hasText: /^Connected$/ })
+    .waitFor();
   assert.equal(
     (await readPlayback(page)).paused,
     true,
@@ -119,27 +143,43 @@ try {
 
   const referenceContext = await chrome.newContext();
   const firstEdgeContext = await edge.newContext();
+  if (isShowcase) {
+    const empty = await referenceContext.newPage();
+    await empty.goto(roomUrl);
+    await verifyEmptyShowcase(empty);
+    await empty.close();
+  }
+  const track = isShowcase
+    ? await seedActiveShowcase(chrome, base)
+    : {
+        title: "Basement Signal",
+        src: new URL("/audio/basement-signal.wav", base).href,
+        duration: 48,
+        loop: true,
+      };
   const [reference, firstEdge] = await Promise.all([
-    openRoom(referenceContext, true),
-    openRoom(firstEdgeContext),
+    openRoom(referenceContext, track, true),
+    openRoom(firstEdgeContext, track),
   ]);
 
   const initialStartedAt = performance.now();
   await Promise.all([reference.join.click(), firstEdge.join.click()]);
-  await waitForAlignment(reference.page, firstEdge.page, initialStartedAt);
+  await waitForAlignment(reference.page, firstEdge.page, initialStartedAt, track);
   await reference.page.waitForFunction(
-    () => {
-      const audio = document.querySelector("audio");
-      return audio && audio.currentTime < audio.duration - 3;
+    (selector) => {
+      const audio = document.querySelector(selector);
+      return (
+        audio instanceof HTMLAudioElement && audio.currentTime < audio.duration - 3
+      );
     },
-    null,
+    recordedAudioSelector,
     { timeout: 5_000 },
   );
   const steadyGaps = [];
   for (let reading = 0; reading < 10; reading++) {
     const pair = await readPair(reference.page, firstEdge.page);
     assert.ok(
-      activeSameTrack(pair),
+      activeSameTrack(pair, track),
       `Inactive or different tracks: ${JSON.stringify(pair)}`,
     );
     steadyGaps.push(getGap(...pair));
@@ -153,23 +193,34 @@ try {
 
   await firstEdgeContext.close();
   const returningContext = await edge.newContext();
-  const lateListener = await openRoom(returningContext);
+  const lateListener = await openRoom(returningContext, track);
   await reference.page.waitForFunction(
-    () => {
-      const audio = document.querySelector("audio");
-      return audio && !audio.paused && audio.currentTime >= 2 && audio.currentTime < 43;
+    (selector) => {
+      const audio = document.querySelector(selector);
+      return (
+        audio instanceof HTMLAudioElement &&
+        !audio.paused &&
+        audio.currentTime >= 2 &&
+        audio.currentTime < audio.duration - 5
+      );
     },
-    null,
+    recordedAudioSelector,
     { timeout: 8_000 },
   );
   const referencePositionAtJoin = (await readPlayback(reference.page)).position;
   const joinStartedAt = performance.now();
   await lateListener.join.click();
-  const late = await waitForAlignment(reference.page, lateListener.page, joinStartedAt);
+  const late = await waitForAlignment(
+    reference.page,
+    lateListener.page,
+    joinStartedAt,
+    track,
+  );
 
   await returningContext.setOffline(true);
   await lateListener.page
-    .getByText("Reconnecting", { exact: true })
+    .locator(`${playerSelector} [data-connection="reconnecting"]`)
+    .filter({ hasText: /^Reconnecting$/ })
     .waitFor({ timeout: 5_000 });
   await sleep(1_200);
   const [online, offline] = await readPair(reference.page, lateListener.page);
@@ -189,9 +240,11 @@ try {
     reference.page,
     lateListener.page,
     recoveryStartedAt,
+    track,
   );
   await lateListener.page
-    .getByText("Connected", { exact: true })
+    .locator(`${playerSelector} [data-connection="connected"]`)
+    .filter({ hasText: /^Connected$/ })
     .waitFor({ timeout: 5_000 });
 
   console.log(

@@ -1,8 +1,7 @@
-import { createHash } from "node:crypto";
-import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { applyPostgresMigrations, loadMigrations } from "./migration-utils.mjs";
 
 const connectionString =
   process.env.DATABASE_URL ??
@@ -37,42 +36,13 @@ const pool = new pg.Pool({
 });
 
 try {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS "kc_migrations" (
-      "name" text PRIMARY KEY,
-      "checksum" text NOT NULL,
-      "applied_at" timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
-    );
-  `);
-  const files = (await readdir(migrationDirectory))
-    .filter((file) => file.endsWith(".sql"))
-    .sort();
-  for (const file of files) {
-    const sql = await readFile(path.join(migrationDirectory, file), "utf8");
-    const checksum = createHash("sha256").update(sql).digest("hex");
-    const applied = await pool.query(
-      'SELECT "checksum" FROM "kc_migrations" WHERE "name" = $1',
-      [file],
-    );
-    const previous = applied.rows[0]?.checksum;
-    if (previous && previous !== checksum) {
-      throw new Error(`Applied migration changed: ${file}`);
-    }
-    if (previous) continue;
-    await pool.query("BEGIN");
-    try {
-      await pool.query(sql);
-      await pool.query(
-        'INSERT INTO "kc_migrations" ("name", "checksum") VALUES ($1, $2)',
-        [file, checksum],
-      );
-      await pool.query("COMMIT");
-      console.log(`Applied ${file}`);
-    } catch (error) {
-      await pool.query("ROLLBACK");
-      throw error;
-    }
-  }
+  await applyPostgresMigrations(
+    pool,
+    await loadMigrations(migrationDirectory),
+    (name) => {
+      console.log(`Applied ${name}`);
+    },
+  );
 } finally {
   await pool.end();
 }

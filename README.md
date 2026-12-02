@@ -50,6 +50,8 @@ npm run db:migrate:supabase
 npm run storage:setup:supabase
 ```
 
+로컬과 Supabase 마이그레이션은 적용된 SHA-256을 새로 쓰지 않는다. SQL 원문이 일치하거나 UTF-8 파일의 전체 줄바꿈이 LF와 CRLF 사이에서만 바뀐 경우 재실행할 수 있다. Supabase는 전용 연결에서 마이그레이션마다 SQL과 체크섬 등록을 같은 트랜잭션으로 처리한다.
+
 Vercel에는 `DATABASE_URL`, `BETTER_AUTH_SECRET`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, Secret key와 버킷 이름을 Production 및 Preview에 등록한다. `BETTER_AUTH_URL`은 Production에 실제 도메인으로만 설정한다. Preview가 같은 Supabase 프로젝트를 사용하면 Preview 테스트 데이터도 같은 DB와 Storage에 저장된다.
 
 Supabase 모드에서 브라우저는 서명된 업로드 주소로 파일을 직접 올리고, 서버가 실제 형식·크기·길이를 확인한 후 트랙으로 등록한다. 소유자 미리 듣기는 짧게 만료되는 서명 주소를 사용한다. 오디오 데모의 시작 시각은 DB에 저장하고, 공연장 접속 정보는 Supabase Realtime으로 전달한다. 로컬 PGlite 계정과 업로드 파일은 Supabase로 자동 이전되지 않는다.
@@ -105,7 +107,7 @@ npm run build
 
 브라우저 실측에는 설치된 Chrome과 Edge가 필요하다. `npm run build` 후 첫 터미널에서 `npm start -- --port 3001`, 두 번째 터미널에서 `npm run test:audio-poc -- http://127.0.0.1:3001`을 실행한다. 정상 재생·중간 입장·재접속의 측정 방법과 기록은 [ROADMAP.md](ROADMAP.md)에 있다.
 
-공연장 검증은 같은 로컬 서버 주소에서 `npm run test:venue -- http://127.0.0.1:3001`을 실행한다. 공연장 경로에서 오디오를 실측하려면 `npm run test:audio-poc -- http://127.0.0.1:3001 /venue`를 실행한다. 서버를 다른 포트에서 시작한 경우 테스트 명령의 포트도 맞춘다.
+공연장 검증과 `/venue` 공동 청취 검증은 각각 비어 있는 격리 DB에서 실행한다. 두 검사 모두 실제 테스트용 계정·음원·공연을 만들므로 아래 쇼케이스 격리 절차를 사용한다. `/audio-poc` 데모 경로의 검사는 공연 등록 없이 실행할 수 있다.
 
 인증 검증은 비어 있는 테스트용 데이터베이스와 프로덕션 서버를 실행한 뒤 다음 명령을 사용한다. 두 계정 가입, 잘못된 로그인, 권한 분리, 공개 응답, 로그아웃, 공연장 신원 전환과 390px 화면을 검사한다.
 
@@ -128,7 +130,7 @@ npm run test:tracks -- http://127.0.0.1:3001
 쇼케이스 브라우저 검증은 비어 있는 임시 DB와 저장 경로에서 실행한다. `.env.local`의 원격 자격 증명이 섞이지 않도록 PowerShell의 빈 환경 변수를 그대로 넘기는 대신 Node `--env-file`을 사용한다. 아래 설정은 테스트용 로컬 자격 증명만 담으며 저장소에 추가하지 않는다. 첫 터미널에서 다음을 실행한다.
 
 ```powershell
-$testRoot = Join-Path $env:TEMP "kc-phase04-showcase"
+$testRoot = Join-Path $env:TEMP "kc-phase04-showcase-$([Guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Force -Path $testRoot | Out-Null
 $envFile = Join-Path $testRoot "isolation.env"
 @"
@@ -157,6 +159,15 @@ node --env-file="$envFile" node_modules/next/dist/bin/next start --hostname 127.
 ```powershell
 $env:KC_SHOWCASE_TEST_ID="phase04-showcase-local"
 npm run test:showcase -- http://127.0.0.1:3001
+```
+
+공연장 검사는 대기열이 빈 화면과 실제 음원으로 시작한 활성 공연을 확인한다. `/venue` 공동 청취 검사는 활성 공연을 만들고 기존 재생 위치·중간 입장·재접속 기준을 적용한다. 위 격리 설정으로 원격 자격 증명을 비우고, 검사마다 새 임시 DB·저장 경로로 서버를 시작한다. 테스트 프로세스에서 실제 루프백 서버의 출처를 명시한 뒤 아래 둘 중 하나를 실행한다.
+
+```powershell
+$env:KC_SHOWCASE_TEST_ORIGIN="http://127.0.0.1:3001"
+npm run test:venue -- http://127.0.0.1:3001
+# 새 격리 DB와 저장 경로로 서버를 재시작한 뒤 실행한다.
+npm run test:audio-poc -- http://127.0.0.1:3001 /venue
 ```
 
 Supabase 배포 DB에는 `0008_phase04_showcase.sql`과 `0009_phase04_showcase_lifecycle.sql` 마이그레이션을 적용해야 한다. 배포 전에 로컬에서 검증하고, 승인된 배포 DB에 `npm run db:migrate:supabase`를 실행한다.

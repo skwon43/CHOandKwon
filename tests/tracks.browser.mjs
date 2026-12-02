@@ -225,13 +225,20 @@ try {
   });
   assert.equal(oversized, 400);
   await owner.reload();
-  const wavTitle = owner.locator('input[name="title"][value="Local WAV"]');
+  const wavTitle = owner.locator(`input[id="title-${publicId}"]`);
   await wavTitle.waitFor();
-  await wavTitle.fill("Local WAV edited");
+  assert.equal(await wavTitle.inputValue(), "Local WAV");
   const card = owner.locator("form").filter({ has: wavTitle });
-  await card.getByLabel("Available for future showcases").uncheck();
+  const availability = card.getByRole("checkbox", {
+    name: "Available for the showcase queue",
+  });
+  await wavTitle.fill("Local WAV edited");
+  await availability.uncheck();
   await card.getByRole("button", { name: "Save changes" }).click();
   await owner.getByText("Track changes saved.").waitFor();
+  await owner.reload();
+  assert.equal(await wavTitle.inputValue(), "Local WAV edited");
+  assert.equal(await availability.isChecked(), false);
   const inactive = await owner.evaluate(
     async (id) => (await fetch(`/api/tracks/public/${id}`)).status,
     publicId,
