@@ -108,7 +108,7 @@ export default function VenueExperience() {
       </section>
 
       <aside className={styles.sidebar} aria-label={copy.guests}>
-        <AudioRoom />
+        <AudioRoom mode="showcase" />
         <section className={styles.guestPanel} aria-labelledby="venue-guests">
           <div className={styles.guestHeading}>
             <h2 id="venue-guests">{copy.guests}</h2>

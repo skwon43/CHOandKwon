@@ -9,6 +9,7 @@ export type PlaybackSession = {
   track: AudioTrack;
   startedAtMs: number;
   serverTimeMs: number;
+  loop?: boolean;
 };
 
 export type ClockSample = {
@@ -31,7 +32,10 @@ export function getSharedPosition(sample: ClockSample, clientNowMs: number): num
   const { session, clientMidpointMs } = sample;
   const elapsedMs =
     session.serverTimeMs - session.startedAtMs + clientNowMs - clientMidpointMs;
-  return (Math.max(0, elapsedMs) / 1000) % session.track.durationSeconds;
+  const elapsedSeconds = Math.max(0, elapsedMs) / 1000;
+  return session.loop === false
+    ? Math.min(elapsedSeconds, session.track.durationSeconds)
+    : elapsedSeconds % session.track.durationSeconds;
 }
 
 export function getPositionGap(

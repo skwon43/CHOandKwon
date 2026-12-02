@@ -24,7 +24,7 @@ export default async function TracksPage() {
           <br />
           ready for the first stage.
         </h1>
-        <span>Upload now. Showcase scheduling comes later.</span>
+        <span>Upload a track and queue your performance for the shared showcase.</span>
       </section>
       <TracksManager />
     </main>

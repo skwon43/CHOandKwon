@@ -9,15 +9,23 @@ import {
   type PlaybackSession,
   sampleClock,
 } from "./timeline";
+import type { ShowcasePerformanceView } from "../showcase/types";
 
 type ConnectionStatus = "connecting" | "connected" | "reconnecting";
 type PlaybackStatus = "idle" | "joining" | "playing" | "buffering" | "error";
+type SessionResponse = {
+  track: AudioTrack | null;
+  startedAtMs: number | null;
+  serverTimeMs: number;
+  loop?: boolean;
+  schedule?: ShowcasePerformanceView[];
+};
 
 const POLL_INTERVAL_MS = 1_000;
 const REQUEST_TIMEOUT_MS = 1_500;
 const DRIFT_CORRECTION_SECONDS = 0.2;
 
-export function useSharedPlayback() {
+export function useSharedPlayback(sessionUrl = "/api/audio-poc/session") {
   const audioRef = useRef<HTMLAudioElement>(null);
   const clockRef = useRef<ClockSample | null>(null);
   const wantsPlayback = useRef(false);
@@ -25,6 +33,7 @@ export function useSharedPlayback() {
   const [playback, setPlayback] = useState<PlaybackStatus>("idle");
   const [track, setTrack] = useState<AudioTrack | null>(null);
   const [position, setPosition] = useState(0);
+  const [schedule, setSchedule] = useState<ShowcasePerformanceView[]>([]);
 
   const playbackFailed = useCallback(() => {
     if (clockRef.current && wantsPlayback.current) {
@@ -77,23 +86,48 @@ export function useSharedPlayback() {
 
       try {
         const sentAt = performance.now();
-        const response = await fetch("/api/audio-poc/session", {
+        const response = await fetch(sessionUrl, {
           cache: "no-store",
           signal: controller.signal,
         });
         if (!response.ok) throw new Error("Session request failed");
-        const session: PlaybackSession = await response.json();
+        const responseBody: SessionResponse = await response.json();
         if (request !== controller) return;
 
+        const nextSchedule = responseBody.schedule ?? [];
+        setSchedule((current) =>
+          JSON.stringify(current) === JSON.stringify(nextSchedule)
+            ? current
+            : nextSchedule,
+        );
+        if (!responseBody.track || responseBody.startedAtMs === null) {
+          clockRef.current = null;
+          audio.pause();
+          setTrack(null);
+          setConnection("connected");
+          setPlayback(wantsPlayback.current ? "joining" : "idle");
+          return;
+        }
+
+        const session: PlaybackSession = {
+          track: responseBody.track,
+          startedAtMs: responseBody.startedAtMs,
+          serverTimeMs: responseBody.serverTimeMs,
+          loop: responseBody.loop,
+        };
         const clock = sampleClock(session, sentAt, performance.now());
         const previousClock = clockRef.current;
         clockRef.current = clock;
-        if (!previousClock || previousClock.session.track.id !== session.track.id) {
+        const trackChanged =
+          !previousClock || previousClock.session.track.id !== session.track.id;
+        if (trackChanged) {
           setTrack(session.track);
+          if (previousClock && wantsPlayback.current) audio.pause();
         }
         setConnection("connected");
 
         if (!wantsPlayback.current) return;
+        if (trackChanged) return;
         if (audio.paused) {
           playAtSharedPosition();
         } else if (
@@ -133,7 +167,50 @@ export function useSharedPlayback() {
       clockRef.current = null;
       audio.pause();
     };
-  }, [playAtSharedPosition]);
+  }, [playAtSharedPosition, sessionUrl]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    const clock = clockRef.current;
+    const activeTrack = track;
+    if (
+      !audio ||
+      !activeTrack ||
+      !wantsPlayback.current ||
+      clock?.session.track.id !== activeTrack.id
+    )
+      return;
+    const activeTrackId = activeTrack.id;
+    const activeTrackSource = activeTrack.src;
+
+    function syncAndPlay() {
+      const currentClock = clockRef.current;
+      if (
+        !audio ||
+        !currentClock ||
+        currentClock.session.track.id !== activeTrackId ||
+        !wantsPlayback.current
+      )
+        return;
+      audio.currentTime = getSharedPosition(currentClock, performance.now());
+      setPlayback("joining");
+      void audio.play().catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        playbackFailed();
+      });
+    }
+
+    const source = new URL(activeTrackSource, document.baseURI).href;
+    if (
+      audio.readyState >= HTMLMediaElement.HAVE_METADATA &&
+      audio.currentSrc === source
+    ) {
+      syncAndPlay();
+      return;
+    }
+    audio.addEventListener("loadedmetadata", syncAndPlay, { once: true });
+    return () => audio.removeEventListener("loadedmetadata", syncAndPlay);
+  }, [playbackFailed, track]);
 
   const listening = playback !== "idle" && playback !== "error";
 
@@ -151,6 +228,7 @@ export function useSharedPlayback() {
   return {
     audioRef,
     track,
+    schedule,
     connection,
     playback,
     position,
