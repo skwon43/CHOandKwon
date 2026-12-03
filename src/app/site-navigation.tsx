@@ -9,6 +9,7 @@ import { authMessages } from "../i18n/auth-messages";
 import { libraryMessages } from "../i18n/library-messages";
 import { defaultLocale, messages } from "../i18n/messages";
 import { serviceMessages } from "../i18n/service-messages";
+import { showcaseScheduleMessages } from "../i18n/showcase-schedule-messages";
 import { usePlaybackAccess } from "./playback/showcase-player";
 import { ServiceNotice } from "./service-ui";
 
@@ -19,6 +20,7 @@ const primaryRoutes = [
   { href: "/", label: copy.home },
   { href: "/discover", label: copy.discover },
   { href: "/venue", label: copy.live },
+  { href: "/showcases", label: showcaseScheduleMessages[defaultLocale].publicTitle },
 ];
 const accountRoutes = [
   { href: "/library", label: libraryMessages[defaultLocale].title },

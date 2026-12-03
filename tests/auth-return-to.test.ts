@@ -10,6 +10,8 @@ describe("post-authentication destination", () => {
       "/discover/artists/1cb173de-9556-4d98-b45e-b21ac8d14fcd?page=2",
       "/library?followsPage=2&tracksPage=3",
       "/venue",
+      "/showcases",
+      "/showcases/manage",
     ]) {
       expect(getAuthReturnTo(path)).toBe(path);
     }
@@ -46,6 +48,7 @@ describe("post-authentication destination", () => {
       "/library?followsPage=2&followsPage=3",
       "/discover?returnTo=https%3A%2F%2Foutside.example.test",
       "/venue?ignored=1",
+      "/showcases/manage?operator=true",
       `/discover?q=${"q".repeat(2100)}`,
     ]) {
       expect(getAuthReturnTo(value)).toBe(DEFAULT_AUTH_RETURN_TO);

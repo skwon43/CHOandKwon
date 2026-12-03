@@ -1,7 +1,7 @@
 "use client";
 import { createClient } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { defaultLocale } from "../../i18n/messages";
 import { trackMessages } from "../../i18n/track-messages";
 import MediaEditor, { ownerArtworkUrl } from "../media-editor";
@@ -64,6 +64,7 @@ export default function TracksManager() {
   const [uploadMode, setUploadMode] = useState<UploadMode | null>(null);
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
+  const queueRequests = useRef(new Map<string, string>());
   const loadTracks = useCallback(async () => {
     const response = await fetch("/api/tracks", { cache: "no-store" });
     if (response.status === 401) {
@@ -198,16 +199,61 @@ export default function TracksManager() {
     setPending({ action: "queue", publicId: track.publicId });
     setNotice(null);
     try {
+      const storageKey = `kc:open-stage-request:${track.publicId}`;
+      let requestId = queueRequests.current.get(track.publicId);
+      try {
+        requestId ??= sessionStorage.getItem(storageKey) ?? undefined;
+      } catch {
+        // The in-page request survives when tab storage is unavailable.
+      }
+      requestId ??= crypto.randomUUID();
+      queueRequests.current.set(track.publicId, requestId);
+      try {
+        sessionStorage.setItem(storageKey, requestId);
+      } catch {
+        // The in-page request survives when tab storage is unavailable.
+      }
       const response = await fetch("/api/showcase/queue", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ trackPublicId: track.publicId }),
+        body: JSON.stringify({ trackPublicId: track.publicId, requestId }),
       });
-      if (response.status === 409) throw new Error(copy.alreadyQueued);
+      if (response.status < 500 && response.status !== 408) {
+        queueRequests.current.delete(track.publicId);
+        try {
+          sessionStorage.removeItem(storageKey);
+        } catch {
+          // A subsequent in-page request can still obtain a new key.
+        }
+      }
       if (!response.ok) {
         const body = (await response.json().catch(() => null)) as {
+          code?: string;
           error?: string;
+          protectedUntil?: string;
         } | null;
+        if (response.status === 409) {
+          if (body?.code === "protected-slot" && body.protectedUntil) {
+            const until = new Date(body.protectedUntil);
+            const date = Number.isFinite(until.getTime())
+              ? new Intl.DateTimeFormat(defaultLocale, {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                  hour: "numeric",
+                  minute: "2-digit",
+                  timeZoneName: "short",
+                }).format(until)
+              : null;
+            throw new Error(
+              date
+                ? `${copy.protectedSlot} ${copy.protectedUntil} ${date}.`
+                : copy.protectedSlot,
+            );
+          }
+          if (body?.code === "idempotency-conflict") throw new Error(copy.queueFailed);
+          throw new Error(copy.alreadyQueued);
+        }
         throw new Error(body?.error ?? copy.queueFailed);
       }
       setNotice({ error: false, text: copy.queued });

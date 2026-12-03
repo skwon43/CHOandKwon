@@ -7,6 +7,8 @@ const pgliteTests = [
   "tests/migrations.test.mjs",
   "tests/performance-history-migration.test.mjs",
   "tests/performance-history.test.ts",
+  "tests/showcase-operator-cli.test.mjs",
+  "tests/showcase-schedule.test.ts",
 ];
 
 export default defineConfig({

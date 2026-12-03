@@ -21,6 +21,8 @@ const english = {
   queued: "Performance added. Opening the venue…",
   queueFailed: "The performance could not be added to the showcase.",
   alreadyQueued: "You already have a performance in this showcase.",
+  protectedSlot: "This track overlaps a protected showcase slot.",
+  protectedUntil: "The protected time ends at",
   trackInShowcase: "A scheduled or live showcase track cannot be changed or deleted.",
   openVenue: "View showcase",
   stageTitle: "Your stage time",
@@ -66,6 +68,8 @@ export const trackMessages = {
     queueing: "ショーケースに追加中…",
     queued: "公演を追加しました。会場を開いています…",
     alreadyQueued: "このショーケースにはすでに出演予定があります。",
+    protectedSlot: "このトラックは確保済みのショーケース枠と重なります。",
+    protectedUntil: "確保枠の終了時刻は",
     openVenue: "ショーケースを見る",
     stageTitle: "ステージ出演",
     stageIntro:
@@ -91,6 +95,8 @@ export const trackMessages = {
     queued: "공연을 추가했습니다. 공연장으로 이동합니다…",
     queueFailed: "공연을 대기열에 추가하지 못했습니다.",
     alreadyQueued: "이번 쇼케이스에 이미 공연이 등록되어 있습니다.",
+    protectedSlot: "이 트랙은 보호된 쇼케이스 시간과 겹칩니다.",
+    protectedUntil: "보호 구간 종료 예정",
     trackInShowcase:
       "예정되었거나 진행 중인 공연의 트랙은 수정하거나 삭제할 수 없습니다.",
     openVenue: "쇼케이스 보기",

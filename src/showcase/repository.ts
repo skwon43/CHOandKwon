@@ -1,10 +1,11 @@
 import "server-only";
 
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { database, persistDatabase } from "../db/database";
 import { publicArtworkHref } from "../media/public-artwork";
 import { publicTrackRows } from "../tracks/public-query";
 import type { TrackOwner } from "../tracks/repository";
+import { findProtectedShowcaseSlotEnd } from "./editions";
 import {
   COMMUNITY_SHOWCASE_ID,
   lockCommunityShowcase,
@@ -19,14 +20,33 @@ import type {
 type QueueTrackResult =
   | { status: "queued"; performanceId: string }
   | { status: "already-queued" }
+  | { status: "idempotency-conflict" }
+  | { status: "protected-slot"; protectedUntil: string }
   | { status: "not-found" };
 
 export async function queueTrackForShowcase(
   user: TrackOwner,
   trackPublicId: string,
+  requestId?: string,
 ): Promise<QueueTrackResult> {
+  const inputHash = requestId
+    ? createHash("sha256").update(trackPublicId.toLowerCase()).digest("hex")
+    : null;
   const result = await database.transaction().execute(async (transaction) => {
     await lockCommunityShowcase(transaction);
+    if (requestId) {
+      const previous = await transaction
+        .selectFrom("performances")
+        .select(["id", "queue_input_hash"])
+        .where("artist_user_id", "=", user.id)
+        .where("queue_request_id", "=", requestId)
+        .executeTakeFirst();
+      if (previous) {
+        return previous.queue_input_hash === inputHash
+          ? ({ status: "queued", performanceId: previous.id } as const)
+          : ({ status: "idempotency-conflict" } as const);
+      }
+    }
     const track = await transaction
       .selectFrom("tracks")
       .select(["id", "duration_seconds as durationSeconds"])
@@ -49,18 +69,12 @@ export async function queueTrackForShowcase(
       .executeTakeFirst();
     if (existing) return { status: "already-queued" } as const;
 
-    await transaction
-      .updateTable("performances")
-      .set({ status: "completed", updated_at: now })
-      .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
-      .where("status", "in", ["scheduled", "live"])
-      .where("ends_at", "<=", now)
-      .execute();
     const lastPerformance = await transaction
       .selectFrom("performances")
       .select("ends_at as endsAt")
       .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
       .where("status", "in", ["scheduled", "live"])
+      .where("ends_at", ">", now)
       .orderBy("ends_at", "desc")
       .limit(1)
       .executeTakeFirst();
@@ -79,6 +93,20 @@ export async function queueTrackForShowcase(
     const endsAt = new Date(
       startsAt.getTime() + Math.ceil(Number(track.durationSeconds) * 1_000),
     );
+    const protectedUntil = await findProtectedShowcaseSlotEnd(
+      transaction,
+      startsAt,
+      endsAt,
+    );
+    if (protectedUntil) return { status: "protected-slot", protectedUntil } as const;
+
+    await transaction
+      .updateTable("performances")
+      .set({ status: "completed", updated_at: now })
+      .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
+      .where("status", "in", ["scheduled", "live"])
+      .where("ends_at", "<=", now)
+      .execute();
     const performanceId = randomUUID();
 
     await transaction
@@ -93,6 +121,8 @@ export async function queueTrackForShowcase(
         starts_at: startsAt,
         ends_at: endsAt,
         status: startsAt <= now ? "live" : "scheduled",
+        queue_request_id: requestId ?? null,
+        queue_input_hash: inputHash,
       })
       .executeTakeFirstOrThrow();
 

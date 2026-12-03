@@ -1,0 +1,98 @@
+import { defaultLocale } from "../../i18n/messages";
+import { showcaseScheduleMessages } from "../../i18n/showcase-schedule-messages";
+import type { PublicShowcaseEdition } from "../../showcase/editions";
+import { ServiceStatus } from "../service-ui";
+import styles from "./schedule.module.css";
+
+const copy = showcaseScheduleMessages[defaultLocale];
+
+function ScheduleTime({ value, timeZone }: { value: string; timeZone: string }) {
+  const date = new Date(value);
+  const text = new Intl.DateTimeFormat(defaultLocale, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    ...(date.getUTCSeconds() ? { second: "2-digit" } : {}),
+    hourCycle: "h23",
+    timeZone,
+    timeZoneName: "shortOffset",
+  }).format(date);
+  return <time dateTime={value}>{text}</time>;
+}
+
+function ScheduleRange({
+  startsAt,
+  endsAt,
+  timeZone,
+}: Pick<PublicShowcaseEdition, "startsAt" | "endsAt" | "timeZone">) {
+  return (
+    <span className={styles.range}>
+      <ScheduleTime value={startsAt} timeZone={timeZone} />
+      {" – "}
+      <ScheduleTime value={endsAt} timeZone={timeZone} />
+    </span>
+  );
+}
+
+function stageDuration(seconds: number) {
+  const remainder = seconds % 60;
+  const minutes = Math.floor(seconds / 60);
+  const format = (value: number, unit: "minute" | "second") =>
+    new Intl.NumberFormat(defaultLocale, {
+      style: "unit",
+      unit,
+      unitDisplay: "short",
+    }).format(value);
+  return [
+    minutes > 0 ? format(minutes, "minute") : "",
+    remainder || !minutes ? format(remainder, "second") : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export function EditionDetails({
+  edition,
+  showBookability = false,
+}: {
+  edition: Omit<PublicShowcaseEdition, "publishedAt">;
+  showBookability?: boolean;
+}) {
+  const SlotHeading = showBookability ? "h4" : "h3";
+  return (
+    <>
+      <div>
+        <ScheduleRange {...edition} />
+        <p className={styles.zone}>{edition.timeZone}</p>
+      </div>
+      {edition.description && (
+        <p className={styles.description}>{edition.description}</p>
+      )}
+      <div className={styles.edition}>
+        <SlotHeading className={styles.slotsHeading}>{copy.slots}</SlotHeading>
+        {edition.slots.length ? (
+          <ul className={styles.slotList} aria-label={copy.slots}>
+            {edition.slots.map((slot) => (
+              <li className={styles.slotRow} key={slot.id}>
+                <ScheduleRange {...slot} timeZone={edition.timeZone} />
+                <dl>
+                  <dt>{copy.stageTime}</dt>
+                  <dd>{stageDuration(slot.stageSeconds)}</dd>
+                </dl>
+                {showBookability && (
+                  <ServiceStatus>
+                    {slot.bookable ? copy.bookable : copy.closed}
+                  </ServiceStatus>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.help}>{copy.noSlots}</p>
+        )}
+      </div>
+    </>
+  );
+}

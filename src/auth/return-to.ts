@@ -28,7 +28,13 @@ export function getAuthReturnTo(value: string | string[] | undefined) {
       ? ["followsPage", "tracksPage"]
       : [];
 
-  if (!discoveryPage && path !== "/library" && path !== "/venue") {
+  if (
+    !discoveryPage &&
+    path !== "/library" &&
+    path !== "/venue" &&
+    path !== "/showcases" &&
+    path !== "/showcases/manage"
+  ) {
     return DEFAULT_AUTH_RETURN_TO;
   }
 

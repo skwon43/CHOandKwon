@@ -140,8 +140,58 @@ export type PerformanceTable = {
   starts_at: Timestamp;
   ends_at: Timestamp;
   status: "scheduled" | "live" | "completed" | "cancelled";
+  queue_request_id: string | null;
+  queue_input_hash: string | null;
   created_at: DefaultTimestamp;
   updated_at: DefaultTimestamp;
+};
+
+type ShowtimeStatus = "draft" | "published";
+
+export type ShowcaseEditionTable = {
+  id: string;
+  showcase_id: string;
+  title: string;
+  description: string | null;
+  starts_at: Timestamp;
+  ends_at: Timestamp;
+  time_zone: string;
+  status: ColumnType<ShowtimeStatus, ShowtimeStatus | undefined, ShowtimeStatus>;
+  created_at: DefaultTimestamp;
+  updated_at: DefaultTimestamp;
+  published_at: Timestamp | null;
+};
+
+export type PerformanceSlotTable = {
+  id: string;
+  edition_id: string;
+  starts_at: Timestamp;
+  ends_at: Timestamp;
+  bookable: ColumnType<boolean, boolean | undefined, boolean>;
+  turnover_seconds: ColumnType<number, number | undefined, number>;
+};
+
+export type ShowcaseOperatorTable = {
+  user_id: string;
+  granted_at: DefaultTimestamp;
+};
+
+export type ShowcaseOperationAuditTable = {
+  id: string;
+  action:
+    | "grant-operator"
+    | "revoke-operator"
+    | "create-edition"
+    | "add-slot"
+    | "publish-edition"
+    | "withdraw-edition";
+  actor_user_id: string | null;
+  subject_user_id: string | null;
+  edition_id: string | null;
+  slot_id: string | null;
+  request_id: string | null;
+  input_hash: string | null;
+  created_at: DefaultTimestamp;
 };
 
 export type Database = {
@@ -158,4 +208,8 @@ export type Database = {
   audio_sessions: AudioSessionTable;
   showcases: ShowcaseTable;
   performances: PerformanceTable;
+  showcase_editions: ShowcaseEditionTable;
+  performance_slots: PerformanceSlotTable;
+  showcase_operators: ShowcaseOperatorTable;
+  showcase_operation_audit: ShowcaseOperationAuditTable;
 };
