@@ -6,8 +6,9 @@ import { ServiceNotice } from "../../service-ui";
 import {
   ArtistList,
   copy,
-  discoveryHref,
+  DiscoveryNavigation,
   DiscoveryPanel,
+  discoveryHref,
   ResultsError,
   ResultsPagination,
   SearchForm,
@@ -34,8 +35,16 @@ export default async function DiscoverArtistsPage({
 
   return (
     <>
-      <h1 className={styles.heading}>{copy.browseArtists}</h1>
-      <SearchForm action={path} label={copy.searchArtists} value={query?.q ?? ""} />
+      <div className={styles.searchHeader}>
+        <h1 className={styles.heading}>{copy.browseArtists}</h1>
+        <SearchForm
+          action={path}
+          label={copy.searchArtists}
+          placeholder={copy.artistSearchHint}
+          value={query?.q ?? ""}
+        />
+        <DiscoveryNavigation active="artists" />
+      </div>
       <EngagementError engagement={engagement} />
       <DiscoveryPanel id="public-artists" heading={copy.artists}>
         {!query ? (

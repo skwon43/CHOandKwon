@@ -1,11 +1,14 @@
 const english = {
-  newTrack: "New original track",
+  studioTitle: "Studio",
+  studioIntro: "Manage your original music and get ready for the shared stage.",
   uploadTitle: "Upload audio",
-  uploadIntro:
-    "Files are checked on the server before they enter your private library.",
+  uploadIntro: "We check each file before adding it to your studio.",
   title: "Title",
   description: "Short description",
   contentType: "Content type",
+  humanMade: "Human-made",
+  aiAssisted: "AI-assisted",
+  aiGenerated: "AI-generated",
   audioFile: "Audio file",
   fileHint: "MP3 or WAV · up to 50 MB · up to 10 minutes",
   rights: "I confirm that I have the rights required to upload and use this audio.",
@@ -20,7 +23,9 @@ const english = {
   alreadyQueued: "You already have a performance in this showcase.",
   trackInShowcase: "A scheduled or live showcase track cannot be changed or deleted.",
   openVenue: "View showcase",
-  library: "Private library",
+  stageTitle: "Your stage time",
+  stageIntro:
+    "Choose Perform in showcase on an active track with confirmed rights to join the shared queue.",
   yourTracks: "Your tracks",
   loading: "Loading your tracks…",
   empty: "No tracks yet. Upload an original recording to begin.",
@@ -39,13 +44,20 @@ const english = {
   deleted: "Track deleted.",
   deleteFailed: "The track could not be deleted.",
   loadFailed: "Your track library could not be loaded.",
-  deleteConfirm: "Permanently delete this track and its local audio file?",
+  deleteConfirm: "Permanently delete this track and its audio file?",
 };
 export const trackMessages = {
   en: english,
   ja: {
     ...english,
+    studioTitle: "スタジオ",
+    studioIntro:
+      "オリジナル楽曲を管理し、みんなと楽しむステージへの出演を準備しましょう。",
     uploadTitle: "音源をアップロード",
+    uploadIntro: "ファイルを確認してからスタジオに追加します。",
+    humanMade: "人間による制作",
+    aiAssisted: "AI支援による制作",
+    aiGenerated: "AIによる生成",
     yourTracks: "あなたのトラック",
     loading: "トラックを読み込み中…",
     empty: "トラックはまだありません。",
@@ -55,12 +67,21 @@ export const trackMessages = {
     queued: "公演を追加しました。会場を開いています…",
     alreadyQueued: "このショーケースにはすでに出演予定があります。",
     openVenue: "ショーケースを見る",
+    stageTitle: "ステージ出演",
+    stageIntro:
+      "権利確認済みの有効なトラックで「ショーケースで演奏」を選ぶと、出演待ちの列に加わります。",
     save: "変更を保存",
     delete: "削除",
   },
   ko: {
     ...english,
+    studioTitle: "스튜디오",
+    studioIntro: "오리지널 음악을 관리하고 함께하는 무대를 준비하세요.",
     uploadTitle: "음원 업로드",
+    uploadIntro: "파일을 검사한 뒤 스튜디오에 등록합니다.",
+    humanMade: "인간 제작",
+    aiAssisted: "AI 보조 제작",
+    aiGenerated: "AI 생성",
     yourTracks: "내 트랙",
     loading: "트랙을 불러오는 중…",
     empty: "아직 등록된 트랙이 없습니다.",
@@ -73,6 +94,9 @@ export const trackMessages = {
     trackInShowcase:
       "예정되었거나 진행 중인 공연의 트랙은 수정하거나 삭제할 수 없습니다.",
     openVenue: "쇼케이스 보기",
+    stageTitle: "무대 참여",
+    stageIntro:
+      "권리를 확인한 활성 트랙에서 쇼케이스 공연 신청을 선택하면 대기열에 등록됩니다.",
     save: "변경 저장",
     delete: "삭제",
   },

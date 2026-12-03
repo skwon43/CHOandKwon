@@ -7,7 +7,7 @@ import {
 } from "../../../../discovery/repository";
 import { defaultLocale, messages } from "../../../../i18n/messages";
 import { getShowcaseSession } from "../../../../showcase/repository";
-import { ServiceLink } from "../../../service-ui";
+import { ServiceArtwork, ServiceLink } from "../../../service-ui";
 import {
   artistHref,
   copy,
@@ -55,6 +55,12 @@ export default async function DiscoveryArtistPage({
     getShowcaseSession(),
   ]);
   const tracks = trackRead.status === "fulfilled" ? trackRead.value : null;
+  const schedule = showcase.status === "fulfilled" ? showcase.value.schedule : null;
+  const artistLive = schedule?.some(
+    (performance) =>
+      performance.artistPublicId === artist.publicId && performance.status === "live",
+  );
+  const name = artist.artistName ?? artist.displayName;
   const path = artistHref(artist.publicId);
   const engagement = await getDiscoveryEngagement(discoveryHref(path, query), {
     artistPublicIds: [artist.publicId],
@@ -63,23 +69,31 @@ export default async function DiscoveryArtistPage({
 
   return (
     <>
-      <div>
-        <div className={styles.subnav}>
-          <h1 className={styles.heading}>{artist.artistName ?? artist.displayName}</h1>
-          <ServiceLink href="/discover/artists">{copy.browseArtists}</ServiceLink>
+      <div className={styles.profileHero}>
+        <ServiceArtwork name={name} className={styles.profileArtwork} />
+        <div className={styles.profileIdentity}>
+          <ServiceLink
+            className={styles.profileBack}
+            href="/discover/artists"
+            tone="quiet"
+          >
+            {copy.browseArtists}
+          </ServiceLink>
+          <h1 className={styles.heading}>{name}</h1>
+          {artist.bio && <p className={styles.profileBio}>{artist.bio}</p>}
+          <div className={styles.profileActions}>
+            <EngagementControl
+              kind="follow"
+              publicId={artist.publicId}
+              engagement={engagement}
+              className={styles.profileAction}
+              prominent
+            />
+            {artistLive && <ServiceLink href="/venue">{copy.listenLive}</ServiceLink>}
+          </div>
         </div>
-        {artist.bio && <p className={styles.description}>{artist.bio}</p>}
-        <EngagementControl
-          kind="follow"
-          publicId={artist.publicId}
-          engagement={engagement}
-        />
       </div>
       <EngagementError engagement={engagement} />
-      <ShowcasePanels
-        schedule={showcase.status === "fulfilled" ? showcase.value.schedule : null}
-        focus={{ artistPublicId: artist.publicId }}
-      />
       <PublishedTracks
         path={path}
         query={query}
@@ -87,6 +101,7 @@ export default async function DiscoveryArtistPage({
         engagement={engagement}
         linkArtists={false}
       />
+      <ShowcasePanels schedule={schedule} focus={{ artistPublicId: artist.publicId }} />
     </>
   );
 }

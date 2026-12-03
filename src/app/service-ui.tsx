@@ -5,6 +5,7 @@ import type {
   HTMLAttributes,
   ReactNode,
 } from "react";
+import { defaultLocale } from "../i18n/messages";
 
 type ButtonTone = "primary" | "secondary" | "quiet";
 
@@ -55,6 +56,34 @@ export function ServiceCard({
   );
 }
 
+export function ServiceArtwork({
+  name,
+  kind = "artist",
+  className,
+}: {
+  name: string;
+  kind?: "artist" | "track";
+  className?: string;
+}) {
+  const initials = name
+    .trim()
+    .split(/\s+/u)
+    .slice(0, 2)
+    .map(([letter]) => letter)
+    .join("")
+    .toLocaleUpperCase(defaultLocale);
+
+  return (
+    <div
+      aria-hidden="true"
+      className={className ? `service-artwork ${className}` : "service-artwork"}
+      data-kind={kind}
+    >
+      {initials}
+    </div>
+  );
+}
+
 export function ServiceStatus({
   tone = "neutral",
   className,
@@ -79,7 +108,7 @@ export function ServiceNotice({
   className,
   children,
 }: {
-  tone?: "empty" | "error" | "loading";
+  tone?: "empty" | "error" | "loading" | "success";
   className?: string;
   children: ReactNode;
 }) {
@@ -87,7 +116,13 @@ export function ServiceNotice({
     <div
       className={className ? `service-notice ${className}` : "service-notice"}
       data-tone={tone}
-      role={tone === "error" ? "alert" : tone === "loading" ? "status" : undefined}
+      role={
+        tone === "error"
+          ? "alert"
+          : tone === "loading" || tone === "success"
+            ? "status"
+            : undefined
+      }
     >
       {children}
     </div>

@@ -1,5 +1,6 @@
 const english = {
   title: "My library",
+  intro: "Catch the artists you follow when they go live.",
   followedArtists: "Followed artists",
   savedTracks: "Saved tracks",
   followedOnStage: "Followed artists on stage",
@@ -23,6 +24,7 @@ export const libraryMessages = {
   en: english,
   ja: {
     title: "マイライブラリ",
+    intro: "フォロー中のアーティストのライブを見つけよう。",
     followedArtists: "フォロー中のアーティスト",
     savedTracks: "保存した曲",
     followedOnStage: "フォロー中のアーティストの公演",
@@ -43,6 +45,7 @@ export const libraryMessages = {
   },
   ko: {
     title: "내 라이브러리",
+    intro: "팔로우한 아티스트의 라이브 공연을 찾아보세요.",
     followedArtists: "팔로우한 아티스트",
     savedTracks: "저장한 곡",
     followedOnStage: "팔로우한 아티스트의 공연",

@@ -66,3 +66,10 @@ Create one photorealistic editorial film still for the wide hero of an independe
 ### 전역 재생 아키텍처 검토
 
 `/venue`가 공연용 `AudioRoom`을 마운트하고 해당 요소의 `useSharedPlayback`이 페이지에서 오디오와 서버 타임라인을 관리한다. 페이지를 벗어나 구성 요소가 해제되면 훅이 오디오를 일시 정지한다. `/audio-poc`에는 별도 데모 타임라인이 있다. 향후 지속 재생을 승인할 경우 유지되는 클라이언트 레이아웃에 단일 오디오 인스턴스를 두는 방안과 공연장 입장·퇴장, 미디어 인가, 브라우저 재생 동의, 마이크 수명주기를 함께 검증한다.
+
+## UI-02 주요 서비스 화면 · 2026-12-02
+
+- 발견은 넓은 검색창과 음악·아티스트 전환을 중심으로 구성한다. 실제 목록은 곡 정보와 행동을 나란히 배치하고, 아티스트는 이미지 자리와 이름을 먼저 표시한다. [Search](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-58)
+- 아티스트 화면은 아트워크와 프로필 소개, 팔로우, 라이브 입장을 묶고 공개 음악과 현재·다음 공연을 이어서 배치한다. 보관함은 팔로우 아티스트를 먼저 표시하고, 넓은 화면에서 저장 음악과 팔로우 공연을 나란히 보여준다. [Artist](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-18) · [Following](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-22)
+- Studio는 업로드 화면으로 곧바로 이동할 수 있게 하고, 음악 관리와 기존 쇼케이스 진입을 구분한다. 재생 권한과 권리 확인은 기존 계약을 따른다. [Studio](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-26)
+- 등록 이미지가 없는 곡과 아티스트는 이니셜과 공통 색면을 사용한다. 미디어 저장과 제공 정책은 MEDIA-01에서, 페이지 이동 시 재생을 유지하는 정책은 PLAYER-01에서 검토한다.

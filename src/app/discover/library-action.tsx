@@ -14,11 +14,13 @@ export function LibraryAction({
   publicId,
   selected,
   signInHref,
+  prominent,
 }: {
   kind: LibraryActionKind;
   publicId: string;
   selected: boolean;
   signInHref: string;
+  prominent: boolean;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -58,7 +60,11 @@ export function LibraryAction({
 
   return (
     <>
-      <ServiceButton disabled={pending} onClick={change}>
+      <ServiceButton
+        disabled={pending}
+        onClick={change}
+        tone={prominent && !selected ? "primary" : "secondary"}
+      >
         {label}
       </ServiceButton>
       {error && (

@@ -9,6 +9,7 @@ import { showcaseMessages } from "../../i18n/showcase-messages";
 import { venueMessages } from "../../i18n/venue-messages";
 import type { ShowcasePerformanceView } from "../../showcase/types";
 import {
+  ServiceArtwork,
   ServiceButton,
   ServiceCard,
   ServiceLink,
@@ -49,14 +50,21 @@ export function DiscoveryPanel({
   id,
   heading,
   children,
+  surfaced = false,
+  focusableHeading = false,
 }: {
   id: string;
   heading: string;
   children: ReactNode;
+  surfaced?: boolean;
+  focusableHeading?: boolean;
 }) {
+  const className = surfaced ? styles.panel : `${styles.panel} ${styles.openPanel}`;
   return (
-    <ServiceCard className={styles.panel} aria-labelledby={id}>
-      <h2 id={id}>{heading}</h2>
+    <ServiceCard className={className} aria-labelledby={id}>
+      <h2 id={id} tabIndex={focusableHeading ? -1 : undefined}>
+        {heading}
+      </h2>
       {children}
     </ServiceCard>
   );
@@ -67,6 +75,38 @@ export function ResultsError({ invalidSearch = false }: { invalidSearch?: boolea
     <ServiceNotice tone="error">
       {invalidSearch ? copy.invalidSearch(DISCOVERY_QUERY_MAX_LENGTH) : copy.loadFailed}
     </ServiceNotice>
+  );
+}
+
+export function DiscoveryNavigation({
+  active,
+  live = false,
+}: {
+  active: "music" | "artists";
+  live?: boolean;
+}) {
+  return (
+    <nav className={styles.subnav} aria-label={copy.navigation}>
+      <ServiceLink
+        href="/discover"
+        aria-current={active === "music" ? "page" : undefined}
+        tone={active === "music" ? "primary" : "secondary"}
+      >
+        {copy.musicTab}
+      </ServiceLink>
+      <ServiceLink
+        href="/discover/artists"
+        aria-current={active === "artists" ? "page" : undefined}
+        tone={active === "artists" ? "primary" : "secondary"}
+      >
+        {copy.browseArtists}
+      </ServiceLink>
+      {live && (
+        <a className="service-button" href="#current-performance" data-tone="quiet">
+          <ServiceStatus tone="live">{copy.currentPerformance}</ServiceStatus>
+        </a>
+      )}
+    </nav>
   );
 }
 
@@ -87,6 +127,7 @@ export function SearchForm({
         <div className="service-field">
           <label htmlFor="discovery-search">{label}</label>
           <input
+            key={value}
             id="discovery-search"
             className="service-input"
             name="q"
@@ -100,6 +141,14 @@ export function SearchForm({
           {copy.search}
         </ServiceButton>
       </form>
+      {value && (
+        <div className={styles.searchContext}>
+          <p>{copy.searchResults(value)}</p>
+          <ServiceLink href={action} tone="quiet">
+            {copy.clearSearch}
+          </ServiceLink>
+        </div>
+      )}
     </search>
   );
 }
@@ -185,40 +234,46 @@ export function TrackList({
   linkArtists?: boolean;
 }) {
   return (
-    <ul className="service-list">
+    <ul className={`service-list ${styles.trackList}`}>
       {tracks.map((track) => {
         const artistName = track.artistName ?? track.ownerDisplayName;
         return (
-          <li key={track.publicId} className="service-list-item">
-            <h3 className={styles.itemTitle}>{track.title}</h3>
-            {linkArtists ? (
-              <Link
-                className={styles.textLink}
-                href={artistHref(track.ownerPublicId)}
-                prefetch={false}
-              >
-                {artistName}
-              </Link>
-            ) : (
-              <p>{artistName}</p>
-            )}
-            {track.description && (
-              <p className={styles.description}>{track.description}</p>
-            )}
-            <dl className={styles.details}>
-              <div>
-                <dt>{copy.duration}</dt>
-                <dd>{duration.format(track.durationSeconds)}</dd>
-              </div>
-              <div>
+          <li key={track.publicId} className={`service-list-item ${styles.trackRow}`}>
+            <ServiceArtwork
+              name={track.title}
+              kind="track"
+              className={styles.trackArt}
+            />
+            <div className={styles.trackInfo}>
+              <h3 className={styles.itemTitle}>{track.title}</h3>
+              {linkArtists ? (
+                <Link
+                  className={styles.textLink}
+                  href={artistHref(track.ownerPublicId)}
+                  prefetch={false}
+                >
+                  {artistName}
+                </Link>
+              ) : (
+                <p className={styles.byline}>{artistName}</p>
+              )}
+              {track.description && (
+                <p className={styles.description}>{track.description}</p>
+              )}
+              <dl className={styles.trackId}>
                 <dt>{copy.trackId}</dt>
                 <dd>{track.publicId}</dd>
-              </div>
+              </dl>
+            </div>
+            <dl className={styles.duration}>
+              <dt className="sr-only">{copy.duration}</dt>
+              <dd>{duration.format(track.durationSeconds)}</dd>
             </dl>
             <EngagementControl
               kind="save"
               publicId={track.publicId}
               engagement={engagement}
+              className={styles.rowAction}
             />
           </li>
         );
@@ -235,26 +290,29 @@ export function ArtistList({
   engagement: EngagementView;
 }) {
   return (
-    <ul className="service-list">
-      {artists.map((artist) => (
-        <li className="service-list-item" key={artist.publicId}>
-          <h3 className={styles.itemTitle}>
+    <ul className={`service-list ${styles.artistList}`}>
+      {artists.map((artist) => {
+        const name = artist.artistName ?? artist.displayName;
+        return (
+          <li className={styles.artistCard} key={artist.publicId}>
             <Link
-              className={styles.textLink}
               href={artistHref(artist.publicId)}
+              className={styles.artistLink}
               prefetch={false}
             >
-              {artist.artistName ?? artist.displayName}
+              <ServiceArtwork name={name} className={styles.artistArt} />
+              <h3 className={styles.itemTitle}>{name}</h3>
             </Link>
-          </h3>
-          {artist.bio && <p className={styles.description}>{artist.bio}</p>}
-          <EngagementControl
-            kind="follow"
-            publicId={artist.publicId}
-            engagement={engagement}
-          />
-        </li>
-      ))}
+            {artist.bio && <p className={styles.description}>{artist.bio}</p>}
+            <EngagementControl
+              kind="follow"
+              publicId={artist.publicId}
+              engagement={engagement}
+              className={styles.artistAction}
+            />
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -297,14 +355,20 @@ export function ShowcasePanels({
   schedule,
   focus,
   engagement,
+  stacked = false,
 }: {
   schedule: ShowcasePerformanceView[] | null;
   focus?: { artistPublicId: string } | { followedArtistIds: ReadonlySet<string> };
   engagement?: EngagementView;
+  stacked?: boolean;
 }) {
   if (!schedule) {
     return (
-      <DiscoveryPanel id="showcase-heading" heading={showcaseCopy.sessionLabel}>
+      <DiscoveryPanel
+        id="showcase-heading"
+        heading={showcaseCopy.sessionLabel}
+        surfaced
+      >
         <ServiceNotice tone="error">{copy.scheduleUnavailable}</ServiceNotice>
       </DiscoveryPanel>
     );
@@ -326,8 +390,13 @@ export function ShowcasePanels({
   const nextUpcoming = (followed ? visibleUpcoming : upcoming)[0];
 
   return (
-    <>
-      <DiscoveryPanel id="current-performance" heading={copy.currentPerformance}>
+    <div className={styles.showcaseGrid} data-stacked={stacked || undefined}>
+      <DiscoveryPanel
+        id="current-performance"
+        heading={copy.currentPerformance}
+        surfaced
+        focusableHeading
+      >
         {current ? (
           <div className="service-list-item">
             <PerformanceEntry
@@ -352,7 +421,11 @@ export function ShowcasePanels({
           </ServiceNotice>
         )}
       </DiscoveryPanel>
-      <DiscoveryPanel id="upcoming-performances" heading={copy.upcomingPerformances}>
+      <DiscoveryPanel
+        id="upcoming-performances"
+        heading={copy.upcomingPerformances}
+        surfaced
+      >
         {visibleUpcoming.length ? (
           <ol className="service-list">
             {visibleUpcoming.map((performance) => (
@@ -382,6 +455,6 @@ export function ShowcasePanels({
           </ServiceNotice>
         )}
       </DiscoveryPanel>
-    </>
+    </div>
   );
 }

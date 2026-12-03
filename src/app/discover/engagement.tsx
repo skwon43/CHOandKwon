@@ -59,16 +59,23 @@ export function EngagementControl({
   kind,
   publicId,
   engagement,
+  className = "mt-3",
+  prominent = false,
 }: {
   kind: LibraryActionKind;
   publicId: string;
   engagement: EngagementView;
+  className?: string;
+  prominent?: boolean;
 }) {
   if (engagement.kind === "unavailable") return null;
   if (engagement.kind === "guest") {
     return (
-      <div className="mt-3">
-        <ServiceLink href={engagement.signInHref} tone="quiet">
+      <div className={className}>
+        <ServiceLink
+          href={engagement.signInHref}
+          tone={prominent ? "primary" : "quiet"}
+        >
           {kind === "follow" ? copy.signInToFollow : copy.signInToSave}
         </ServiceLink>
       </div>
@@ -81,12 +88,13 @@ export function EngagementControl({
       : engagement.savedTrackIds.has(publicId);
 
   return (
-    <div className="mt-3">
+    <div className={className}>
       <LibraryAction
         kind={kind}
         publicId={publicId}
         selected={selected}
         signInHref={engagement.signInHref}
+        prominent={prominent}
       />
     </div>
   );

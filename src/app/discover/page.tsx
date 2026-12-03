@@ -3,9 +3,9 @@ import { parseDiscoveryQuery } from "../../discovery/query";
 import { listPublicTracks } from "../../discovery/repository";
 import { defaultLocale, messages } from "../../i18n/messages";
 import { getShowcaseSession } from "../../showcase/repository";
-import { ServiceLink } from "../service-ui";
 import {
   copy,
+  DiscoveryNavigation,
   discoveryHref,
   PublishedTracks,
   SearchForm,
@@ -37,24 +37,27 @@ export default async function DiscoverPage({
 
   return (
     <>
-      <div className={styles.subnav}>
+      <div className={styles.searchHeader}>
         <h1 className={styles.heading}>{copy.discover}</h1>
-        <ServiceLink href="/discover/artists">{copy.browseArtists}</ServiceLink>
+        <SearchForm
+          action="/discover"
+          label={copy.searchTracks}
+          placeholder={copy.searchHint}
+          value={query?.q ?? ""}
+        />
+        <DiscoveryNavigation
+          active="music"
+          live={schedule?.some((performance) => performance.status === "live")}
+        />
       </div>
-      <SearchForm
-        action="/discover"
-        label={copy.searchTracks}
-        placeholder={copy.searchHint}
-        value={query?.q ?? ""}
-      />
       <EngagementError engagement={engagement} />
-      <ShowcasePanels schedule={schedule} engagement={engagement} />
       <PublishedTracks
         path="/discover"
         query={query}
         result={tracks}
         engagement={engagement}
       />
+      <ShowcasePanels schedule={schedule} engagement={engagement} />
     </>
   );
 }

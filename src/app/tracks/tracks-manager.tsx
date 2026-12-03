@@ -1,9 +1,16 @@
 "use client";
-import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { defaultLocale } from "../../i18n/messages";
 import { trackMessages } from "../../i18n/track-messages";
+import {
+  ServiceArtwork,
+  ServiceButton,
+  ServiceCard,
+  ServiceLink,
+  ServiceNotice,
+  ServiceStatus,
+} from "../service-ui";
 import styles from "./tracks.module.css";
 
 type ContentType = "human" | "ai_assisted" | "ai_generated";
@@ -30,12 +37,26 @@ type SignedUpload = {
   contentType: "audio/mpeg" | "audio/wav";
 };
 const copy = trackMessages[defaultLocale];
+const duration = new Intl.NumberFormat(defaultLocale, {
+  style: "unit",
+  unit: "second",
+  maximumFractionDigits: 1,
+});
+const fileSize = new Intl.NumberFormat(defaultLocale, {
+  style: "unit",
+  unit: "megabyte",
+  maximumFractionDigits: 1,
+});
+
+type PendingAction =
+  | { action: "upload" }
+  | { action: "save" | "queue" | "delete"; publicId: string };
 
 export default function TracksManager() {
-  const [tracks, setTracks] = useState<Track[]>([]);
+  const [tracks, setTracks] = useState<Track[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [uploadMode, setUploadMode] = useState<UploadMode | null>(null);
-  const [pending, setPending] = useState<string | null>(null);
+  const [pending, setPending] = useState<PendingAction | null>(null);
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
   const loadTracks = useCallback(async () => {
     const response = await fetch("/api/tracks", { cache: "no-store" });
@@ -62,7 +83,7 @@ export default function TracksManager() {
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formElement = event.currentTarget;
-    setPending("upload");
+    setPending({ action: "upload" });
     setNotice(null);
     const form = new FormData(formElement);
     form.set("rightsConfirmed", String(form.get("rightsConfirmed") === "on"));
@@ -135,32 +156,38 @@ export default function TracksManager() {
   }
   async function update(event: FormEvent<HTMLFormElement>, track: Track) {
     event.preventDefault();
-    setPending(track.publicId);
+    setPending({ action: "save", publicId: track.publicId });
     setNotice(null);
     const form = new FormData(event.currentTarget);
-    const response = await fetch(`/api/tracks/${track.publicId}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: form.get("title"),
-        description: form.get("description"),
-        contentType: form.get("contentType"),
-        rightsConfirmed: form.get("rightsConfirmed") === "on",
-        active: form.get("active") === "on",
-      }),
-    });
-    if (response.ok) {
+    try {
+      const response = await fetch(`/api/tracks/${track.publicId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: form.get("title"),
+          description: form.get("description"),
+          contentType: form.get("contentType"),
+          rightsConfirmed: form.get("rightsConfirmed") === "on",
+          active: form.get("active") === "on",
+        }),
+      });
+      if (!response.ok) {
+        setNotice({
+          error: true,
+          text: response.status === 409 ? copy.trackInShowcase : copy.saveFailed,
+        });
+        return;
+      }
       await loadTracks();
       setNotice({ error: false, text: copy.saved });
-    } else
-      setNotice({
-        error: true,
-        text: response.status === 409 ? copy.trackInShowcase : copy.saveFailed,
-      });
-    setPending(null);
+    } catch {
+      setNotice({ error: true, text: copy.saveFailed });
+    } finally {
+      setPending(null);
+    }
   }
   async function queuePerformance(track: Track) {
-    setPending(track.publicId);
+    setPending({ action: "queue", publicId: track.publicId });
     setNotice(null);
     try {
       const response = await fetch("/api/showcase/queue", {
@@ -188,185 +215,245 @@ export default function TracksManager() {
   }
   async function remove(track: Track) {
     if (!window.confirm(copy.deleteConfirm)) return;
-    setPending(track.publicId);
+    setPending({ action: "delete", publicId: track.publicId });
     setNotice(null);
-    const response = await fetch(`/api/tracks/${track.publicId}`, { method: "DELETE" });
-    if (response.ok) {
-      setTracks((current) =>
-        current.filter((item) => item.publicId !== track.publicId),
+    try {
+      const response = await fetch(`/api/tracks/${track.publicId}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        setNotice({
+          error: true,
+          text: response.status === 409 ? copy.trackInShowcase : copy.deleteFailed,
+        });
+        return;
+      }
+      setTracks(
+        (current) =>
+          current?.filter((item) => item.publicId !== track.publicId) ?? null,
       );
       setNotice({ error: false, text: copy.deleted });
-    } else
-      setNotice({
-        error: true,
-        text: response.status === 409 ? copy.trackInShowcase : copy.deleteFailed,
-      });
-    setPending(null);
+    } catch {
+      setNotice({ error: true, text: copy.deleteFailed });
+    } finally {
+      setPending(null);
+    }
   }
+
   return (
-    <section className={styles.workspace} aria-labelledby="track-manager-title">
-      <form className={styles.uploadCard} onSubmit={upload}>
-        <p className={styles.kicker}>{copy.newTrack}</p>
-        <h2 id="track-manager-title">{copy.uploadTitle}</h2>
-        <p className={styles.intro}>{copy.uploadIntro}</p>
-        <Field id="track-title" label={copy.title}>
-          <input id="track-title" name="title" required maxLength={120} />
-        </Field>
-        <Field id="track-description" label={copy.description}>
-          <textarea id="track-description" name="description" maxLength={500} />
-        </Field>
-        <Field id="track-content-type" label={copy.contentType}>
-          <ContentSelect id="track-content-type" />
-        </Field>
-        <Field id="track-file" label={copy.audioFile}>
-          <input
-            id="track-file"
-            name="file"
-            type="file"
-            accept=".mp3,.wav,audio/mpeg,audio/wav"
-            required
-          />
-          <p className={styles.hint}>{copy.fileHint}</p>
-        </Field>
-        <Check name="rightsConfirmed" label={copy.rights} required />
-        <button
-          className={styles.primary}
-          type="submit"
-          disabled={
-            pending !== null || uploadMode === null || uploadMode === "unavailable"
-          }
-        >
-          {pending === "upload" ? copy.validating : copy.upload}
-        </button>
-      </form>
-      <div className={styles.library}>
-        <div className={styles.libraryHeading}>
-          <div>
-            <p className={styles.kicker}>{copy.library}</p>
-            <h2>{copy.yourTracks}</h2>
-          </div>
-          <span>{tracks.length}</span>
-        </div>
+    <div className={styles.workspace}>
+      <section className={styles.music} aria-labelledby="studio-music">
+        <h2 id="studio-music">{copy.yourTracks}</h2>
         {notice && (
-          <p
-            className={styles.notice}
-            data-error={notice.error}
-            role={notice.error ? "alert" : "status"}
-          >
+          <ServiceNotice tone={notice.error ? "error" : "success"}>
             {notice.text}
-          </p>
+          </ServiceNotice>
         )}
-        {loading ? (
-          <p className={styles.empty}>{copy.loading}</p>
-        ) : tracks.length === 0 ? (
-          <p className={styles.empty}>{copy.empty}</p>
-        ) : (
-          <div className={styles.trackList}>
-            {tracks.map((track) => (
-              <form
-                className={styles.trackCard}
-                key={track.publicId}
-                onSubmit={(event) => update(event, track)}
-              >
-                <div className={styles.trackStatus}>
-                  <span data-active={track.active}>
-                    {track.active ? copy.active : copy.inactive}
-                  </span>
-                  <small>
-                    {track.filename} · {Math.round(track.durationSeconds)}s ·{" "}
-                    {(track.fileSize / 1024 / 1024).toFixed(1)}MB
-                  </small>
-                </div>
-                <div className={styles.preview}>
-                  <span>{copy.preview}</span>
-                  <audio
-                    controls
-                    preload="metadata"
-                    src={`/api/tracks/${track.publicId}/audio`}
-                  >
-                    <track kind="captions" />
-                  </audio>
-                </div>
-                <Field id={`title-${track.publicId}`} label={copy.title}>
-                  <input
-                    id={`title-${track.publicId}`}
-                    name="title"
-                    defaultValue={track.title}
-                    required
-                    maxLength={120}
-                  />
-                </Field>
-                <Field id={`description-${track.publicId}`} label={copy.description}>
-                  <textarea
-                    id={`description-${track.publicId}`}
-                    name="description"
-                    defaultValue={track.description ?? ""}
-                    maxLength={500}
-                  />
-                </Field>
-                <Field id={`type-${track.publicId}`} label={copy.contentType}>
-                  <ContentSelect
-                    id={`type-${track.publicId}`}
-                    value={track.contentType}
-                  />
-                </Field>
-                <div className={styles.toggles}>
-                  <Check
-                    name="rightsConfirmed"
-                    label={copy.rightsShort}
-                    checked={track.rightsConfirmed}
-                  />
-                  <Check name="active" label={copy.makeActive} checked={track.active} />
-                </div>
-                <div className={styles.actions}>
-                  <button
-                    className={styles.primary}
-                    type="button"
-                    disabled={
-                      pending !== null || !track.active || !track.rightsConfirmed
-                    }
-                    onClick={() => queuePerformance(track)}
-                  >
-                    {pending === track.publicId ? copy.queueing : copy.queue}
-                  </button>
-                  <button
-                    className={styles.secondary}
-                    type="submit"
-                    disabled={pending !== null}
-                  >
-                    {pending === track.publicId ? copy.saving : copy.save}
-                  </button>
-                  <button
-                    className={styles.danger}
-                    type="button"
-                    disabled={pending !== null}
-                    onClick={() => remove(track)}
-                  >
-                    {copy.delete}
-                  </button>
-                </div>
-              </form>
-            ))}
+        <ServiceCard
+          className={styles.uploadCard}
+          id="upload-audio"
+          tabIndex={-1}
+          aria-labelledby="upload-audio-heading"
+        >
+          <div className={styles.formHeading}>
+            <h3 id="upload-audio-heading">{copy.uploadTitle}</h3>
+            <p>{copy.uploadIntro}</p>
           </div>
-        )}
-        <p>
-          <Link href="/venue">{copy.openVenue}</Link>
-        </p>
-      </div>
-    </section>
+          <form className={styles.uploadForm} onSubmit={upload}>
+            <div className={styles.uploadFields}>
+              <Field id="track-title" label={copy.title}>
+                <input
+                  id="track-title"
+                  className="service-input"
+                  name="title"
+                  required
+                  maxLength={120}
+                />
+              </Field>
+              <Field id="track-content-type" label={copy.contentType}>
+                <ContentSelect id="track-content-type" />
+              </Field>
+              <Field id="track-description" label={copy.description} wide>
+                <textarea
+                  id="track-description"
+                  className="service-input"
+                  name="description"
+                  maxLength={500}
+                />
+              </Field>
+              <Field id="track-file" label={copy.audioFile} wide>
+                <input
+                  id="track-file"
+                  className={styles.fileInput}
+                  name="file"
+                  type="file"
+                  accept=".mp3,.wav,audio/mpeg,audio/wav"
+                  aria-describedby="track-file-hint"
+                  required
+                />
+                <p className={styles.hint} id="track-file-hint">
+                  {copy.fileHint}
+                </p>
+              </Field>
+            </div>
+            <Check name="rightsConfirmed" label={copy.rights} required />
+            <ServiceButton
+              className={styles.uploadButton}
+              tone="primary"
+              type="submit"
+              disabled={
+                pending !== null || uploadMode === null || uploadMode === "unavailable"
+              }
+            >
+              {pending?.action === "upload" ? copy.validating : copy.upload}
+            </ServiceButton>
+          </form>
+        </ServiceCard>
+        {loading ? (
+          <ServiceNotice tone="loading">{copy.loading}</ServiceNotice>
+        ) : tracks?.length ? (
+          <ul className={styles.trackList}>
+            {tracks.map((track) => (
+              <li key={track.publicId}>
+                <TrackEditor
+                  track={track}
+                  pending={pending}
+                  onSave={(event) => update(event, track)}
+                  onQueue={() => queuePerformance(track)}
+                  onDelete={() => remove(track)}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : tracks ? (
+          <ServiceNotice>{copy.empty}</ServiceNotice>
+        ) : null}
+      </section>
+      <aside className={styles.stage} aria-labelledby="studio-stage">
+        <h2 id="studio-stage">{copy.stageTitle}</h2>
+        <ServiceCard className={styles.stageCard} as="div">
+          <p>{copy.stageIntro}</p>
+          <ServiceLink href="/venue">{copy.openVenue}</ServiceLink>
+        </ServiceCard>
+      </aside>
+    </div>
   );
 }
+
+function TrackEditor({
+  track,
+  pending,
+  onSave,
+  onQueue,
+  onDelete,
+}: {
+  track: Track;
+  pending: PendingAction | null;
+  onSave: (event: FormEvent<HTMLFormElement>) => void;
+  onQueue: () => void;
+  onDelete: () => void;
+}) {
+  const trackPending =
+    pending && "publicId" in pending && pending.publicId === track.publicId
+      ? pending.action
+      : null;
+  const headingId = `track-name-${track.publicId}`;
+  return (
+    <ServiceCard as="article" className={styles.trackCard} aria-labelledby={headingId}>
+      <div className={styles.trackHeading}>
+        <ServiceArtwork name={track.title} kind="track" className={styles.artwork} />
+        <div className={styles.trackIdentity}>
+          <h3 id={headingId}>{track.title}</h3>
+          <p>
+            {track.filename} · {duration.format(track.durationSeconds)} ·{" "}
+            {fileSize.format(track.fileSize / 1_000_000)}
+          </p>
+        </div>
+        <ServiceStatus tone={track.active ? "scheduled" : "neutral"}>
+          {track.active ? copy.active : copy.inactive}
+        </ServiceStatus>
+      </div>
+      <form className={styles.editForm} onSubmit={onSave}>
+        <div className={styles.preview}>
+          <span>{copy.preview}</span>
+          <audio
+            aria-label={copy.preview}
+            controls
+            preload="metadata"
+            src={`/api/tracks/${track.publicId}/audio`}
+          >
+            <track kind="captions" />
+          </audio>
+        </div>
+        <div className={styles.editFields}>
+          <Field id={`title-${track.publicId}`} label={copy.title}>
+            <input
+              id={`title-${track.publicId}`}
+              className="service-input"
+              name="title"
+              defaultValue={track.title}
+              required
+              maxLength={120}
+            />
+          </Field>
+          <Field id={`type-${track.publicId}`} label={copy.contentType}>
+            <ContentSelect id={`type-${track.publicId}`} value={track.contentType} />
+          </Field>
+          <Field id={`description-${track.publicId}`} label={copy.description} wide>
+            <textarea
+              id={`description-${track.publicId}`}
+              className="service-input"
+              name="description"
+              defaultValue={track.description ?? ""}
+              maxLength={500}
+            />
+          </Field>
+        </div>
+        <div className={styles.toggles}>
+          <Check
+            name="rightsConfirmed"
+            label={copy.rightsShort}
+            checked={track.rightsConfirmed}
+          />
+          <Check name="active" label={copy.makeActive} checked={track.active} />
+        </div>
+        <div className={styles.actions}>
+          <ServiceButton tone="primary" type="submit" disabled={pending !== null}>
+            {trackPending === "save" ? copy.saving : copy.save}
+          </ServiceButton>
+          <ServiceButton
+            disabled={pending !== null || !track.active || !track.rightsConfirmed}
+            onClick={onQueue}
+          >
+            {trackPending === "queue" ? copy.queueing : copy.queue}
+          </ServiceButton>
+          <ServiceButton
+            className={styles.deleteButton}
+            tone="quiet"
+            disabled={pending !== null}
+            onClick={onDelete}
+          >
+            {copy.delete}
+          </ServiceButton>
+        </div>
+      </form>
+    </ServiceCard>
+  );
+}
+
 function Field({
   id,
   label,
   children,
+  wide = false,
 }: {
   id: string;
   label: string;
   children: React.ReactNode;
+  wide?: boolean;
 }) {
   return (
-    <div className={styles.field}>
+    <div className={wide ? `service-field ${styles.wideField}` : "service-field"}>
       <label htmlFor={id}>{label}</label>
       {children}
     </div>
@@ -392,10 +479,10 @@ function Check({
 }
 function ContentSelect({ id, value = "human" }: { id: string; value?: ContentType }) {
   return (
-    <select id={id} name="contentType" defaultValue={value}>
-      <option value="human">Human-made</option>
-      <option value="ai_assisted">AI-assisted</option>
-      <option value="ai_generated">AI-generated</option>
+    <select id={id} className="service-input" name="contentType" defaultValue={value}>
+      <option value="human">{copy.humanMade}</option>
+      <option value="ai_assisted">{copy.aiAssisted}</option>
+      <option value="ai_generated">{copy.aiGenerated}</option>
     </select>
   );
 }

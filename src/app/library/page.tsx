@@ -14,16 +14,16 @@ import { defaultLocale, messages } from "../../i18n/messages";
 import { getShowcaseSession } from "../../showcase/repository";
 import {
   ArtistList,
-  copy as discoveryCopy,
   DiscoveryPanel,
+  copy as discoveryCopy,
   ResultsPagination,
   ShowcasePanels,
   TrackList,
 } from "../discover/components";
 import DiscoveryShell from "../discover/discovery-shell";
-import styles from "../discover/discovery.module.css";
 import { memberEngagement, signInFor } from "../discover/engagement";
-import { ServiceNotice } from "../service-ui";
+import { ServiceLink, ServiceNotice } from "../service-ui";
+import styles from "./library.module.css";
 
 const copy = libraryMessages[defaultLocale];
 
@@ -49,6 +49,18 @@ async function getFollowedShowcase(userId: string) {
 
 function LibraryError({ message = copy.loadFailed }: { message?: string }) {
   return <ServiceNotice tone="error">{message}</ServiceNotice>;
+}
+
+function LibraryHeading() {
+  return (
+    <header className={styles.intro}>
+      <div>
+        <h1>{copy.title}</h1>
+        <p>{copy.intro}</p>
+      </div>
+      <ServiceLink href="/discover">{discoveryCopy.discover}</ServiceLink>
+    </header>
+  );
 }
 
 function LibraryResults({
@@ -100,7 +112,7 @@ export default async function LibraryPage({
   if (sessionRead.status === "rejected") {
     return (
       <DiscoveryShell>
-        <h1 className={styles.heading}>{copy.title}</h1>
+        <LibraryHeading />
         <LibraryError />
       </DiscoveryShell>
     );
@@ -124,40 +136,43 @@ export default async function LibraryPage({
 
   return (
     <DiscoveryShell>
-      <h1 className={styles.heading}>{copy.title}</h1>
-      <section aria-labelledby="followed-on-stage" className="grid gap-3">
-        <h2 id="followed-on-stage" className="text-xl font-bold">
-          {copy.followedOnStage}
-        </h2>
-        {showcase ? (
-          <ShowcasePanels
-            schedule={showcase.schedule}
-            focus={{ followedArtistIds: showcase.followedArtistIds }}
-          />
-        ) : (
-          <LibraryError />
-        )}
-      </section>
-      <DiscoveryPanel id="followed-artists" heading={copy.followedArtists}>
-        <LibraryResults
-          page={followsPage}
-          result={follows}
-          empty={copy.emptyFollows}
-          pageHref={(page) => libraryHref(page, tracksPage)}
-        >
-          {follows && <ArtistList artists={follows.items} engagement={engagement} />}
-        </LibraryResults>
-      </DiscoveryPanel>
-      <DiscoveryPanel id="saved-tracks" heading={copy.savedTracks}>
-        <LibraryResults
-          page={tracksPage}
-          result={tracks}
-          empty={copy.emptyTracks}
-          pageHref={(page) => libraryHref(followsPage, page)}
-        >
-          {tracks && <TrackList tracks={tracks.items} engagement={engagement} />}
-        </LibraryResults>
-      </DiscoveryPanel>
+      <div className={styles.library}>
+        <LibraryHeading />
+        <DiscoveryPanel id="followed-artists" heading={copy.followedArtists}>
+          <LibraryResults
+            page={followsPage}
+            result={follows}
+            empty={copy.emptyFollows}
+            pageHref={(page) => libraryHref(page, tracksPage)}
+          >
+            {follows && <ArtistList artists={follows.items} engagement={engagement} />}
+          </LibraryResults>
+        </DiscoveryPanel>
+        <div className={styles.columns}>
+          <DiscoveryPanel id="saved-tracks" heading={copy.savedTracks}>
+            <LibraryResults
+              page={tracksPage}
+              result={tracks}
+              empty={copy.emptyTracks}
+              pageHref={(page) => libraryHref(followsPage, page)}
+            >
+              {tracks && <TrackList tracks={tracks.items} engagement={engagement} />}
+            </LibraryResults>
+          </DiscoveryPanel>
+          <section aria-labelledby="followed-on-stage" className={styles.stage}>
+            <h2 id="followed-on-stage">{copy.followedOnStage}</h2>
+            {showcase ? (
+              <ShowcasePanels
+                stacked
+                schedule={showcase.schedule}
+                focus={{ followedArtistIds: showcase.followedArtistIds }}
+              />
+            ) : (
+              <LibraryError />
+            )}
+          </section>
+        </div>
+      </div>
     </DiscoveryShell>
   );
 }

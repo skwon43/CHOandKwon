@@ -1,60 +1,87 @@
 .main {
   display: grid;
-  gap: var(--stage-space-4);
-  padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2rem, 6vw, 5rem);
+  gap: clamp(2rem, 3.5vw, 3.5rem);
+  padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.5rem, 6vw, 5rem);
 }
 
 .heading {
-  font-size: clamp(2rem, 5vw, 3.6rem);
+  font-size: clamp(2.125rem, 5vw, 2.75rem);
   font-family: var(--stage-heading);
-  font-weight: 700;
+  font-weight: 450;
   letter-spacing: -0.05em;
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
+.searchHeader {
+  display: grid;
+  gap: var(--stage-space-4);
+  min-width: 0;
+}
+
 .pagination,
-.subnav {
+.subnav,
+.searchContext,
+.profileActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--stage-space-2);
 }
 
-.subnav {
-  justify-content: space-between;
+.subnav > :last-child[data-tone="quiet"] {
+  margin-inline-start: auto;
 }
 
 .searchFields {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  gap: 0.6rem;
+  gap: var(--stage-space-2);
 }
 
-.searchFields > div {
-  flex: 1 1 16rem;
+.searchContext {
+  justify-content: space-between;
+  margin-block-start: var(--stage-space-1);
+  color: var(--stage-muted);
+}
+
+.searchContext p {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .panel {
   display: grid;
-  gap: var(--stage-space-3);
+  gap: var(--stage-space-4);
+  align-content: start;
   min-width: 0;
 }
 
+.panel.openPanel {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
 .panel h2 {
-  font-size: 1.375rem;
-  font-weight: 650;
-  letter-spacing: -0.03em;
+  font-size: clamp(1.375rem, 2.5vw, 1.85rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
 }
 
 .itemTitle {
-  font-size: 1.125rem;
-  font-weight: 650;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .textLink {
-  color: var(--stage-text);
+  display: inline-block;
+  padding-block: 0.125rem;
+  color: var(--stage-muted);
   text-decoration: underline;
   text-underline-offset: 0.22em;
 }
@@ -63,24 +90,213 @@
   color: var(--stage-accent);
 }
 
-.description {
-  margin-top: 0.3rem;
+.description,
+.profileBio {
   color: var(--stage-muted);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin-top: 0.4rem;
+.description {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.trackList {
+  gap: var(--stage-space-1);
+  container: catalog / inline-size;
+}
+
+.trackList .trackRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(4rem, auto) minmax(0, auto);
+  grid-template-areas: "art info duration action";
+  align-items: center;
+  gap: var(--stage-space-3);
+  padding: var(--stage-space-2) var(--stage-space-3);
+  border: 1px solid var(--stage-border);
+  background: var(--stage-surface);
+}
+
+.trackArt {
+  grid-area: art;
+  align-self: start;
+  width: clamp(2.75rem, 4vw, 4rem);
+}
+
+.trackInfo {
+  grid-area: info;
+  display: grid;
+  justify-items: start;
+  gap: 0.22rem;
+  min-width: 0;
+}
+
+.byline,
+.duration {
   color: var(--stage-muted);
   font-size: 0.875rem;
 }
 
-.details div {
+.duration {
+  grid-area: duration;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.trackId {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: 0.125rem var(--stage-space-1);
+  min-width: 0;
+  margin-top: 0.2rem;
+  color: var(--stage-muted);
+  font-size: 0.75rem;
+}
+
+.trackId dd {
+  overflow-wrap: anywhere;
+}
+
+.rowAction {
+  grid-area: action;
+  justify-self: end;
+  min-width: 0;
+  max-width: 14rem;
+}
+
+.artistList {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--stage-space-5) var(--stage-space-4);
+}
+
+.artistCard {
+  display: grid;
+  align-content: start;
+  gap: var(--stage-space-1);
+  min-width: 0;
+}
+
+.artistLink {
+  display: grid;
+  gap: var(--stage-space-2);
+  color: var(--stage-text);
+}
+
+.artistLink:hover {
+  color: var(--stage-accent);
+}
+
+.artistArt,
+.profileArtwork {
+  width: 100%;
+}
+
+.artistLink .artistArt {
+  font-size: clamp(1.75rem, 4vw, 3.75rem);
+}
+
+.artistAction,
+.profileAction {
+  justify-self: start;
+  min-width: 0;
+}
+
+.profileHero {
+  display: grid;
+  grid-template-columns: minmax(0, min(34%, 26.25rem)) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.25rem, 5vw, 4.5rem);
+  min-width: 0;
+  padding: clamp(1rem, 2.8vw, 2.5rem);
+  border: 1px solid var(--stage-border);
+  background:
+    radial-gradient(ellipse at top left, #272021, transparent 70%), var(--stage-surface);
+}
+
+.profileIdentity {
+  display: grid;
+  justify-items: start;
+  gap: var(--stage-space-3);
+  min-width: 0;
+}
+
+.profileIdentity .heading {
+  font-size: clamp(2.5rem, 6vw, 4.75rem);
+}
+
+.profileHero .profileArtwork {
+  font-size: clamp(3rem, 8vw, 7rem);
+}
+
+.profileBio {
+  max-width: 55ch;
+  line-height: 1.6;
+}
+
+.profileBack[data-tone="quiet"] {
+  margin-inline-start: calc(-1 * var(--stage-space-3));
+}
+
+.profileActions:empty {
+  display: none;
+}
+
+.showcaseGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--stage-space-4);
+  min-width: 0;
+}
+
+.showcaseGrid[data-stacked] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container catalog (max-width: 38rem) {
+  .trackList .trackRow {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "art info duration" ". action action";
+    align-items: start;
+    column-gap: var(--stage-space-2);
+    row-gap: 0;
+  }
+
+  .rowAction {
+    justify-self: start;
+    max-width: 100%;
+    margin-top: var(--stage-space-1);
+  }
+}
+
+@media (width <= 62rem) {
+  .artistList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 47.9375rem) {
+  .profileHero,
+  .showcaseGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .artistList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--stage-space-4) var(--stage-space-2);
+  }
+
+  .subnav > :last-child[data-tone="quiet"] {
+    margin-inline-start: 0;
+  }
+}
+
+@media (width <= 30rem) {
+  .searchFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .searchFields > button {
+    justify-self: start;
+  }
 }
