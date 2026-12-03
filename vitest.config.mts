@@ -5,6 +5,8 @@ const pgliteTests = [
   "tests/engagement.test.ts",
   "tests/media-migration.test.mjs",
   "tests/migrations.test.mjs",
+  "tests/performance-history-migration.test.mjs",
+  "tests/performance-history.test.ts",
 ];
 
 export default defineConfig({

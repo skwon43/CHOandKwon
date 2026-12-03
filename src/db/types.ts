@@ -134,7 +134,7 @@ export type PerformanceTable = {
   id: string;
   public_id: string;
   showcase_id: string;
-  track_id: string;
+  track_id: string | null;
   artist_user_id: string;
   position: number;
   starts_at: Timestamp;

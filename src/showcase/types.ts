@@ -2,6 +2,15 @@ import type { AudioTrack } from "../audio/timeline";
 
 export type ShowcasePerformanceStatus = "scheduled" | "live" | "completed";
 
+export type ShowcasePerformanceHistory = {
+  id: string;
+  showcaseId: string;
+  startsAt: string;
+  endsAt: string;
+  status: "completed" | "cancelled";
+  participationEvidence: "unknown";
+};
+
 export type ShowcasePerformanceView = {
   id: string;
   title: string;

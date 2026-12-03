@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { database, persistDatabase } from "../db/database";
+import { lockCommunityShowcase } from "../showcase/lifecycle";
 import { publicTrackMetadata } from "./public-query";
 import type { TrackInput, TrackUploadIntentInput } from "./schema";
 
@@ -189,7 +190,9 @@ export async function updateTrack(
     active?: boolean;
   },
 ) {
+  const limitsTrackAvailability = !input.rightsConfirmed || input.active === false;
   const result = await database.transaction().execute(async (transaction) => {
+    if (limitsTrackAvailability) await lockCommunityShowcase(transaction);
     const track = await transaction
       .selectFrom("tracks")
       .select("id")
@@ -199,13 +202,14 @@ export async function updateTrack(
       .executeTakeFirst();
     if (!track) return null;
 
-    if (!input.rightsConfirmed || input.active === false) {
+    const now = new Date();
+    if (limitsTrackAvailability) {
       const queued = await transaction
         .selectFrom("performances")
         .select("id")
         .where("track_id", "=", track.id)
         .where("status", "in", ["scheduled", "live"])
-        .where("ends_at", ">", new Date())
+        .where("ends_at", ">", now)
         .executeTakeFirst();
       if (queued) return { status: "in-showcase" } as const;
     }
@@ -218,7 +222,7 @@ export async function updateTrack(
         content_type: input.contentType,
         rights_confirmed: input.rightsConfirmed,
         ...(input.active === undefined ? {} : { active: input.active }),
-        updated_at: new Date(),
+        updated_at: now,
       })
       .where("id", "=", track.id)
       .returning("public_id")
@@ -233,6 +237,7 @@ export async function updateTrack(
 
 export async function deleteTrack(user: TrackOwner, publicId: string) {
   const result = await database.transaction().execute(async (transaction) => {
+    await lockCommunityShowcase(transaction);
     const track = await transaction
       .selectFrom("tracks")
       .select(["id", "storage_key as storageKey"])
@@ -242,15 +247,23 @@ export async function deleteTrack(user: TrackOwner, publicId: string) {
       .executeTakeFirst();
     if (!track) return null;
 
+    const now = new Date();
     const scheduled = await transaction
       .selectFrom("performances")
       .select("id")
       .where("track_id", "=", track.id)
       .where("status", "in", ["scheduled", "live"])
-      .where("ends_at", ">", new Date())
+      .where("ends_at", ">", now)
       .executeTakeFirst();
     if (scheduled) return { status: "in-showcase" } as const;
 
+    await transaction
+      .updateTable("performances")
+      .set({ status: "completed", updated_at: now })
+      .where("track_id", "=", track.id)
+      .where("status", "in", ["scheduled", "live"])
+      .where("ends_at", "<=", now)
+      .execute();
     await transaction.deleteFrom("tracks").where("id", "=", track.id).execute();
     return { status: "deleted", storageKey: track.storageKey } as const;
   });

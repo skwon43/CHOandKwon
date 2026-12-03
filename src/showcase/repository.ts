@@ -5,9 +5,16 @@ import { database, persistDatabase } from "../db/database";
 import { publicArtworkHref } from "../media/public-artwork";
 import { publicTrackRows } from "../tracks/public-query";
 import type { TrackOwner } from "../tracks/repository";
-import type { ShowcasePerformanceView, ShowcaseSession } from "./types";
-
-const COMMUNITY_SHOWCASE_ID = "community";
+import {
+  COMMUNITY_SHOWCASE_ID,
+  lockCommunityShowcase,
+  refreshCommunityPerformanceTimeline,
+} from "./lifecycle";
+import type {
+  ShowcasePerformanceHistory,
+  ShowcasePerformanceView,
+  ShowcaseSession,
+} from "./types";
 
 type QueueTrackResult =
   | { status: "queued"; performanceId: string }
@@ -19,21 +26,7 @@ export async function queueTrackForShowcase(
   trackPublicId: string,
 ): Promise<QueueTrackResult> {
   const result = await database.transaction().execute(async (transaction) => {
-    await transaction
-      .selectFrom("showcases")
-      .select("id")
-      .where("id", "=", COMMUNITY_SHOWCASE_ID)
-      .forUpdate()
-      .executeTakeFirstOrThrow();
-
-    const now = new Date();
-    await transaction
-      .updateTable("performances")
-      .set({ status: "completed", updated_at: now })
-      .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
-      .where("status", "in", ["scheduled", "live"])
-      .where("ends_at", "<=", now)
-      .execute();
+    await lockCommunityShowcase(transaction);
     const track = await transaction
       .selectFrom("tracks")
       .select(["id", "duration_seconds as durationSeconds"])
@@ -45,15 +38,24 @@ export async function queueTrackForShowcase(
       .executeTakeFirst();
     if (!track) return { status: "not-found" } as const;
 
+    const now = new Date();
     const existing = await transaction
       .selectFrom("performances")
       .select("id")
       .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
       .where("artist_user_id", "=", user.id)
       .where("status", "in", ["scheduled", "live"])
+      .where("ends_at", ">", now)
       .executeTakeFirst();
     if (existing) return { status: "already-queued" } as const;
 
+    await transaction
+      .updateTable("performances")
+      .set({ status: "completed", updated_at: now })
+      .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
+      .where("status", "in", ["scheduled", "live"])
+      .where("ends_at", "<=", now)
+      .execute();
     const lastPerformance = await transaction
       .selectFrom("performances")
       .select("ends_at as endsAt")
@@ -102,29 +104,7 @@ export async function queueTrackForShowcase(
 }
 
 export async function getShowcaseSession(now = new Date()): Promise<ShowcaseSession> {
-  const completed = await database
-    .updateTable("performances")
-    .set({ status: "completed", updated_at: now })
-    .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
-    .where("status", "in", ["scheduled", "live"])
-    .where("ends_at", "<=", now)
-    .execute();
-
-  const started = await database
-    .updateTable("performances")
-    .set({ status: "live", updated_at: now })
-    .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
-    .where("status", "=", "scheduled")
-    .where("starts_at", "<=", now)
-    .where("ends_at", ">", now)
-    .execute();
-
-  if (
-    completed.some((entry) => Number(entry.numUpdatedRows) > 0) ||
-    started.some((entry) => Number(entry.numUpdatedRows) > 0)
-  ) {
-    await persistDatabase();
-  }
+  await refreshCommunityPerformanceTimeline(now);
 
   const showcase = await database
     .selectFrom("showcases")
@@ -161,7 +141,6 @@ export async function getShowcaseSession(now = new Date()): Promise<ShowcaseSess
       "tracks.duration_seconds as durationSeconds",
       "performances.starts_at as startsAt",
       "performances.ends_at as endsAt",
-      "performances.status",
       "profiles.display_name as displayName",
       "profiles.public_id as artistPublicId",
       "artist_profiles.artist_name as artistName",
@@ -200,7 +179,7 @@ export async function getShowcaseSession(now = new Date()): Promise<ShowcaseSess
     durationSeconds: Number(row.durationSeconds),
     startsAt: new Date(row.startsAt).toISOString(),
     endsAt: new Date(row.endsAt).toISOString(),
-    status: row.status === "live" ? "live" : "scheduled",
+    status: new Date(row.startsAt) <= now ? "live" : "scheduled",
   }));
   const current = schedule.find((performance) => performance.status === "live");
 
@@ -221,20 +200,58 @@ export async function getShowcaseSession(now = new Date()): Promise<ShowcaseSess
   };
 }
 
+/** A minimal server-side history view. Publication and participation tracking are separate. */
+export async function getPerformanceHistory(
+  performancePublicId: string,
+  now = new Date(),
+): Promise<ShowcasePerformanceHistory | undefined> {
+  const row = await database
+    .selectFrom("performances")
+    .select(["public_id", "showcase_id", "starts_at", "ends_at", "status"])
+    .where("public_id", "=", performancePublicId)
+    .executeTakeFirst();
+  if (!row) return undefined;
+
+  const endsAt = new Date(row.ends_at);
+  const status =
+    row.status === "cancelled"
+      ? "cancelled"
+      : row.status === "completed" || endsAt <= now
+        ? "completed"
+        : undefined;
+  if (!status) return undefined;
+
+  return {
+    id: row.public_id,
+    showcaseId: row.showcase_id,
+    startsAt: new Date(row.starts_at).toISOString(),
+    endsAt: endsAt.toISOString(),
+    status,
+    participationEvidence: "unknown",
+  };
+}
+
+function livePerformanceTracks(performancePublicId: string, now: Date) {
+  return database
+    .selectFrom("performances")
+    .innerJoin("tracks", "tracks.id", "performances.track_id")
+    .where("performances.public_id", "=", performancePublicId)
+    .where("performances.showcase_id", "=", COMMUNITY_SHOWCASE_ID)
+    .where("performances.status", "in", ["scheduled", "live"])
+    .where("performances.starts_at", "<=", now)
+    .where("performances.ends_at", ">", now)
+    .where("tracks.active", "=", true)
+    .where("tracks.rights_confirmed", "=", true);
+}
+
 export async function canBroadcastLivePerformance(
   performancePublicId: string,
   userId: string,
   now = new Date(),
 ) {
-  const performance = await database
-    .selectFrom("performances")
-    .select("id")
-    .where("public_id", "=", performancePublicId)
-    .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
-    .where("artist_user_id", "=", userId)
-    .where("status", "in", ["scheduled", "live"])
-    .where("starts_at", "<=", now)
-    .where("ends_at", ">", now)
+  const performance = await livePerformanceTracks(performancePublicId, now)
+    .select("performances.id")
+    .where("performances.artist_user_id", "=", userId)
     .executeTakeFirst();
   return Boolean(performance);
 }
@@ -243,21 +260,12 @@ export async function getLivePerformanceAudio(
   performancePublicId: string,
   now = new Date(),
 ) {
-  return database
-    .selectFrom("performances")
-    .innerJoin("tracks", "tracks.id", "performances.track_id")
+  return livePerformanceTracks(performancePublicId, now)
     .select([
       "tracks.public_id as publicId",
       "tracks.storage_key as storageKey",
       "tracks.mime_type as mimeType",
       "tracks.file_size as fileSize",
     ])
-    .where("performances.public_id", "=", performancePublicId)
-    .where("performances.showcase_id", "=", COMMUNITY_SHOWCASE_ID)
-    .where("performances.status", "in", ["scheduled", "live"])
-    .where("performances.starts_at", "<=", now)
-    .where("performances.ends_at", ">", now)
-    .where("tracks.active", "=", true)
-    .where("tracks.rights_confirmed", "=", true)
     .executeTakeFirst();
 }
