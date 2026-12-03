@@ -11,6 +11,7 @@ const pgliteTests = [
   "tests/showcase-operator-cli.test.mjs",
   "tests/showcase-operations.test.ts",
   "tests/showcase-reservations.test.ts",
+  "tests/showcase-schedule-and-history.test.ts",
   "tests/showcase-schedule.test.ts",
 ];
 

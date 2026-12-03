@@ -1,17 +1,59 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { getSession } from "../../auth/server";
 import { defaultLocale } from "../../i18n/messages";
+import { serviceMessages } from "../../i18n/service-messages";
 import { trackMessages } from "../../i18n/track-messages";
+import { listMyPerformances } from "../../showcase/artist-performances";
+import {
+  parseSchedulePage,
+  type PerformanceKind,
+} from "../../showcase/performance-pages";
+import { signInFor } from "../discover/engagement";
+import { ServiceNotice } from "../service-ui";
 import SiteNavigation from "../site-navigation";
+import MyPerformances from "./my-performances";
 import styles from "./tracks.module.css";
 import TracksManager from "./tracks-manager";
 
 const copy = trackMessages[defaultLocale];
 
-export default async function TracksPage() {
+async function StudioPerformances({
+  userId,
+  page,
+  kind,
+}: {
+  userId: string;
+  page?: number;
+  kind?: PerformanceKind;
+}) {
+  const result = page
+    ? await listMyPerformances(userId, { page, kind }).catch(() => null)
+    : null;
+  return <MyPerformances kind={kind} result={result} />;
+}
+
+export default async function TracksPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    performancePage?: string | string[];
+    performanceKind?: string | string[];
+  }>;
+}) {
+  const search = await searchParams;
+  const page = parseSchedulePage(search.performancePage);
+  const kind =
+    search.performanceKind === "open-stage" ||
+    search.performanceKind === "scheduled-showcase"
+      ? search.performanceKind
+      : undefined;
+  const query = new URLSearchParams();
+  if (kind) query.set("performanceKind", kind);
+  if (page && page > 1) query.set("performancePage", String(page));
   const session = await getSession(await headers());
-  if (!session) redirect("/auth?returnTo=/tracks");
+  if (!session) redirect(signInFor(`/tracks${query.size ? `?${query}` : ""}`));
   return (
     <div className="service-site">
       <SiteNavigation />
@@ -29,6 +71,19 @@ export default async function TracksPage() {
             {copy.uploadTitle}
           </a>
         </header>
+        <Suspense
+          fallback={
+            <ServiceNotice tone="loading">
+              {serviceMessages[defaultLocale].loading}
+            </ServiceNotice>
+          }
+        >
+          <StudioPerformances
+            userId={session.user.id}
+            page={search.performanceKind === undefined || kind ? page : undefined}
+            kind={kind}
+          />
+        </Suspense>
         <TracksManager />
       </main>
     </div>

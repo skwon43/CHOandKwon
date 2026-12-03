@@ -61,16 +61,18 @@ export function stageDuration(seconds: number) {
 export function EditionDetails({
   edition,
   showBookability = false,
+  displayTimeZone = edition.timeZone,
 }: {
   edition: Omit<PublicShowcaseEdition, "publishedAt">;
   showBookability?: boolean;
+  displayTimeZone?: string;
 }) {
   const SlotHeading = showBookability ? "h4" : "h3";
   return (
     <>
       <div>
-        <ScheduleRange {...edition} />
-        <p className={styles.zone}>{edition.timeZone}</p>
+        <ScheduleRange {...edition} timeZone={displayTimeZone} />
+        <p className={styles.zone}>{displayTimeZone}</p>
       </div>
       {edition.description && (
         <p className={styles.description}>{edition.description}</p>
@@ -81,7 +83,7 @@ export function EditionDetails({
           <ul className={styles.slotList} aria-label={copy.slots}>
             {edition.slots.map((slot) => (
               <li className={styles.slotRow} key={slot.id}>
-                <ScheduleRange {...slot} timeZone={edition.timeZone} />
+                <ScheduleRange {...slot} timeZone={displayTimeZone} />
                 <dl>
                   <dt>{copy.stageTime}</dt>
                   <dd>{stageDuration(slot.stageSeconds)}</dd>

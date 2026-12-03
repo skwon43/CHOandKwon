@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { RefObject } from "react";
 import type { useSharedPlayback } from "../../audio/use-shared-playback";
 import { defaultLocale } from "../../i18n/messages";
@@ -9,6 +10,7 @@ import {
   ServiceLink,
   ServiceStatus,
 } from "../service-ui";
+import { publicPerformanceHref } from "../showcases/public-schedule-links";
 import styles from "./showcase-player.module.css";
 
 const copy = playerMessages[defaultLocale];
@@ -98,7 +100,15 @@ export function MiniPlayer({
           )}
           <div className={styles.identityText}>
             {performance && <ServiceStatus tone="live">{copy.live}</ServiceStatus>}
-            <strong>{performance?.title ?? track?.title ?? copy.title}</strong>
+            <strong>
+              {performance ? (
+                <Link href={publicPerformanceHref(performance.id)} prefetch={false}>
+                  {performance.title}
+                </Link>
+              ) : (
+                (track?.title ?? copy.title)
+              )}
+            </strong>
             {performance && (
               <span className={styles.artist}>{performance.artistName}</span>
             )}

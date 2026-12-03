@@ -1,13 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 import { useSharedPlayback } from "../../audio/use-shared-playback";
 import { audioPocMessages } from "../../i18n/audio-poc-messages";
 import { defaultLocale } from "../../i18n/messages";
+import { publicShowcaseMessages } from "../../i18n/public-showcase-messages";
 import { showcaseMessages } from "../../i18n/showcase-messages";
 import type { ShowcasePerformanceView } from "../../showcase/types";
 import { usePlaybackAccess, useShowcasePlayer } from "../playback/showcase-player";
-import { PerformanceArtwork } from "../service-ui";
+import { PerformanceArtwork, ServiceLink } from "../service-ui";
+import { publicPerformanceHref } from "../showcases/public-schedule-links";
 import styles from "./audio-room.module.css";
 
 const copy = audioPocMessages[defaultLocale];
@@ -42,7 +45,15 @@ function TrackHeading({
         {performance && (
           <PerformanceArtwork performance={performance} className={styles.currentArt} />
         )}
-        <h2 id="session-track">{title}</h2>
+        <h2 id="session-track">
+          {performance ? (
+            <Link href={publicPerformanceHref(performance.id)} prefetch={false}>
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
+        </h2>
       </div>
       <p>{description}</p>
     </div>
@@ -282,6 +293,9 @@ function ShowcaseRoom() {
 
         <section className={styles.schedule} aria-labelledby="showcase-schedule">
           <h3 id="showcase-schedule">{showcaseCopy.schedule}</h3>
+          <ServiceLink href="/showcases" tone="quiet">
+            {publicShowcaseMessages[defaultLocale].title}
+          </ServiceLink>
           {player.schedule.length === 0 ? (
             <p>{showcaseCopy.empty}</p>
           ) : (
@@ -299,7 +313,12 @@ function ShowcaseRoom() {
                     <span>
                       <strong>{performance.artistName}</strong>
                       {" · "}
-                      {performance.title}
+                      <Link
+                        href={publicPerformanceHref(performance.id)}
+                        prefetch={false}
+                      >
+                        {performance.title}
+                      </Link>
                     </span>
                   </div>
                   <span className={styles.scheduleStatus}>

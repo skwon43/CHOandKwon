@@ -27,23 +27,39 @@ export const metadata: Metadata = {
 export default async function ReservationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ slot?: string | string[] }>;
+  searchParams: Promise<{
+    slot?: string | string[];
+    reservation?: string | string[];
+    action?: string | string[];
+  }>;
 }) {
-  const { slot } = await searchParams;
+  const { slot, reservation, action } = await searchParams;
   const initialSlot =
     typeof slot === "string" && isPublicId(slot) ? slot.toLowerCase() : undefined;
-  const returnTo = initialSlot
-    ? `/showcases/reservations?slot=${initialSlot}`
-    : "/showcases/reservations";
+  const requestedReservation =
+    typeof reservation === "string" && isPublicId(reservation)
+      ? reservation.toLowerCase()
+      : undefined;
+  const initialAction = action === "change" || action === "cancel" ? action : undefined;
+  const params = new URLSearchParams();
+  if (requestedReservation) {
+    params.set("reservation", requestedReservation);
+    if (initialAction) params.set("action", initialAction);
+  } else if (initialSlot) params.set("slot", initialSlot);
+  const returnTo = `/showcases/reservations${params.size ? `?${params}` : ""}`;
   const signInHref = signInFor(returnTo);
   const session = await getSession(await headers());
   if (!session) redirect(signInHref);
 
   const [schedule, owner, profile] = await Promise.allSettled([
     listPublicShowcaseEditions(),
-    listMyReservations(session.user.id),
+    listMyReservations(session.user.id, new Date(), requestedReservation),
     getOwnProfile(session.user),
   ]);
+  const selected =
+    owner.status === "fulfilled" && requestedReservation
+      ? owner.value.reservations.find(({ id }) => id === requestedReservation)
+      : undefined;
 
   return (
     <DiscoveryShell>
@@ -54,14 +70,22 @@ export default async function ReservationsPage({
             <p>{copy.intro}</p>
           </div>
           <ServiceLink href="/showcases">{scheduleCopy.viewSchedule}</ServiceLink>
+          <ServiceLink href="/tracks#my-performances" tone="quiet">
+            {copy.studio}
+          </ServiceLink>
         </header>
+        {requestedReservation && owner.status === "fulfilled" && !selected && (
+          <ServiceNotice tone="error">{copy.errors["not-found"]}</ServiceNotice>
+        )}
         {schedule.status === "fulfilled" &&
         owner.status === "fulfilled" &&
         profile.status === "fulfilled" ? (
           <ReservationManager
-            key={profile.value.publicId}
+            key={`${profile.value.publicId}:${selected?.id ?? ""}:${initialAction ?? ""}`}
             profilePublicId={profile.value.publicId}
-            initialSlot={initialSlot}
+            initialSlot={requestedReservation ? undefined : initialSlot}
+            initialReservationId={selected?.id}
+            initialAction={selected?.status === "confirmed" ? initialAction : undefined}
             editions={schedule.value}
             owner={owner.value}
             signInHref={signInHref}

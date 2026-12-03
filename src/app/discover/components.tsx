@@ -6,9 +6,11 @@ import type { listPublicArtists, listPublicTracks } from "../../discovery/reposi
 import { discoveryMessages } from "../../i18n/discovery-messages";
 import { libraryMessages } from "../../i18n/library-messages";
 import { defaultLocale } from "../../i18n/messages";
+import { publicShowcaseMessages } from "../../i18n/public-showcase-messages";
 import { showcaseMessages } from "../../i18n/showcase-messages";
 import { venueMessages } from "../../i18n/venue-messages";
 import { getPublicArtwork } from "../../media/public-artwork";
+import type { listPublicPerformances } from "../../showcase/public-schedule";
 import type { ShowcasePerformanceView } from "../../showcase/types";
 import {
   PerformanceArtwork,
@@ -19,6 +21,13 @@ import {
   ServiceNotice,
   ServiceStatus,
 } from "../service-ui";
+import { RefreshPublicSchedule } from "../showcases/live-schedule-view";
+import {
+  LocalPerformanceTime,
+  PublicPerformanceList,
+} from "../showcases/public-performance-view";
+import { publicPerformanceHref } from "../showcases/public-schedule-links";
+import { nextScheduleTransition } from "../showcases/public-schedule-navigation";
 import styles from "./discovery.module.css";
 import { EngagementControl, type EngagementView } from "./engagement";
 
@@ -344,7 +353,11 @@ function PerformanceEntry({
     <div className={styles.performanceEntry}>
       <PerformanceArtwork performance={performance} className={styles.performanceArt} />
       <div>
-        <h3 className={styles.itemTitle}>{performance.title}</h3>
+        <h3 className={styles.itemTitle}>
+          <Link href={publicPerformanceHref(performance.id)} prefetch={false}>
+            {performance.title}
+          </Link>
+        </h3>
         {linkArtist ? (
           <Link
             className={styles.textLink}
@@ -403,7 +416,7 @@ export function ShowcasePanels({
   const live = schedule.find((performance) => performance.status === "live");
   const current = live && includes(live) ? live : null;
   const upcoming = schedule.filter((performance) => performance.status === "scheduled");
-  const visibleUpcoming = upcoming.filter(includes);
+  const visibleUpcoming = upcoming.filter(includes).slice(0, 6);
   const nextUpcoming = (followed ? visibleUpcoming : upcoming)[0];
 
   return (
@@ -453,6 +466,8 @@ export function ShowcasePanels({
                   engagement={engagement}
                 />
                 <p className={styles.description}>
+                  <LocalPerformanceTime value={performance.startsAt} />
+                  {" · "}
                   {performance.id === nextUpcoming?.id && (
                     <>
                       <span>{copy.nextPerformance}</span>
@@ -472,6 +487,92 @@ export function ShowcasePanels({
           </ServiceNotice>
         )}
       </DiscoveryPanel>
+    </div>
+  );
+}
+
+export function PublicSchedulePanels({
+  result,
+  followed = false,
+  pageHref,
+}: {
+  result: Awaited<ReturnType<typeof listPublicPerformances>> | null;
+  followed?: boolean;
+  pageHref: (page: number) => string;
+}) {
+  const current = result?.live;
+  const upcoming = result?.items.filter(({ status }) => status === "scheduled") ?? [];
+  const changes =
+    result?.items.filter(({ status }) => status !== "scheduled" && status !== "live") ??
+    [];
+  return (
+    <div className={styles.showcaseGrid} data-stacked={followed || undefined}>
+      <DiscoveryPanel
+        id="current-performance"
+        heading={copy.currentPerformance}
+        surfaced
+      >
+        {result ? (
+          current ? (
+            <>
+              <PublicPerformanceList performances={[current]} showArtists={followed} />
+              {current.canEnter && (
+                <ServiceLink className="mt-3" href="/venue" tone="primary">
+                  {venueMessages[defaultLocale].enter}
+                </ServiceLink>
+              )}
+            </>
+          ) : (
+            <ServiceNotice>
+              {followed ? libraryCopy.noFollowedArtistLive : copy.artistNotLive}
+            </ServiceNotice>
+          )
+        ) : (
+          <ServiceNotice tone="error">{copy.scheduleUnavailable}</ServiceNotice>
+        )}
+      </DiscoveryPanel>
+      <DiscoveryPanel
+        id="upcoming-performances"
+        heading={copy.upcomingPerformances}
+        surfaced
+      >
+        {result ? (
+          <>
+            {upcoming.length ? (
+              <PublicPerformanceList performances={upcoming} showArtists={followed} />
+            ) : (
+              <ServiceNotice>
+                {followed ? libraryCopy.noFollowedArtistScheduled : copy.emptyUpcoming}
+              </ServiceNotice>
+            )}
+            <ResultsPagination
+              page={result.page}
+              hasNextPage={result.hasNextPage}
+              pageHref={pageHref}
+            />
+          </>
+        ) : (
+          <ServiceNotice tone="error">{copy.scheduleUnavailable}</ServiceNotice>
+        )}
+      </DiscoveryPanel>
+      {changes.length > 0 && (
+        <DiscoveryPanel
+          id="performance-schedule-changes"
+          heading={publicShowcaseMessages[defaultLocale].changes}
+          surfaced
+        >
+          <PublicPerformanceList performances={changes} showArtists={followed} />
+        </DiscoveryPanel>
+      )}
+      {result && (
+        <RefreshPublicSchedule
+          serverTimeMs={result.serverTimeMs}
+          nextTransitionMs={nextScheduleTransition(result.serverTimeMs, [
+            ...(current ? [current.endsAt] : []),
+            ...upcoming.map(({ startsAt }) => startsAt),
+          ])}
+        />
+      )}
     </div>
   );
 }

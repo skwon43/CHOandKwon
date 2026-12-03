@@ -9,6 +9,7 @@ import { audioPocMessages } from "../i18n/audio-poc-messages";
 import { discoveryMessages } from "../i18n/discovery-messages";
 import { homeMessages } from "../i18n/home-messages";
 import { defaultLocale } from "../i18n/messages";
+import { publicShowcaseMessages } from "../i18n/public-showcase-messages";
 import { showcaseMessages } from "../i18n/showcase-messages";
 import { venueMessages } from "../i18n/venue-messages";
 import { getPublicArtwork, type PublicArtworkLookup } from "../media/public-artwork";
@@ -25,6 +26,8 @@ import {
   ServiceStatus,
 } from "./service-ui";
 import SiteNavigation from "./site-navigation";
+import { LocalPerformanceTime } from "./showcases/public-performance-view";
+import { publicPerformanceHref } from "./showcases/public-schedule-links";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +35,7 @@ const copy = homeMessages[defaultLocale];
 const discovery = discoveryMessages[defaultLocale];
 const showcase = showcaseMessages[defaultLocale];
 const venue = venueMessages[defaultLocale];
+const scheduleCopy = publicShowcaseMessages[defaultLocale];
 const catalogQuery = { q: "", page: 1 };
 const duration = new Intl.NumberFormat(defaultLocale, {
   style: "unit",
@@ -72,7 +76,9 @@ function Hero({ performance }: { performance?: ShowcasePerformanceView }) {
               <Link href={artistHref(performance.artistPublicId)} prefetch={false}>
                 {performance.artistName}
               </Link>
-              <span>{performance.title}</span>
+              <Link href={publicPerformanceHref(performance.id)} prefetch={false}>
+                {performance.title}
+              </Link>
             </p>
           </div>
         )}
@@ -103,14 +109,17 @@ function Lineup({
   schedule: ShowcasePerformanceView[] | null;
   live?: ShowcasePerformanceView;
 }) {
-  const upcoming = schedule?.filter(
-    (performance) => performance.status === "scheduled",
-  );
+  const upcoming = schedule
+    ?.filter((performance) => performance.status === "scheduled")
+    .slice(0, 6);
 
   return (
     <section className={styles.section} aria-labelledby="home-lineup">
       <header className={styles.sectionHeader}>
         <h2 id="home-lineup">{copy.lineup}</h2>
+        <ServiceLink href="/showcases" tone="quiet">
+          {scheduleCopy.title}
+        </ServiceLink>
         {!live && (
           <ServiceLink href="/venue" tone="quiet" prefetch={false}>
             {venue.enter}
@@ -129,7 +138,12 @@ function Lineup({
                 <ServiceStatus tone="scheduled">
                   {index === 0 ? discovery.nextPerformance : showcase.status.scheduled}
                 </ServiceStatus>
-                <h3>{performance.title}</h3>
+                <h3>
+                  <Link href={publicPerformanceHref(performance.id)} prefetch={false}>
+                    {performance.title}
+                  </Link>
+                </h3>
+                <LocalPerformanceTime value={performance.startsAt} />
                 <Link href={artistHref(performance.artistPublicId)} prefetch={false}>
                   {performance.artistName}
                 </Link>

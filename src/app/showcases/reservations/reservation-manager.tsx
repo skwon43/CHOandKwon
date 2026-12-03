@@ -323,14 +323,16 @@ function ReservationList({
   busy,
   cancel,
   change,
+  initialConfirmId,
 }: {
   reservations: Reservation[];
   timeZone: string;
   busy: boolean;
   cancel: (id: string) => void;
   change: (id: string) => void;
+  initialConfirmId?: string;
 }) {
-  const [confirmId, setConfirmId] = useState<string>();
+  const [confirmId, setConfirmId] = useState(initialConfirmId);
   return (
     <section
       aria-labelledby="your-reservations"
@@ -456,12 +458,16 @@ export default function ReservationManager({
   editions,
   owner,
   signInHref,
+  initialReservationId,
+  initialAction,
 }: {
   profilePublicId: string;
   initialSlot?: string;
   editions: PublicShowcaseEdition[];
   owner: Owner;
   signInHref: string;
+  initialReservationId?: string;
+  initialAction?: "change" | "cancel";
 }) {
   const router = useRouter();
   const timeZone = useSyncExternalStore(
@@ -474,7 +480,9 @@ export default function ReservationManager({
   const [busy, setBusy] = useState(false);
   const [refreshing, startRefresh] = useTransition();
   const [feedback, setFeedback] = useState<Feedback>();
-  const [replacementId, setReplacementId] = useState<string>();
+  const [replacementId, setReplacementId] = useState(
+    initialAction === "change" ? initialReservationId : undefined,
+  );
   const inFlight = useRef(false);
   const replacing = owner.reservations.find(
     ({ id, status }) => id === replacementId && status === "confirmed",
@@ -591,6 +599,9 @@ export default function ReservationManager({
           busy={waiting || Boolean(pending)}
           cancel={(reservationId) => void send({ action: "cancel", reservationId })}
           change={setReplacementId}
+          initialConfirmId={
+            initialAction === "cancel" ? initialReservationId : undefined
+          }
         />
       </div>
     </div>

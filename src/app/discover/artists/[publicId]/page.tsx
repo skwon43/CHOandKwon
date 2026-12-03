@@ -7,15 +7,16 @@ import {
 } from "../../../../discovery/repository";
 import { defaultLocale, messages } from "../../../../i18n/messages";
 import { getPublicArtwork } from "../../../../media/public-artwork";
-import { getShowcaseSession } from "../../../../showcase/repository";
+import { parseSchedulePage } from "../../../../showcase/performance-pages";
+import { listPublicPerformances } from "../../../../showcase/public-schedule";
 import { ServiceArtwork, ServiceLink } from "../../../service-ui";
 import {
   artistHref,
   copy,
   discoveryHref,
   PublishedTracks,
+  PublicSchedulePanels,
   ResultsError,
-  ShowcasePanels,
 } from "../../components";
 import styles from "../../discovery.module.css";
 import {
@@ -33,7 +34,9 @@ export default async function DiscoveryArtistPage({
   searchParams,
 }: {
   params: Promise<{ publicId: string }>;
-  searchParams: Promise<Parameters<typeof parseDiscoveryQuery>[0]>;
+  searchParams: Promise<
+    Parameters<typeof parseDiscoveryQuery>[0] & { schedulePage?: string | string[] }
+  >;
 }) {
   const { publicId } = await params;
   if (!isPublicId(publicId)) notFound();
@@ -51,20 +54,26 @@ export default async function DiscoveryArtistPage({
   if (!artist) notFound();
 
   const artworkRead = getPublicArtwork({ artists: [artist.publicId] });
-  const query = parseDiscoveryQuery(await searchParams);
+  const search = await searchParams;
+  const query = parseDiscoveryQuery(search);
+  const schedulePage = parseSchedulePage(search.schedulePage);
   const [trackRead, showcase] = await Promise.allSettled([
     query && listPublicArtistTracks(artist.publicId, query),
-    getShowcaseSession(),
+    schedulePage
+      ? listPublicPerformances({ artistPublicId: artist.publicId, page: schedulePage })
+      : null,
   ]);
   const tracks = trackRead.status === "fulfilled" ? trackRead.value : null;
-  const schedule = showcase.status === "fulfilled" ? showcase.value.schedule : null;
-  const artistLive = schedule?.some(
-    (performance) =>
-      performance.artistPublicId === artist.publicId && performance.status === "live",
-  );
+  const schedule = showcase.status === "fulfilled" ? showcase.value : null;
+  const artistLive = schedule?.live?.canEnter;
   const name = artist.artistName ?? artist.displayName;
   const path = artistHref(artist.publicId);
-  const engagement = await getDiscoveryEngagement(discoveryHref(path, query), {
+  const baseHref = discoveryHref(path, query);
+  const scheduleHref = (page: number) =>
+    page <= 1
+      ? baseHref
+      : `${baseHref}${baseHref.includes("?") ? "&" : "?"}schedulePage=${page}`;
+  const engagement = await getDiscoveryEngagement(scheduleHref(schedulePage ?? 1), {
     artistPublicIds: [artist.publicId],
     trackPublicIds: tracks?.items.map((track) => track.publicId),
   });
@@ -121,7 +130,7 @@ export default async function DiscoveryArtistPage({
         engagement={engagement}
         linkArtists={false}
       />
-      <ShowcasePanels schedule={schedule} focus={{ artistPublicId: artist.publicId }} />
+      <PublicSchedulePanels result={schedule} pageHref={scheduleHref} />
     </>
   );
 }

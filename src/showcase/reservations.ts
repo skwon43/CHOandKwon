@@ -11,6 +11,7 @@ import {
   lockCommunityShowcase,
   nextCommunityPerformancePosition,
 } from "./lifecycle";
+import { getPerformanceState } from "./performance-state";
 import {
   getSlotReservationAvailability,
   reservationPolicy,
@@ -122,11 +123,15 @@ type ReservationRow = InferResult<ReturnType<typeof ownedReservationRows>>[numbe
 function reservationView(row: ReservationRow, now: Date): Reservation {
   const startsAt = new Date(row.startsAt);
   const endsAt = new Date(row.endsAt);
-  let status: Reservation["status"] = row.status;
-  if (row.replacementReservationId) status = "rescheduled";
-  if (row.performanceStatus === "interrupted") status = "interrupted";
-  if (status === "confirmed" && startsAt <= now)
-    status = endsAt <= now ? "completed" : "live";
+  const state = getPerformanceState(
+    {
+      status: row.status === "cancelled" ? "cancelled" : row.performanceStatus,
+      startsAt,
+      endsAt,
+      replacementReservationId: row.replacementReservationId,
+    },
+    now,
+  );
 
   return {
     id: row.id,
@@ -137,7 +142,7 @@ function reservationView(row: ReservationRow, now: Date): Reservation {
     performancePublicId: row.performancePublicId,
     trackPublicId: row.trackPublicId,
     trackTitle: row.trackTitle,
-    status,
+    status: state === "scheduled" ? "confirmed" : state,
     reservedAt: new Date(row.reservedAt).toISOString(),
     startsAt: startsAt.toISOString(),
     endsAt: endsAt.toISOString(),
@@ -148,9 +153,14 @@ function reservationView(row: ReservationRow, now: Date): Reservation {
   };
 }
 
-export async function listMyReservations(userId: string, now = new Date()) {
-  const [rows, eligibleTracks] = await Promise.all([
-    ownedReservationRows(database, userId)
+export async function listMyReservations(
+  userId: string,
+  now = new Date(),
+  focusedPublicId?: string,
+) {
+  const owned = ownedReservationRows(database, userId);
+  const [rows, eligibleTracks, focused] = await Promise.all([
+    owned
       .orderBy("reservation.starts_at", "desc")
       .orderBy("reservation.public_id")
       .limit(MAX_LISTED_RESERVATIONS)
@@ -165,9 +175,16 @@ export async function listMyReservations(userId: string, now = new Date()) {
       .orderBy("tracks.created_at", "desc")
       .orderBy("tracks.public_id")
       .execute(),
+    focusedPublicId
+      ? owned.where("reservation.public_id", "=", focusedPublicId).executeTakeFirst()
+      : undefined,
   ]);
+  const visible =
+    focused && !rows.some(({ id }) => id === focused.id)
+      ? [focused, ...rows.slice(0, MAX_LISTED_RESERVATIONS - 1)]
+      : rows;
   return {
-    reservations: rows.map((row) => reservationView(row, now)),
+    reservations: visible.map((row) => reservationView(row, now)),
     eligibleTracks,
   };
 }

@@ -14,6 +14,13 @@ describe("post-authentication destination", () => {
       "/showcases/manage",
       "/showcases/reservations",
       "/showcases/reservations?slot=1cb173de-9556-4d98-b45e-b21ac8d14fcd",
+      "/showcases?page=2",
+      "/showcases/performances/1cb173de-9556-4d98-b45e-b21ac8d14fcd",
+      "/showcases/editions/1cb173de-9556-4d98-b45e-b21ac8d14fcd?page=2",
+      "/showcases/reservations?reservation=1cb173de-9556-4d98-b45e-b21ac8d14fcd&action=change",
+      "/discover/artists/1cb173de-9556-4d98-b45e-b21ac8d14fcd?schedulePage=2",
+      "/library?tracksPage=3&schedulePage=2",
+      "/tracks?performanceKind=open-stage&performancePage=2",
     ]) {
       expect(getAuthReturnTo(path)).toBe(path);
     }
@@ -54,6 +61,11 @@ describe("post-authentication destination", () => {
       "/showcases/reservations?slot=not-a-public-id",
       "/showcases/reservations?slot=1cb173de-9556-4d98-b45e-b21ac8d14fcd&slot=1cb173de-9556-4d98-b45e-b21ac8d14fcd",
       "/showcases/reservations?returnTo=%2F%2Foutside.example.test",
+      "/showcases/reservations?action=cancel",
+      "/showcases/reservations?reservation=1cb173de-9556-4d98-b45e-b21ac8d14fcd&action=operator",
+      "/showcases/reservations?slot=1cb173de-9556-4d98-b45e-b21ac8d14fcd&reservation=1cb173de-9556-4d98-b45e-b21ac8d14fcd",
+      "/showcases/performances/../manage",
+      "/tracks?performanceKind=all",
       `/discover?q=${"q".repeat(2100)}`,
     ]) {
       expect(getAuthReturnTo(value)).toBe(DEFAULT_AUTH_RETURN_TO);

@@ -54,8 +54,10 @@ const MAX_LISTED_EDITIONS = 50;
 
 async function readEditionSchedules(
   operatorId?: string,
+  now = new Date(),
+  publicId?: string,
+  publicCutoff = now,
 ): Promise<ManagedShowcaseEdition[]> {
-  const now = new Date();
   let editions = database
     .selectFrom("showcase_editions")
     .selectAll()
@@ -75,8 +77,9 @@ async function readEditionSchedules(
     editions = editions
       .where("status", "in", ["published", "cancelled"])
       .where("published_at", "is not", null)
-      .where("ends_at", ">", now)
+      .where("ends_at", ">", publicCutoff)
       .orderBy("starts_at", "asc");
+    if (publicId) editions = editions.where("id", "=", publicId);
   }
 
   const rows = await database
@@ -157,23 +160,38 @@ async function readEditionSchedules(
   return [...grouped.values()];
 }
 
-export async function listPublicShowcaseEditions(): Promise<PublicShowcaseEdition[]> {
-  return (await readEditionSchedules()).flatMap((edition) => {
-    if (!edition.publishedAt) return [];
-    return [
-      {
-        id: edition.id,
-        title: edition.title,
-        description: edition.description,
-        startsAt: edition.startsAt,
-        endsAt: edition.endsAt,
-        timeZone: edition.timeZone,
-        publishedAt: edition.publishedAt,
-        ...(edition.cancelledAt ? { cancelledAt: edition.cancelledAt } : {}),
-        slots: edition.slots,
-      },
-    ];
-  });
+function publicEdition(
+  edition: ManagedShowcaseEdition,
+): PublicShowcaseEdition | undefined {
+  if (!edition.publishedAt) return undefined;
+  return {
+    id: edition.id,
+    title: edition.title,
+    description: edition.description,
+    startsAt: edition.startsAt,
+    endsAt: edition.endsAt,
+    timeZone: edition.timeZone,
+    publishedAt: edition.publishedAt,
+    ...(edition.cancelledAt ? { cancelledAt: edition.cancelledAt } : {}),
+    slots: edition.slots,
+  };
+}
+
+export async function listPublicShowcaseEditions(
+  now = new Date(),
+): Promise<PublicShowcaseEdition[]> {
+  return (await readEditionSchedules(undefined, now)).flatMap(
+    (edition) => publicEdition(edition) ?? [],
+  );
+}
+
+export async function getPublicShowcaseEdition(
+  publicId: string,
+  now = new Date(),
+  publicCutoff = now,
+) {
+  const [edition] = await readEditionSchedules(undefined, now, publicId, publicCutoff);
+  return edition ? publicEdition(edition) : undefined;
 }
 
 export async function listManagedShowcaseEditions(userId: string) {

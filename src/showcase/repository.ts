@@ -13,11 +13,14 @@ import {
   nextCommunityPerformancePosition,
   refreshCommunityPerformanceTimeline,
 } from "./lifecycle";
+import { getPerformanceState } from "./performance-state";
 import type {
   ShowcasePerformanceHistory,
   ShowcasePerformanceView,
   ShowcaseSession,
 } from "./types";
+
+const SESSION_LINEUP_LIMIT = 30;
 
 type QueueTrackResult =
   | { status: "queued"; performanceId: string }
@@ -187,6 +190,7 @@ export async function getShowcaseSession(now = new Date()): Promise<ShowcaseSess
       "tracks.duration_seconds as durationSeconds",
       "performances.starts_at as startsAt",
       "performances.ends_at as endsAt",
+      "performances.status",
       "profiles.display_name as displayName",
       "profiles.public_id as artistPublicId",
       "artist_profiles.artist_name as artistName",
@@ -212,24 +216,31 @@ export async function getShowcaseSession(now = new Date()): Promise<ShowcaseSess
     .where("tracks.rights_confirmed", "=", true)
     .orderBy("performances.starts_at", "asc")
     .orderBy("performances.position", "asc")
+    .limit(SESSION_LINEUP_LIMIT)
     .execute();
 
-  const schedule: ShowcasePerformanceView[] = rows.map((row) => ({
-    id: row.id,
-    title: row.title,
-    artistName: row.artistName ?? row.displayName,
-    artistPublicId: row.artistPublicId,
-    ...(row.hasTrackCover
-      ? { coverUrl: publicArtworkHref("track-cover", row.trackPublicId) }
-      : {}),
-    ...(row.hasArtistAvatar
-      ? { artistAvatarUrl: publicArtworkHref("artist-avatar", row.artistPublicId) }
-      : {}),
-    durationSeconds: Number(row.durationSeconds),
-    startsAt: new Date(row.startsAt).toISOString(),
-    endsAt: new Date(row.endsAt).toISOString(),
-    status: new Date(row.startsAt) <= now ? "live" : "scheduled",
-  }));
+  const schedule: ShowcasePerformanceView[] = rows.flatMap((row) => {
+    const status = getPerformanceState(row, now);
+    if (status !== "live" && status !== "scheduled") return [];
+    return [
+      {
+        id: row.id,
+        title: row.title,
+        artistName: row.artistName ?? row.displayName,
+        artistPublicId: row.artistPublicId,
+        ...(row.hasTrackCover
+          ? { coverUrl: publicArtworkHref("track-cover", row.trackPublicId) }
+          : {}),
+        ...(row.hasArtistAvatar
+          ? { artistAvatarUrl: publicArtworkHref("artist-avatar", row.artistPublicId) }
+          : {}),
+        durationSeconds: Number(row.durationSeconds),
+        startsAt: new Date(row.startsAt).toISOString(),
+        endsAt: new Date(row.endsAt).toISOString(),
+        status,
+      },
+    ];
+  });
   const current = schedule.find((performance) => performance.status === "live");
 
   return {
@@ -269,13 +280,12 @@ export async function getPerformanceHistory(
   if (!row) return undefined;
 
   const endsAt = new Date(row.ends_at);
-  const status =
-    row.status === "cancelled" || row.status === "interrupted"
-      ? row.status
-      : row.status === "completed" || endsAt <= now
-        ? "completed"
-        : undefined;
-  if (!status) return undefined;
+  const status = getPerformanceState(
+    { status: row.status, startsAt: row.starts_at, endsAt },
+    now,
+  );
+  if (status !== "completed" && status !== "cancelled" && status !== "interrupted")
+    return undefined;
 
   return {
     id: row.public_id,
