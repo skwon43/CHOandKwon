@@ -65,6 +65,18 @@ export type TrackUploadIntentTable = {
   created_at: DefaultTimestamp;
 };
 
+export type ArtistFollowTable = {
+  follower_user_id: string;
+  artist_user_id: string;
+  created_at: DefaultTimestamp;
+};
+
+export type SavedTrackTable = {
+  user_id: string;
+  track_id: string;
+  created_at: DefaultTimestamp;
+};
+
 export type AudioSessionTable = {
   id: string;
   track_id: string;
@@ -99,6 +111,8 @@ export type Database = {
   artist_profiles: ArtistProfileTable;
   tracks: TrackTable;
   track_upload_intents: TrackUploadIntentTable;
+  artist_follows: ArtistFollowTable;
+  saved_tracks: SavedTrackTable;
   audio_sessions: AudioSessionTable;
   showcases: ShowcaseTable;
   performances: PerformanceTable;

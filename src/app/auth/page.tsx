@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getAuthReturnTo } from "../../auth/return-to";
 import { authMessages } from "../../i18n/auth-messages";
 import { defaultLocale, messages } from "../../i18n/messages";
 import styles from "./auth.module.css";
@@ -13,7 +14,12 @@ export const metadata: Metadata = {
   description: copy.authDescription,
 };
 
-export default function AuthPage() {
+export default async function AuthPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ returnTo?: string | string[] }>;
+}) {
+  const returnTo = getAuthReturnTo((await searchParams).returnTo);
   return (
     <>
       <header className="site-header">
@@ -28,7 +34,7 @@ export default function AuthPage() {
       <main className={styles.shell}>
         <h1>{copy.authTitle}</h1>
         <p className={styles.intro}>{copy.authDescription}</p>
-        <AuthForm />
+        <AuthForm returnTo={returnTo} />
       </main>
     </>
   );

@@ -1,27 +1,42 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { DISCOVERY_QUERY_MAX_LENGTH, type DiscoveryQuery } from "../../discovery/query";
-import type { listPublicTracks } from "../../discovery/repository";
+import type { listPublicArtists, listPublicTracks } from "../../discovery/repository";
 import { discoveryMessages } from "../../i18n/discovery-messages";
+import { libraryMessages } from "../../i18n/library-messages";
 import { defaultLocale } from "../../i18n/messages";
 import { showcaseMessages } from "../../i18n/showcase-messages";
 import { venueMessages } from "../../i18n/venue-messages";
 import type { ShowcasePerformanceView } from "../../showcase/types";
 import authStyles from "../auth/auth.module.css";
 import styles from "./discovery.module.css";
+import { EngagementControl, type EngagementView } from "./engagement";
 
 export const copy = discoveryMessages[defaultLocale];
 
 const showcaseCopy = showcaseMessages[defaultLocale];
+const libraryCopy = libraryMessages[defaultLocale];
 const duration = new Intl.NumberFormat(defaultLocale, {
   style: "unit",
   unit: "second",
   maximumFractionDigits: 2,
 });
 type PublicTracksPage = Awaited<ReturnType<typeof listPublicTracks>>;
+type PublicArtists = Awaited<ReturnType<typeof listPublicArtists>>["items"];
 
 export function artistHref(publicId: string) {
   return `/discover/artists/${encodeURIComponent(publicId)}`;
+}
+
+export function discoveryHref(
+  path: string,
+  query: DiscoveryQuery | null,
+  page = query?.page ?? 1,
+) {
+  const search = new URLSearchParams();
+  if (query?.q) search.set("q", query.q);
+  if (page > 1) search.set("page", String(page));
+  return search.size ? `${path}?${search}` : path;
 }
 
 export function DiscoveryPanel({
@@ -81,24 +96,15 @@ export function SearchForm({
 }
 
 export function ResultsPagination({
-  path,
-  query,
   page,
   hasNextPage,
+  pageHref,
 }: {
-  path: string;
-  query: string;
   page: number;
   hasNextPage: boolean;
+  pageHref: (page: number) => string;
 }) {
   if (page === 1 && !hasNextPage) return null;
-
-  function pageHref(target: number) {
-    const search = new URLSearchParams();
-    if (query) search.set("q", query);
-    search.set("page", String(target));
-    return `${path}?${search}`;
-  }
 
   return (
     <nav className={styles.pagination} aria-label={copy.pagination}>
@@ -121,11 +127,13 @@ export function PublishedTracks({
   path,
   query,
   result,
+  engagement,
   linkArtists = true,
 }: {
   path: string;
   query: DiscoveryQuery | null;
   result: PublicTracksPage | null;
+  engagement: EngagementView;
   linkArtists?: boolean;
 }) {
   return (
@@ -137,7 +145,11 @@ export function PublishedTracks({
       ) : (
         <>
           {result.items.length > 0 ? (
-            <TrackList tracks={result.items} linkArtists={linkArtists} />
+            <TrackList
+              tracks={result.items}
+              linkArtists={linkArtists}
+              engagement={engagement}
+            />
           ) : (
             <p className={styles.description}>
               {query.page > 1
@@ -148,10 +160,9 @@ export function PublishedTracks({
             </p>
           )}
           <ResultsPagination
-            path={path}
-            query={query.q}
             page={result.page}
             hasNextPage={result.hasNextPage}
+            pageHref={(page) => discoveryHref(path, query, page)}
           />
         </>
       )}
@@ -159,11 +170,13 @@ export function PublishedTracks({
   );
 }
 
-function TrackList({
+export function TrackList({
   tracks,
+  engagement,
   linkArtists = true,
 }: {
   tracks: PublicTracksPage["items"];
+  engagement: EngagementView;
   linkArtists?: boolean;
 }) {
   return (
@@ -193,6 +206,11 @@ function TrackList({
                 <dd>{track.publicId}</dd>
               </div>
             </dl>
+            <EngagementControl
+              kind="save"
+              publicId={track.publicId}
+              engagement={engagement}
+            />
           </li>
         );
       })}
@@ -200,22 +218,59 @@ function TrackList({
   );
 }
 
+export function ArtistList({
+  artists,
+  engagement,
+}: {
+  artists: PublicArtists;
+  engagement: EngagementView;
+}) {
+  return (
+    <ul className={styles.entries}>
+      {artists.map((artist) => (
+        <li className={styles.entry} key={artist.publicId}>
+          <h3>
+            <Link href={artistHref(artist.publicId)} prefetch={false}>
+              {artist.artistName ?? artist.displayName}
+            </Link>
+          </h3>
+          {artist.bio && <p className={styles.description}>{artist.bio}</p>}
+          <EngagementControl
+            kind="follow"
+            publicId={artist.publicId}
+            engagement={engagement}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function PerformanceEntry({
   performance,
-  artistPublicId,
+  linkArtist,
+  engagement,
 }: {
   performance: ShowcasePerformanceView;
-  artistPublicId?: string;
+  linkArtist: boolean;
+  engagement?: EngagementView;
 }) {
   return (
     <>
       <h3>{performance.title}</h3>
-      {artistPublicId ? (
-        <p>{performance.artistName}</p>
-      ) : (
+      {linkArtist ? (
         <Link href={artistHref(performance.artistPublicId)} prefetch={false}>
           {performance.artistName}
         </Link>
+      ) : (
+        <p>{performance.artistName}</p>
+      )}
+      {engagement && (
+        <EngagementControl
+          kind="follow"
+          publicId={performance.artistPublicId}
+          engagement={engagement}
+        />
       )}
     </>
   );
@@ -223,10 +278,12 @@ function PerformanceEntry({
 
 export function ShowcasePanels({
   schedule,
-  artistPublicId,
+  focus,
+  engagement,
 }: {
   schedule: ShowcasePerformanceView[] | null;
-  artistPublicId?: string;
+  focus?: { artistPublicId: string } | { followedArtistIds: ReadonlySet<string> };
+  engagement?: EngagementView;
 }) {
   if (!schedule) {
     return (
@@ -238,20 +295,31 @@ export function ShowcasePanels({
     );
   }
 
+  const artistPublicId =
+    focus && "artistPublicId" in focus ? focus.artistPublicId : null;
+  const followed =
+    focus && "followedArtistIds" in focus ? focus.followedArtistIds : null;
+  function includes(performance: ShowcasePerformanceView) {
+    return artistPublicId
+      ? performance.artistPublicId === artistPublicId
+      : !followed || followed.has(performance.artistPublicId);
+  }
   const live = schedule.find((performance) => performance.status === "live");
-  const current =
-    !artistPublicId || live?.artistPublicId === artistPublicId ? live : null;
+  const current = live && includes(live) ? live : null;
   const upcoming = schedule.filter((performance) => performance.status === "scheduled");
-  const visibleUpcoming = artistPublicId
-    ? upcoming.filter((performance) => performance.artistPublicId === artistPublicId)
-    : upcoming;
+  const visibleUpcoming = upcoming.filter(includes);
+  const nextUpcoming = (followed ? visibleUpcoming : upcoming)[0];
 
   return (
     <>
       <DiscoveryPanel id="current-performance" heading={copy.currentPerformance}>
         {current ? (
           <div className={styles.entry}>
-            <PerformanceEntry performance={current} artistPublicId={artistPublicId} />
+            <PerformanceEntry
+              performance={current}
+              linkArtist={!artistPublicId}
+              engagement={engagement}
+            />
             <p className={styles.description}>{showcaseCopy.status.live}</p>
             <Link className="loop-link mt-3" href="/venue" prefetch={false}>
               {venueMessages[defaultLocale].enter}
@@ -259,7 +327,11 @@ export function ShowcasePanels({
           </div>
         ) : (
           <p className={authStyles.hint}>
-            {artistPublicId ? copy.artistNotLive : showcaseCopy.noLivePerformance}
+            {artistPublicId
+              ? copy.artistNotLive
+              : followed
+                ? libraryCopy.noFollowedArtistLive
+                : showcaseCopy.noLivePerformance}
           </p>
         )}
       </DiscoveryPanel>
@@ -270,10 +342,11 @@ export function ShowcasePanels({
               <li key={performance.id} className={styles.entry}>
                 <PerformanceEntry
                   performance={performance}
-                  artistPublicId={artistPublicId}
+                  linkArtist={!artistPublicId}
+                  engagement={engagement}
                 />
                 <p className={styles.description}>
-                  {performance.id === upcoming[0]?.id && (
+                  {performance.id === nextUpcoming?.id && (
                     <>
                       <span>{copy.nextPerformance}</span>
                       {" · "}
@@ -285,7 +358,9 @@ export function ShowcasePanels({
             ))}
           </ol>
         ) : (
-          <p className={authStyles.hint}>{copy.emptyUpcoming}</p>
+          <p className={authStyles.hint}>
+            {followed ? libraryCopy.noFollowedArtistScheduled : copy.emptyUpcoming}
+          </p>
         )}
       </DiscoveryPanel>
     </>

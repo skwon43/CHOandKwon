@@ -10,11 +10,17 @@ import { getShowcaseSession } from "../../../../showcase/repository";
 import {
   artistHref,
   copy,
+  discoveryHref,
   PublishedTracks,
   ResultsError,
   ShowcasePanels,
 } from "../../components";
 import styles from "../../discovery.module.css";
+import {
+  EngagementControl,
+  EngagementError,
+  getDiscoveryEngagement,
+} from "../../engagement";
 
 export const metadata: Metadata = {
   title: `${copy.artistProfile} · ${messages[defaultLocale].productName}`,
@@ -43,25 +49,38 @@ export default async function DiscoveryArtistPage({
   if (!artist) notFound();
 
   const query = parseDiscoveryQuery(await searchParams);
-  const [tracks, showcase] = await Promise.allSettled([
+  const [trackRead, showcase] = await Promise.allSettled([
     query && listPublicArtistTracks(artist.publicId, query),
     getShowcaseSession(),
   ]);
+  const tracks = trackRead.status === "fulfilled" ? trackRead.value : null;
+  const path = artistHref(artist.publicId);
+  const engagement = await getDiscoveryEngagement(discoveryHref(path, query), {
+    artistPublicIds: [artist.publicId],
+    trackPublicIds: tracks?.items.map((track) => track.publicId),
+  });
 
   return (
     <>
       <div>
         <h1 className={styles.heading}>{artist.artistName ?? artist.displayName}</h1>
         {artist.bio && <p className={styles.description}>{artist.bio}</p>}
+        <EngagementControl
+          kind="follow"
+          publicId={artist.publicId}
+          engagement={engagement}
+        />
       </div>
+      <EngagementError engagement={engagement} />
       <ShowcasePanels
         schedule={showcase.status === "fulfilled" ? showcase.value.schedule : null}
-        artistPublicId={artist.publicId}
+        focus={{ artistPublicId: artist.publicId }}
       />
       <PublishedTracks
-        path={artistHref(artist.publicId)}
+        path={path}
         query={query}
-        result={tracks.status === "fulfilled" ? tracks.value : null}
+        result={tracks}
+        engagement={engagement}
         linkArtists={false}
       />
     </>

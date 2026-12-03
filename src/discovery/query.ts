@@ -4,6 +4,15 @@ export const DISCOVERY_MAX_PAGE = 100;
 
 export type DiscoveryQuery = { q: string; page: number };
 
+export function pageResult<Item>(rows: Item[], page: number) {
+  return {
+    items: rows.slice(0, DISCOVERY_PAGE_SIZE),
+    page,
+    pageSize: DISCOVERY_PAGE_SIZE,
+    hasNextPage: page < DISCOVERY_MAX_PAGE && rows.length > DISCOVERY_PAGE_SIZE,
+  };
+}
+
 export function parseDiscoveryQuery(params: {
   q?: string | string[];
   page?: string | string[];

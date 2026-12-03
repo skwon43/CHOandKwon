@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { authClient } from "../../auth/client";
+import { DEFAULT_AUTH_RETURN_TO } from "../../auth/return-to";
 import { authMessages } from "../../i18n/auth-messages";
 import { defaultLocale } from "../../i18n/messages";
 import styles from "./auth.module.css";
@@ -12,8 +13,10 @@ function localTimeZone() {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 }
 
-export default function AuthForm() {
-  const [mode, setMode] = useState<"signin" | "signup">("signup");
+export default function AuthForm({ returnTo }: { returnTo: string }) {
+  const [mode, setMode] = useState<"signin" | "signup">(
+    returnTo === DEFAULT_AUTH_RETURN_TO ? "signup" : "signin",
+  );
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -32,7 +35,7 @@ export default function AuthForm() {
         setPending(false);
         return;
       }
-      window.location.assign("/profile");
+      window.location.assign(returnTo);
       return;
     }
 
@@ -66,7 +69,7 @@ export default function AuthForm() {
       setPending(false);
       return;
     }
-    window.location.assign("/profile");
+    window.location.assign(returnTo);
   }
 
   return (

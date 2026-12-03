@@ -3,8 +3,15 @@ import { parseDiscoveryQuery } from "../../discovery/query";
 import { listPublicTracks } from "../../discovery/repository";
 import { defaultLocale, messages } from "../../i18n/messages";
 import { getShowcaseSession } from "../../showcase/repository";
-import { copy, PublishedTracks, SearchForm, ShowcasePanels } from "./components";
+import {
+  copy,
+  discoveryHref,
+  PublishedTracks,
+  SearchForm,
+  ShowcasePanels,
+} from "./components";
 import styles from "./discovery.module.css";
+import { EngagementError, getDiscoveryEngagement } from "./engagement";
 
 export const metadata: Metadata = {
   title: `${copy.discover} · ${messages[defaultLocale].productName}`,
@@ -16,10 +23,16 @@ export default async function DiscoverPage({
   searchParams: Promise<Parameters<typeof parseDiscoveryQuery>[0]>;
 }) {
   const query = parseDiscoveryQuery(await searchParams);
-  const [tracks, showcase] = await Promise.allSettled([
+  const [trackRead, showcase] = await Promise.allSettled([
     query && listPublicTracks(query),
     getShowcaseSession(),
   ]);
+  const tracks = trackRead.status === "fulfilled" ? trackRead.value : null;
+  const schedule = showcase.status === "fulfilled" ? showcase.value.schedule : null;
+  const engagement = await getDiscoveryEngagement(discoveryHref("/discover", query), {
+    artistPublicIds: schedule?.map((performance) => performance.artistPublicId),
+    trackPublicIds: tracks?.items.map((track) => track.publicId),
+  });
 
   return (
     <>
@@ -30,13 +43,13 @@ export default async function DiscoverPage({
         placeholder={copy.searchHint}
         value={query?.q ?? ""}
       />
-      <ShowcasePanels
-        schedule={showcase.status === "fulfilled" ? showcase.value.schedule : null}
-      />
+      <EngagementError engagement={engagement} />
+      <ShowcasePanels schedule={schedule} engagement={engagement} />
       <PublishedTracks
         path="/discover"
         query={query}
-        result={tracks.status === "fulfilled" ? tracks.value : null}
+        result={tracks}
+        engagement={engagement}
       />
     </>
   );

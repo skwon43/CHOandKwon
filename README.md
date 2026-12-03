@@ -4,7 +4,7 @@
 
 ## 현재 상태
 
-**Phase 04 쇼케이스를 기반으로 SERVICE-01의 공개 음악·아티스트 발견 기능을 제공한다. Stage Credits와 크레딧 예약 개발은 보류 중이다.**
+**공개 음악·아티스트 탐색과 SERVICE-02 개인 보관함을 제공한다. Stage Credits와 크레딧 예약 개발은 보류 중이다.**
 
 프로젝트를 처음 보는 사람이나 개발 에이전트는 [REPORT.md](REPORT.md)에서 제품 목표, 구현 범위와 검증 결과를 확인한다. 작업을 시작할 때는 [AGENTS.md](AGENTS.md)를 읽고 [ROADMAP.md](ROADMAP.md)에서 승인 범위와 다음 완료 기준을 확인한다.
 
@@ -81,6 +81,13 @@ Supabase 모드에서 브라우저는 서명된 업로드 주소로 파일을 �
 - [`/discover/artists`](http://127.0.0.1:3000/discover/artists)에서 아티스트를 찾고 공개 프로필 ID로 열린 상세 화면에서 소개와 공개 음악을 확인한다. 아티스트명을 설정한 계정과 공개 음악을 등록한 계정이 탐색 대상이다.
 - 현재 공연과 다음 공연은 기존 쇼케이스의 서버 순서를 표시한다. 진행 중인 공연의 입장 링크는 `/venue`로 연결된다. 탐색 화면에는 곡 파일과 소유자 미리 듣기 링크를 제공하지 않는다.
 - 공개 JSON 조회는 `/api/discovery/tracks`, `/api/discovery/artists`, `/api/discovery/artists/[publicId]`에서 제공한다. `q`는 최대 100자, `page`는 1~100이다. 페이지당 최대 20건을 반환한다.
+
+## 팔로우와 개인 보관함
+
+- 로그인한 뒤 공개 탐색 또는 아티스트 상세에서 아티스트를 팔로우하거나 곡을 저장한다. 비로그인 상태의 로그인 링크는 인증 성공 후 같은 탐색 경로와 검색 조건으로 돌아온다.
+- [`/library`](http://127.0.0.1:3000/library)에서 본인의 팔로우·저장 목록과 팔로우한 아티스트의 현재·다음 공연을 확인한다. 공연장 입장과 재생에는 기존 쇼케이스 상태와 재생 권한을 사용한다.
+- 비활성화하거나 권리를 철회한 곡은 보관함에서 숨긴다. 다시 공개하면 저장 상태가 돌아오며, 곡을 영구 삭제하면 저장 관계도 정리된다. 저장된 곡에도 기존 소유자 미리 듣기 권한을 적용한다.
+- 인증 API `/api/engagement/follows`와 `/api/engagement/saved-tracks`에서 `GET`으로 본인의 목록을 읽는다. 각 경로에 `/{publicId}`를 붙이면 `GET`으로 상태를 확인하고 `PUT`·`DELETE`로 등록·해제한다. 요청 사용자는 서버 세션에서 확인한다.
 
 ## 공동 청취 데모
 
@@ -177,13 +184,23 @@ npm run test:venue -- http://127.0.0.1:3001
 npm run test:audio-poc -- http://127.0.0.1:3001 /venue
 ```
 
-Supabase 배포 DB에는 `0008_phase04_showcase.sql`과 `0009_phase04_showcase_lifecycle.sql` 마이그레이션을 적용해야 한다. 배포 전에 로컬에서 검증하고, 승인된 배포 DB에 `npm run db:migrate:supabase`를 실행한다.
+쇼케이스에는 `0008_phase04_showcase.sql`과 `0009_phase04_showcase_lifecycle.sql`, 개인 보관함에는 `0010_service02_artist_engagement.sql`이 필요하다. 로컬에서는 시작 시 마이그레이션을 적용한다. Supabase 적용은 배포 환경 승인 후 진행한다.
 
 SERVICE-01 브라우저 검사는 위와 같은 방법으로 원격 자격 증명을 비운 신규 임시 DB와 저장 경로를 사용한다. 설치된 Chrome에서 합성 음원을 등록하고 공개 탐색, 권한, 공연장 연결과 390px 화면을 확인한다. 필요하면 `KC_DISCOVERY_SCREENSHOT_DIR`에 캡처 경로를 지정한다.
 
 ```powershell
 $env:KC_DISCOVERY_TEST_ORIGIN="http://127.0.0.1:3001"
 npm run test:discovery -- http://127.0.0.1:3001
+```
+
+SERVICE-02 브라우저 검사도 원격 자격 증명을 비운 신규 임시 DB와 저장 경로를 사용한다. 재시작 검사까지 동일한 테스트 ID, DB 스냅샷과 저장 경로를 사용한다. 필요하면 `KC_LIBRARY_SCREENSHOT_DIR`에 캡처 경로를 지정한다.
+
+```powershell
+$env:KC_LIBRARY_TEST_ORIGIN="http://127.0.0.1:3001"
+$env:KC_LIBRARY_TEST_ID=[Guid]::NewGuid().ToString('N')
+npm run test:library -- http://127.0.0.1:3001
+# 같은 테스트용 환경으로 서버를 재시작한 뒤 실행한다.
+npm run test:library -- http://127.0.0.1:3001 --persist
 ```
 
 ## 프로젝트 문서

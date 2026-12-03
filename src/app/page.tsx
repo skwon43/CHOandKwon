@@ -12,12 +12,12 @@ export default function Home() {
   return (
     <>
       <header className="site-header">
-        <div className="content-width flex items-center justify-between gap-4">
+        <div className="content-width flex flex-wrap items-center justify-between gap-4">
           <div className="wordmark">
             <span className="wordmark-mark" aria-hidden="true" />
             {content.productName}
           </div>
-          <div className="header-actions">
+          <div className="header-actions flex-wrap">
             <span className="prototype-status">{content.prototypeStatus}</span>
             <AccountNav />
           </div>

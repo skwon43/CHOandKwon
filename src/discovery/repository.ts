@@ -1,21 +1,13 @@
-import { sql } from "kysely";
+import { type Kysely, sql } from "kysely";
 import { database } from "../db/database";
+import type { Database } from "../db/types";
 import { publicTrackMetadata, publicTrackRows } from "../tracks/public-query";
-import { DISCOVERY_MAX_PAGE, DISCOVERY_PAGE_SIZE, type DiscoveryQuery } from "./query";
+import { DISCOVERY_PAGE_SIZE, type DiscoveryQuery, pageResult } from "./query";
 
 const artistName = sql<string>`coalesce(${sql.ref("artist_profiles.artist_name")}, ${sql.ref("profiles.display_name")})`;
 
 function containsLiteral(value: string) {
   return `%${value.replace(/[\\%_]/g, "\\$&")}%`;
-}
-
-function pageResult<Item>(rows: Item[], page: number) {
-  return {
-    items: rows.slice(0, DISCOVERY_PAGE_SIZE),
-    page,
-    pageSize: DISCOVERY_PAGE_SIZE,
-    hasNextPage: page < DISCOVERY_MAX_PAGE && rows.length > DISCOVERY_PAGE_SIZE,
-  };
 }
 
 async function findPublicTracks({ q, page }: DiscoveryQuery, artistPublicId?: string) {
@@ -44,8 +36,8 @@ export function listPublicArtistTracks(publicId: string, query: DiscoveryQuery) 
   return findPublicTracks(query, publicId);
 }
 
-function publicArtists() {
-  return database
+export function publicArtistMetadata(connection: Kysely<Database>) {
+  return connection
     .selectFrom("profiles")
     .leftJoin("artist_profiles", "artist_profiles.user_id", "profiles.user_id")
     .select([
@@ -58,7 +50,7 @@ function publicArtists() {
       or([
         eb("artist_profiles.artist_name", "is not", null),
         exists(
-          publicTrackRows(database)
+          publicTrackRows(connection)
             .select("tracks.id")
             .where("tracks.user_id", "=", eb.ref("profiles.user_id")),
         ),
@@ -67,7 +59,7 @@ function publicArtists() {
 }
 
 export async function listPublicArtists({ q, page }: DiscoveryQuery) {
-  let query = publicArtists();
+  let query = publicArtistMetadata(database);
   if (q) query = query.where(artistName, "ilike", containsLiteral(q));
   const artists = await query
     .orderBy(sql<string>`lower(${artistName})`, "asc")
@@ -79,5 +71,7 @@ export async function listPublicArtists({ q, page }: DiscoveryQuery) {
 }
 
 export function getDiscoveryArtist(publicId: string) {
-  return publicArtists().where("profiles.public_id", "=", publicId).executeTakeFirst();
+  return publicArtistMetadata(database)
+    .where("profiles.public_id", "=", publicId)
+    .executeTakeFirst();
 }
