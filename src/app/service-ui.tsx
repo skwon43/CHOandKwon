@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type {
-  ButtonHTMLAttributes,
   ComponentProps,
+  ComponentPropsWithRef,
   HTMLAttributes,
   ReactNode,
 } from "react";
@@ -34,7 +34,7 @@ export function ServiceButton({
   className,
   type = "button",
   ...props
-}: ButtonAppearance & ButtonHTMLAttributes<HTMLButtonElement>) {
+}: ButtonAppearance & ComponentPropsWithRef<"button">) {
   return (
     <button
       {...props}

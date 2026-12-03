@@ -48,7 +48,7 @@ async function observeMovement(page, id, expectedX) {
 async function verifyPlaying(page, track) {
   await page.waitForFunction(
     ({ src, duration }) => {
-      const audio = document.querySelector('[data-mode="showcase"] audio');
+      const audio = document.querySelector('[data-playback-engine="showcase"]');
       return (
         audio instanceof HTMLAudioElement &&
         audio.currentSrc === src &&

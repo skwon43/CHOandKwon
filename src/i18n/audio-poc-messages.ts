@@ -10,9 +10,22 @@ type AudioPocMessages = {
   pause: string;
   retry: string;
   connectionLabel: string;
-  connection: Record<"connecting" | "connected" | "reconnecting", string>;
+  connection: Record<
+    "connecting" | "connected" | "reconnecting" | "disconnected",
+    string
+  >;
   playbackLabel: string;
-  playback: Record<"idle" | "joining" | "playing" | "buffering" | "error", string>;
+  playback: Record<
+    | "idle"
+    | "joining"
+    | "playing"
+    | "buffering"
+    | "paused"
+    | "waiting"
+    | "blocked"
+    | "error",
+    string
+  >;
   position: string;
   volume: string;
 };
@@ -34,6 +47,7 @@ export const audioPocMessages = {
       connecting: "Connecting",
       connected: "Connected",
       reconnecting: "Reconnecting",
+      disconnected: "Disconnected",
     },
     playbackLabel: "Playback",
     playback: {
@@ -41,6 +55,9 @@ export const audioPocMessages = {
       joining: "Finding the live position",
       playing: "Playing",
       buffering: "Buffering",
+      paused: "Paused",
+      waiting: "Waiting for playback",
+      blocked: "The browser blocked playback. Select Retry playback to continue.",
       error: "Playback interrupted. Try again.",
     },
     position: "Playback position",
@@ -63,6 +80,7 @@ export const audioPocMessages = {
       connecting: "接続中",
       connected: "接続済み",
       reconnecting: "再接続中",
+      disconnected: "未接続",
     },
     playbackLabel: "再生",
     playback: {
@@ -70,6 +88,10 @@ export const audioPocMessages = {
       joining: "現在の再生位置を取得中",
       playing: "再生中",
       buffering: "読み込み中",
+      paused: "一時停止中",
+      waiting: "再生を待っています",
+      blocked:
+        "ブラウザーが再生をブロックしました。「再生をやり直す」を選んでください。",
       error: "再生が中断されました。もう一度お試しください。",
     },
     position: "再生位置",
@@ -91,6 +113,7 @@ export const audioPocMessages = {
       connecting: "연결 중",
       connected: "연결됨",
       reconnecting: "재연결 중",
+      disconnected: "연결 끊김",
     },
     playbackLabel: "재생",
     playback: {
@@ -98,6 +121,9 @@ export const audioPocMessages = {
       joining: "현재 재생 위치를 찾는 중",
       playing: "재생 중",
       buffering: "버퍼링 중",
+      paused: "일시 정지",
+      waiting: "재생 대기 중",
+      blocked: "브라우저가 재생을 차단했습니다. 다시 재생을 선택하세요.",
       error: "재생이 중단되었습니다. 다시 시도해 주세요.",
     },
     position: "재생 위치",

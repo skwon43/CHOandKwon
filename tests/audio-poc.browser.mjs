@@ -5,6 +5,7 @@ import {
   browserTestBase,
   requireIsolatedShowcaseOrigin,
   seedActiveShowcase,
+  showcaseAudioSelector,
   verifyEmptyShowcase,
 } from "./showcase-browser-fixture.mjs";
 
@@ -18,7 +19,9 @@ const isShowcase = roomPath === "/venue";
 if (isShowcase) requireIsolatedShowcaseOrigin(base);
 const roomUrl = new URL(roomPath, base).href;
 const playerSelector = isShowcase ? '[data-mode="showcase"]' : '[data-mode="demo"]';
-const recordedAudioSelector = `${playerSelector} audio`;
+const recordedAudioSelector = isShowcase
+  ? showcaseAudioSelector
+  : `${playerSelector} audio`;
 const maxGapSeconds = 0.5;
 const maxJoinMs = 5_000;
 const joinLabel = "Join listening";
@@ -119,7 +122,7 @@ async function openRoom(context, track, navigateFromHome = false) {
 
   const player = page.locator(playerSelector);
   await player.getByRole("heading", { name: track.title, exact: true }).waitFor();
-  const join = player.getByRole("button", { name: joinLabel, exact: true });
+  const join = page.getByRole("button", { name: joinLabel, exact: true });
   await join.waitFor();
   await player
     .locator('[data-connection="connected"]')

@@ -133,7 +133,12 @@ try {
     invalidRange: `bytes */${wav(2).length}`,
     headStatus: 200,
   });
+  await owner
+    .getByRole("article", { name: "Local WAV", exact: true })
+    .getByRole("button", { name: "Preview track", exact: true })
+    .click();
   const previewPlayer = owner.locator(`audio[src="/api/tracks/${publicId}/audio"]`);
+  await previewPlayer.waitFor({ state: "attached" });
   await previewPlayer.evaluate(async (audio) => {
     audio.currentTime = 1;
     await audio.play();

@@ -2,6 +2,21 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 
 const fixtureDurationSeconds = 90;
+export const showcaseAudioSelector = '[data-playback-engine="showcase"]';
+
+export async function assertIdleAudio(page) {
+  assert.equal(
+    await page
+      .locator("audio")
+      .evaluateAll((elements) =>
+        elements.every(
+          (element) => element.paused && !element.currentSrc && !element.srcObject,
+        ),
+      ),
+    true,
+    "Before opting in, audio elements must be idle and have no source.",
+  );
+}
 
 export function browserTestBase(value) {
   const base = new URL(value ?? "http://127.0.0.1:3000");
@@ -25,14 +40,10 @@ export async function verifyEmptyShowcase(page) {
     .waitFor();
   await player.locator('[data-connection="connected"]').waitFor();
   await player.getByText("Waiting for the next performance", { exact: true }).waitFor();
-  assert.equal(
-    await player
-      .getByRole("button", { name: "Join listening", exact: true })
-      .isDisabled(),
-    true,
-    "Joining must be unavailable before a performance is live.",
-  );
-  assert.equal(await player.locator("audio").first().getAttribute("src"), null);
+  await page.getByRole("button", { name: "Join listening", exact: true }).click();
+  await page.getByRole("button", { name: "End listening", exact: true }).waitFor();
+  assert.equal(await page.locator(showcaseAudioSelector).getAttribute("src"), null);
+  await assertIdleAudio(page);
 }
 
 function fixtureWav() {

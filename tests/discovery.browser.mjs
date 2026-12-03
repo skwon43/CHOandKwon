@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
-import { browserTestBase } from "./showcase-browser-fixture.mjs";
+import { assertIdleAudio, browserTestBase } from "./showcase-browser-fixture.mjs";
 
 const base = browserTestBase(process.argv[2]);
 assert.equal(
@@ -405,7 +405,7 @@ try {
       .count(),
     0,
   );
-  assert.equal(await guest.locator("audio").count(), 0);
+  await assertIdleAudio(guest);
   assertPublic(await guest.locator("main").textContent(), privateValues);
 
   const allIds = [firstTrack.publicId, secondTrack.publicId];
@@ -501,7 +501,7 @@ try {
   await section(guest, "Upcoming performances")
     .getByText("Scheduled", { exact: true })
     .waitFor();
-  assert.equal(await guest.locator("audio").count(), 0);
+  await assertIdleAudio(guest);
   await screenshot(guest, "discover-desktop.png");
 
   await guest.goto(url(artistsPath));
@@ -542,7 +542,7 @@ try {
   await guest.getByRole("heading", { name: firstTrack.title, exact: true }).waitFor();
   await guest.getByRole("button", { name: "Join listening", exact: true }).click();
   await guest.waitForFunction(() => {
-    const audio = document.querySelector('[data-mode="showcase"] audio');
+    const audio = document.querySelector('[data-playback-engine="showcase"]');
     return audio instanceof HTMLAudioElement && !audio.paused && audio.readyState >= 3;
   });
 

@@ -8,6 +8,7 @@ import { defaultLocale } from "../../i18n/messages";
 import styles from "../auth/auth.module.css";
 import MediaEditor from "../media-editor";
 import mediaStyles from "../media-editor.module.css";
+import { usePlaybackAccess } from "../playback/showcase-player";
 
 const copy = authMessages[defaultLocale];
 
@@ -23,6 +24,7 @@ type Profile = {
 };
 
 export default function ProfileManager() {
+  const { resetForAuth } = usePlaybackAccess();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
@@ -36,9 +38,10 @@ export default function ProfileManager() {
       })
       .then(setProfile)
       .catch(() => {
+        resetForAuth();
         window.location.assign("/auth");
       });
-  }, []);
+  }, [resetForAuth]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -69,6 +72,7 @@ export default function ProfileManager() {
   }
 
   async function signOut() {
+    resetForAuth();
     await authClient.signOut();
     window.location.assign("/");
   }

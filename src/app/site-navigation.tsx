@@ -9,6 +9,7 @@ import { authMessages } from "../i18n/auth-messages";
 import { libraryMessages } from "../i18n/library-messages";
 import { defaultLocale, messages } from "../i18n/messages";
 import { serviceMessages } from "../i18n/service-messages";
+import { usePlaybackAccess } from "./playback/showcase-player";
 import { ServiceNotice } from "./service-ui";
 
 const copy = serviceMessages[defaultLocale];
@@ -52,12 +53,14 @@ export default function SiteNavigation({
 }) {
   const pathname = usePathname();
   const session = authClient.useSession();
+  const { resetForAuth } = usePlaybackAccess();
   const [signingOut, setSigningOut] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
 
   async function signOut() {
     setSigningOut(true);
     setSignOutFailed(false);
+    resetForAuth();
     try {
       const result = await authClient.signOut();
       if (!result.error) {

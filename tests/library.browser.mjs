@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
-import { browserTestBase } from "./showcase-browser-fixture.mjs";
+import { assertIdleAudio, browserTestBase } from "./showcase-browser-fixture.mjs";
 
 const base = browserTestBase(process.argv[2]);
 assert.equal(
@@ -602,7 +602,7 @@ async function verifyLibrary(browser) {
     .getByText("No upcoming performances from followed artists.", { exact: true })
     .waitFor();
   await alternate.close();
-  assert.equal(await guest.locator("audio").count(), 0);
+  await assertIdleAudio(guest);
   assertPublic(await guest.locator("main").textContent(), privateValues);
   assert.deepEqual(audioRequests, []);
   await screenshot(guest, "library-desktop.png");
@@ -639,7 +639,7 @@ async function verifyLibrary(browser) {
   await guest.getByRole("heading", { name: liveTrack.title, exact: true }).waitFor();
   await button(guest, "Join listening").click();
   await guest.waitForFunction(() => {
-    const audio = document.querySelector('[data-mode="showcase"] audio');
+    const audio = document.querySelector('[data-playback-engine="showcase"]');
     return audio instanceof HTMLAudioElement && !audio.paused && audio.readyState >= 3;
   });
   console.log(

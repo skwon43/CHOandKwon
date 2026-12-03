@@ -272,11 +272,6 @@
   margin: 0;
 }
 
-.voiceControls audio {
-  width: 100%;
-  max-width: 28rem;
-}
-
 .liveHint {
   min-height: 1.25rem;
   color: var(--muted);

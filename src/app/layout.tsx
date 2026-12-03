@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { defaultLocale, messages } from "../i18n/messages";
+import { ShowcasePlayerProvider } from "./playback/showcase-player";
 import "./globals.css";
 
 const content = messages[defaultLocale];
@@ -13,7 +14,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang={defaultLocale}>
-      <body>{children}</body>
+      <body>
+        <ShowcasePlayerProvider>{children}</ShowcasePlayerProvider>
+      </body>
     </html>
   );
 }

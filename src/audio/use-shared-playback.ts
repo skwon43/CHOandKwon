@@ -1,18 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { ShowcasePerformanceView } from "../showcase/types";
+import {
+  idleListening,
+  type ListeningEvent,
+  transitionListening,
+} from "./listening-state";
 import {
   type AudioTrack,
   type ClockSample,
   getPositionGap,
   getSharedPosition,
+  isSamePlaybackRun,
   type PlaybackSession,
   sampleClock,
 } from "./timeline";
-import type { ShowcasePerformanceView } from "../showcase/types";
 
-type ConnectionStatus = "connecting" | "connected" | "reconnecting";
-type PlaybackStatus = "idle" | "joining" | "playing" | "buffering" | "error";
+type ConnectionStatus = "connecting" | "connected" | "reconnecting" | "disconnected";
 type SessionResponse = {
   track: AudioTrack | null;
   startedAtMs: number | null;
@@ -23,52 +28,158 @@ type SessionResponse = {
 
 const POLL_INTERVAL_MS = 1_000;
 const REQUEST_TIMEOUT_MS = 1_500;
+const MAX_CORRECTION_REQUEST_MS = 350;
 const DRIFT_CORRECTION_SECONDS = 0.2;
 
-export function useSharedPlayback(sessionUrl = "/api/audio-poc/session") {
+function mediaPosition(clock: ClockSample) {
+  return getSharedPosition(clock, performance.now());
+}
+
+function reachedEnd(clock: ClockSample, position: number) {
+  return (
+    clock.session.loop === false && position >= clock.session.track.durationSeconds
+  );
+}
+
+function clearSource(audio: HTMLAudioElement | null) {
+  if (audio?.hasAttribute("src")) {
+    audio.removeAttribute("src");
+    audio.load();
+  }
+}
+
+export function useSharedPlayback(
+  sessionUrl = "/api/audio-poc/session",
+  { observe = true }: { observe?: boolean } = {},
+) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const clockRef = useRef<ClockSample | null>(null);
-  const wantsPlayback = useRef(false);
+  const lastSessionRef = useRef<PlaybackSession | null>(null);
+  const loadedSessionRef = useRef<PlaybackSession | null>(null);
+  const attemptRef = useRef<symbol | null>(null);
+  const refreshRef = useRef<(() => void) | null>(null);
+  const stateRef = useRef(idleListening);
+  const [state, setState] = useState(idleListening);
   const [connection, setConnection] = useState<ConnectionStatus>("connecting");
-  const [playback, setPlayback] = useState<PlaybackStatus>("idle");
   const [track, setTrack] = useState<AudioTrack | null>(null);
+  const [mediaSrc, setMediaSrc] = useState<string | null>(null);
   const [position, setPosition] = useState(0);
+  const [livePosition, setLivePosition] = useState(0);
   const [schedule, setSchedule] = useState<ShowcasePerformanceView[]>([]);
+  const active = state.intent !== "off";
+  const enabled = active || observe;
 
-  const playbackFailed = useCallback(() => {
-    if (clockRef.current && wantsPlayback.current) {
-      wantsPlayback.current = false;
-      setPlayback("error");
+  const dispatch = useCallback((event: ListeningEvent) => {
+    const next = transitionListening(stateRef.current, event);
+    if (next !== stateRef.current) {
+      stateRef.current = next;
+      setState(next);
     }
   }, []);
+
+  const stopAudio = useCallback(() => {
+    attemptRef.current = null;
+    const audio = audioRef.current;
+    if (audio && !audio.paused) audio.pause();
+  }, []);
+
+  const releaseMedia = useCallback(() => {
+    stopAudio();
+    loadedSessionRef.current = null;
+    clearSource(audioRef.current);
+    setMediaSrc(null);
+    setPosition(0);
+  }, [stopAudio]);
+
+  const playbackFailed = useCallback(
+    (reason: "blocked" | "error") => {
+      if (stateRef.current.intent !== "play" || !loadedSessionRef.current) return;
+      stopAudio();
+      dispatch(reason);
+    },
+    [dispatch, stopAudio],
+  );
 
   const playAtSharedPosition = useCallback(() => {
     const audio = audioRef.current;
     const clock = clockRef.current;
-    if (!audio || !clock) return;
+    if (!audio || !clock || stateRef.current.intent !== "play") return;
 
+    const target = mediaPosition(clock);
+    if (reachedEnd(clock, target)) {
+      stopAudio();
+      dispatch("waiting");
+      return;
+    }
+
+    if (!isSamePlaybackRun(loadedSessionRef.current, clock.session)) {
+      stopAudio();
+      loadedSessionRef.current = clock.session;
+      audio.loop = clock.session.loop !== false;
+      const source = clock.session.track.src;
+      // Own the element's source directly, so a React render cannot assign it a second time.
+      if (audio.getAttribute("src") !== source) {
+        audio.src = source;
+        setMediaSrc(source);
+      }
+    }
+    if (attemptRef.current) return;
     if (audio.error) audio.load();
-    audio.currentTime = getSharedPosition(clock, performance.now());
-    setPlayback("joining");
+    audio.currentTime = target;
+    dispatch("connect");
 
-    // On the first join, play() runs inside the listener's click or key gesture.
-    void audio.play().catch((error: unknown) => {
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      playbackFailed();
-    });
-  }, [playbackFailed]);
+    const attempt = Symbol();
+    attemptRef.current = attempt;
+    // When a clock is already known, this call stays inside the user's gesture.
+    void audio.play().then(
+      () => {
+        if (attemptRef.current === attempt) attemptRef.current = null;
+      },
+      (error: unknown) => {
+        if (attemptRef.current !== attempt) return;
+        attemptRef.current = null;
+        const name =
+          error instanceof DOMException || error instanceof Error ? error.name : "";
+        if (name !== "AbortError")
+          playbackFailed(name === "NotAllowedError" ? "blocked" : "error");
+      },
+    );
+  }, [dispatch, playbackFailed, stopAudio]);
+
+  const onLoadedMetadata = useCallback(() => {
+    const audio = audioRef.current;
+    const clock = clockRef.current;
+    if (
+      !audio ||
+      !clock ||
+      stateRef.current.intent !== "play" ||
+      !isSamePlaybackRun(loadedSessionRef.current, clock.session) ||
+      audio.currentSrc !== new URL(clock.session.track.src, document.baseURI).href
+    )
+      return;
+    const target = mediaPosition(clock);
+    if (reachedEnd(clock, target)) {
+      stopAudio();
+      dispatch("waiting");
+    } else if (audio.paused && !attemptRef.current) {
+      playAtSharedPosition();
+    } else if (Math.abs(audio.currentTime - target) > 0.05) {
+      audio.currentTime = target;
+    }
+  }, [dispatch, playAtSharedPosition, stopAudio]);
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio) return;
+    if (!enabled || !audio) return;
 
     let request: AbortController | null = null;
+    setConnection("connecting");
 
     function loseConnection() {
       clockRef.current = null;
-      audio?.pause();
+      stopAudio();
       setConnection("reconnecting");
-      if (wantsPlayback.current) setPlayback("joining");
+      dispatch("connect");
     }
 
     function goOffline() {
@@ -83,7 +194,6 @@ export function useSharedPlayback(sessionUrl = "/api/audio-poc/session") {
       const controller = new AbortController();
       request = controller;
       const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
       try {
         const sentAt = performance.now();
         const response = await fetch(sessionUrl, {
@@ -91,56 +201,68 @@ export function useSharedPlayback(sessionUrl = "/api/audio-poc/session") {
           signal: controller.signal,
         });
         if (!response.ok) throw new Error("Session request failed");
-        const responseBody: SessionResponse = await response.json();
+        const body: SessionResponse = await response.json();
         if (request !== controller) return;
-
-        const nextSchedule = responseBody.schedule ?? [];
+        const receivedAt = performance.now();
+        const nextSchedule = body.schedule ?? [];
         setSchedule((current) =>
           JSON.stringify(current) === JSON.stringify(nextSchedule)
             ? current
             : nextSchedule,
         );
-        if (!responseBody.track || responseBody.startedAtMs === null) {
+        setConnection("connected");
+
+        if (!body.track || body.startedAtMs === null) {
+          if (lastSessionRef.current || loadedSessionRef.current) releaseMedia();
+          lastSessionRef.current = null;
           clockRef.current = null;
-          audio.pause();
           setTrack(null);
-          setConnection("connected");
-          setPlayback(wantsPlayback.current ? "joining" : "idle");
+          setLivePosition(0);
+          dispatch("waiting");
           return;
         }
 
         const session: PlaybackSession = {
-          track: responseBody.track,
-          startedAtMs: responseBody.startedAtMs,
-          serverTimeMs: responseBody.serverTimeMs,
-          loop: responseBody.loop,
+          track: body.track,
+          startedAtMs: body.startedAtMs,
+          serverTimeMs: body.serverTimeMs,
+          loop: body.loop,
         };
-        const clock = sampleClock(session, sentAt, performance.now());
-        const previousClock = clockRef.current;
+        const previous = clockRef.current;
+        const changed = !isSamePlaybackRun(lastSessionRef.current, session);
+        // Retain a good clock through slow responses for the same run, including during navigation.
+        const clock =
+          !changed && previous && receivedAt - sentAt > MAX_CORRECTION_REQUEST_MS
+            ? previous
+            : sampleClock(session, sentAt, receivedAt);
         clockRef.current = clock;
-        const trackChanged =
-          !previousClock || previousClock.session.track.id !== session.track.id;
-        if (trackChanged) {
+        lastSessionRef.current = session;
+        setLivePosition(mediaPosition(clock));
+        if (changed) {
           setTrack(session.track);
-          if (previousClock && wantsPlayback.current) audio.pause();
+          setPosition(0);
+          if (stateRef.current.intent !== "play") releaseMedia();
         }
-        setConnection("connected");
 
-        if (!wantsPlayback.current) return;
-        if (trackChanged) return;
-        if (audio.paused) {
+        if (stateRef.current.intent !== "play") return;
+        if (changed || (audio.paused && !audio.ended)) {
           playAtSharedPosition();
-        } else if (
+          return;
+        }
+        if (
+          !audio.paused &&
           !audio.seeking &&
           audio.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
         ) {
-          const target = getSharedPosition(clock, performance.now());
+          const target = mediaPosition(clock);
           const gap = getPositionGap(
             audio.currentTime,
             target,
             session.track.durationSeconds,
+            session.loop !== false,
           );
-          if (gap > DRIFT_CORRECTION_SECONDS) audio.currentTime = target;
+          if (!reachedEnd(clock, target) && gap > DRIFT_CORRECTION_SECONDS)
+            audio.currentTime = target;
         }
       } catch {
         if (request === controller) loseConnection();
@@ -150,97 +272,106 @@ export function useSharedPlayback(sessionUrl = "/api/audio-poc/session") {
       }
     }
 
-    void syncSession();
-    const interval = window.setInterval(syncSession, POLL_INTERVAL_MS);
-    window.addEventListener("online", syncSession);
+    function refresh() {
+      void syncSession();
+    }
+
+    refreshRef.current = refresh;
+    refresh();
+    const interval = window.setInterval(refresh, POLL_INTERVAL_MS);
+    window.addEventListener("online", refresh);
     window.addEventListener("offline", goOffline);
-    document.addEventListener("visibilitychange", syncSession);
+    document.addEventListener("visibilitychange", refresh);
     if (!navigator.onLine) goOffline();
 
     return () => {
       window.clearInterval(interval);
-      window.removeEventListener("online", syncSession);
+      window.removeEventListener("online", refresh);
       window.removeEventListener("offline", goOffline);
-      document.removeEventListener("visibilitychange", syncSession);
+      document.removeEventListener("visibilitychange", refresh);
       request?.abort();
       request = null;
+      refreshRef.current = null;
       clockRef.current = null;
-      audio.pause();
     };
-  }, [playAtSharedPosition, sessionUrl]);
+  }, [dispatch, enabled, playAtSharedPosition, releaseMedia, sessionUrl, stopAudio]);
 
   useEffect(() => {
     const audio = audioRef.current;
-    const clock = clockRef.current;
-    const activeTrack = track;
-    if (
-      !audio ||
-      !activeTrack ||
-      !wantsPlayback.current ||
-      clock?.session.track.id !== activeTrack.id
-    )
-      return;
-    const activeTrackId = activeTrack.id;
-    const activeTrackSource = activeTrack.src;
+    return () => {
+      attemptRef.current = null;
+      audio?.pause();
+      clearSource(audio);
+    };
+  }, []);
 
-    function syncAndPlay() {
-      const currentClock = clockRef.current;
-      if (
-        !audio ||
-        !currentClock ||
-        currentClock.session.track.id !== activeTrackId ||
-        !wantsPlayback.current
-      )
-        return;
-      audio.currentTime = getSharedPosition(currentClock, performance.now());
-      setPlayback("joining");
-      void audio.play().catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError") return;
-        playbackFailed();
-      });
-    }
+  const startListening = useCallback(() => {
+    if (stateRef.current.intent === "play") return;
+    dispatch("begin");
+    if (clockRef.current) playAtSharedPosition();
+    else refreshRef.current?.();
+  }, [dispatch, playAtSharedPosition]);
 
-    const source = new URL(activeTrackSource, document.baseURI).href;
-    if (
-      audio.readyState >= HTMLMediaElement.HAVE_METADATA &&
-      audio.currentSrc === source
-    ) {
-      syncAndPlay();
-      return;
-    }
-    audio.addEventListener("loadedmetadata", syncAndPlay, { once: true });
-    return () => audio.removeEventListener("loadedmetadata", syncAndPlay);
-  }, [playbackFailed, track]);
+  const pause = useCallback(() => {
+    dispatch("pause");
+    stopAudio();
+  }, [dispatch, stopAudio]);
 
-  const listening = playback !== "idle" && playback !== "error";
+  const endListening = useCallback(() => {
+    dispatch("end");
+    releaseMedia();
+  }, [dispatch, releaseMedia]);
 
-  function toggleListening() {
-    if (wantsPlayback.current) {
-      wantsPlayback.current = false;
-      audioRef.current?.pause();
-      setPlayback("idle");
-    } else if (clockRef.current) {
-      wantsPlayback.current = true;
-      playAtSharedPosition();
-    }
-  }
+  const toggleListening = useCallback(() => {
+    if (stateRef.current.intent === "play") pause();
+    else startListening();
+  }, [pause, startListening]);
 
   return {
     audioRef,
     track,
     schedule,
-    connection,
-    playback,
+    mediaSrc,
+    connection: enabled ? connection : ("disconnected" as const),
+    playback: state.playback,
     position,
-    listening,
+    livePosition,
+    active,
+    listening: state.intent === "play",
+    startListening,
+    pause,
+    resume: startListening,
+    endListening,
     toggleListening,
+    onLoadedMetadata,
     onPlaying: () => {
-      if (wantsPlayback.current && clockRef.current) setPlayback("playing");
+      const clock = clockRef.current;
+      if (
+        clock &&
+        isSamePlaybackRun(loadedSessionRef.current, clock.session) &&
+        !audioRef.current?.paused
+      ) {
+        dispatch("playing");
+      }
     },
     onWaiting: () => {
-      if (wantsPlayback.current && clockRef.current) setPlayback("buffering");
+      const clock = clockRef.current;
+      if (
+        clock &&
+        isSamePlaybackRun(loadedSessionRef.current, clock.session) &&
+        !audioRef.current?.paused
+      ) {
+        dispatch("buffering");
+      }
     },
-    onTimeUpdate: (time: number) => setPosition(time),
-    onError: playbackFailed,
+    onTimeUpdate: (time: number) => {
+      const clock = clockRef.current;
+      if (!clock || !isSamePlaybackRun(loadedSessionRef.current, clock.session)) return;
+      setPosition(time);
+      setLivePosition(mediaPosition(clock));
+    },
+    onError: () => {
+      if (audioRef.current?.error) playbackFailed("error");
+    },
   };
 }

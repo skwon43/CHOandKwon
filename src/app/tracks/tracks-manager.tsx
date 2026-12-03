@@ -1,9 +1,12 @@
 "use client";
 import { createClient } from "@supabase/supabase-js";
+import { useRouter } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { defaultLocale } from "../../i18n/messages";
 import { trackMessages } from "../../i18n/track-messages";
 import MediaEditor, { ownerArtworkUrl } from "../media-editor";
+import { OwnerPreview } from "../playback/owner-preview";
+import { usePlaybackAccess } from "../playback/showcase-player";
 import {
   ServiceArtwork,
   ServiceButton,
@@ -54,6 +57,8 @@ type PendingAction =
   | { action: "save" | "queue" | "delete"; publicId: string };
 
 export default function TracksManager() {
+  const router = useRouter();
+  const { resetForAuth } = usePlaybackAccess();
   const [tracks, setTracks] = useState<Track[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [uploadMode, setUploadMode] = useState<UploadMode | null>(null);
@@ -61,8 +66,10 @@ export default function TracksManager() {
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
   const loadTracks = useCallback(async () => {
     const response = await fetch("/api/tracks", { cache: "no-store" });
-    if (response.status === 401)
+    if (response.status === 401) {
+      resetForAuth();
       return window.location.assign("/auth?returnTo=/tracks");
+    }
     if (!response.ok) throw new Error();
     const data = (await response.json()) as {
       tracks: Track[];
@@ -74,7 +81,7 @@ export default function TracksManager() {
       setNotice({ error: true, text: copy.storageUnavailable });
     }
     setLoading(false);
-  }, []);
+  }, [resetForAuth]);
   useEffect(() => {
     loadTracks().catch(() => {
       setNotice({ error: true, text: copy.loadFailed });
@@ -204,7 +211,7 @@ export default function TracksManager() {
         throw new Error(body?.error ?? copy.queueFailed);
       }
       setNotice({ error: false, text: copy.queued });
-      window.location.assign("/venue");
+      router.push("/venue");
     } catch (error) {
       setNotice({
         error: true,
@@ -385,15 +392,7 @@ function TrackEditor({
       </div>
       <form className={styles.editForm} onSubmit={onSave}>
         <div className={styles.preview}>
-          <span>{copy.preview}</span>
-          <audio
-            aria-label={copy.preview}
-            controls
-            preload="metadata"
-            src={`/api/tracks/${track.publicId}/audio`}
-          >
-            <track kind="captions" />
-          </audio>
+          <OwnerPreview publicId={track.publicId} />
         </div>
         <div className={styles.editFields}>
           <Field id={`title-${track.publicId}`} label={copy.title}>

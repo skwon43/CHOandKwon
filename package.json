@@ -30,6 +30,7 @@
     "test:library": "node tests/library.browser.mjs",
     "test:home": "node tests/home.browser.mjs",
     "test:media": "node tests/media.browser.mjs",
+    "test:player": "node tests/player.browser.mjs",
     "test:tracks-persistence": "node tests/tracks-persistence.browser.mjs",
     "test:showcase": "node tests/showcase.browser.mjs",
     "test:watch": "vitest"

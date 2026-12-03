@@ -3,7 +3,12 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
-import { browserTestBase, seedActiveShowcase } from "./showcase-browser-fixture.mjs";
+import {
+  assertIdleAudio,
+  browserTestBase,
+  seedActiveShowcase,
+  showcaseAudioSelector,
+} from "./showcase-browser-fixture.mjs";
 
 const base = browserTestBase(process.argv[2]);
 assert.equal(
@@ -123,7 +128,7 @@ async function verifyViewport(page, viewport) {
     "page",
   );
   await verifyLinks(main(page), heroLinks);
-  assert.equal(await page.locator("audio").count(), 0);
+  await assertIdleAudio(page);
   const blockedControls = await page
     .locator(".service-nav-link, .service-button")
     .evaluateAll((controls) =>
@@ -267,7 +272,7 @@ async function assertCatalogAndShowcase(page, track) {
   await section(page, "Artists to discover")
     .getByText(nextArtistName, { exact: true })
     .waitFor();
-  assert.equal(await page.locator("audio").count(), 0);
+  await assertIdleAudio(page);
 }
 
 function audioRequestsOn(page) {
@@ -379,11 +384,11 @@ try {
         .click();
       await page.waitForURL(url("/venue"));
       await page.getByRole("heading", { name: liveTrack.title, exact: true }).waitFor();
-      const audio = page.locator('[data-mode="showcase"] audio').first();
+      const audio = page.locator(showcaseAudioSelector);
       assert.equal(await audio.evaluate((element) => element.paused), true);
       await page.getByRole("button", { name: "Join listening", exact: true }).click();
       await page.waitForFunction(() => {
-        const player = document.querySelector('[data-mode="showcase"] audio');
+        const player = document.querySelector('[data-playback-engine="showcase"]');
         return (
           player instanceof HTMLAudioElement && !player.paused && player.readyState >= 3
         );

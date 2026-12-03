@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { DISCOVERY_QUERY_MAX_LENGTH, type DiscoveryQuery } from "../../discovery/query";
@@ -125,7 +126,7 @@ export function SearchForm({
 }) {
   return (
     <search>
-      <form action={action} method="get" className={styles.searchFields}>
+      <Form action={action} prefetch={false} className={styles.searchFields}>
         <div className="service-field">
           <label htmlFor="discovery-search">{label}</label>
           <input
@@ -142,7 +143,7 @@ export function SearchForm({
         <ServiceButton type="submit" tone="primary">
           {copy.search}
         </ServiceButton>
-      </form>
+      </Form>
       {value && (
         <div className={styles.searchContext}>
           <p>{copy.searchResults(value)}</p>

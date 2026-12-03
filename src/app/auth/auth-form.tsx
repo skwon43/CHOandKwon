@@ -5,6 +5,7 @@ import { authClient } from "../../auth/client";
 import { DEFAULT_AUTH_RETURN_TO } from "../../auth/return-to";
 import { authMessages } from "../../i18n/auth-messages";
 import { defaultLocale } from "../../i18n/messages";
+import { usePlaybackAccess } from "../playback/showcase-player";
 import styles from "./auth.module.css";
 
 const copy = authMessages[defaultLocale];
@@ -14,6 +15,7 @@ function localTimeZone() {
 }
 
 export default function AuthForm({ returnTo }: { returnTo: string }) {
+  const { resetForAuth } = usePlaybackAccess();
   const [mode, setMode] = useState<"signin" | "signup">(
     returnTo === DEFAULT_AUTH_RETURN_TO ? "signup" : "signin",
   );
@@ -35,6 +37,7 @@ export default function AuthForm({ returnTo }: { returnTo: string }) {
         setPending(false);
         return;
       }
+      resetForAuth();
       window.location.assign(returnTo);
       return;
     }
@@ -51,6 +54,7 @@ export default function AuthForm({ returnTo }: { returnTo: string }) {
       return;
     }
 
+    resetForAuth();
     const profile = await fetch("/api/profile", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
