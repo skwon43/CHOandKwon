@@ -1,6 +1,6 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
 import path from "node:path";
+import { createClient } from "@supabase/supabase-js";
 
 export const useSupabaseTrackStorage = Boolean(
   process.env.SUPABASE_URL &&
@@ -22,13 +22,20 @@ function supabaseSecret() {
   return process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
 }
 
-function supabaseAdmin() {
+export function supabaseAdmin(storageSignal?: AbortSignal) {
   const secret = supabaseSecret();
   if (!process.env.SUPABASE_URL || !secret) {
     throw new Error("Supabase track storage is not configured");
   }
   return createClient(process.env.SUPABASE_URL, secret, {
     auth: { persistSession: false, autoRefreshToken: false },
+    ...(storageSignal
+      ? {
+          global: {
+            fetch: (url, init) => fetch(url, { ...init, signal: storageSignal }),
+          },
+        }
+      : {}),
   });
 }
 

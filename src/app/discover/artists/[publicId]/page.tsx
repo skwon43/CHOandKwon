@@ -6,6 +6,7 @@ import {
   listPublicArtistTracks,
 } from "../../../../discovery/repository";
 import { defaultLocale, messages } from "../../../../i18n/messages";
+import { getPublicArtwork } from "../../../../media/public-artwork";
 import { getShowcaseSession } from "../../../../showcase/repository";
 import { ServiceArtwork, ServiceLink } from "../../../service-ui";
 import {
@@ -49,6 +50,7 @@ export default async function DiscoveryArtistPage({
   const artist = profile.value;
   if (!artist) notFound();
 
+  const artworkRead = getPublicArtwork({ artists: [artist.publicId] });
   const query = parseDiscoveryQuery(await searchParams);
   const [trackRead, showcase] = await Promise.allSettled([
     query && listPublicArtistTracks(artist.publicId, query),
@@ -66,30 +68,48 @@ export default async function DiscoveryArtistPage({
     artistPublicIds: [artist.publicId],
     trackPublicIds: tracks?.items.map((track) => track.publicId),
   });
+  const artwork = await artworkRead;
+  const banner = artwork("artist-banner", artist.publicId);
 
   return (
     <>
-      <div className={styles.profileHero}>
-        <ServiceArtwork name={name} className={styles.profileArtwork} />
-        <div className={styles.profileIdentity}>
-          <ServiceLink
-            className={styles.profileBack}
-            href="/discover/artists"
-            tone="quiet"
-          >
-            {copy.browseArtists}
-          </ServiceLink>
-          <h1 className={styles.heading}>{name}</h1>
-          {artist.bio && <p className={styles.profileBio}>{artist.bio}</p>}
-          <div className={styles.profileActions}>
-            <EngagementControl
-              kind="follow"
-              publicId={artist.publicId}
-              engagement={engagement}
-              className={styles.profileAction}
-              prominent
-            />
-            {artistLive && <ServiceLink href="/venue">{copy.listenLive}</ServiceLink>}
+      <div className={styles.profileFrame}>
+        {banner && (
+          <ServiceArtwork
+            name={name}
+            kind="banner"
+            className={styles.profileBanner}
+            src={banner}
+            loading="eager"
+          />
+        )}
+        <div className={styles.profileHero}>
+          <ServiceArtwork
+            name={name}
+            className={styles.profileArtwork}
+            src={artwork("artist-avatar", artist.publicId)}
+            loading="eager"
+          />
+          <div className={styles.profileIdentity}>
+            <ServiceLink
+              className={styles.profileBack}
+              href="/discover/artists"
+              tone="quiet"
+            >
+              {copy.browseArtists}
+            </ServiceLink>
+            <h1 className={styles.heading}>{name}</h1>
+            {artist.bio && <p className={styles.profileBio}>{artist.bio}</p>}
+            <div className={styles.profileActions}>
+              <EngagementControl
+                kind="follow"
+                publicId={artist.publicId}
+                engagement={engagement}
+                className={styles.profileAction}
+                prominent
+              />
+              {artistLive && <ServiceLink href="/venue">{copy.listenLive}</ServiceLink>}
+            </div>
           </div>
         </div>
       </div>

@@ -36,16 +36,10 @@ export function listPublicArtistTracks(publicId: string, query: DiscoveryQuery) 
   return findPublicTracks(query, publicId);
 }
 
-export function publicArtistMetadata(connection: Kysely<Database>) {
+export function publicArtistRows(connection: Kysely<Database>) {
   return connection
     .selectFrom("profiles")
     .leftJoin("artist_profiles", "artist_profiles.user_id", "profiles.user_id")
-    .select([
-      "profiles.public_id as publicId",
-      "profiles.display_name as displayName",
-      "artist_profiles.artist_name as artistName",
-      "artist_profiles.bio as bio",
-    ])
     .where(({ eb, exists, or }) =>
       or([
         eb("artist_profiles.artist_name", "is not", null),
@@ -56,6 +50,15 @@ export function publicArtistMetadata(connection: Kysely<Database>) {
         ),
       ]),
     );
+}
+
+export function publicArtistMetadata(connection: Kysely<Database>) {
+  return publicArtistRows(connection).select([
+    "profiles.public_id as publicId",
+    "profiles.display_name as displayName",
+    "artist_profiles.artist_name as artistName",
+    "artist_profiles.bio as bio",
+  ]);
 }
 
 export async function listPublicArtists({ q, page }: DiscoveryQuery) {

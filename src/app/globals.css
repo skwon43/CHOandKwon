@@ -431,6 +431,8 @@ body {
 }
 
 .service-artwork {
+  position: relative;
+  isolation: isolate;
   display: grid;
   aspect-ratio: 1;
   min-width: 0;
@@ -451,6 +453,20 @@ body {
   background:
     repeating-radial-gradient(circle at 76% 103%, #f2eee523 0 1px, transparent 1px 10px),
     linear-gradient(140deg, #58403b, #211b1e 71%);
+}
+
+.service-artwork[data-kind="banner"] {
+  aspect-ratio: 8 / 3;
+}
+
+.service-artwork-image {
+  background: var(--stage-surface);
+  object-fit: cover;
+  opacity: 0;
+}
+
+.service-artwork-image[data-artwork-state="ready"] {
+  opacity: 1;
 }
 
 .service-list {

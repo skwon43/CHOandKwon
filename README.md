@@ -6,6 +6,10 @@
 
 **UI-02는 UI-01의 서비스 디자인을 음악·아티스트 탐색, 공개 아티스트 프로필, 개인 보관함, Studio로 확장한다. Stage Credits와 크레딧 예약 개발은 보류 중이다.**
 
+MEDIA-01에서는 Profile에서 사진과 배너, Studio의 각 곡에서 커버를 선택해 크롭·등록·교체·삭제할 수 있다. 입력은 JPG·PNG·WebP, 10MiB, 24메가픽셀까지다. 등록 시 사용 권한을 확인한다. 개발 서버에서 `0011`이 적용되면 로컬 이미지 저장 기본 위치는 `.data/tracks/artwork`이며 `KC_MEDIA_STORAGE_DIR`로 변경할 수 있다.
+
+Supabase 모드에서는 `SUPABASE_MEDIA_BUCKET`으로 별도의 비공개 이미지 버킷을 지정한다. 격리 환경의 버킷 초기화 명령은 `npm run storage:setup:media`다. 서버는 승인된 정규화 이미지에만 공개 경로를 제공한다. MEDIA-01 브라우저 검증은 `KC_MEDIA_TEST_ORIGIN`과 `KC_MEDIA_TEST_ID`를 신규 격리 DB의 검증용 값으로 지정한 뒤 `npm run test:media -- http://127.0.0.1:3001`로 실행한다.
+
 프로젝트를 처음 보는 사람이나 개발 에이전트는 [REPORT.md](REPORT.md)에서 제품 목표, 구현 범위와 검증 결과를 확인한다. 작업을 시작할 때는 [AGENTS.md](AGENTS.md)를 읽고 [ROADMAP.md](ROADMAP.md)에서 승인 범위와 다음 완료 기준을 확인한다.
 
 ## 로컬 실행

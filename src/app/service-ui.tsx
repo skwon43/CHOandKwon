@@ -6,6 +6,8 @@ import type {
   ReactNode,
 } from "react";
 import { defaultLocale } from "../i18n/messages";
+import type { ShowcasePerformanceView } from "../showcase/types";
+import ArtworkImage from "./artwork-image";
 
 type ButtonTone = "primary" | "secondary" | "quiet";
 
@@ -60,10 +62,16 @@ export function ServiceArtwork({
   name,
   kind = "artist",
   className,
+  src,
+  loading = "lazy",
+  onImageStatus,
 }: {
   name: string;
-  kind?: "artist" | "track";
+  kind?: "artist" | "track" | "banner";
   className?: string;
+  src?: string | null;
+  loading?: "lazy" | "eager";
+  onImageStatus?: (loaded: boolean) => void;
 }) {
   const initials = name
     .trim()
@@ -79,8 +87,28 @@ export function ServiceArtwork({
       className={className ? `service-artwork ${className}` : "service-artwork"}
       data-kind={kind}
     >
-      {initials}
+      {kind !== "banner" && <span>{initials}</span>}
+      {src && (
+        <ArtworkImage key={src} src={src} loading={loading} onStatus={onImageStatus} />
+      )}
     </div>
+  );
+}
+
+export function PerformanceArtwork({
+  performance,
+  className,
+}: {
+  performance: ShowcasePerformanceView;
+  className?: string;
+}) {
+  return (
+    <ServiceArtwork
+      name={performance.coverUrl ? performance.title : performance.artistName}
+      kind={performance.coverUrl ? "track" : "artist"}
+      src={performance.coverUrl ?? performance.artistAvatarUrl}
+      className={className}
+    />
   );
 }
 

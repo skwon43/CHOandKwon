@@ -5,6 +5,7 @@ import { audioPocMessages } from "../../i18n/audio-poc-messages";
 import { defaultLocale } from "../../i18n/messages";
 import { showcaseMessages } from "../../i18n/showcase-messages";
 import { useLivePerformance } from "../../showcase/use-live-performance";
+import { PerformanceArtwork } from "../service-ui";
 import styles from "./audio-room.module.css";
 
 const copy = audioPocMessages[defaultLocale];
@@ -56,10 +57,18 @@ export default function AudioRoom({ mode = "demo" }: { mode?: "demo" | "showcase
         <p className={styles.sessionLabel}>
           {isShowcase ? showcaseCopy.sessionLabel : copy.sessionLabel}
         </p>
-        <h2 id="session-track">
-          {player.track?.title ??
-            (isShowcase ? showcaseCopy.noLivePerformance : copy.trackLoading)}
-        </h2>
+        <div className={styles.trackTitle}>
+          {currentPerformance && (
+            <PerformanceArtwork
+              performance={currentPerformance}
+              className={styles.currentArt}
+            />
+          )}
+          <h2 id="session-track">
+            {player.track?.title ??
+              (isShowcase ? showcaseCopy.noLivePerformance : copy.trackLoading)}
+          </h2>
+        </div>
         <p>{isShowcase ? showcaseCopy.description : copy.trackDescription}</p>
       </div>
 
@@ -236,11 +245,17 @@ export default function AudioRoom({ mode = "demo" }: { mode?: "demo" | "showcase
                     <time dateTime={performance.startsAt}>
                       {timeOfDay.format(new Date(performance.startsAt))}
                     </time>
-                    <span>
-                      <strong>{performance.artistName}</strong>
-                      {" · "}
-                      {performance.title}
-                    </span>
+                    <div className={styles.scheduleEntry}>
+                      <PerformanceArtwork
+                        performance={performance}
+                        className={styles.scheduleArt}
+                      />
+                      <span>
+                        <strong>{performance.artistName}</strong>
+                        {" · "}
+                        {performance.title}
+                      </span>
+                    </div>
                     <span className={styles.scheduleStatus}>
                       {showcaseCopy.status[performance.status]}
                     </span>

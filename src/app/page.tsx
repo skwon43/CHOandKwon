@@ -11,11 +11,19 @@ import { homeMessages } from "../i18n/home-messages";
 import { defaultLocale } from "../i18n/messages";
 import { showcaseMessages } from "../i18n/showcase-messages";
 import { venueMessages } from "../i18n/venue-messages";
+import { getPublicArtwork, type PublicArtworkLookup } from "../media/public-artwork";
 import { getShowcaseSession } from "../showcase/repository";
 import type { ShowcasePerformanceView } from "../showcase/types";
 import { artistHref } from "./discover/components";
 import styles from "./home.module.css";
-import { ServiceCard, ServiceLink, ServiceNotice, ServiceStatus } from "./service-ui";
+import {
+  PerformanceArtwork,
+  ServiceArtwork,
+  ServiceCard,
+  ServiceLink,
+  ServiceNotice,
+  ServiceStatus,
+} from "./service-ui";
 import SiteNavigation from "./site-navigation";
 
 export const dynamic = "force-dynamic";
@@ -30,22 +38,6 @@ const duration = new Intl.NumberFormat(defaultLocale, {
   unit: "second",
   maximumFractionDigits: 1,
 });
-
-function Artwork({ name, kind }: { name: string; kind: "artist" | "track" }) {
-  const initials = name
-    .trim()
-    .split(/\s+/u)
-    .slice(0, 2)
-    .map((word) => Array.from(word)[0] ?? "")
-    .join("")
-    .toLocaleUpperCase(defaultLocale);
-
-  return (
-    <div className={styles.artwork} data-artwork={kind} aria-hidden="true">
-      <span>{initials}</span>
-    </div>
-  );
-}
 
 function Hero({ performance }: { performance?: ShowcasePerformanceView }) {
   return (
@@ -69,12 +61,20 @@ function Hero({ performance }: { performance?: ShowcasePerformanceView }) {
         </h1>
         <p className={styles.heroIntro}>{copy.intro}</p>
         {performance && (
-          <p className={styles.heroTrack}>
-            <Link href={artistHref(performance.artistPublicId)} prefetch={false}>
-              {performance.artistName}
-            </Link>
-            <span>{performance.title}</span>
-          </p>
+          <div className={styles.heroPerformance}>
+            {(performance.coverUrl || performance.artistAvatarUrl) && (
+              <PerformanceArtwork
+                performance={performance}
+                className={styles.heroArt}
+              />
+            )}
+            <p className={styles.heroTrack}>
+              <Link href={artistHref(performance.artistPublicId)} prefetch={false}>
+                {performance.artistName}
+              </Link>
+              <span>{performance.title}</span>
+            </p>
+          </div>
         )}
         <div className={styles.actions}>
           {performance && (
@@ -121,7 +121,10 @@ function Lineup({
         <ol className={styles.lineup}>
           {upcoming.map((performance, index) => (
             <li key={performance.id} className={styles.lineupItem}>
-              <Artwork name={performance.artistName} kind="artist" />
+              <PerformanceArtwork
+                performance={performance}
+                className={styles.artwork}
+              />
               <div className={styles.itemText}>
                 <ServiceStatus tone="scheduled">
                   {index === 0 ? discovery.nextPerformance : showcase.status.scheduled}
@@ -150,7 +153,13 @@ function Lineup({
 type TrackPage = Awaited<ReturnType<typeof listPublicTracks>>;
 type ArtistPage = Awaited<ReturnType<typeof listPublicArtists>>;
 
-function NewMusic({ result }: { result: TrackPage | null }) {
+function NewMusic({
+  result,
+  artwork,
+}: {
+  result: TrackPage | null;
+  artwork: PublicArtworkLookup;
+}) {
   return (
     <section className={styles.section} aria-labelledby="home-music">
       <header className={styles.sectionHeader}>
@@ -169,7 +178,12 @@ function NewMusic({ result }: { result: TrackPage | null }) {
             return (
               <li key={track.publicId}>
                 <ServiceCard as="article" className={styles.trackCard}>
-                  <Artwork name={track.title} kind="track" />
+                  <ServiceArtwork
+                    name={track.title}
+                    kind="track"
+                    className={styles.artwork}
+                    src={artwork("track-cover", track.publicId)}
+                  />
                   <div className={styles.trackBody}>
                     <h3>
                       {searchHref ? (
@@ -206,7 +220,13 @@ function NewMusic({ result }: { result: TrackPage | null }) {
   );
 }
 
-function DiscoverArtists({ result }: { result: ArtistPage | null }) {
+function DiscoverArtists({
+  result,
+  artwork,
+}: {
+  result: ArtistPage | null;
+  artwork: PublicArtworkLookup;
+}) {
   return (
     <section className={styles.section} aria-labelledby="home-artists">
       <header className={styles.sectionHeader}>
@@ -226,7 +246,11 @@ function DiscoverArtists({ result }: { result: ArtistPage | null }) {
                   className={styles.artistCard}
                   prefetch={false}
                 >
-                  <Artwork name={name} kind="artist" />
+                  <ServiceArtwork
+                    name={name}
+                    className={styles.artwork}
+                    src={artwork("artist-avatar", artist.publicId)}
+                  />
                   <h3>{name}</h3>
                 </Link>
               </li>
@@ -254,15 +278,19 @@ async function HomeContents() {
     showcaseRead.status === "fulfilled" ? showcaseRead.value.schedule : null;
   const live = schedule?.find((performance) => performance.status === "live");
   const signedIn = sessionRead.status === "fulfilled" && Boolean(sessionRead.value);
+  const tracks = trackRead.status === "fulfilled" ? trackRead.value : null;
+  const artists = artistRead.status === "fulfilled" ? artistRead.value : null;
+  const artwork = await getPublicArtwork({
+    tracks: tracks?.items.slice(0, 4).map((track) => track.publicId),
+    artists: artists?.items.slice(0, 6).map((artist) => artist.publicId),
+  });
 
   return (
     <>
       <Hero performance={live} />
       <Lineup schedule={schedule} live={live} />
-      <NewMusic result={trackRead.status === "fulfilled" ? trackRead.value : null} />
-      <DiscoverArtists
-        result={artistRead.status === "fulfilled" ? artistRead.value : null}
-      />
+      <NewMusic result={tracks} artwork={artwork} />
+      <DiscoverArtists result={artists} artwork={artwork} />
       {signedIn && (
         <ServiceCard
           as="section"

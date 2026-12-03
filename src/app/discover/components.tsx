@@ -7,8 +7,10 @@ import { libraryMessages } from "../../i18n/library-messages";
 import { defaultLocale } from "../../i18n/messages";
 import { showcaseMessages } from "../../i18n/showcase-messages";
 import { venueMessages } from "../../i18n/venue-messages";
+import { getPublicArtwork } from "../../media/public-artwork";
 import type { ShowcasePerformanceView } from "../../showcase/types";
 import {
+  PerformanceArtwork,
   ServiceArtwork,
   ServiceButton,
   ServiceCard,
@@ -224,7 +226,7 @@ export function PublishedTracks({
   );
 }
 
-export function TrackList({
+export async function TrackList({
   tracks,
   engagement,
   linkArtists = true,
@@ -233,6 +235,9 @@ export function TrackList({
   engagement: EngagementView;
   linkArtists?: boolean;
 }) {
+  const artwork = await getPublicArtwork({
+    tracks: tracks.map((track) => track.publicId),
+  });
   return (
     <ul className={`service-list ${styles.trackList}`}>
       {tracks.map((track) => {
@@ -243,6 +248,7 @@ export function TrackList({
               name={track.title}
               kind="track"
               className={styles.trackArt}
+              src={artwork("track-cover", track.publicId)}
             />
             <div className={styles.trackInfo}>
               <h3 className={styles.itemTitle}>{track.title}</h3>
@@ -282,13 +288,16 @@ export function TrackList({
   );
 }
 
-export function ArtistList({
+export async function ArtistList({
   artists,
   engagement,
 }: {
   artists: PublicArtists;
   engagement: EngagementView;
 }) {
+  const artwork = await getPublicArtwork({
+    artists: artists.map((artist) => artist.publicId),
+  });
   return (
     <ul className={`service-list ${styles.artistList}`}>
       {artists.map((artist) => {
@@ -300,7 +309,11 @@ export function ArtistList({
               className={styles.artistLink}
               prefetch={false}
             >
-              <ServiceArtwork name={name} className={styles.artistArt} />
+              <ServiceArtwork
+                name={name}
+                className={styles.artistArt}
+                src={artwork("artist-avatar", artist.publicId)}
+              />
               <h3 className={styles.itemTitle}>{name}</h3>
             </Link>
             {artist.bio && <p className={styles.description}>{artist.bio}</p>}
@@ -327,27 +340,30 @@ function PerformanceEntry({
   engagement?: EngagementView;
 }) {
   return (
-    <>
-      <h3 className={styles.itemTitle}>{performance.title}</h3>
-      {linkArtist ? (
-        <Link
-          className={styles.textLink}
-          href={artistHref(performance.artistPublicId)}
-          prefetch={false}
-        >
-          {performance.artistName}
-        </Link>
-      ) : (
-        <p>{performance.artistName}</p>
-      )}
-      {engagement && (
-        <EngagementControl
-          kind="follow"
-          publicId={performance.artistPublicId}
-          engagement={engagement}
-        />
-      )}
-    </>
+    <div className={styles.performanceEntry}>
+      <PerformanceArtwork performance={performance} className={styles.performanceArt} />
+      <div>
+        <h3 className={styles.itemTitle}>{performance.title}</h3>
+        {linkArtist ? (
+          <Link
+            className={styles.textLink}
+            href={artistHref(performance.artistPublicId)}
+            prefetch={false}
+          >
+            {performance.artistName}
+          </Link>
+        ) : (
+          <p>{performance.artistName}</p>
+        )}
+        {engagement && (
+          <EngagementControl
+            kind="follow"
+            publicId={performance.artistPublicId}
+            engagement={engagement}
+          />
+        )}
+      </div>
+    </div>
   );
 }
 

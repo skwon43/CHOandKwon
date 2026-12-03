@@ -192,6 +192,16 @@
   width: 100%;
 }
 
+.profileFrame {
+  display: grid;
+  gap: var(--stage-space-2);
+  min-width: 0;
+}
+
+.profileBanner {
+  width: 100%;
+}
+
 .artistLink .artistArt {
   font-size: clamp(1.75rem, 4vw, 3.75rem);
 }
@@ -251,6 +261,17 @@
 
 .showcaseGrid[data-stacked] {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.performanceEntry {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--stage-space-2);
+}
+
+.performanceArt {
+  width: 2.75rem;
 }
 
 @container catalog (max-width: 38rem) {

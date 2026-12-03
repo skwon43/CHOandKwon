@@ -59,6 +59,18 @@
   text-wrap: pretty;
 }
 
+.heroPerformance {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.heroArt {
+  width: clamp(2.75rem, 5vw, 4rem);
+  flex: none;
+}
+
 .heroTrack {
   display: flex;
   flex-wrap: wrap;
@@ -207,7 +219,7 @@
   overflow-wrap: anywhere;
 }
 
-.artwork {
+.home .artwork {
   display: grid;
   aspect-ratio: 1;
   overflow: hidden;
@@ -222,11 +234,15 @@
   letter-spacing: -0.07em;
 }
 
-.artwork[data-artwork="track"] {
+.home .trackCard .artwork[data-kind="track"] {
   aspect-ratio: 1.65;
   background:
     repeating-radial-gradient(circle at 75% 100%, #f2eee518 0 1px, transparent 1px 11px),
     linear-gradient(145deg, #563b3a, #231e20 63%);
+}
+
+.trackCard .artwork :global(.service-artwork-image) {
+  object-fit: contain;
 }
 
 .lineupItem .artwork {

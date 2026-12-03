@@ -2,6 +2,8 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 import { database, persistDatabase } from "../db/database";
+import { publicArtworkHref } from "../media/public-artwork";
+import { publicTrackRows } from "../tracks/public-query";
 import type { TrackOwner } from "../tracks/repository";
 import type { ShowcasePerformanceView, ShowcaseSession } from "./types";
 
@@ -138,9 +140,24 @@ export async function getShowcaseSession(now = new Date()): Promise<ShowcaseSess
       "artist_profiles.user_id",
       "performances.artist_user_id",
     )
+    .leftJoin("media_assets as cover", (join) =>
+      join
+        .onRef("cover.track_id", "=", "tracks.id")
+        .on("cover.kind", "=", "track-cover")
+        .on("cover.rights_confirmed", "=", true)
+        .on("tracks.active", "=", true)
+        .on("tracks.rights_confirmed", "=", true),
+    )
+    .leftJoin("media_assets as avatar", (join) =>
+      join
+        .onRef("avatar.profile_user_id", "=", "profiles.user_id")
+        .on("avatar.kind", "=", "artist-avatar")
+        .on("avatar.rights_confirmed", "=", true),
+    )
     .select([
       "performances.public_id as id",
       "tracks.title",
+      "tracks.public_id as trackPublicId",
       "tracks.duration_seconds as durationSeconds",
       "performances.starts_at as startsAt",
       "performances.ends_at as endsAt",
@@ -148,6 +165,20 @@ export async function getShowcaseSession(now = new Date()): Promise<ShowcaseSess
       "profiles.display_name as displayName",
       "profiles.public_id as artistPublicId",
       "artist_profiles.artist_name as artistName",
+    ])
+    .select(({ eb, and, or, exists }) => [
+      eb("cover.track_id", "is not", null).as("hasTrackCover"),
+      and([
+        eb("avatar.profile_user_id", "is not", null),
+        or([
+          eb("artist_profiles.artist_name", "is not", null),
+          exists(
+            publicTrackRows(database)
+              .select("tracks.id")
+              .where("tracks.user_id", "=", eb.ref("profiles.user_id")),
+          ),
+        ]),
+      ]).as("hasArtistAvatar"),
     ])
     .where("performances.showcase_id", "=", COMMUNITY_SHOWCASE_ID)
     .where("performances.status", "in", ["scheduled", "live"])
@@ -160,6 +191,12 @@ export async function getShowcaseSession(now = new Date()): Promise<ShowcaseSess
     title: row.title,
     artistName: row.artistName ?? row.displayName,
     artistPublicId: row.artistPublicId,
+    ...(row.hasTrackCover
+      ? { coverUrl: publicArtworkHref("track-cover", row.trackPublicId) }
+      : {}),
+    ...(row.hasArtistAvatar
+      ? { artistAvatarUrl: publicArtworkHref("artist-avatar", row.artistPublicId) }
+      : {}),
     durationSeconds: Number(row.durationSeconds),
     startsAt: new Date(row.startsAt).toISOString(),
     endsAt: new Date(row.endsAt).toISOString(),

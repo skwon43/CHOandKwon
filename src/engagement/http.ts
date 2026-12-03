@@ -1,3 +1,4 @@
+import { isSameOrigin } from "../auth/request-origin";
 import { getSession } from "../auth/server";
 import { isPublicId, parseDiscoveryQuery } from "../discovery/query";
 
@@ -8,14 +9,6 @@ export function engagementResponse(body: unknown, status = 200) {
     status,
     headers: { "Cache-Control": "private, no-store" },
   });
-}
-
-function isSameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-  const url = new URL(request.url);
-  const host = request.headers.get("host") ?? url.host;
-  return origin === `${url.protocol}//${host}`;
 }
 
 async function withEngagementUser(

@@ -1,5 +1,6 @@
 import { unlink } from "node:fs/promises";
 import { getSession } from "../../../../auth/server";
+import { drainMediaCleanup } from "../../../../media/cleanup";
 import { deleteTrack, updateTrack } from "../../../../tracks/repository";
 import { trackUpdateSchema } from "../../../../tracks/schema";
 import {
@@ -55,5 +56,6 @@ export async function DELETE(
   } else {
     await unlink(trackFilePath(result.storageKey)).catch(() => undefined);
   }
+  await drainMediaCleanup().catch(() => undefined);
   return new Response(null, { status: 204 });
 }

@@ -1,4 +1,5 @@
 import type { ColumnType } from "kysely";
+import type { ArtworkKind } from "../media/artwork";
 
 type Timestamp = ColumnType<Date, Date | string, Date | string>;
 type DefaultTimestamp = ColumnType<Date, Date | string | undefined, Date | string>;
@@ -77,6 +78,44 @@ export type SavedTrackTable = {
   created_at: DefaultTimestamp;
 };
 
+export type MediaStorageBackend = "local" | "supabase";
+export type MediaInputType = "image/jpeg" | "image/png" | "image/webp";
+
+export type MediaAssetTable = {
+  kind: ArtworkKind;
+  owner_user_id: string;
+  profile_user_id: string | null;
+  track_id: string | null;
+  storage_key: string;
+  storage_backend: MediaStorageBackend;
+  mime_type: "image/webp";
+  width: number;
+  height: number;
+  byte_size: number;
+  rights_confirmed: boolean;
+  created_at: DefaultTimestamp;
+};
+
+export type MediaCleanupJobTable = {
+  storage_key: string;
+  storage_backend: MediaStorageBackend;
+  next_attempt_at: DefaultTimestamp;
+  lease_until: Timestamp | null;
+  attempt_count: ColumnType<number, number | undefined, number>;
+};
+
+export type MediaUploadIntentTable = {
+  id: string;
+  owner_user_id: string;
+  target_public_id: string;
+  kind: ArtworkKind;
+  storage_key: string;
+  content_type: MediaInputType;
+  byte_size: number;
+  expires_at: Timestamp;
+  rights_confirmed: boolean;
+};
+
 export type AudioSessionTable = {
   id: string;
   track_id: string;
@@ -113,6 +152,9 @@ export type Database = {
   track_upload_intents: TrackUploadIntentTable;
   artist_follows: ArtistFollowTable;
   saved_tracks: SavedTrackTable;
+  media_assets: MediaAssetTable;
+  media_cleanup_jobs: MediaCleanupJobTable;
+  media_upload_intents: MediaUploadIntentTable;
   audio_sessions: AudioSessionTable;
   showcases: ShowcaseTable;
   performances: PerformanceTable;

@@ -7,6 +7,8 @@ export type ShowcasePerformanceView = {
   title: string;
   artistName: string;
   artistPublicId: string;
+  artistAvatarUrl?: string;
+  coverUrl?: string;
   durationSeconds: number;
   startsAt: string;
   endsAt: string;

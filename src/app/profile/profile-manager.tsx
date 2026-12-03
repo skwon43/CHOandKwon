@@ -3,8 +3,11 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { authClient } from "../../auth/client";
 import { authMessages } from "../../i18n/auth-messages";
+import { mediaMessages } from "../../i18n/media-messages";
 import { defaultLocale } from "../../i18n/messages";
 import styles from "../auth/auth.module.css";
+import MediaEditor from "../media-editor";
+import mediaStyles from "../media-editor.module.css";
 
 const copy = authMessages[defaultLocale];
 
@@ -143,6 +146,19 @@ export default function ProfileManager() {
           {pending ? copy.saving : copy.save}
         </button>
       </form>
+      <section className={mediaStyles.profileImages} aria-labelledby="artist-images">
+        <h2 id="artist-images">{mediaMessages[defaultLocale].artistImages}</h2>
+        <MediaEditor
+          kind="artist-avatar"
+          publicId={profile.publicId}
+          name={profile.artistName ?? profile.displayName}
+        />
+        <MediaEditor
+          kind="artist-banner"
+          publicId={profile.publicId}
+          name={profile.artistName ?? profile.displayName}
+        />
+      </section>
     </>
   );
 }

@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { defaultLocale } from "../../i18n/messages";
 import { trackMessages } from "../../i18n/track-messages";
+import MediaEditor, { ownerArtworkUrl } from "../media-editor";
 import {
   ServiceArtwork,
   ServiceButton,
@@ -353,6 +354,8 @@ function TrackEditor({
   onQueue: () => void;
   onDelete: () => void;
 }) {
+  const [coverStored, setCoverStored] = useState<boolean | null>(null);
+  const [coverRevision, setCoverRevision] = useState(0);
   const trackPending =
     pending && "publicId" in pending && pending.publicId === track.publicId
       ? pending.action
@@ -361,7 +364,14 @@ function TrackEditor({
   return (
     <ServiceCard as="article" className={styles.trackCard} aria-labelledby={headingId}>
       <div className={styles.trackHeading}>
-        <ServiceArtwork name={track.title} kind="track" className={styles.artwork} />
+        <ServiceArtwork
+          name={track.title}
+          kind="track"
+          className={styles.artwork}
+          src={ownerArtworkUrl("track-cover", track.publicId, coverRevision)}
+          loading="lazy"
+          onImageStatus={setCoverStored}
+        />
         <div className={styles.trackIdentity}>
           <h3 id={headingId}>{track.title}</h3>
           <p>
@@ -437,6 +447,18 @@ function TrackEditor({
           </ServiceButton>
         </div>
       </form>
+      <MediaEditor
+        kind="track-cover"
+        publicId={track.publicId}
+        name={track.title}
+        trackCover={{
+          stored: coverStored,
+          onChange: (present) => {
+            setCoverStored(present);
+            setCoverRevision((revision) => revision + 1);
+          },
+        }}
+      />
     </ServiceCard>
   );
 }

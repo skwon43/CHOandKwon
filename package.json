@@ -12,6 +12,7 @@
     "db:migrate": "node scripts/migrate-database.mjs",
     "db:migrate:supabase": "node --env-file-if-exists=.env.local scripts/migrate-supabase-database.mjs",
     "storage:setup:supabase": "node --env-file-if-exists=.env.local scripts/setup-supabase-storage.mjs",
+    "storage:setup:media": "node --env-file-if-exists=.env.local scripts/setup-supabase-media-storage.mjs",
     "predev": "npm run db:migrate",
     "prestart": "npm run db:migrate",
     "lint": "biome lint .",
@@ -28,6 +29,7 @@
     "test:discovery": "node tests/discovery.browser.mjs",
     "test:library": "node tests/library.browser.mjs",
     "test:home": "node tests/home.browser.mjs",
+    "test:media": "node tests/media.browser.mjs",
     "test:tracks-persistence": "node tests/tracks-persistence.browser.mjs",
     "test:showcase": "node tests/showcase.browser.mjs",
     "test:watch": "vitest"
@@ -41,6 +43,7 @@
     "pg": "^8.23.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "sharp": "0.35.6",
     "three": "^0.187.0",
     "zod": "^4.6.7"
   },
