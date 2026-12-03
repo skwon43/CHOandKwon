@@ -7,7 +7,8 @@ export type ShowcasePerformanceHistory = {
   showcaseId: string;
   startsAt: string;
   endsAt: string;
-  status: "completed" | "cancelled";
+  status: "completed" | "cancelled" | "interrupted";
+  interruptedAt?: string;
   participationEvidence: "unknown";
 };
 

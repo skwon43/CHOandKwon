@@ -37,6 +37,7 @@ const english = {
   withdraw: "Withdraw publication",
   draft: "Draft",
   published: "Published",
+  cancelled: "Cancelled",
   errors: {
     "invalid-time":
       "Check that the times are ordered and the offset fits the chosen time zone.",
@@ -103,6 +104,7 @@ export const showcaseScheduleMessages = {
     withdraw: "公開を取り消す",
     draft: "下書き",
     published: "公開中",
+    cancelled: "中止",
     errors: {
       "invalid-time": "時刻の前後関係とタイムゾーンのオフセットを確認してください。",
       "invalid-turnover":
@@ -162,6 +164,7 @@ export const showcaseScheduleMessages = {
     withdraw: "공개 철회",
     draft: "초안",
     published: "공개",
+    cancelled: "취소됨",
     errors: {
       "invalid-time": "시각의 순서와 선택한 시간대의 오프셋을 확인하세요.",
       "invalid-turnover": "공연 시간이 남도록 전환 시간을 0~300초 사이로 지정하세요.",

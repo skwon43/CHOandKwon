@@ -34,6 +34,11 @@ export async function PUT(
       { error: "A scheduled or live showcase track cannot be deactivated." },
       { status: 409 },
     );
+  if (result.status === "rights-restricted")
+    return Response.json(
+      { error: "This track's rights restriction prevents reactivation." },
+      { status: 409 },
+    );
   return Response.json({ publicId: result.publicId });
 }
 export async function DELETE(

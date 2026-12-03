@@ -5,10 +5,12 @@ import { getSession } from "../../../auth/server";
 import { defaultLocale, messages } from "../../../i18n/messages";
 import { showcaseScheduleMessages } from "../../../i18n/showcase-schedule-messages";
 import { listManagedShowcaseEditions } from "../../../showcase/editions";
+import { getShowcaseControlPanel } from "../../../showcase/operations";
 import DiscoveryShell from "../../discover/discovery-shell";
 import { signInFor } from "../../discover/engagement";
 import { ServiceLink, ServiceNotice } from "../../service-ui";
 import styles from "../schedule.module.css";
+import OperationsPanel from "./operations-panel";
 import ScheduleEditor from "./schedule-editor";
 
 const copy = showcaseScheduleMessages[defaultLocale];
@@ -22,8 +24,9 @@ export const metadata: Metadata = {
 export default async function ShowcaseManagementPage() {
   const session = await getSession(await headers());
   if (!session) redirect(signInFor("/showcases/manage"));
-  const [list] = await Promise.allSettled([
+  const [list, operations] = await Promise.allSettled([
     listManagedShowcaseEditions(session.user.id),
+    getShowcaseControlPanel(session.user.id),
   ]);
 
   return (
@@ -36,13 +39,28 @@ export default async function ShowcaseManagementPage() {
           </div>
           <ServiceLink href="/showcases">{copy.viewSchedule}</ServiceLink>
         </header>
-        {list.status === "rejected" ? (
-          <ServiceNotice tone="error">{copy.loadFailed}</ServiceNotice>
-        ) : list.value ? (
-          <ScheduleEditor initialEditions={list.value} observedAt={Date.now()} />
-        ) : (
-          <ServiceNotice tone="error">{copy.permissionRequired}</ServiceNotice>
+        {operations.status === "fulfilled" && operations.value && (
+          <OperationsPanel initial={operations.value} />
         )}
+        {list.status === "fulfilled" && list.value && (
+          <ScheduleEditor
+            key={list.value
+              .filter(({ status }) => status === "cancelled")
+              .map(({ id }) => id)
+              .join(",")}
+            initialEditions={list.value}
+            observedAt={Date.now()}
+          />
+        )}
+        {(list.status === "rejected" || operations.status === "rejected") && (
+          <ServiceNotice tone="error">{copy.loadFailed}</ServiceNotice>
+        )}
+        {list.status === "fulfilled" &&
+          operations.status === "fulfilled" &&
+          !list.value &&
+          !operations.value && (
+            <ServiceNotice tone="error">{copy.permissionRequired}</ServiceNotice>
+          )}
       </div>
     </DiscoveryShell>
   );

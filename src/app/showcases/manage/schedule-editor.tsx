@@ -325,7 +325,7 @@ export default function ScheduleEditor({
               <ServiceStatus
                 tone={edition.status === "published" ? "scheduled" : "neutral"}
               >
-                {edition.status === "published" ? copy.published : copy.draft}
+                {copy[edition.status]}
               </ServiceStatus>
             </header>
             <EditionDetails edition={edition} showBookability />
@@ -344,7 +344,8 @@ export default function ScheduleEditor({
                   </ServiceButton>
                 </div>
               </>
-            ) : Date.parse(edition.startsAt) > readAt ? (
+            ) : edition.status === "published" &&
+              Date.parse(edition.startsAt) > readAt ? (
               <div className={styles.controls}>
                 <ServiceButton
                   tone="quiet"

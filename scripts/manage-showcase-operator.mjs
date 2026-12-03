@@ -6,9 +6,10 @@ import { parseArgs } from "node:util";
 import { PGlite } from "@electric-sql/pglite";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const isolatedPrefix = `.data${path.sep}service-03-b${path.sep}`;
+const stageFixturePrefix = path.join(".data", "service-03-b") + path.sep;
+const controlFixturePrefix = path.join(".data", "service-03-d") + path.sep;
 const usage =
-  "Usage: node scripts/manage-showcase-operator.mjs <grant|revoke> <user-id> --snapshot <path> --isolated --server-stopped";
+  "Usage: node scripts/manage-showcase-operator.mjs <grant|revoke> <user-id> --snapshot <path> --isolated --server-stopped [--role stage|content]";
 
 class CommandError extends Error {}
 
@@ -19,6 +20,7 @@ function readCommand() {
       snapshot: { type: "string" },
       isolated: { type: "boolean" },
       "server-stopped": { type: "boolean" },
+      role: { type: "string", default: "stage" },
     },
   });
   const [action, userId] = positionals;
@@ -27,7 +29,8 @@ function readCommand() {
     (action !== "grant" && action !== "revoke") ||
     !values.snapshot ||
     !values.isolated ||
-    !values["server-stopped"]
+    !values["server-stopped"] ||
+    (values.role !== "stage" && values.role !== "content")
   ) {
     throw new CommandError(usage);
   }
@@ -36,15 +39,20 @@ function readCommand() {
       "Provide the internal Better Auth user ID of a fixture account.",
     );
   }
-  return { action, userId, snapshot: values.snapshot };
+  return { action, userId, snapshot: values.snapshot, role: values.role };
 }
 
-async function resolveSnapshot(snapshot) {
+async function resolveSnapshot(snapshot, role) {
   const target = path.resolve(root, snapshot);
   const relative = path.relative(root, target);
-  if (!relative.startsWith(isolatedPrefix) || !relative.endsWith(".tar.gz")) {
+  const allowedFixture =
+    relative.startsWith(controlFixturePrefix) ||
+    (role === "stage" && relative.startsWith(stageFixturePrefix));
+  if (!allowedFixture || !relative.endsWith(".tar.gz")) {
     throw new CommandError(
-      "Use an isolated .tar.gz snapshot under .data/service-03-b/.",
+      role === "stage"
+        ? "Use an isolated .tar.gz snapshot under .data/service-03-b/ or .data/service-03-d/."
+        : "Use an isolated .tar.gz snapshot under .data/service-03-d/.",
     );
   }
 
@@ -63,7 +71,7 @@ async function resolveSnapshot(snapshot) {
   return { target: canonical, metadata };
 }
 
-async function updateOperator(snapshot, action, userId) {
+async function updateOperator(snapshot, action, userId, role) {
   const database = new PGlite({ loadDataDir: new Blob([snapshot]) });
   try {
     const changed = await database.transaction(async (transaction) => {
@@ -78,17 +86,22 @@ async function updateOperator(snapshot, action, userId) {
       ]);
       if (!user.rows.length) throw new CommandError("Fixture account not found.");
 
-      const result = await transaction.query(
+      const table =
+        role === "stage" ? "showcase_operators" : "showcase_content_operators";
+      const statement =
         action === "grant"
-          ? "INSERT INTO showcase_operators (user_id) VALUES ($1) ON CONFLICT DO NOTHING RETURNING user_id"
-          : "DELETE FROM showcase_operators WHERE user_id = $1 RETURNING user_id",
-        [userId],
-      );
+          ? `INSERT INTO ${table} (user_id) VALUES ($1) ON CONFLICT DO NOTHING RETURNING user_id`
+          : `DELETE FROM ${table} WHERE user_id = $1 RETURNING user_id`;
+      const result = await transaction.query(statement, [userId]);
       if (!result.rows.length) return false;
 
       await transaction.query(
         "INSERT INTO showcase_operation_audit (id, action, subject_user_id) VALUES ($1, $2, $3)",
-        [randomUUID(), `${action}-operator`, userId],
+        [
+          randomUUID(),
+          role === "stage" ? `${action}-operator` : `${action}-content-operator`,
+          userId,
+        ],
       );
       return true;
     });
@@ -99,7 +112,7 @@ async function updateOperator(snapshot, action, userId) {
   }
 }
 
-async function replaceSnapshot(target, before, metadata, dump) {
+async function replaceSnapshot(target, before, metadata, dump, role) {
   const stagingPath = `${target}.${randomUUID()}.tmp`;
   const staging = await open(stagingPath, "wx");
   try {
@@ -110,7 +123,7 @@ async function replaceSnapshot(target, before, metadata, dump) {
       await staging.close();
     }
 
-    const current = await resolveSnapshot(target);
+    const current = await resolveSnapshot(target, role);
     if (
       current.metadata.dev !== metadata.dev ||
       current.metadata.ino !== metadata.ino ||
@@ -129,8 +142,8 @@ async function replaceSnapshot(target, before, metadata, dump) {
 }
 
 async function main() {
-  const { action, userId, snapshot } = readCommand();
-  const { target } = await resolveSnapshot(snapshot);
+  const { action, userId, snapshot, role } = readCommand();
+  const { target } = await resolveSnapshot(snapshot, role);
   const lockPath = `${target}.operator.lock`;
   const lock = await open(lockPath, "wx").catch((error) => {
     if (error.code === "EEXIST") {
@@ -142,10 +155,10 @@ async function main() {
   });
 
   try {
-    const { metadata } = await resolveSnapshot(target);
+    const { metadata } = await resolveSnapshot(target, role);
     const before = await readFile(target);
-    const dump = await updateOperator(before, action, userId);
-    if (dump) await replaceSnapshot(target, before, metadata, dump);
+    const dump = await updateOperator(before, action, userId, role);
+    if (dump) await replaceSnapshot(target, before, metadata, dump, role);
     console.log(
       dump
         ? "Operator access updated and audited."

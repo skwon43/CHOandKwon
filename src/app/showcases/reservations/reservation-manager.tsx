@@ -37,11 +37,10 @@ const actionUrl = "/api/showcase/reservations";
 
 type Owner = Awaited<ReturnType<typeof listMyReservations>>;
 type Booking = {
-  action: "reserve";
   slotId: string;
   trackPublicId: string;
   requestId: string;
-};
+} & ({ action: "reserve" } | { action: "move"; reservationId: string });
 type Command = Booking | { action: "cancel"; reservationId: string };
 type Feedback = { tone: "error" | "success"; message: string; signIn?: boolean };
 
@@ -53,12 +52,26 @@ function readBooking(key: string): Booking | undefined {
   try {
     const booking = JSON.parse(sessionStorage.getItem(key) ?? "null");
     if (
-      booking?.action === "reserve" &&
+      (booking?.action === "reserve" || booking?.action === "move") &&
       [booking.slotId, booking.trackPublicId, booking.requestId].every(
         (id) => typeof id === "string" && isPublicId(id),
       )
     ) {
       const { slotId, trackPublicId, requestId } = booking;
+      if (booking.action === "move") {
+        if (
+          typeof booking.reservationId !== "string" ||
+          !isPublicId(booking.reservationId)
+        )
+          return;
+        return {
+          action: "move",
+          reservationId: booking.reservationId,
+          slotId,
+          trackPublicId,
+          requestId,
+        };
+      }
       return { action: "reserve", slotId, trackPublicId, requestId };
     }
   } catch {
@@ -94,6 +107,8 @@ function ReservationForm({
   disabled,
   canSubmit,
   reserve,
+  replacing,
+  keep,
 }: {
   editions: PublicShowcaseEdition[];
   eligibleTracks: Owner["eligibleTracks"];
@@ -102,14 +117,19 @@ function ReservationForm({
   disabled: boolean;
   canSubmit: boolean;
   reserve: (slotId: string, trackPublicId: string) => void;
+  replacing?: Reservation;
+  keep: () => void;
 }) {
+  const changeHeading = useRef<HTMLHeadingElement>(null);
+  const defaultTrack = replacing?.trackPublicId ?? "";
   const [editionId, setEditionId] = useState(
     () =>
       editions.find((edition) => edition.slots.some(({ id }) => id === initialSlot))
         ?.id ?? "",
   );
   const [slotId, setSlotId] = useState(initialSlot ?? "");
-  const [trackId, setTrackId] = useState("");
+  const [trackId, setTrackId] = useState(defaultTrack);
+  const activeTitle = replacing ? copy.change : copy.title;
   const edition = editions.find(({ id }) => id === editionId);
   const slot = edition?.slots.find(({ id }) => id === slotId);
   const track = eligibleTracks.find(({ publicId }) => publicId === trackId);
@@ -123,19 +143,40 @@ function ReservationForm({
     track &&
     fits(track.durationSeconds);
 
+  useEffect(() => changeHeading.current?.focus(), []);
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (canSubmit && valid) reserve(slot.id, track.publicId);
   }
 
-  if (!editions.length)
+  if (!editions.length && !replacing)
     return <ServiceNotice>{scheduleCopy.noPublishedEditions}</ServiceNotice>;
 
   return (
     <ServiceCard>
-      <form aria-label={copy.title} onSubmit={submit}>
+      <form aria-label={activeTitle} onSubmit={submit}>
         <fieldset className={scheduleStyles.form} disabled={disabled}>
-          <legend className="sr-only">{copy.title}</legend>
+          <legend className="sr-only">{activeTitle}</legend>
+          {replacing && (
+            <>
+              <h2 ref={changeHeading} tabIndex={-1}>
+                {copy.change}
+              </h2>
+              <p>{copy.changeHelp}</p>
+              <dl className={styles.details}>
+                <div>
+                  <dt>{copy.originalTime}</dt>
+                  <dd>
+                    <ScheduleRange {...replacing} timeZone={timeZone} />
+                  </dd>
+                </div>
+              </dl>
+              {!editions.length && (
+                <ServiceNotice>{scheduleCopy.noPublishedEditions}</ServiceNotice>
+              )}
+            </>
+          )}
           <p className={scheduleStyles.help}>{copy.localTime}</p>
           <label className={`${scheduleStyles.field} ${styles.field}`}>
             <span>{copy.selectEdition}</span>
@@ -147,7 +188,7 @@ function ReservationForm({
               onChange={(event) => {
                 setEditionId(event.target.value);
                 setSlotId("");
-                setTrackId("");
+                setTrackId(defaultTrack);
               }}
             >
               <option value="">{copy.chooseEdition}</option>
@@ -168,12 +209,16 @@ function ReservationForm({
               value={slot?.id ?? ""}
               onChange={(event) => {
                 setSlotId(event.target.value);
-                setTrackId("");
+                setTrackId(defaultTrack);
               }}
             >
               <option value="">{copy.chooseSlot}</option>
               {edition?.slots.map((entry) => (
-                <option key={entry.id} value={entry.id}>
+                <option
+                  key={entry.id}
+                  value={entry.id}
+                  disabled={entry.id === replacing?.slotId}
+                >
                   {formatScheduleTime(entry.startsAt, timeZone)} ·{" "}
                   {copy.availability[entry.reservationAvailability]}
                 </option>
@@ -256,9 +301,16 @@ function ReservationForm({
             !eligibleTracks.some(({ durationSeconds }) => fits(durationSeconds)) && (
               <p className={scheduleStyles.help}>{copy.noFittingTracks}</p>
             )}
-          <ServiceButton type="submit" tone="primary" disabled={!valid || !canSubmit}>
-            {copy.reserve}
-          </ServiceButton>
+          <div className={scheduleStyles.controls}>
+            <ServiceButton type="submit" tone="primary" disabled={!valid || !canSubmit}>
+              {replacing ? copy.confirmChange : copy.reserve}
+            </ServiceButton>
+            {replacing && (
+              <ServiceButton tone="quiet" onClick={keep}>
+                {copy.keep}
+              </ServiceButton>
+            )}
+          </div>
         </fieldset>
       </form>
     </ServiceCard>
@@ -270,11 +322,13 @@ function ReservationList({
   timeZone,
   busy,
   cancel,
+  change,
 }: {
   reservations: Reservation[];
   timeZone: string;
   busy: boolean;
   cancel: (id: string) => void;
+  change: (id: string) => void;
 }) {
   const [confirmId, setConfirmId] = useState<string>();
   return (
@@ -289,6 +343,7 @@ function ReservationList({
           key={reservation.id}
           as="article"
           className={scheduleStyles.edition}
+          id={`reservation-${reservation.id}`}
           data-reservation-id={reservation.id}
           data-booking-status={reservation.status}
         >
@@ -328,9 +383,33 @@ function ReservationList({
                 />
               </dd>
             </div>
+            {reservation.interruptedAt && (
+              <div>
+                <dt>{copy.interruptedAt}</dt>
+                <dd>
+                  <ScheduleTime value={reservation.interruptedAt} timeZone={timeZone} />
+                </dd>
+              </div>
+            )}
           </dl>
+          {reservation.replacementReservationId && (
+            <a
+              href={`#reservation-${reservation.replacementReservationId}`}
+              className="service-button"
+              data-tone="quiet"
+            >
+              {copy.replacement}
+            </a>
+          )}
           {reservation.status === "confirmed" && (
             <div className={`${scheduleStyles.controls} ${styles.actions}`}>
+              <ServiceButton
+                tone="quiet"
+                disabled={busy}
+                onClick={() => change(reservation.id)}
+              >
+                {copy.change}
+              </ServiceButton>
               <ServiceButton
                 aria-expanded={confirmId === reservation.id}
                 aria-controls={`cancel-${reservation.id}`}
@@ -395,7 +474,11 @@ export default function ReservationManager({
   const [busy, setBusy] = useState(false);
   const [refreshing, startRefresh] = useTransition();
   const [feedback, setFeedback] = useState<Feedback>();
+  const [replacementId, setReplacementId] = useState<string>();
   const inFlight = useRef(false);
+  const replacing = owner.reservations.find(
+    ({ id, status }) => id === replacementId && status === "confirmed",
+  );
 
   useEffect(() => {
     setPending(readBooking(storageKey));
@@ -415,7 +498,7 @@ export default function ReservationManager({
     inFlight.current = true;
     setBusy(true);
     setFeedback(undefined);
-    if (command.action === "reserve") setBooking(command);
+    if (command.action !== "cancel") setBooking(command);
 
     try {
       const response = await fetch(actionUrl, {
@@ -427,13 +510,14 @@ export default function ReservationManager({
       const result = await response.json();
       if (!response.ok) {
         if (response.status < 500 && ![401, 403, 429].includes(response.status)) {
-          if (command.action === "reserve") setBooking();
+          if (command.action !== "cancel") setBooking();
           refresh();
         }
         setFeedback(getFeedback(result.code, response.status));
         return;
       }
-      if (command.action === "reserve") setBooking();
+      if (command.action !== "cancel") setBooking();
+      if (command.action === "move") setReplacementId(undefined);
       setFeedback({
         tone: "success",
         message:
@@ -441,7 +525,9 @@ export default function ReservationManager({
             ? copy.cancelled
             : result.replayed
               ? copy.restored
-              : copy.confirmed,
+              : command.action === "move"
+                ? copy.changed
+                : copy.confirmed,
       });
       refresh();
     } catch {
@@ -453,12 +539,12 @@ export default function ReservationManager({
   }
 
   function reserve(slotId: string, trackPublicId: string) {
-    void send({
-      action: "reserve",
-      slotId,
-      trackPublicId,
-      requestId: crypto.randomUUID(),
-    });
+    const booking = { slotId, trackPublicId, requestId: crypto.randomUUID() };
+    void send(
+      replacing
+        ? { ...booking, action: "move", reservationId: replacing.id }
+        : { ...booking, action: "reserve" },
+    );
   }
 
   const waiting = busy || refreshing;
@@ -488,20 +574,23 @@ export default function ReservationManager({
       )}
       <div className={scheduleStyles.manageLayout}>
         <ReservationForm
-          key={initialSlot}
+          key={replacing?.id ?? initialSlot}
           editions={editions}
           eligibleTracks={owner.eligibleTracks}
-          initialSlot={initialSlot}
+          initialSlot={replacing ? undefined : initialSlot}
           timeZone={timeZone}
           disabled={waiting}
           canSubmit={!pending}
           reserve={reserve}
+          replacing={replacing}
+          keep={() => setReplacementId(undefined)}
         />
         <ReservationList
           reservations={owner.reservations}
           timeZone={timeZone}
-          busy={waiting}
+          busy={waiting || Boolean(pending)}
           cancel={(reservationId) => void send({ action: "cancel", reservationId })}
+          change={setReplacementId}
         />
       </div>
     </div>

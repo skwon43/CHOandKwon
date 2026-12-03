@@ -4,11 +4,13 @@ import { GET, POST } from "../src/app/api/showcase/reservations/route";
 const {
   getSession,
   listMyReservations,
+  movePerformanceReservation,
   reservePerformanceSlot,
   cancelPerformanceReservation,
 } = vi.hoisted(() => ({
   getSession: vi.fn(),
   listMyReservations: vi.fn(),
+  movePerformanceReservation: vi.fn(),
   reservePerformanceSlot: vi.fn(),
   cancelPerformanceReservation: vi.fn(),
 }));
@@ -16,6 +18,7 @@ const {
 vi.mock("../src/auth/server", () => ({ getSession }));
 vi.mock("../src/showcase/reservations", () => ({
   listMyReservations,
+  movePerformanceReservation,
   reservePerformanceSlot,
   cancelPerformanceReservation,
 }));
@@ -108,5 +111,29 @@ describe("private showcase reservation HTTP route", () => {
     );
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ code: "not-found" });
+  });
+
+  test("moves only the session's explicit reservation and returns replacement or unchanged conflict", async () => {
+    const move = { ...booking, action: "move", reservationId };
+    const replacement = { id: requestId };
+    movePerformanceReservation
+      .mockResolvedValueOnce({ ok: false, error: "slot-occupied" })
+      .mockResolvedValueOnce({ ok: true, reservation: replacement, replayed: false })
+      .mockResolvedValueOnce({ ok: true, reservation: replacement, replayed: true });
+    expect((await POST(command(move))).status).toBe(409);
+    expect((await POST(command(move))).status).toBe(201);
+    const replay = await POST(
+      command({ ...move, reservationId: reservationId.toUpperCase() }),
+    );
+    expect(replay.status).toBe(200);
+    expect(await replay.json()).toEqual({ reservation: replacement, replayed: true });
+    expect(movePerformanceReservation).toHaveBeenLastCalledWith(sessionUser, {
+      reservationId,
+      slotId,
+      trackPublicId,
+      requestId,
+    });
+    expect(reservePerformanceSlot).not.toHaveBeenCalled();
+    expect(cancelPerformanceReservation).not.toHaveBeenCalled();
   });
 });

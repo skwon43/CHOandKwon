@@ -1,8 +1,18 @@
 import type { ColumnType } from "kysely";
 import type { ArtworkKind } from "../media/artwork";
+import type {
+  ControlCommand,
+  ControlTransition,
+  OperationReason,
+} from "../showcase/operation-contract";
 
 type Timestamp = ColumnType<Date, Date | string, Date | string>;
 type DefaultTimestamp = ColumnType<Date, Date | string | undefined, Date | string>;
+type OptionalTimestamp = ColumnType<
+  Date | null,
+  Date | string | null | undefined,
+  Date | string | null
+>;
 
 export type UserTable = {
   id: string;
@@ -47,6 +57,8 @@ export type TrackTable = {
   content_type: "human" | "ai_assisted" | "ai_generated";
   rights_confirmed: boolean;
   active: boolean;
+  rights_withdrawn_at: OptionalTimestamp;
+  rights_blocked_at: OptionalTimestamp;
   created_at: DefaultTimestamp;
   updated_at: DefaultTimestamp;
 };
@@ -139,14 +151,16 @@ export type PerformanceTable = {
   position: number;
   starts_at: Timestamp;
   ends_at: Timestamp;
-  status: "scheduled" | "live" | "completed" | "cancelled";
+  status: "scheduled" | "live" | "completed" | "cancelled" | "interrupted";
+  cancelled_at: OptionalTimestamp;
+  interrupted_at: OptionalTimestamp;
   queue_request_id: string | null;
   queue_input_hash: string | null;
   created_at: DefaultTimestamp;
   updated_at: DefaultTimestamp;
 };
 
-type ShowtimeStatus = "draft" | "published";
+type ShowtimeStatus = "draft" | "published" | "cancelled";
 
 export type ShowcaseEditionTable = {
   id: string;
@@ -160,6 +174,7 @@ export type ShowcaseEditionTable = {
   created_at: DefaultTimestamp;
   updated_at: DefaultTimestamp;
   published_at: Timestamp | null;
+  cancelled_at: OptionalTimestamp;
 };
 
 export type PerformanceSlotTable = {
@@ -187,6 +202,11 @@ export type PerformanceReservationTable = {
   request_id: string;
   request_hash: string;
   policy_version: string;
+  replaced_by_reservation_id: ColumnType<
+    string | null,
+    string | null | undefined,
+    string | null
+  >;
 };
 
 export type ShowcaseOperatorTable = {
@@ -199,6 +219,8 @@ export type ShowcaseOperationAuditTable = {
   action:
     | "grant-operator"
     | "revoke-operator"
+    | "grant-content-operator"
+    | "revoke-content-operator"
     | "create-edition"
     | "add-slot"
     | "publish-edition"
@@ -210,6 +232,19 @@ export type ShowcaseOperationAuditTable = {
   request_id: string | null;
   input_hash: string | null;
   created_at: DefaultTimestamp;
+};
+
+export type ShowcaseControlActionTable = {
+  id: string;
+  actor_user_id: string | null;
+  scope: "stage" | "content";
+  action: ControlCommand["action"];
+  target_id: string;
+  reason: OperationReason;
+  executed_at: Timestamp;
+  request_id: string;
+  input_hash: string;
+  transitions: ColumnType<ControlTransition[], string, string>;
 };
 
 export type Database = {
@@ -230,5 +265,7 @@ export type Database = {
   performance_slots: PerformanceSlotTable;
   performance_reservations: PerformanceReservationTable;
   showcase_operators: ShowcaseOperatorTable;
+  showcase_content_operators: ShowcaseOperatorTable;
   showcase_operation_audit: ShowcaseOperationAuditTable;
+  showcase_control_actions: ShowcaseControlActionTable;
 };

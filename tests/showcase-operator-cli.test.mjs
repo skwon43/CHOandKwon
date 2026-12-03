@@ -23,15 +23,18 @@ function invoke(action, userId, snapshot, flags = ["--isolated", "--server-stopp
   );
 }
 
-async function withFixture(verify, setup = async () => {}) {
-  await mkdir(isolatedDirectory, { recursive: true });
-  const directory = await mkdtemp(path.join(isolatedDirectory, "operator-test-"));
+async function withFixture(verify, setup = async () => {}, controlRole = false) {
+  const fixtureDirectory = controlRole
+    ? path.join(".data", "service-03-d")
+    : isolatedDirectory;
+  await mkdir(fixtureDirectory, { recursive: true });
+  const directory = await mkdtemp(path.join(fixtureDirectory, "operator-test-"));
   const snapshot = path.join(directory, "kc-fixture.tar.gz");
   try {
     const database = new PGlite();
     try {
       for (const { name, sql } of await loadMigrations("src/db/migrations")) {
-        if (Number(name.slice(0, 4)) > 13) break;
+        if (Number(name.slice(0, 4)) > (controlRole ? 15 : 13)) break;
         await database.exec(sql.toString("utf8"));
       }
       await database.query('INSERT INTO "user" (id, name, email) VALUES ($1, $2, $3)', [
@@ -53,6 +56,46 @@ async function withFixture(verify, setup = async () => {}) {
     await rmdir(directory);
   }
 }
+
+test("offline 0015 CLI grants and revokes content permissions independently from stage access", async () => {
+  const flags = ["--isolated", "--server-stopped", "--role", "content"];
+  async function state(snapshot) {
+    const pg = new PGlite({ loadDataDir: new Blob([await readFile(snapshot)]) });
+    try {
+      const { rows } = await pg.query(`
+        SELECT (SELECT count(*)::int FROM showcase_operators) AS stage,
+               (SELECT count(*)::int FROM showcase_content_operators) AS content,
+               (SELECT array_agg(action ORDER BY created_at) FROM showcase_operation_audit) AS audit
+      `);
+      return rows[0];
+    } finally {
+      await pg.close();
+    }
+  }
+
+  await withFixture(
+    async (snapshot) => {
+      expect((await invoke("grant", operatorId, snapshot, flags)).stdout).toContain(
+        "updated",
+      );
+      expect(await state(snapshot)).toEqual({
+        stage: 0,
+        content: 1,
+        audit: ["grant-content-operator"],
+      });
+      expect((await invoke("revoke", operatorId, snapshot, flags)).stdout).toContain(
+        "updated",
+      );
+      expect(await state(snapshot)).toEqual({
+        stage: 0,
+        content: 0,
+        audit: ["grant-content-operator", "revoke-content-operator"],
+      });
+    },
+    undefined,
+    true,
+  );
+}, 45_000);
 
 async function readFromRestart(snapshot) {
   const pg = new PGlite({ loadDataDir: new Blob([await readFile(snapshot)]) });

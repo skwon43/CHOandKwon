@@ -17,9 +17,10 @@ import { reservationPolicy } from "../src/showcase/reservation-policy";
 import {
   cancelPerformanceReservation,
   listMyReservations,
+  movePerformanceReservation,
   reservePerformanceSlot,
 } from "../src/showcase/reservations";
-import { deleteTrack, updateTrack } from "../src/tracks/repository";
+import { deleteTrack, getOwnedTrackAudio, updateTrack } from "../src/tracks/repository";
 
 vi.mock("server-only", () => ({}));
 vi.mock("../src/db/database", async () => {
@@ -154,6 +155,182 @@ async function createEdition(
 function request(slotId: string, trackPublicId: string, requestId = randomUUID()) {
   return { slotId, trackPublicId, requestId };
 }
+
+test("moves a pending booking atomically and preserves its original assignment and replay receipt", async () => {
+  const {
+    slotIds: [oldSlot, newSlot],
+  } = await createEdition([
+    { start: 370, end: 430 },
+    { start: 510, end: 580 },
+  ]);
+  const performer = await artist();
+  const competitor = await artist();
+  const previous = await reservePerformanceSlot(
+    performer.id,
+    request(oldSlot, performer.trackPublicId),
+  );
+  if (!previous.ok) throw new Error(previous.error);
+  const proposed = {
+    ...request(newSlot, performer.trackPublicId),
+    reservationId: previous.reservation.id,
+  };
+  expect(await movePerformanceReservation(competitor.id, proposed)).toEqual({
+    ok: false,
+    error: "not-found",
+  });
+  expect(
+    await movePerformanceReservation(performer.id, { ...proposed, slotId: oldSlot }),
+  ).toEqual({ ok: false, error: "same-slot" });
+  const moved = await movePerformanceReservation(performer.id, proposed);
+  if (!moved.ok) throw new Error(moved.error);
+  expect(moved.reservation).toMatchObject({
+    slotId: newSlot,
+    startsAt: at(510).toISOString(),
+    status: "confirmed",
+  });
+  expect(moved.reservation.performancePublicId).not.toBe(
+    previous.reservation.performancePublicId,
+  );
+  expect(await movePerformanceReservation(performer.id, proposed)).toEqual({
+    ...moved,
+    replayed: true,
+  });
+  expect(await reservePerformanceSlot(performer.id, proposed)).toEqual({
+    ok: false,
+    error: "request-conflict",
+  });
+  expect((await listMyReservations(performer.id)).reservations).toEqual([
+    moved.reservation,
+    {
+      ...previous.reservation,
+      status: "rescheduled",
+      cancelledAt: at(0).toISOString(),
+      replacementReservationId: moved.reservation.id,
+    },
+  ]);
+  expect(
+    await getPerformanceHistory(previous.reservation.performancePublicId),
+  ).toMatchObject({
+    status: "cancelled",
+    startsAt: previous.reservation.startsAt,
+    endsAt: previous.reservation.endsAt,
+  });
+  expect(
+    await reservePerformanceSlot(
+      competitor.id,
+      request(oldSlot, competitor.trackPublicId),
+    ),
+  ).toMatchObject({ ok: true });
+});
+
+test("a move competing for an occupied slot rolls back without releasing its original booking", async () => {
+  const {
+    slotIds: [oldSlot, contestedSlot],
+  } = await createEdition([
+    { start: 390, end: 450 },
+    { start: 510, end: 580 },
+  ]);
+  const performer = await artist();
+  const competitor = await artist();
+  const previous = await reservePerformanceSlot(
+    performer.id,
+    request(oldSlot, performer.trackPublicId),
+  );
+  if (!previous.ok) throw new Error(previous.error);
+  const [take, move] = await Promise.all([
+    reservePerformanceSlot(
+      competitor.id,
+      request(contestedSlot, competitor.trackPublicId),
+    ),
+    movePerformanceReservation(performer.id, {
+      ...request(contestedSlot, performer.trackPublicId),
+      reservationId: previous.reservation.id,
+    }),
+  ]);
+  expect(Number(take.ok) + Number(move.ok)).toBe(1);
+  if (!move.ok) {
+    expect(move.error).toBe("slot-occupied");
+    expect((await listMyReservations(performer.id)).reservations).toEqual([
+      previous.reservation,
+    ]);
+  } else {
+    expect(take).toEqual({ ok: false, error: "slot-occupied" });
+    expect((await listMyReservations(performer.id)).reservations.at(-1)).toMatchObject({
+      status: "rescheduled",
+      replacementReservationId: move.reservation.id,
+    });
+  }
+  expect(
+    await movePerformanceReservation(performer.id, {
+      ...request("00000000-0000-4000-8000-000000000001", performer.trackPublicId),
+      reservationId: move.ok ? move.reservation.id : previous.reservation.id,
+    }),
+  ).toEqual({ ok: false, error: "slot-unavailable" });
+});
+
+test("a cancelled edition remains visible and does not allow immediate playback over a recording allowed to finish", async () => {
+  const {
+    editionId,
+    slotIds: [slotId],
+  } = await createEdition([{ start: 360, end: 450 }]);
+  const performer = await artist();
+  const other = await artist();
+  const reserved = await reservePerformanceSlot(
+    performer.id,
+    request(slotId, performer.trackPublicId),
+  );
+  if (!reserved.ok) throw new Error(reserved.error);
+  setClock(366);
+  await database
+    .updateTable("showcase_editions")
+    .set({ status: "cancelled", cancelled_at: at(366) })
+    .where("id", "=", editionId)
+    .executeTakeFirstOrThrow();
+  const [publicEdition] = await listPublicShowcaseEditions();
+  expect(publicEdition).toMatchObject({
+    id: editionId,
+    cancelledAt: at(366).toISOString(),
+    slots: [{ id: slotId, bookable: false, reservationAvailability: "unavailable" }],
+  });
+  expect(await queueTrackForShowcase(other, other.trackPublicId)).toMatchObject({
+    status: "queued",
+  });
+  const session = await getShowcaseSession();
+  expect(session.track?.id).toBe(reserved.reservation.performancePublicId);
+  expect(session.schedule.at(-1)?.startsAt).toBe(reserved.reservation.endsAt);
+});
+
+test("a rights operation blocks owned playback and ordinary reactivation while retaining file metadata", async () => {
+  const performer = await artist();
+  const update = {
+    title: "Changed title",
+    contentType: "human" as const,
+    rightsConfirmed: true,
+  };
+  expect(await getOwnedTrackAudio(performer, performer.trackPublicId)).toBeTruthy();
+  await database
+    .updateTable("tracks")
+    .set({ rights_confirmed: false, active: false, rights_withdrawn_at: at(0) })
+    .where("id", "=", performer.trackId)
+    .executeTakeFirstOrThrow();
+  expect(await getOwnedTrackAudio(performer, performer.trackPublicId)).toBeUndefined();
+  expect(await updateTrack(performer, performer.trackPublicId, update)).toEqual({
+    status: "rights-restricted",
+  });
+  expect(
+    await updateTrack(performer, performer.trackPublicId, {
+      ...update,
+      rightsConfirmed: false,
+    }),
+  ).toMatchObject({ status: "updated" });
+  expect(
+    await database
+      .selectFrom("tracks")
+      .select("storage_key")
+      .where("id", "=", performer.trackId)
+      .executeTakeFirst(),
+  ).toEqual({ storage_key: `${performer.trackId}.wav` });
+});
 
 test("confirmation links one immutable assignment and returns only owner-facing public data", async () => {
   const {

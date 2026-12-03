@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getSession } from "../../auth/server";
-import { database } from "../../db/database";
 import { defaultLocale, messages } from "../../i18n/messages";
 import { showcaseReservationMessages } from "../../i18n/showcase-reservation-messages";
 import { showcaseScheduleMessages } from "../../i18n/showcase-schedule-messages";
 import { listPublicShowcaseEditions } from "../../showcase/editions";
-import { isShowcaseOperator } from "../../showcase/operators";
+import { hasShowcaseControlAccess } from "../../showcase/operations";
 import DiscoveryShell from "../discover/discovery-shell";
-import { ServiceCard, ServiceLink, ServiceNotice } from "../service-ui";
+import { ServiceCard, ServiceLink, ServiceNotice, ServiceStatus } from "../service-ui";
 import styles from "./schedule.module.css";
 import { EditionDetails } from "./schedule-view";
 
@@ -22,7 +21,7 @@ export const metadata: Metadata = {
 
 async function canManageShowcases() {
   const session = await getSession(await headers());
-  return session ? isShowcaseOperator(database, session.user.id) : false;
+  return session ? hasShowcaseControlAccess(session.user.id) : false;
 }
 
 export default async function ShowcasesPage() {
@@ -63,6 +62,9 @@ export default async function ShowcasesPage() {
                   key={edition.id}
                 >
                   <h2>{edition.title}</h2>
+                  {edition.cancelledAt && (
+                    <ServiceStatus>{reservationCopy.states.cancelled}</ServiceStatus>
+                  )}
                   <EditionDetails edition={edition} />
                 </ServiceCard>
               ))}

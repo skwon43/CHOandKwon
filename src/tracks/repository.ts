@@ -117,6 +117,8 @@ export async function listOwnTracks(user: TrackOwner) {
       "duration_seconds as durationSeconds",
       "content_type as contentType",
       "rights_confirmed as rightsConfirmed",
+      "rights_withdrawn_at as rightsWithdrawnAt",
+      "rights_blocked_at as rightsBlockedAt",
       "active",
       "created_at as createdAt",
       "updated_at as updatedAt",
@@ -143,6 +145,8 @@ export async function getOwnedTrackAudio(user: TrackOwner, publicId: string) {
     ])
     .where("public_id", "=", publicId)
     .where("user_id", "=", user.id)
+    .where("rights_withdrawn_at", "is", null)
+    .where("rights_blocked_at", "is", null)
     .executeTakeFirst();
 }
 
@@ -192,15 +196,20 @@ export async function updateTrack(
 ) {
   const limitsTrackAvailability = !input.rightsConfirmed || input.active === false;
   const result = await database.transaction().execute(async (transaction) => {
-    if (limitsTrackAvailability) await lockCommunityShowcase(transaction);
+    await lockCommunityShowcase(transaction);
     const track = await transaction
       .selectFrom("tracks")
-      .select("id")
+      .select(["id", "rights_withdrawn_at", "rights_blocked_at"])
       .where("public_id", "=", publicId)
       .where("user_id", "=", user.id)
       .forUpdate()
       .executeTakeFirst();
     if (!track) return null;
+    if (
+      (track.rights_withdrawn_at || track.rights_blocked_at) &&
+      (input.rightsConfirmed || input.active)
+    )
+      return { status: "rights-restricted" } as const;
 
     const now = new Date();
     if (limitsTrackAvailability) {

@@ -26,11 +26,19 @@ export type Reservation = {
   performancePublicId: string;
   trackPublicId: string | null;
   trackTitle: string | null;
-  status: "confirmed" | "live" | "completed" | "cancelled";
+  status:
+    | "confirmed"
+    | "live"
+    | "completed"
+    | "cancelled"
+    | "interrupted"
+    | "rescheduled";
   reservedAt: string;
   startsAt: string;
   endsAt: string;
   cancelledAt: string | null;
+  interruptedAt: string | null;
+  replacementReservationId: string | null;
   policyVersion: string;
 };
 
@@ -44,13 +52,16 @@ export type ReservationError =
   | "track-too-long"
   | "request-conflict"
   | "not-found"
-  | "already-started";
+  | "already-started"
+  | "same-slot"
+  | "reservation-inactive";
 
 type ReservationResult =
   | { ok: true; reservation: Reservation; replayed: boolean }
   | { ok: false; error: ReservationError };
 
 type ReservationRequest = { slotId: string; trackPublicId: string; requestId: string };
+type MoveRequest = ReservationRequest & { reservationId: string };
 
 const availabilityErrors = {
   unavailable: "slot-unavailable",
@@ -79,6 +90,11 @@ function ownedReservationRows(connection: Kysely<Database>, userId: string) {
         .onRef("track.id", "=", "reservation.track_id")
         .onRef("track.user_id", "=", "reservation.user_id"),
     )
+    .leftJoin(
+      "performance_reservations as replacement",
+      "replacement.id",
+      "reservation.replaced_by_reservation_id",
+    )
     .select([
       "reservation.public_id as id",
       "edition.id as editionId",
@@ -86,6 +102,9 @@ function ownedReservationRows(connection: Kysely<Database>, userId: string) {
       "slot.id as slotId",
       "slot.ends_at as slotEndsAt",
       "performance.public_id as performancePublicId",
+      "performance.status as performanceStatus",
+      "performance.interrupted_at as interruptedAt",
+      "replacement.public_id as replacementReservationId",
       "track.public_id as trackPublicId",
       "track.title as trackTitle",
       "reservation.status",
@@ -104,6 +123,8 @@ function reservationView(row: ReservationRow, now: Date): Reservation {
   const startsAt = new Date(row.startsAt);
   const endsAt = new Date(row.endsAt);
   let status: Reservation["status"] = row.status;
+  if (row.replacementReservationId) status = "rescheduled";
+  if (row.performanceStatus === "interrupted") status = "interrupted";
   if (status === "confirmed" && startsAt <= now)
     status = endsAt <= now ? "completed" : "live";
 
@@ -121,6 +142,8 @@ function reservationView(row: ReservationRow, now: Date): Reservation {
     startsAt: startsAt.toISOString(),
     endsAt: endsAt.toISOString(),
     cancelledAt: row.cancelledAt ? new Date(row.cancelledAt).toISOString() : null,
+    interruptedAt: row.interruptedAt ? new Date(row.interruptedAt).toISOString() : null,
+    replacementReservationId: row.replacementReservationId,
     policyVersion: row.policyVersion,
   };
 }
@@ -153,10 +176,26 @@ export async function reservePerformanceSlot(
   userId: string,
   input: ReservationRequest,
 ): Promise<ReservationResult> {
+  return assignPerformanceSlot(userId, input);
+}
+
+export async function movePerformanceReservation(
+  userId: string,
+  input: MoveRequest,
+): Promise<ReservationResult> {
+  return assignPerformanceSlot(userId, input, input.reservationId);
+}
+
+async function assignPerformanceSlot(
+  userId: string,
+  input: ReservationRequest,
+  replacingReservationId?: string,
+): Promise<ReservationResult> {
+  const requestParts = [input.slotId.toLowerCase(), input.trackPublicId.toLowerCase()];
+  if (replacingReservationId)
+    requestParts.push("move", replacingReservationId.toLowerCase());
   const requestHash = createHash("sha256")
-    .update(
-      JSON.stringify([input.slotId.toLowerCase(), input.trackPublicId.toLowerCase()]),
-    )
+    .update(JSON.stringify(requestParts))
     .digest("hex");
 
   const result = await database
@@ -176,6 +215,29 @@ export async function reservePerformanceSlot(
               replayed: true,
             }
           : { ok: false, error: "request-conflict" };
+      }
+
+      const replaced = replacingReservationId
+        ? await ownedReservationRows(transaction, userId)
+            .select([
+              "reservation.id as internalId",
+              "reservation.performance_id as internalPerformanceId",
+            ])
+            .where("reservation.public_id", "=", replacingReservationId)
+            .executeTakeFirst()
+        : undefined;
+      if (replacingReservationId && !replaced) return { ok: false, error: "not-found" };
+      if (replaced) {
+        if (
+          replaced.status !== "confirmed" ||
+          replaced.performanceStatus === "interrupted"
+        )
+          return { ok: false, error: "reservation-inactive" };
+        if (new Date(replaced.startsAt) <= new Date())
+          return { ok: false, error: "already-started" };
+        if (replaced.performanceStatus !== "scheduled")
+          return { ok: false, error: "reservation-inactive" };
+        if (input.slotId === replaced.slotId) return { ok: false, error: "same-slot" };
       }
 
       const slot = await transaction
@@ -212,16 +274,16 @@ export async function reservePerformanceSlot(
       if (availability !== "open")
         return { ok: false, error: availabilityErrors[availability] };
 
-      const active = await transaction
+      let active = transaction
         .selectFrom("performances")
         .select("id")
         .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
         .where("artist_user_id", "=", userId)
         .where("status", "in", ["scheduled", "live"])
         .where("ends_at", ">", now)
-        .limit(reservationPolicy.maxActiveRequests)
-        .execute();
-      if (active.length >= reservationPolicy.maxActiveRequests)
+        .limit(reservationPolicy.maxActiveRequests);
+      if (replaced) active = active.where("id", "!=", replaced.internalPerformanceId);
+      if ((await active.execute()).length >= reservationPolicy.maxActiveRequests)
         return { ok: false, error: "active-request" };
 
       const track = await publicTrackRows(transaction)
@@ -259,9 +321,27 @@ export async function reservePerformanceSlot(
       );
       if (finalAvailability !== "open")
         return { ok: false, error: availabilityErrors[finalAvailability] };
+      if (replaced && new Date(replaced.startsAt) <= reservedAt)
+        return { ok: false, error: "already-started" };
 
       await completeElapsedCommunityPerformances(transaction, reservedAt);
       const position = await nextCommunityPerformancePosition(transaction);
+      if (replaced) {
+        await transaction
+          .updateTable("performances")
+          .set({
+            status: "cancelled",
+            cancelled_at: reservedAt,
+            updated_at: reservedAt,
+          })
+          .where("id", "=", replaced.internalPerformanceId)
+          .executeTakeFirstOrThrow();
+        await transaction
+          .updateTable("performance_reservations")
+          .set({ status: "cancelled", cancelled_at: reservedAt })
+          .where("id", "=", replaced.internalId)
+          .executeTakeFirstOrThrow();
+      }
       const performanceId = randomUUID();
       await transaction
         .insertInto("performances")
@@ -281,10 +361,11 @@ export async function reservePerformanceSlot(
         .executeTakeFirstOrThrow();
 
       const publicId = randomUUID();
+      const reservationId = randomUUID();
       await transaction
         .insertInto("performance_reservations")
         .values({
-          id: randomUUID(),
+          id: reservationId,
           public_id: publicId,
           edition_id: slot.editionId,
           slot_id: slot.id,
@@ -301,6 +382,13 @@ export async function reservePerformanceSlot(
           policy_version: reservationPolicy.version,
         })
         .executeTakeFirstOrThrow();
+      if (replaced) {
+        await transaction
+          .updateTable("performance_reservations")
+          .set({ replaced_by_reservation_id: reservationId })
+          .where("id", "=", replaced.internalId)
+          .executeTakeFirstOrThrow();
+      }
 
       const row = await ownedReservationRows(transaction, userId)
         .where("reservation.public_id", "=", publicId)
@@ -337,10 +425,12 @@ export async function cancelPerformanceReservation(
       if (row.status === "cancelled")
         return { ok: true, reservation: reservationView(row, now), replayed: true };
       if (new Date(row.startsAt) <= now) return { ok: false, error: "already-started" };
+      if (row.performanceStatus !== "scheduled")
+        return { ok: false, error: "reservation-inactive" };
 
       await transaction
         .updateTable("performances")
-        .set({ status: "cancelled", updated_at: now })
+        .set({ status: "cancelled", cancelled_at: now, updated_at: now })
         .where("id", "=", row.performanceId)
         .executeTakeFirstOrThrow();
       await transaction

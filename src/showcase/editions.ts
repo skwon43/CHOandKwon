@@ -38,12 +38,16 @@ type EditionSchedule = {
   slots: ShowcaseSlot[];
 };
 
-export type PublicShowcaseEdition = EditionSchedule & { publishedAt: string };
+export type PublicShowcaseEdition = EditionSchedule & {
+  publishedAt: string;
+  cancelledAt?: string;
+};
 export type ManagedShowcaseEdition = EditionSchedule & {
-  status: "draft" | "published";
+  status: "draft" | "published" | "cancelled";
   createdAt: string;
   updatedAt: string;
   publishedAt: string | null;
+  cancelledAt?: string;
 };
 
 const MAX_LISTED_EDITIONS = 50;
@@ -69,7 +73,8 @@ async function readEditionSchedules(
       .orderBy("starts_at", "desc");
   } else {
     editions = editions
-      .where("status", "=", "published")
+      .where("status", "in", ["published", "cancelled"])
+      .where("published_at", "is not", null)
       .where("ends_at", ">", now)
       .orderBy("starts_at", "asc");
   }
@@ -111,6 +116,9 @@ async function readEditionSchedules(
         createdAt: new Date(row.created_at).toISOString(),
         updatedAt: new Date(row.updated_at).toISOString(),
         publishedAt: row.published_at ? new Date(row.published_at).toISOString() : null,
+        ...(row.cancelled_at
+          ? { cancelledAt: new Date(row.cancelled_at).toISOString() }
+          : {}),
         slots: [],
       };
       grouped.set(row.id, edition);
@@ -128,7 +136,7 @@ async function readEditionSchedules(
         id: row.slotId,
         startsAt: startsAt.toISOString(),
         endsAt: endsAt.toISOString(),
-        bookable: row.slotBookable,
+        bookable: row.slotBookable && row.status !== "cancelled",
         stageSeconds:
           Math.floor((endsAt.getTime() - startsAt.getTime()) / 1_000) -
           row.turnoverSeconds,
@@ -161,6 +169,7 @@ export async function listPublicShowcaseEditions(): Promise<PublicShowcaseEditio
         endsAt: edition.endsAt,
         timeZone: edition.timeZone,
         publishedAt: edition.publishedAt,
+        ...(edition.cancelledAt ? { cancelledAt: edition.cancelledAt } : {}),
         slots: edition.slots,
       },
     ];

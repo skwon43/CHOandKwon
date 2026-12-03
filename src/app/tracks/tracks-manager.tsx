@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { defaultLocale } from "../../i18n/messages";
+import { showcaseControlMessages } from "../../i18n/showcase-control-messages";
 import { trackMessages } from "../../i18n/track-messages";
 import MediaEditor, { ownerArtworkUrl } from "../media-editor";
 import { OwnerPreview } from "../playback/owner-preview";
@@ -29,6 +30,8 @@ type Track = {
   rightsConfirmed: boolean;
   active: boolean;
   updatedAt: string;
+  rightsWithdrawnAt: string | null;
+  rightsBlockedAt: string | null;
 };
 type UploadMode = "server" | "direct" | "unavailable";
 type SignedUpload = {
@@ -41,6 +44,7 @@ type SignedUpload = {
   contentType: "audio/mpeg" | "audio/wav";
 };
 const copy = trackMessages[defaultLocale];
+const controlCopy = showcaseControlMessages[defaultLocale];
 const duration = new Intl.NumberFormat(defaultLocale, {
   style: "unit",
   unit: "second",
@@ -54,7 +58,7 @@ const fileSize = new Intl.NumberFormat(defaultLocale, {
 
 type PendingAction =
   | { action: "upload" }
-  | { action: "save" | "queue" | "delete"; publicId: string };
+  | { action: "save" | "queue" | "delete" | "withdraw"; publicId: string };
 
 export default function TracksManager() {
   const router = useRouter();
@@ -65,6 +69,7 @@ export default function TracksManager() {
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
   const queueRequests = useRef(new Map<string, string>());
+  const withdrawalRequests = useRef(new Map<string, string>());
   const loadTracks = useCallback(async () => {
     const response = await fetch("/api/tracks", { cache: "no-store" });
     if (response.status === 401) {
@@ -294,6 +299,41 @@ export default function TracksManager() {
     }
   }
 
+  async function withdrawRights(track: Track) {
+    if (pending !== null) return;
+    setPending({ action: "withdraw", publicId: track.publicId });
+    setNotice(null);
+    const key = `kc:rights-withdrawal:${track.publicId}`;
+    let requestId = withdrawalRequests.current.get(track.publicId);
+    try {
+      requestId ??= sessionStorage.getItem(key) ?? undefined;
+    } catch {}
+    requestId ??= crypto.randomUUID();
+    withdrawalRequests.current.set(track.publicId, requestId);
+    try {
+      try {
+        sessionStorage.setItem(key, requestId);
+      } catch {}
+      const response = await fetch(`/api/tracks/${track.publicId}/rights-withdrawal`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requestId }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!response.ok) throw new Error();
+      await loadTracks();
+      withdrawalRequests.current.delete(track.publicId);
+      try {
+        sessionStorage.removeItem(key);
+      } catch {}
+      setNotice({ error: false, text: controlCopy.withdrawalDone });
+    } catch {
+      setNotice({ error: true, text: controlCopy.failed });
+    } finally {
+      setPending(null);
+    }
+  }
+
   return (
     <div className={styles.workspace}>
       <section className={styles.music} aria-labelledby="studio-music">
@@ -375,6 +415,7 @@ export default function TracksManager() {
                   onSave={(event) => update(event, track)}
                   onQueue={() => queuePerformance(track)}
                   onDelete={() => remove(track)}
+                  onWithdraw={() => withdrawRights(track)}
                 />
               </li>
             ))}
@@ -400,15 +441,23 @@ function TrackEditor({
   onSave,
   onQueue,
   onDelete,
+  onWithdraw,
 }: {
   track: Track;
   pending: PendingAction | null;
   onSave: (event: FormEvent<HTMLFormElement>) => void;
   onQueue: () => void;
   onDelete: () => void;
+  onWithdraw: () => void;
 }) {
   const [coverStored, setCoverStored] = useState<boolean | null>(null);
   const [coverRevision, setCoverRevision] = useState(0);
+  const [confirmWithdrawal, setConfirmWithdrawal] = useState(false);
+  const rightsState = track.rightsBlockedAt
+    ? "blocked"
+    : track.rightsWithdrawnAt
+      ? "withdrawn"
+      : undefined;
   const trackPending =
     pending && "publicId" in pending && pending.publicId === track.publicId
       ? pending.action
@@ -432,14 +481,20 @@ function TrackEditor({
             {fileSize.format(track.fileSize / 1_000_000)}
           </p>
         </div>
-        <ServiceStatus tone={track.active ? "scheduled" : "neutral"}>
-          {track.active ? copy.active : copy.inactive}
+        <ServiceStatus tone={track.active && !rightsState ? "scheduled" : "neutral"}>
+          {rightsState
+            ? controlCopy.trackStates[rightsState]
+            : track.active
+              ? copy.active
+              : copy.inactive}
         </ServiceStatus>
       </div>
       <form className={styles.editForm} onSubmit={onSave}>
-        <div className={styles.preview}>
-          <OwnerPreview publicId={track.publicId} />
-        </div>
+        {!rightsState && (
+          <div className={styles.preview}>
+            <OwnerPreview publicId={track.publicId} />
+          </div>
+        )}
         <div className={styles.editFields}>
           <Field id={`title-${track.publicId}`} label={copy.title}>
             <input
@@ -464,24 +519,28 @@ function TrackEditor({
             />
           </Field>
         </div>
-        <div className={styles.toggles}>
-          <Check
-            name="rightsConfirmed"
-            label={copy.rightsShort}
-            checked={track.rightsConfirmed}
-          />
-          <Check name="active" label={copy.makeActive} checked={track.active} />
-        </div>
+        {!rightsState && (
+          <div className={styles.toggles}>
+            <Check
+              name="rightsConfirmed"
+              label={copy.rightsShort}
+              checked={track.rightsConfirmed}
+            />
+            <Check name="active" label={copy.makeActive} checked={track.active} />
+          </div>
+        )}
         <div className={styles.actions}>
           <ServiceButton tone="primary" type="submit" disabled={pending !== null}>
             {trackPending === "save" ? copy.saving : copy.save}
           </ServiceButton>
-          <ServiceButton
-            disabled={pending !== null || !track.active || !track.rightsConfirmed}
-            onClick={onQueue}
-          >
-            {trackPending === "queue" ? copy.queueing : copy.queue}
-          </ServiceButton>
+          {!rightsState && (
+            <ServiceButton
+              disabled={pending !== null || !track.active || !track.rightsConfirmed}
+              onClick={onQueue}
+            >
+              {trackPending === "queue" ? copy.queueing : copy.queue}
+            </ServiceButton>
+          )}
           <ServiceButton
             className={styles.deleteButton}
             tone="quiet"
@@ -492,6 +551,34 @@ function TrackEditor({
           </ServiceButton>
         </div>
       </form>
+      {!rightsState && (
+        <div className={styles.actions}>
+          <ServiceButton
+            disabled={pending !== null}
+            tone="quiet"
+            aria-expanded={confirmWithdrawal}
+            aria-controls={`withdraw-${track.publicId}`}
+            onClick={() => setConfirmWithdrawal(!confirmWithdrawal)}
+          >
+            {controlCopy.withdraw}
+          </ServiceButton>
+          <div id={`withdraw-${track.publicId}`} hidden={!confirmWithdrawal}>
+            <p className={styles.hint}>{controlCopy.withdrawalImpact}</p>
+            <div className={styles.actions}>
+              <ServiceButton disabled={pending !== null} onClick={onWithdraw}>
+                {controlCopy.confirmWithdrawal}
+              </ServiceButton>
+              <ServiceButton
+                disabled={pending !== null}
+                tone="quiet"
+                onClick={() => setConfirmWithdrawal(false)}
+              >
+                {controlCopy.back}
+              </ServiceButton>
+            </div>
+          </div>
+        </div>
+      )}
       <MediaEditor
         kind="track-cover"
         publicId={track.publicId}

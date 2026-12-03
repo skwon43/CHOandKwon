@@ -77,14 +77,31 @@ export async function queueTrackForShowcase(
       .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
       .where("status", "in", ["scheduled", "live"])
       .where("ends_at", ">", now)
-      .where(({ not, exists, selectFrom }) =>
-        not(
-          exists(
-            selectFrom("performance_reservations")
-              .select("performance_id")
-              .whereRef("performance_id", "=", "performances.id"),
+      .where(({ not, exists, selectFrom, or, and, eb }) =>
+        or([
+          not(
+            exists(
+              selectFrom("performance_reservations")
+                .select("performance_id")
+                .whereRef("performance_id", "=", "performances.id"),
+            ),
           ),
-        ),
+          // Cancelling an edition can release its slots while this recording finishes.
+          and([
+            eb("performances.starts_at", "<=", now),
+            exists(
+              selectFrom("performance_reservations as booking")
+                .innerJoin(
+                  "showcase_editions as edition",
+                  "edition.id",
+                  "booking.edition_id",
+                )
+                .select("booking.performance_id")
+                .whereRef("booking.performance_id", "=", "performances.id")
+                .where("edition.status", "=", "cancelled"),
+            ),
+          ]),
+        ]),
       )
       .orderBy("ends_at", "desc")
       .limit(1)
@@ -239,15 +256,22 @@ export async function getPerformanceHistory(
 ): Promise<ShowcasePerformanceHistory | undefined> {
   const row = await database
     .selectFrom("performances")
-    .select(["public_id", "showcase_id", "starts_at", "ends_at", "status"])
+    .select([
+      "public_id",
+      "showcase_id",
+      "starts_at",
+      "ends_at",
+      "status",
+      "interrupted_at",
+    ])
     .where("public_id", "=", performancePublicId)
     .executeTakeFirst();
   if (!row) return undefined;
 
   const endsAt = new Date(row.ends_at);
   const status =
-    row.status === "cancelled"
-      ? "cancelled"
+    row.status === "cancelled" || row.status === "interrupted"
+      ? row.status
       : row.status === "completed" || endsAt <= now
         ? "completed"
         : undefined;
@@ -260,6 +284,9 @@ export async function getPerformanceHistory(
     endsAt: endsAt.toISOString(),
     status,
     participationEvidence: "unknown",
+    ...(row.interrupted_at
+      ? { interruptedAt: new Date(row.interrupted_at).toISOString() }
+      : {}),
   };
 }
 
