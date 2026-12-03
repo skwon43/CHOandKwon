@@ -51,6 +51,8 @@ const english = {
       "This edition must be a draft before it can be edited or published.",
     "edition-not-published": "Publish this edition before withdrawing it.",
     "edition-started": "This edition has already started.",
+    "edition-reserved":
+      "This edition has an active reservation. It cannot be withdrawn.",
     "edition-empty": "Add a stage slot before publishing.",
     "idempotency-conflict":
       "This request was already used for another change. Review the schedule and try again.",
@@ -113,6 +115,7 @@ export const showcaseScheduleMessages = {
       "edition-not-draft": "下書きの開催回を編集・公開できます。",
       "edition-not-published": "公開中の開催回を取り消すことができます。",
       "edition-started": "この開催回はすでに始まっています。",
+      "edition-reserved": "有効な予約がある開催回の公開は取り消せません。",
       "edition-empty": "公開する前にステージ枠を追加してください。",
       "idempotency-conflict":
         "このリクエストは別の変更で使われました。日程を確認してやり直してください。",
@@ -170,6 +173,7 @@ export const showcaseScheduleMessages = {
       "edition-not-draft": "초안 상태에서 수정하거나 공개할 수 있습니다.",
       "edition-not-published": "공개 상태의 회차를 철회할 수 있습니다.",
       "edition-started": "이미 시작한 회차입니다.",
+      "edition-reserved": "활성 예약이 있는 회차는 공개를 철회할 수 없습니다.",
       "edition-empty": "공개하기 전에 공연 슬롯을 추가하세요.",
       "idempotency-conflict":
         "이 요청은 다른 변경에 이미 사용됐습니다. 일정을 확인하고 다시 시도하세요.",

@@ -1,14 +1,16 @@
 import { defaultLocale } from "../../i18n/messages";
+import { showcaseReservationMessages } from "../../i18n/showcase-reservation-messages";
 import { showcaseScheduleMessages } from "../../i18n/showcase-schedule-messages";
 import type { PublicShowcaseEdition } from "../../showcase/editions";
-import { ServiceStatus } from "../service-ui";
+import { ServiceLink, ServiceStatus } from "../service-ui";
 import styles from "./schedule.module.css";
 
 const copy = showcaseScheduleMessages[defaultLocale];
+const reservationCopy = showcaseReservationMessages[defaultLocale];
 
-function ScheduleTime({ value, timeZone }: { value: string; timeZone: string }) {
+export function formatScheduleTime(value: string, timeZone: string) {
   const date = new Date(value);
-  const text = new Intl.DateTimeFormat(defaultLocale, {
+  return new Intl.DateTimeFormat(defaultLocale, {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -19,10 +21,13 @@ function ScheduleTime({ value, timeZone }: { value: string; timeZone: string }) 
     timeZone,
     timeZoneName: "shortOffset",
   }).format(date);
-  return <time dateTime={value}>{text}</time>;
 }
 
-function ScheduleRange({
+export function ScheduleTime({ value, timeZone }: { value: string; timeZone: string }) {
+  return <time dateTime={value}>{formatScheduleTime(value, timeZone)}</time>;
+}
+
+export function ScheduleRange({
   startsAt,
   endsAt,
   timeZone,
@@ -36,7 +41,7 @@ function ScheduleRange({
   );
 }
 
-function stageDuration(seconds: number) {
+export function stageDuration(seconds: number) {
   const remainder = seconds % 60;
   const minutes = Math.floor(seconds / 60);
   const format = (value: number, unit: "minute" | "second") =>
@@ -81,10 +86,24 @@ export function EditionDetails({
                   <dt>{copy.stageTime}</dt>
                   <dd>{stageDuration(slot.stageSeconds)}</dd>
                 </dl>
-                {showBookability && (
+                {showBookability ? (
                   <ServiceStatus>
                     {slot.bookable ? copy.bookable : copy.closed}
                   </ServiceStatus>
+                ) : (
+                  <div className={styles.controls}>
+                    <ServiceStatus tone={slot.occupied ? "scheduled" : "neutral"}>
+                      {reservationCopy.availability[slot.reservationAvailability]}
+                    </ServiceStatus>
+                    {slot.reservationAvailability === "open" && (
+                      <ServiceLink
+                        href={`/showcases/reservations?slot=${slot.id}`}
+                        tone="quiet"
+                      >
+                        {reservationCopy.reserveSlot}
+                      </ServiceLink>
+                    )}
+                  </div>
                 )}
               </li>
             ))}

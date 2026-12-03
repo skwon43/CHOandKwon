@@ -7,6 +7,10 @@ import type { Database, ShowcaseEditionTable } from "../db/types";
 import { COMMUNITY_SHOWCASE_ID, lockCommunityShowcase } from "./lifecycle";
 import { isShowcaseOperator } from "./operators";
 import {
+  getReservationCloseTime,
+  getSlotReservationAvailability,
+} from "./reservation-policy";
+import {
   DEFAULT_SLOT_SECONDS,
   parseScheduleInstant,
   type ShowcaseScheduleCommand,
@@ -19,6 +23,9 @@ type ShowcaseSlot = {
   bookable: boolean;
   stageSeconds: number;
   turnoverSeconds: number;
+  occupied: boolean;
+  reservationAvailability: ReturnType<typeof getSlotReservationAvailability>;
+  reservationClosesAt: string;
 };
 
 type EditionSchedule = {
@@ -44,6 +51,7 @@ const MAX_LISTED_EDITIONS = 50;
 async function readEditionSchedules(
   operatorId?: string,
 ): Promise<ManagedShowcaseEdition[]> {
+  const now = new Date();
   let editions = database
     .selectFrom("showcase_editions")
     .selectAll()
@@ -62,13 +70,18 @@ async function readEditionSchedules(
   } else {
     editions = editions
       .where("status", "=", "published")
-      .where("ends_at", ">", new Date())
+      .where("ends_at", ">", now)
       .orderBy("starts_at", "asc");
   }
 
   const rows = await database
     .selectFrom(editions.orderBy("id").limit(MAX_LISTED_EDITIONS).as("edition"))
     .leftJoin("performance_slots as slot", "slot.edition_id", "edition.id")
+    .leftJoin("performance_reservations as reservation", (join) =>
+      join
+        .onRef("reservation.slot_id", "=", "slot.id")
+        .on("reservation.status", "=", "confirmed"),
+    )
     .selectAll("edition")
     .select([
       "slot.id as slotId",
@@ -77,6 +90,7 @@ async function readEditionSchedules(
       "slot.bookable as slotBookable",
       "slot.turnover_seconds as turnoverSeconds",
     ])
+    .select((eb) => eb("reservation.slot_id", "is not", null).as("slotOccupied"))
     .orderBy("edition.starts_at", operatorId ? "desc" : "asc")
     .orderBy("edition.id")
     .orderBy("slot.starts_at")
@@ -119,6 +133,16 @@ async function readEditionSchedules(
           Math.floor((endsAt.getTime() - startsAt.getTime()) / 1_000) -
           row.turnoverSeconds,
         turnoverSeconds: row.turnoverSeconds,
+        occupied: Boolean(row.slotOccupied),
+        reservationAvailability: getSlotReservationAvailability(
+          {
+            startsAt,
+            bookable: row.slotBookable && row.status === "published",
+            occupied: Boolean(row.slotOccupied),
+          },
+          now,
+        ),
+        reservationClosesAt: getReservationCloseTime(startsAt).toISOString(),
       });
     }
   }
@@ -331,7 +355,15 @@ async function applyScheduleCommand(
     return { status: "conflict", code: "edition-not-published" };
   if (new Date(edition.starts_at) <= now)
     return { status: "conflict", code: "edition-started" };
-  // Free reservations are not stored yet. SERVICE-03-C must check them under this same lock.
+  const reservation = await transaction
+    .selectFrom("performance_reservations")
+    .select("id")
+    .where("edition_id", "=", edition.id)
+    .where("status", "=", "confirmed")
+    .where("ends_at", ">", now)
+    .executeTakeFirst();
+  if (reservation) return { status: "conflict", code: "edition-reserved" };
+
   await transaction
     .updateTable("showcase_editions")
     .set({ status: "draft", published_at: null, updated_at: now })

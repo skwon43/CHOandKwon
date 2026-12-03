@@ -7,7 +7,9 @@ const pgliteTests = [
   "tests/migrations.test.mjs",
   "tests/performance-history-migration.test.mjs",
   "tests/performance-history.test.ts",
+  "tests/performance-reservation-migration.test.mjs",
   "tests/showcase-operator-cli.test.mjs",
+  "tests/showcase-reservations.test.ts",
   "tests/showcase-schedule.test.ts",
 ];
 

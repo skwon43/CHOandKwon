@@ -12,6 +12,8 @@ describe("post-authentication destination", () => {
       "/venue",
       "/showcases",
       "/showcases/manage",
+      "/showcases/reservations",
+      "/showcases/reservations?slot=1cb173de-9556-4d98-b45e-b21ac8d14fcd",
     ]) {
       expect(getAuthReturnTo(path)).toBe(path);
     }
@@ -49,6 +51,9 @@ describe("post-authentication destination", () => {
       "/discover?returnTo=https%3A%2F%2Foutside.example.test",
       "/venue?ignored=1",
       "/showcases/manage?operator=true",
+      "/showcases/reservations?slot=not-a-public-id",
+      "/showcases/reservations?slot=1cb173de-9556-4d98-b45e-b21ac8d14fcd&slot=1cb173de-9556-4d98-b45e-b21ac8d14fcd",
+      "/showcases/reservations?returnTo=%2F%2Foutside.example.test",
       `/discover?q=${"q".repeat(2100)}`,
     ]) {
       expect(getAuthReturnTo(value)).toBe(DEFAULT_AUTH_RETURN_TO);

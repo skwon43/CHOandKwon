@@ -22,14 +22,18 @@ export function getAuthReturnTo(value: string | string[] | undefined) {
     path === "/discover" ||
     path === "/discover/artists" ||
     (path.startsWith(artistPrefix) && isPublicId(path.slice(artistPrefix.length)));
-  const allowedKeys = discoveryPage
-    ? ["q", "page"]
-    : path === "/library"
-      ? ["followsPage", "tracksPage"]
-      : [];
+  const reservationsPage = path === "/showcases/reservations";
+  const allowedKeys = reservationsPage
+    ? ["slot"]
+    : discoveryPage
+      ? ["q", "page"]
+      : path === "/library"
+        ? ["followsPage", "tracksPage"]
+        : [];
 
   if (
     !discoveryPage &&
+    !reservationsPage &&
     path !== "/library" &&
     path !== "/venue" &&
     path !== "/showcases" &&
@@ -42,6 +46,11 @@ export function getAuthReturnTo(value: string | string[] | undefined) {
   for (const [name, input] of params) {
     if (!allowedKeys.includes(name) || validated.has(name))
       return DEFAULT_AUTH_RETURN_TO;
+    if (name === "slot") {
+      if (!isPublicId(input)) return DEFAULT_AUTH_RETURN_TO;
+      validated.set(name, input.toLowerCase());
+      continue;
+    }
     const parsed = parseDiscoveryQuery(name === "q" ? { q: input } : { page: input });
     if (!parsed) return DEFAULT_AUTH_RETURN_TO;
     validated.set(name, name === "q" ? parsed.q : String(parsed.page));

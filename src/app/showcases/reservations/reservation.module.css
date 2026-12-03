@@ -1,0 +1,34 @@
+.details {
+  display: grid;
+  gap: var(--stage-space-2);
+  min-width: 0;
+}
+
+.details dt {
+  color: var(--stage-muted);
+  font-size: 0.875rem;
+}
+
+.details dd {
+  overflow-wrap: anywhere;
+}
+
+.field select {
+  color-scheme: dark;
+  max-width: 100%;
+  min-height: 44px;
+  text-overflow: ellipsis;
+}
+
+.actions button,
+.actions a {
+  min-height: 44px;
+}
+
+.cancelPrompt {
+  flex-basis: 100%;
+}
+
+.reservations p {
+  overflow-wrap: anywhere;
+}

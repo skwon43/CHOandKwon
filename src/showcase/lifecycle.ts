@@ -16,6 +16,32 @@ export async function lockCommunityShowcase(transaction: Transaction<Database>) 
     .executeTakeFirstOrThrow();
 }
 
+export async function completeElapsedCommunityPerformances(
+  transaction: Transaction<Database>,
+  now: Date,
+) {
+  await transaction
+    .updateTable("performances")
+    .set({ status: "completed", updated_at: now })
+    .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
+    .where("status", "in", ["scheduled", "live"])
+    .where("ends_at", "<=", now)
+    .execute();
+}
+
+export async function nextCommunityPerformancePosition(
+  transaction: Transaction<Database>,
+) {
+  const last = await transaction
+    .selectFrom("performances")
+    .select("position")
+    .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
+    .orderBy("position", "desc")
+    .limit(1)
+    .executeTakeFirst();
+  return (last?.position ?? 0) + 1;
+}
+
 function needsTimelineUpdate(
   eb: ExpressionBuilder<Database, "performances">,
   now: Date,

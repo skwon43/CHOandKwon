@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { getSession } from "../../auth/server";
 import { database } from "../../db/database";
 import { defaultLocale, messages } from "../../i18n/messages";
+import { showcaseReservationMessages } from "../../i18n/showcase-reservation-messages";
 import { showcaseScheduleMessages } from "../../i18n/showcase-schedule-messages";
 import { listPublicShowcaseEditions } from "../../showcase/editions";
 import { isShowcaseOperator } from "../../showcase/operators";
@@ -12,6 +13,7 @@ import styles from "./schedule.module.css";
 import { EditionDetails } from "./schedule-view";
 
 const copy = showcaseScheduleMessages[defaultLocale];
+const reservationCopy = showcaseReservationMessages[defaultLocale];
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -39,6 +41,9 @@ export default async function ShowcasesPage() {
             <p>{copy.publicIntro}</p>
           </div>
           <div className={styles.controls}>
+            <ServiceLink href="/showcases/reservations">
+              {reservationCopy.link}
+            </ServiceLink>
             {access.status === "fulfilled" && access.value && (
               <ServiceLink href="/showcases/manage" tone="quiet">
                 {copy.manageLink}

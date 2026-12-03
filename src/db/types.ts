@@ -171,6 +171,24 @@ export type PerformanceSlotTable = {
   turnover_seconds: ColumnType<number, number | undefined, number>;
 };
 
+export type PerformanceReservationTable = {
+  id: string;
+  public_id: string;
+  edition_id: string;
+  slot_id: string;
+  user_id: string;
+  track_id: string | null;
+  performance_id: string;
+  status: "confirmed" | "cancelled";
+  reserved_at: DefaultTimestamp;
+  starts_at: Timestamp;
+  ends_at: Timestamp;
+  cancelled_at: Timestamp | null;
+  request_id: string;
+  request_hash: string;
+  policy_version: string;
+};
+
 export type ShowcaseOperatorTable = {
   user_id: string;
   granted_at: DefaultTimestamp;
@@ -210,6 +228,7 @@ export type Database = {
   performances: PerformanceTable;
   showcase_editions: ShowcaseEditionTable;
   performance_slots: PerformanceSlotTable;
+  performance_reservations: PerformanceReservationTable;
   showcase_operators: ShowcaseOperatorTable;
   showcase_operation_audit: ShowcaseOperationAuditTable;
 };

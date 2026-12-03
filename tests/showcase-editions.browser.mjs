@@ -326,10 +326,16 @@ async function manageThroughUi(op, api) {
     "bookable",
     "endsAt",
     "id",
+    "occupied",
+    "reservationAvailability",
+    "reservationClosesAt",
     "stageSeconds",
     "startsAt",
     "turnoverSeconds",
   ]);
+  assert.equal(edition.slots[0].occupied, false);
+  assert.equal(edition.slots[0].reservationAvailability, "open");
+  assert.equal(edition.slots[1].reservationAvailability, "unavailable");
   assert.equal(
     (
       await post(
@@ -544,10 +550,10 @@ async function schedule() {
     await publicPage.goto("/showcases");
     await publicPage.getByRole("heading", { name: "Scheduled showcases" }).waitFor();
     await publicPage.getByRole("article", { name: title, exact: true }).waitFor();
-    assert.equal(
-      await publicPage.getByRole("button", { name: /book now|reserve/i }).count(),
-      0,
-    );
+    const bookingLink = `/showcases/reservations?slot=${protectedEdition.slots[0].id}`;
+    const unavailableLink = `/showcases/reservations?slot=${protectedEdition.slots[1].id}`;
+    await publicPage.locator(`a[href="${bookingLink}"]`).waitFor();
+    assert.equal(await publicPage.locator(`a[href="${unavailableLink}"]`).count(), 0);
     await capture(publicPage, "02-public-protected-schedule");
     const mobile = await browser.newPage({
       baseURL: base.origin,
@@ -718,7 +724,13 @@ async function restart() {
     );
     assert.equal((await reviewer.get(operatorEndpoint)).status(), 200);
     const publicEditions = (await json(reviewer, editionsEndpoint)).editions;
-    assert.deepEqual(publicEditions, report.expected);
+    // Availability advances with the server clock; the underlying schedule must survive restart.
+    const schedule = (editions) =>
+      editions.map(({ slots, ...edition }) => ({
+        ...edition,
+        slots: slots.map(({ reservationAvailability: _, ...slot }) => slot),
+      }));
+    assert.deepEqual(schedule(publicEditions), schedule(report.expected));
     await save({ ...report, restartedAndVerified: true, revokedOperatorDenied: true });
   } finally {
     await reviewer.dispose();

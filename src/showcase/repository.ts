@@ -8,7 +8,9 @@ import type { TrackOwner } from "../tracks/repository";
 import { findProtectedShowcaseSlotEnd } from "./editions";
 import {
   COMMUNITY_SHOWCASE_ID,
+  completeElapsedCommunityPerformances,
   lockCommunityShowcase,
+  nextCommunityPerformancePosition,
   refreshCommunityPerformanceTimeline,
 } from "./lifecycle";
 import type {
@@ -75,14 +77,16 @@ export async function queueTrackForShowcase(
       .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
       .where("status", "in", ["scheduled", "live"])
       .where("ends_at", ">", now)
+      .where(({ not, exists, selectFrom }) =>
+        not(
+          exists(
+            selectFrom("performance_reservations")
+              .select("performance_id")
+              .whereRef("performance_id", "=", "performances.id"),
+          ),
+        ),
+      )
       .orderBy("ends_at", "desc")
-      .limit(1)
-      .executeTakeFirst();
-    const lastPosition = await transaction
-      .selectFrom("performances")
-      .select("position")
-      .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
-      .orderBy("position", "desc")
       .limit(1)
       .executeTakeFirst();
 
@@ -100,13 +104,8 @@ export async function queueTrackForShowcase(
     );
     if (protectedUntil) return { status: "protected-slot", protectedUntil } as const;
 
-    await transaction
-      .updateTable("performances")
-      .set({ status: "completed", updated_at: now })
-      .where("showcase_id", "=", COMMUNITY_SHOWCASE_ID)
-      .where("status", "in", ["scheduled", "live"])
-      .where("ends_at", "<=", now)
-      .execute();
+    await completeElapsedCommunityPerformances(transaction, now);
+    const position = await nextCommunityPerformancePosition(transaction);
     const performanceId = randomUUID();
 
     await transaction
@@ -117,7 +116,7 @@ export async function queueTrackForShowcase(
         showcase_id: COMMUNITY_SHOWCASE_ID,
         track_id: track.id,
         artist_user_id: user.id,
-        position: (lastPosition?.position ?? 0) + 1,
+        position,
         starts_at: startsAt,
         ends_at: endsAt,
         status: startsAt <= now ? "live" : "scheduled",
@@ -192,6 +191,9 @@ export async function getShowcaseSession(now = new Date()): Promise<ShowcaseSess
     .where("performances.showcase_id", "=", COMMUNITY_SHOWCASE_ID)
     .where("performances.status", "in", ["scheduled", "live"])
     .where("performances.ends_at", ">", now)
+    .where("tracks.active", "=", true)
+    .where("tracks.rights_confirmed", "=", true)
+    .orderBy("performances.starts_at", "asc")
     .orderBy("performances.position", "asc")
     .execute();
 
