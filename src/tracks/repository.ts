@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { database, persistDatabase } from "../db/database";
+import { publicTrackMetadata } from "./public-query";
 import type { TrackInput, TrackUploadIntentInput } from "./schema";
 
 export type TrackOwner = { id: string };
@@ -125,23 +126,8 @@ export async function listOwnTracks(user: TrackOwner) {
 }
 
 export async function getPublicTrack(publicId: string) {
-  return database
-    .selectFrom("tracks")
-    .innerJoin("profiles", "profiles.user_id", "tracks.user_id")
-    .leftJoin("artist_profiles", "artist_profiles.user_id", "tracks.user_id")
-    .select([
-      "tracks.public_id as publicId",
-      "tracks.title",
-      "tracks.description",
-      "tracks.duration_seconds as durationSeconds",
-      "tracks.content_type as contentType",
-      "profiles.public_id as ownerPublicId",
-      "profiles.display_name as ownerDisplayName",
-      "artist_profiles.artist_name as artistName",
-    ])
+  return publicTrackMetadata(database)
     .where("tracks.public_id", "=", publicId)
-    .where("tracks.active", "=", true)
-    .where("tracks.rights_confirmed", "=", true)
     .executeTakeFirst();
 }
 

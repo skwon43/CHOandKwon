@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { audioPocMessages } from "../i18n/audio-poc-messages";
+import { discoveryMessages } from "../i18n/discovery-messages";
 import { communitySteps, defaultLocale, messages } from "../i18n/messages";
 import { venueMessages } from "../i18n/venue-messages";
 import AccountNav from "./account-nav";
@@ -39,6 +40,9 @@ export default function Home() {
             <div className="flex flex-wrap gap-3">
               <Link className="loop-link" href="/venue">
                 {venueMessages[defaultLocale].enter}
+              </Link>
+              <Link className="loop-link" href="/discover" prefetch={false}>
+                {discoveryMessages[defaultLocale].discover}
               </Link>
               <a className="loop-link" href="#community-loop">
                 {content.loopLink}
