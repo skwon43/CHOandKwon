@@ -1,0 +1,251 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useSharedPlayback } from "../../audio/use-shared-playback";
+import { authClient } from "../../auth/client";
+import type { ShowcasePerformanceView } from "../../showcase/types";
+import { useLivePerformance } from "../../showcase/use-live-performance";
+import { MiniPlayer } from "./mini-player";
+import styles from "./showcase-player.module.css";
+
+type AlternateKind = "demo" | "preview";
+type Alternate = { kind: AlternateKind; stop: () => void };
+type PlaybackAccess = {
+  hasLiveSession: boolean;
+  startAlternate: (kind: AlternateKind, stop: () => void) => void;
+  releaseAlternate: (stop: () => void) => void;
+  ownsAlternate: (stop: () => void) => boolean;
+  resetForAuth: () => void;
+};
+
+type ShowcasePlayer = PlaybackAccess & {
+  player: ReturnType<typeof useSharedPlayback>;
+  live: ReturnType<typeof useLivePerformance>;
+  currentPerformance: ShowcasePerformanceView | null;
+};
+
+const ShowcaseContext = createContext<ShowcasePlayer | null>(null);
+const PlaybackAccessContext = createContext<PlaybackAccess | null>(null);
+
+export function useShowcasePlayer() {
+  const player = useContext(ShowcaseContext);
+  if (!player)
+    throw new Error("The showcase player must be mounted in the root layout.");
+  return player;
+}
+
+export function usePlaybackAccess() {
+  const access = useContext(PlaybackAccessContext);
+  if (!access) throw new Error("Playback access requires the root showcase player.");
+  return access;
+}
+
+export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const inVenue = pathname === "/venue";
+  const session = authClient.useSession();
+  const identity = session.data?.user.id ?? (session.isPending ? undefined : null);
+  const previousIdentity = useRef<string | null | undefined>(undefined);
+  const player = useSharedPlayback("/api/showcase/session", { observe: inVenue });
+  const currentPerformance =
+    player.connection === "disconnected"
+      ? null
+      : (player.schedule.find((performance) => performance.id === player.track?.id) ??
+        null);
+  const [volume, setVolume] = useState(1);
+  const [muted, setMuted] = useState(false);
+  const alternate = useRef<Alternate | null>(null);
+  const [alternateKind, setAlternateKind] = useState<AlternateKind | null>(null);
+  const [returnPending, setReturnPending] = useState(false);
+  const shell = useRef<HTMLDivElement>(null);
+  const dock = useRef<HTMLElement>(null);
+  const showDock = pathname !== "/audio-poc" || player.active;
+  const audible =
+    player.active &&
+    player.listening &&
+    player.connection === "connected" &&
+    !muted &&
+    volume > 0 &&
+    !alternateKind;
+  const live = useLivePerformance(
+    currentPerformance?.id ?? null,
+    currentPerformance?.artistPublicId ?? null,
+    {
+      receiveVoice: player.active,
+      allowMicrophone: inVenue,
+      audible,
+      identityKey: identity ?? "guest",
+    },
+  );
+
+  const stopAlternate = useCallback(() => {
+    const current = alternate.current;
+    alternate.current = null;
+    setAlternateKind(null);
+    current?.stop();
+  }, []);
+
+  const quietVoice = useCallback(() => {
+    if (live.remoteAudioRef.current) live.remoteAudioRef.current.muted = true;
+  }, [live.remoteAudioRef]);
+
+  const end = useCallback(() => {
+    quietVoice();
+    stopAlternate();
+    setReturnPending(false);
+    player.endListening();
+  }, [player.endListening, quietVoice, stopAlternate]);
+
+  const resetForAuth = useCallback(() => {
+    live.stopMicrophone();
+    end();
+  }, [end, live.stopMicrophone]);
+
+  useEffect(() => {
+    if (identity === undefined) return;
+    const previous = previousIdentity.current;
+    previousIdentity.current = identity;
+    if (previous !== undefined && previous !== identity) resetForAuth();
+  }, [identity, resetForAuth]);
+
+  const startAlternate = useCallback(
+    (kind: AlternateKind, stop: () => void) => {
+      quietVoice();
+      if (alternate.current?.stop !== stop) stopAlternate();
+      if (player.active) {
+        player.pause();
+        setReturnPending(true);
+      }
+      alternate.current = { kind, stop };
+      setAlternateKind(kind);
+    },
+    [player.active, player.pause, quietVoice, stopAlternate],
+  );
+
+  const releaseAlternate = useCallback((stop: () => void) => {
+    if (alternate.current?.stop !== stop) return;
+    alternate.current = null;
+    setAlternateKind(null);
+  }, []);
+
+  const ownsAlternate = useCallback(
+    (stop: () => void) => alternate.current?.stop === stop,
+    [],
+  );
+
+  const access = useMemo<PlaybackAccess>(
+    () => ({
+      hasLiveSession: player.active,
+      startAlternate,
+      releaseAlternate,
+      ownsAlternate,
+      resetForAuth,
+    }),
+    [player.active, startAlternate, releaseAlternate, ownsAlternate, resetForAuth],
+  );
+
+  useEffect(() => {
+    if (player.audioRef.current) player.audioRef.current.volume = volume;
+    if (live.remoteAudioRef.current) live.remoteAudioRef.current.volume = volume;
+  }, [player.audioRef, live.remoteAudioRef, volume]);
+
+  useEffect(() => {
+    const target = dock.current;
+    const wrapper = shell.current;
+    if (!showDock || !target || !wrapper) return;
+    const update = () =>
+      wrapper.style.setProperty("--showcase-dock-size", `${target.offsetHeight}px`);
+    const observer = new ResizeObserver(update);
+    update();
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [showDock]);
+
+  function start() {
+    stopAlternate();
+    setReturnPending(false);
+    if (player.active) {
+      if (
+        !muted &&
+        volume > 0 &&
+        player.connection === "connected" &&
+        live.remoteAudioRef.current
+      ) {
+        live.remoteAudioRef.current.muted = false;
+        live.enableVoice();
+      }
+      player.resume();
+    } else player.startListening();
+  }
+
+  function pause() {
+    quietVoice();
+    player.pause();
+  }
+
+  return (
+    <PlaybackAccessContext.Provider value={access}>
+      <ShowcaseContext.Provider value={{ ...access, player, live, currentPerformance }}>
+        <div ref={shell} className={showDock ? styles.withDock : undefined}>
+          {children}
+          <audio
+            ref={player.audioRef}
+            data-playback-engine="showcase"
+            data-performance-id={currentPerformance?.id}
+            data-listening={player.active}
+            preload="auto"
+            muted={muted}
+            onLoadedMetadata={player.onLoadedMetadata}
+            onPlaying={player.onPlaying}
+            onWaiting={player.onWaiting}
+            onError={player.onError}
+            onTimeUpdate={(event) =>
+              player.onTimeUpdate(event.currentTarget.currentTime)
+            }
+          />
+          <audio
+            ref={live.remoteAudioRef}
+            data-playback-engine="voice"
+            muted={!audible}
+          />
+          {showDock && (
+            <MiniPlayer
+              dockRef={dock}
+              player={player}
+              performance={currentPerformance}
+              inVenue={inVenue}
+              alternateKind={alternateKind}
+              returnPending={returnPending}
+              volume={volume}
+              muted={muted || volume === 0}
+              voiceBlocked={live.voice === "blocked" && audible}
+              microphoneEnded={live.microphoneStoppedOnLeave}
+              onStart={start}
+              onPause={pause}
+              onEnd={end}
+              onEnableVoice={live.enableVoice}
+              onVolume={(next) => {
+                setVolume(next);
+                if (next > 0) setMuted(false);
+              }}
+              onToggleMute={() => {
+                if (volume === 0) setVolume(1);
+                setMuted(volume === 0 ? false : !muted);
+              }}
+            />
+          )}
+        </div>
+      </ShowcaseContext.Provider>
+    </PlaybackAccessContext.Provider>
+  );
+}

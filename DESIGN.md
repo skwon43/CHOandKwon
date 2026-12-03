@@ -54,3 +54,26 @@ FIRST STAGE는 독립 음악 커뮤니티의 작은 지하 공연장을 지향�
 ```text
 Create one photorealistic editorial film still for the wide hero of an independent music project's local prototype. A tiny standing-room underground music club, seen at eye level from behind an intimate shoulder-to-shoulder audience. A single anonymous performer at a small low stage on the right third, near black silhouettes and gritty old brick, sparse muted violet beams and a few warm white highlights through subtle haze. Wide 3:2 landscape that can be cropped to cinematic panoramic and also cropped to its right side: keep the performer around 70% of the width and 55% down, with the left half shadowy, subdued, and almost empty of highlights for large light text. Restrained alternative music editorial look, tactile subtle 35 mm film grain, charcoal black and smoky gray-purple. Emphasize the close scale of an independent basement gig, not an arena. No readable text, signage, logos, borders, watermark, colored neon signage, or interface.
 ```
+
+## UI-01 서비스 화면 · 2026-12-02
+
+시각 디자인은 제품 소유자 최종 승인 대기 상태다.
+
+- 차콜 `#0c0d0d`, 아이보리 `#f2eee5`, 코럴 `#f28d79`, Inter를 서비스 토큰으로 사용한다. 데스크톱은 공연 사진과 제목을 겹치고, 모바일은 사진과 내용을 위아래로 배치한다. [Discover](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-2) · [Discover Mobile](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-62)
+- 어두운 검색 입력, 얇은 구분선과 곡 목록, 아티스트 소개 및 행동 영역, 보관함 섹션을 공통 컴포넌트로 구성한다. 공개 프로필 아트워크는 이니셜로 표시한다. [Search](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-58) · [Artist](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-18) · [Following](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-22)
+- 홈페이지는 공개 음악·아티스트 조회와 요청 시점의 쇼케이스 일정을 사용한다. 진행 중인 공연이 있으면 현재 아티스트와 곡을 표시하며, 대기열의 첫 항목은 다음 공연으로 표시한다. 공연이 비어 있으면 탐색과 아티스트 목록이 대표 진입점이 된다. 아티스트 프로필에 등록 이미지가 생기면 이니셜과 함께 표시 우선순위를 정한다.
+
+### 전역 재생 아키텍처 검토
+
+UI-01 당시 `/venue`의 `AudioRoom`이 오디오와 서버 타임라인을 관리했다. 페이지를 벗어나면 오디오가 정지했다. 이 구조의 지속 재생 변경은 PLAYER-01에 기록한다.
+
+## UI-02 주요 서비스 화면 · 2026-12-02
+
+- 발견은 넓은 검색창과 음악·아티스트 전환을 중심으로 구성한다. 실제 목록은 곡 정보와 행동을 나란히 배치하고, 아티스트는 이미지 자리와 이름을 먼저 표시한다. [Search](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-58)
+- 아티스트 화면은 아트워크와 프로필 소개, 팔로우, 라이브 입장을 묶고 공개 음악과 현재·다음 공연을 이어서 배치한다. 보관함은 팔로우 아티스트를 먼저 표시하고, 넓은 화면에서 저장 음악과 팔로우 공연을 나란히 보여준다. [Artist](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-18) · [Following](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-22)
+- Studio는 업로드 화면으로 곧바로 이동할 수 있게 하고, 음악 관리와 기존 쇼케이스 진입을 구분한다. 재생 권한과 권리 확인은 기존 계약을 따른다. [Studio](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-26)
+- 등록 이미지가 없는 곡과 아티스트는 이니셜과 공통 색면을 사용한다. 미디어 저장과 제공 정책은 MEDIA-01에서, 페이지 이동 시 재생을 유지하는 정책은 PLAYER-01에서 검토한다.
+
+## PLAYER-01 공통 미니 플레이어 · 2026-12-02
+
+미니 플레이어는 기존 차콜 표면과 코럴 버튼, MEDIA-01 커버를 사용한다. 실제 공연과 아티스트, 서버 타임라인, 개인 출력과 연결 상태를 보여준다. 화면 폭이 좁으면 진행 시간과 조작을 줄바꿈하고 페이지 바닥에 도크의 실제 높이만큼 여백을 둔다. Studio에서 라이브를 청취 중이면 미리 듣기로 전환하기 전에 선택할 수 있다. 공연자 제어에는 공연장을 나갈 때 송출이 종료된다는 안내를 표시한다.

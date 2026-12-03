@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient, type RealtimeChannel } from "@supabase/supabase-js";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PresenceIdentity } from "../venue/presence";
 import { type LiveReaction, type LiveSignal, liveSignalSchema } from "./live-signals";
 
@@ -12,35 +12,53 @@ type Bootstrap = {
   publishableKey?: string;
   iceServers: string[];
 };
+type LiveOptions = {
+  receiveVoice: boolean;
+  allowMicrophone: boolean;
+  identityKey: string;
+  audible: boolean;
+};
 type MicrophoneState = "idle" | "requesting" | "live" | "error";
 type VoiceState = "waiting" | "connecting" | "live" | "blocked" | "error";
 type ReactionCounts = Record<LiveReaction, number>;
 
 const emptyReactions: ReactionCounts = { clap: 0, heart: 0, fire: 0 };
 
-function waitForIceGathering(connection: RTCPeerConnection) {
-  if (connection.iceGatheringState === "complete") return Promise.resolve();
+function waitForIceGathering(connection: RTCPeerConnection, signal: AbortSignal) {
+  if (signal.aborted || connection.iceGatheringState === "complete")
+    return Promise.resolve();
   return new Promise<void>((resolve) => {
     const timeout = window.setTimeout(finish, 3_000);
     function finish() {
       window.clearTimeout(timeout);
+      signal.removeEventListener("abort", finish);
       connection.removeEventListener("icegatheringstatechange", changed);
       resolve();
     }
     function changed() {
       if (connection.iceGatheringState === "complete") finish();
     }
+    signal.addEventListener("abort", finish, { once: true });
     connection.addEventListener("icegatheringstatechange", changed);
   });
+}
+
+function stopStream(stream: MediaStream | null) {
+  for (const track of stream?.getTracks() ?? []) track.stop();
 }
 
 export function useLivePerformance(
   performanceId: string | null,
   artistPublicId: string | null,
+  { receiveVoice, allowMicrophone, identityKey, audible }: LiveOptions,
 ) {
-  const [bootstrap, setBootstrap] = useState<Bootstrap | null>(null);
+  const [bootstrapState, setBootstrapState] = useState<{
+    identityKey: string;
+    data: Bootstrap;
+  } | null>(null);
   const [transportConnected, setTransportConnected] = useState(false);
   const [microphone, setMicrophone] = useState<MicrophoneState>("idle");
+  const [microphoneStoppedOnLeave, setMicrophoneStoppedOnLeave] = useState(false);
   const [voice, setVoice] = useState<VoiceState>("waiting");
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
   const [reactions, setReactions] = useState<ReactionCounts>(emptyReactions);
@@ -49,42 +67,100 @@ export function useLivePerformance(
     displayName: string;
   } | null>(null);
   const remoteAudioRef = useRef<HTMLAudioElement>(null);
-  const localStreamRef = useRef<MediaStream | null>(null);
-  const remoteStreamRef = useRef<MediaStream | null>(null);
+  const gatesRef = useRef({
+    receiveVoice,
+    allowMicrophone,
+    identityKey,
+    performanceId,
+  });
   const startMicrophoneRef = useRef<() => Promise<void>>(async () => undefined);
-  const stopMicrophoneRef = useRef<() => void>(() => undefined);
+  const stopMicrophoneRef = useRef<() => boolean>(() => false);
+  const updateReceivingRef = useRef<(enabled: boolean) => void>(() => undefined);
   const sendReactionRef = useRef<(reaction: LiveReaction) => void>(() => undefined);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/venue/identity", { cache: "no-store", signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Live performance bootstrap failed");
-        return (await response.json()) as Bootstrap;
-      })
-      .then(setBootstrap)
-      .catch((error) => {
-        if (error instanceof DOMException && error.name === "AbortError") return;
-        setBootstrap({ mode: "local", identity: null, iceServers: [] });
-      });
-    return () => controller.abort();
-  }, []);
-
+  const enabled = receiveVoice || allowMicrophone;
+  const bootstrap =
+    enabled && bootstrapState?.identityKey === identityKey ? bootstrapState.data : null;
   const isPerformer = Boolean(
-    performanceId && bootstrap?.identity?.publicId === artistPublicId,
+    performanceId && artistPublicId && bootstrap?.identity?.publicId === artistPublicId,
   );
+
+  useLayoutEffect(() => {
+    const previous = gatesRef.current;
+    const accountChanged = previous.identityKey !== identityKey;
+    const performanceChanged = previous.performanceId !== performanceId;
+    gatesRef.current = { receiveVoice, allowMicrophone, identityKey, performanceId };
+    if (allowMicrophone && !previous.allowMicrophone)
+      setMicrophoneStoppedOnLeave(false);
+    if (
+      accountChanged ||
+      performanceChanged ||
+      (previous.allowMicrophone && !allowMicrophone)
+    ) {
+      const stoppedCapture = stopMicrophoneRef.current();
+      if (!allowMicrophone && stoppedCapture) setMicrophoneStoppedOnLeave(true);
+    }
+    if (
+      accountChanged ||
+      performanceChanged ||
+      previous.receiveVoice !== receiveVoice
+    ) {
+      updateReceivingRef.current(
+        !accountChanged && !performanceChanged && receiveVoice,
+      );
+    }
+    if (remoteAudioRef.current) remoteAudioRef.current.muted = !audible;
+  }, [allowMicrophone, audible, identityKey, performanceId, receiveVoice]);
+
+  useEffect(() => {
+    setBootstrapState(null);
+    if (!enabled) return;
+    const controller = new AbortController();
+    let retry: number | undefined;
+    async function loadIdentity() {
+      try {
+        const response = await fetch("/api/venue/identity", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Live room identity request failed");
+        const data = (await response.json()) as Bootstrap;
+        if (!controller.signal.aborted) setBootstrapState({ identityKey, data });
+      } catch {
+        if (!controller.signal.aborted) retry = window.setTimeout(loadIdentity, 2_000);
+      }
+    }
+    void loadIdentity();
+    return () => {
+      controller.abort();
+      window.clearTimeout(retry);
+    };
+  }, [enabled, identityKey]);
 
   useEffect(() => {
     if (!performanceId || !bootstrap) return;
     const activePerformanceId = performanceId;
     const connectionId = crypto.randomUUID();
-    const peers = new Map<string, RTCPeerConnection>();
+    const lifetime = new AbortController();
+    const peers = new Map<
+      string,
+      { connection: RTCPeerConnection; startedAt: number }
+    >();
     let audiencePeer: RTCPeerConnection | null = null;
+    let artistSender: string | null = null;
+    let receivedStream: MediaStream | null = null;
+    let localStream: MediaStream | null = null;
+    let pendingCapture: MediaStream | null = null;
+    let captureGeneration = 0;
+    let capturing = false;
     let channel: RealtimeChannel | null = null;
-    let stopped = false;
+    let subscribed = false;
+    let joinedWire = false;
+    let resetListener = false;
+    let resetInFlight = false;
     let cursor = 0;
-    let pollTimer: number | null = null;
-    let listenerTimer: number | null = null;
+    let pollTimer: number | undefined;
+    let pollRequest: AbortController | null = null;
     const rtcConfiguration: RTCConfiguration = bootstrap.iceServers.length
       ? { iceServers: [{ urls: bootstrap.iceServers }] }
       : {};
@@ -92,118 +168,234 @@ export function useLivePerformance(
     setTransportConnected(false);
     setMicrophone("idle");
     setVoice("waiting");
+    setRemoteStream(null);
     setReactions(emptyReactions);
     setLastReaction(null);
-    setRemoteStream(null);
-    remoteStreamRef.current = null;
 
-    async function send(message: LiveSignal) {
-      if (stopped) return;
-      if (bootstrap?.mode === "realtime" && channel) {
+    function canReceive() {
+      return (
+        !lifetime.signal.aborted &&
+        !isPerformer &&
+        gatesRef.current.identityKey === identityKey &&
+        gatesRef.current.performanceId === activePerformanceId &&
+        gatesRef.current.receiveVoice
+      );
+    }
+
+    function canCapture() {
+      return (
+        !lifetime.signal.aborted &&
+        isPerformer &&
+        gatesRef.current.identityKey === identityKey &&
+        gatesRef.current.performanceId === activePerformanceId &&
+        gatesRef.current.allowMicrophone
+      );
+    }
+
+    async function sendLocal(message: LiveSignal, leaving = false) {
+      const response = await fetch("/api/showcase/live", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(message),
+        ...(leaving ? { keepalive: true } : { signal: lifetime.signal }),
+      });
+      if (!response.ok) throw new Error("Local live signal failed");
+    }
+
+    async function send(message: LiveSignal, leaving = false) {
+      if (lifetime.signal.aborted && !leaving) return;
+      if (channel) {
+        if (!subscribed) return;
         const result = await channel.send({
           type: "broadcast",
           event: "signal",
           payload: message,
         });
         if (result !== "ok") throw new Error("Realtime signal failed");
-        return;
+      } else {
+        await sendLocal(message, leaving);
       }
-      const response = await fetch("/api/showcase/live", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(message),
-      });
-      if (!response.ok) throw new Error("Local live signal failed");
+    }
+
+    function leaveVoice() {
+      if (!joinedWire) return;
+      joinedWire = false;
+      void send(
+        { type: "leave", performanceId: activePerformanceId, senderId: connectionId },
+        true,
+      ).catch(() => undefined);
     }
 
     function closeAudiencePeer(nextState: VoiceState = "waiting") {
-      audiencePeer?.close();
+      const previous = audiencePeer;
       audiencePeer = null;
-      remoteStreamRef.current = null;
+      artistSender = null;
+      previous?.close();
+      const audio = remoteAudioRef.current;
+      if (audio && receivedStream && audio.srcObject === receivedStream) {
+        audio.pause();
+        audio.srcObject = null;
+      }
+      receivedStream = null;
       setRemoteStream(null);
       setVoice(nextState);
     }
 
-    function observeConnection(connection: RTCPeerConnection, audience: boolean) {
-      connection.addEventListener("connectionstatechange", () => {
-        if (connection.connectionState === "failed") {
-          if (audience) closeAudiencePeer("error");
-          else connection.close();
-        }
-      });
+    function stopMicrophone() {
+      const stoppedCapture = localStream !== null || capturing;
+      ++captureGeneration;
+      capturing = false;
+      const previous = localStream;
+      const pending = pendingCapture;
+      localStream = null;
+      pendingCapture = null;
+      stopStream(previous);
+      stopStream(pending);
+      for (const { connection } of peers.values()) connection.close();
+      peers.clear();
+      setMicrophone("idle");
+      if (stoppedCapture) leaveVoice();
+      return stoppedCapture;
     }
 
     async function offerTo(listenerId: string) {
-      const stream = localStreamRef.current;
-      if (!stream || stopped) return;
-      peers.get(listenerId)?.close();
+      const stream = localStream;
+      if (!canCapture() || !stream) return;
+      const existing = peers.get(listenerId);
+      if (
+        existing &&
+        (existing.connection.connectionState === "connected" ||
+          Date.now() - existing.startedAt < 6_000)
+      )
+        return;
+      existing?.connection.close();
       const connection = new RTCPeerConnection(rtcConfiguration);
-      peers.set(listenerId, connection);
-      observeConnection(connection, false);
+      peers.set(listenerId, { connection, startedAt: Date.now() });
+      connection.addEventListener("connectionstatechange", () => {
+        if (
+          connection.connectionState === "failed" &&
+          peers.get(listenerId)?.connection === connection
+        ) {
+          peers.delete(listenerId);
+          connection.close();
+        }
+      });
       for (const track of stream.getTracks()) connection.addTrack(track, stream);
       await connection.setLocalDescription(await connection.createOffer());
-      await waitForIceGathering(connection);
-      if (!connection.localDescription) return;
+      await waitForIceGathering(connection, lifetime.signal);
+      if (
+        !connection.localDescription ||
+        !canCapture() ||
+        localStream !== stream ||
+        peers.get(listenerId)?.connection !== connection
+      )
+        return;
       await send({
         type: "offer",
         performanceId: activePerformanceId,
         senderId: connectionId,
         targetId: listenerId,
-        description: {
-          type: "offer",
-          sdp: connection.localDescription.sdp,
-        },
+        description: { type: "offer", sdp: connection.localDescription.sdp },
       });
     }
 
     async function answerOffer(message: Extract<LiveSignal, { type: "offer" }>) {
-      if (isPerformer || message.targetId !== connectionId) return;
+      if (!canReceive() || message.targetId !== connectionId || receivedStream) return;
       closeAudiencePeer("connecting");
       const connection = new RTCPeerConnection(rtcConfiguration);
       audiencePeer = connection;
-      observeConnection(connection, true);
+      artistSender = message.senderId;
+      connection.addEventListener("connectionstatechange", () => {
+        if (
+          audiencePeer === connection &&
+          (connection.connectionState === "failed" ||
+            connection.connectionState === "disconnected")
+        ) {
+          leaveVoice();
+          closeAudiencePeer("error");
+        }
+      });
       connection.addEventListener("track", (event) => {
+        if (!canReceive() || audiencePeer !== connection) return;
         const stream = event.streams[0] ?? new MediaStream([event.track]);
-        event.track.addEventListener("ended", () => closeAudiencePeer("waiting"));
-        remoteStreamRef.current = stream;
+        event.track.addEventListener("ended", () => {
+          if (audiencePeer === connection) closeAudiencePeer();
+        });
+        receivedStream = stream;
         setRemoteStream(stream);
-        setVoice("live");
       });
       await connection.setRemoteDescription(message.description);
       await connection.setLocalDescription(await connection.createAnswer());
-      await waitForIceGathering(connection);
-      if (!connection.localDescription) return;
+      await waitForIceGathering(connection, lifetime.signal);
+      if (!connection.localDescription || !canReceive() || audiencePeer !== connection)
+        return;
       await send({
         type: "answer",
         performanceId: activePerformanceId,
         senderId: connectionId,
         targetId: message.senderId,
-        description: {
-          type: "answer",
-          sdp: connection.localDescription.sdp,
-        },
+        description: { type: "answer", sdp: connection.localDescription.sdp },
       });
     }
 
+    function listenerReady() {
+      if (
+        !canReceive() ||
+        receivedStream ||
+        !navigator.onLine ||
+        (channel && !subscribed) ||
+        resetInFlight
+      )
+        return;
+      if (resetListener) {
+        resetInFlight = true;
+        // The artist can still have a peer for this ID after a local network loss.
+        void send({
+          type: "leave",
+          performanceId: activePerformanceId,
+          senderId: connectionId,
+        })
+          .then(() => {
+            resetListener = false;
+          })
+          .catch(() => undefined)
+          .finally(() => {
+            resetInFlight = false;
+            if (!resetListener) listenerReady();
+          });
+        return;
+      }
+      joinedWire = true;
+      void send({
+        type: "listener-ready",
+        performanceId: activePerformanceId,
+        senderId: connectionId,
+      }).catch(() => undefined);
+    }
+
     async function handle(message: LiveSignal) {
-      if (message.performanceId !== activePerformanceId) return;
+      if (lifetime.signal.aborted || message.performanceId !== activePerformanceId)
+        return;
       if (message.type === "listener-ready" && isPerformer) {
         await offerTo(message.senderId);
+      } else if (message.type === "performer-ready") {
+        listenerReady();
       } else if (message.type === "offer") {
         await answerOffer(message);
       } else if (
         message.type === "answer" &&
-        isPerformer &&
+        canCapture() &&
         message.targetId === connectionId
       ) {
-        const connection = peers.get(message.senderId);
+        const connection = peers.get(message.senderId)?.connection;
         if (connection && !connection.remoteDescription) {
           await connection.setRemoteDescription(message.description);
         }
       } else if (message.type === "leave") {
-        const connection = peers.get(message.senderId);
-        connection?.close();
+        if (artistSender === message.senderId) closeAudiencePeer();
+        const connection = peers.get(message.senderId)?.connection;
         peers.delete(message.senderId);
+        connection?.close();
       } else if (message.type === "reaction") {
         setReactions((current) => ({
           ...current,
@@ -216,46 +408,64 @@ export function useLivePerformance(
       }
     }
 
-    async function listenerReady() {
-      if (isPerformer || remoteStreamRef.current) return;
-      await send({
-        type: "listener-ready",
-        performanceId: activePerformanceId,
-        senderId: connectionId,
-      });
+    function consume(value: unknown) {
+      const parsed = liveSignalSchema.safeParse(value);
+      if (parsed.success) void handle(parsed.data).catch(() => undefined);
     }
 
-    async function startLocalPolling() {
-      setTransportConnected(true);
-      await listenerReady().catch(() => undefined);
-      async function poll() {
-        if (stopped) return;
-        try {
-          const query = new URLSearchParams({
-            performanceId: activePerformanceId,
-            connectionId,
-            after: String(cursor),
-          });
-          const response = await fetch(`/api/showcase/live?${query}`, {
-            cache: "no-store",
-          });
-          if (!response.ok) throw new Error("Live room poll failed");
-          const body = (await response.json()) as {
-            cursor: number;
-            messages: unknown[];
-          };
-          cursor = body.cursor;
-          for (const value of body.messages) {
-            const parsed = liveSignalSchema.safeParse(value);
-            if (parsed.success) await handle(parsed.data);
-          }
-        } catch {
-          if (!stopped) setTransportConnected(false);
-        } finally {
-          if (!stopped) pollTimer = window.setTimeout(poll, 500);
+    async function poll() {
+      window.clearTimeout(pollTimer);
+      if (lifetime.signal.aborted || pollRequest || !navigator.onLine) return;
+      const request = new AbortController();
+      pollRequest = request;
+      const timeout = window.setTimeout(() => request.abort(), 2_000);
+      try {
+        const query = new URLSearchParams({
+          performanceId: activePerformanceId,
+          connectionId,
+          after: String(cursor),
+        });
+        const response = await fetch(`/api/showcase/live?${query}`, {
+          cache: "no-store",
+          signal: request.signal,
+        });
+        if (!response.ok) throw new Error("Live room poll failed");
+        const body = (await response.json()) as { cursor: number; messages: unknown[] };
+        if (lifetime.signal.aborted || pollRequest !== request) return;
+        cursor = body.cursor;
+        setTransportConnected(true);
+        for (const value of body.messages) consume(value);
+      } catch {
+        if (!lifetime.signal.aborted && pollRequest === request)
+          setTransportConnected(false);
+      } finally {
+        window.clearTimeout(timeout);
+        if (pollRequest === request) {
+          pollRequest = null;
+          if (!lifetime.signal.aborted && navigator.onLine)
+            pollTimer = window.setTimeout(poll, 500);
         }
       }
-      void poll();
+    }
+
+    function online() {
+      if (!channel) void poll();
+      listenerReady();
+    }
+
+    function offline() {
+      setTransportConnected(false);
+      window.clearTimeout(pollTimer);
+      pollRequest?.abort();
+      pollRequest = null;
+      if (joinedWire && !isPerformer) resetListener = true;
+      closeAudiencePeer();
+      stopMicrophone();
+    }
+
+    function leavePage() {
+      leaveVoice();
+      offline();
     }
 
     if (
@@ -270,35 +480,29 @@ export function useLivePerformance(
         config: { broadcast: { self: false, ack: true } },
       });
       channel
-        .on("broadcast", { event: "signal" }, ({ payload }) => {
-          const parsed = liveSignalSchema.safeParse(payload);
-          if (parsed.success) void handle(parsed.data);
-        })
+        .on("broadcast", { event: "signal" }, ({ payload }) => consume(payload))
         .subscribe((status) => {
-          if (status === "SUBSCRIBED") {
-            setTransportConnected(true);
-            void listenerReady();
-          } else if (
-            status === "CHANNEL_ERROR" ||
-            status === "TIMED_OUT" ||
-            status === "CLOSED"
-          ) {
-            setTransportConnected(false);
-          }
+          if (lifetime.signal.aborted) return;
+          subscribed = status === "SUBSCRIBED";
+          setTransportConnected(subscribed && navigator.onLine);
+          if (subscribed) listenerReady();
         });
-    } else {
-      void startLocalPolling();
     }
 
-    listenerTimer = window.setInterval(() => {
-      void listenerReady().catch(() => undefined);
-    }, 3_000);
-
     startMicrophoneRef.current = async () => {
-      if (!isPerformer || localStreamRef.current) return;
+      if (!canCapture() || localStream || capturing || !navigator.onLine) return;
+      const reservation = ++captureGeneration;
+      capturing = true;
+      setMicrophoneStoppedOnLeave(false);
       setMicrophone("requesting");
+      let captured: MediaStream | null = null;
+      const marker = {
+        type: "performer-ready",
+        performanceId: activePerformanceId,
+        senderId: connectionId,
+      } as const;
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
+        captured = await navigator.mediaDevices.getUserMedia({
           audio: {
             echoCancellation: true,
             noiseSuppression: true,
@@ -306,39 +510,47 @@ export function useLivePerformance(
           },
           video: false,
         });
-        if (stopped) {
-          for (const track of stream.getTracks()) track.stop();
-          return;
+        if (!canCapture() || captureGeneration !== reservation) return;
+        pendingCapture = captured;
+        // The existing live API checks the signed-in artist and active performance in both modes.
+        await sendLocal(marker);
+        if (!canCapture() || captureGeneration !== reservation) return;
+        localStream = captured;
+        pendingCapture = null;
+        captured = null;
+        joinedWire = true;
+        const ownedStream = localStream;
+        for (const track of ownedStream.getTracks()) {
+          track.addEventListener("ended", () => {
+            if (localStream === ownedStream) stopMicrophone();
+          });
         }
-        localStreamRef.current = stream;
-        for (const track of stream.getTracks()) {
-          track.addEventListener("ended", () => setMicrophone("idle"));
-        }
-        setMicrophone("live");
-        await send({
-          type: "performer-ready",
-          performanceId: activePerformanceId,
-          senderId: connectionId,
-        });
+        if (channel) await send(marker);
+        if (canCapture() && captureGeneration === reservation) setMicrophone("live");
       } catch {
-        setMicrophone("error");
+        if (canCapture() && captureGeneration === reservation) {
+          stopMicrophone();
+          setMicrophone("error");
+        }
+      } finally {
+        if (pendingCapture === captured) pendingCapture = null;
+        stopStream(captured);
+        if (captureGeneration === reservation) capturing = false;
       }
     };
 
-    stopMicrophoneRef.current = () => {
-      for (const track of localStreamRef.current?.getTracks() ?? []) track.stop();
-      localStreamRef.current = null;
-      for (const connection of peers.values()) connection.close();
-      peers.clear();
-      setMicrophone("idle");
+    stopMicrophoneRef.current = stopMicrophone;
+    updateReceivingRef.current = (receiving) => {
+      if (receiving) listenerReady();
+      else if (!isPerformer) {
+        leaveVoice();
+        closeAudiencePeer();
+      }
     };
-
     sendReactionRef.current = (reaction) => {
+      if (gatesRef.current.identityKey !== identityKey) return;
       const displayName = bootstrap.identity?.displayName ?? "Audience";
-      setReactions((current) => ({
-        ...current,
-        [reaction]: current[reaction] + 1,
-      }));
+      setReactions((current) => ({ ...current, [reaction]: current[reaction] + 1 }));
       setLastReaction({ reaction, displayName });
       void send({
         type: "reaction",
@@ -349,54 +561,84 @@ export function useLivePerformance(
       }).catch(() => undefined);
     };
 
+    online();
+    const listenerTimer = window.setInterval(listenerReady, 3_000);
+    window.addEventListener("online", online);
+    window.addEventListener("offline", offline);
+    window.addEventListener("pagehide", leavePage);
+    window.addEventListener("pageshow", online);
+
     return () => {
-      void send({
-        type: "leave",
-        performanceId: activePerformanceId,
-        senderId: connectionId,
-      }).catch(() => undefined);
-      stopped = true;
-      if (pollTimer !== null) window.clearTimeout(pollTimer);
-      if (listenerTimer !== null) window.clearInterval(listenerTimer);
-      channel?.unsubscribe();
-      stopMicrophoneRef.current();
-      closeAudiencePeer("waiting");
+      leaveVoice();
+      lifetime.abort();
+      window.clearTimeout(pollTimer);
+      window.clearInterval(listenerTimer);
+      pollRequest?.abort();
+      window.removeEventListener("online", online);
+      window.removeEventListener("offline", offline);
+      window.removeEventListener("pagehide", leavePage);
+      window.removeEventListener("pageshow", online);
+      if (channel) void channel.unsubscribe();
+      stopMicrophone();
+      closeAudiencePeer();
       startMicrophoneRef.current = async () => undefined;
-      stopMicrophoneRef.current = () => undefined;
+      stopMicrophoneRef.current = () => false;
+      updateReceivingRef.current = () => undefined;
       sendReactionRef.current = () => undefined;
       setTransportConnected(false);
     };
-  }, [bootstrap, isPerformer, performanceId]);
+  }, [bootstrap, identityKey, isPerformer, performanceId]);
+
+  const enableVoice = useCallback(() => {
+    const audio = remoteAudioRef.current;
+    const stream = audio?.srcObject;
+    if (!audio || !stream || !gatesRef.current.receiveVoice) return;
+    void audio
+      .play()
+      .then(() => {
+        if (audio.srcObject === stream && gatesRef.current.receiveVoice)
+          setVoice("live");
+      })
+      .catch(() => {
+        if (audio.srcObject === stream && gatesRef.current.receiveVoice)
+          setVoice("blocked");
+      });
+  }, []);
 
   useEffect(() => {
     const audio = remoteAudioRef.current;
-    if (!audio || !remoteStream) return;
+    if (!audio || !remoteStream || !gatesRef.current.receiveVoice) return;
     audio.srcObject = remoteStream;
-    void audio.play().catch(() => setVoice("blocked"));
+    enableVoice();
     return () => {
-      audio.srcObject = null;
+      if (audio.srcObject === remoteStream) {
+        audio.pause();
+        audio.srcObject = null;
+      }
     };
-  }, [remoteStream]);
+  }, [enableVoice, remoteStream]);
 
-  const enableVoice = useCallback(() => {
-    void remoteAudioRef.current
-      ?.play()
-      .then(() => setVoice("live"))
-      .catch(() => setVoice("blocked"));
+  const startMicrophone = useCallback(() => startMicrophoneRef.current(), []);
+  const stopMicrophone = useCallback(() => {
+    stopMicrophoneRef.current();
+  }, []);
+  const sendReaction = useCallback((reaction: LiveReaction) => {
+    sendReactionRef.current(reaction);
   }, []);
 
   return {
     identity: bootstrap?.identity ?? null,
     isPerformer,
-    transportConnected,
-    microphone,
-    voice,
+    transportConnected: Boolean(transportConnected && bootstrap && performanceId),
+    microphone: allowMicrophone ? microphone : ("idle" as const),
+    microphoneStoppedOnLeave,
+    voice: receiveVoice ? voice : ("waiting" as const),
     reactions,
     lastReaction,
     remoteAudioRef,
-    startMicrophone: () => startMicrophoneRef.current(),
-    stopMicrophone: () => stopMicrophoneRef.current(),
+    startMicrophone,
+    stopMicrophone,
     enableVoice,
-    sendReaction: (reaction: LiveReaction) => sendReactionRef.current(reaction),
+    sendReaction,
   };
 }

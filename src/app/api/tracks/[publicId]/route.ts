@@ -1,5 +1,6 @@
 import { unlink } from "node:fs/promises";
 import { getSession } from "../../../../auth/server";
+import { drainMediaCleanup } from "../../../../media/cleanup";
 import { deleteTrack, updateTrack } from "../../../../tracks/repository";
 import { trackUpdateSchema } from "../../../../tracks/schema";
 import {
@@ -33,6 +34,11 @@ export async function PUT(
       { error: "A scheduled or live showcase track cannot be deactivated." },
       { status: 409 },
     );
+  if (result.status === "rights-restricted")
+    return Response.json(
+      { error: "This track's rights restriction prevents reactivation." },
+      { status: 409 },
+    );
   return Response.json({ publicId: result.publicId });
 }
 export async function DELETE(
@@ -55,5 +61,6 @@ export async function DELETE(
   } else {
     await unlink(trackFilePath(result.storageKey)).catch(() => undefined);
   }
+  await drainMediaCleanup().catch(() => undefined);
   return new Response(null, { status: 204 });
 }

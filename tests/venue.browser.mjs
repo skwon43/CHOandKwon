@@ -1,8 +1,14 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import {
+  browserTestBase,
+  requireIsolatedShowcaseOrigin,
+  seedActiveShowcase,
+  verifyEmptyShowcase,
+} from "./showcase-browser-fixture.mjs";
 
-const base = new URL(process.argv[2] ?? "http://127.0.0.1:3000");
-assert.equal(base.hostname, "127.0.0.1", "Use the local loopback server.");
+const base = browserTestBase(process.argv[2]);
+requireIsolatedShowcaseOrigin(base);
 const venue = new URL("/venue", base).href;
 const browsers = [];
 
@@ -39,18 +45,21 @@ async function observeMovement(page, id, expectedX) {
   );
 }
 
-async function verifyPlaying(page) {
+async function verifyPlaying(page, track) {
   await page.waitForFunction(
-    () => {
-      const audio = document.querySelector("audio");
+    ({ src, duration }) => {
+      const audio = document.querySelector('[data-playback-engine="showcase"]');
       return (
-        audio?.currentSrc.endsWith("/audio/basement-signal.wav") &&
+        audio instanceof HTMLAudioElement &&
+        audio.currentSrc === src &&
+        audio.duration === duration &&
+        !audio.loop &&
         !audio.paused &&
         !audio.seeking &&
         audio.readyState >= 3
       );
     },
-    null,
+    { src: track.src, duration: track.duration },
     { timeout: 5_000 },
   );
 }
@@ -68,6 +77,7 @@ try {
   await first.goto(base.href);
   await first.getByRole("link", { name: "Enter the venue", exact: true }).click();
   await first.waitForURL(venue);
+  await verifyEmptyShowcase(first);
   const firstId = await selfId(first);
   await second.goto(venue);
   const secondId = await selfId(second);
@@ -115,13 +125,15 @@ try {
   );
   assert.ok(Math.abs((await coordinate(first, secondId, "x")) - originalX - 1) < 0.01);
 
-  await second.getByRole("button", { name: "Join listening" }).click();
-  await verifyPlaying(second);
+  const track = await seedActiveShowcase(chrome, base);
+  await second.getByRole("heading", { name: track.title, exact: true }).waitFor();
+  await second.getByRole("button", { name: "Join listening", exact: true }).click();
+  await verifyPlaying(second, track);
   await second.getByRole("button", { name: "Use lightweight mode" }).click();
   await second.locator('[data-venue-mode="lite"]').waitFor();
   assert.equal(await second.locator("canvas").count(), 0);
   await waitForGuest(second, firstId, "visible");
-  await verifyPlaying(second);
+  await verifyPlaying(second, track);
   assert.equal(
     await second.getByRole("button", { name: "Pause listening" }).isVisible(),
     true,
@@ -129,7 +141,7 @@ try {
   );
   await second.getByRole("button", { name: "Show 3D venue" }).click();
   await secondView.waitFor();
-  await verifyPlaying(second);
+  await verifyPlaying(second, track);
 
   const leaveAt = performance.now();
   await second.getByRole("link", { name: "Leave venue" }).click();
@@ -155,8 +167,9 @@ try {
     .waitFor({ timeout: 7_000 });
   assert.equal(await fallback.locator("canvas").count(), 0);
   await waitForGuest(fallback, firstId, "visible");
-  await fallback.getByRole("button", { name: "Join listening" }).click();
-  await verifyPlaying(fallback);
+  await fallback.getByRole("heading", { name: track.title, exact: true }).waitFor();
+  await fallback.getByRole("button", { name: "Join listening", exact: true }).click();
+  await verifyPlaying(fallback, track);
   assert.equal(
     await fallback.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -180,6 +193,8 @@ try {
         lostConnectionRemovalMs: offlineRemovalMs,
         reconnectPresenceMs: returnMs,
         explicitLeaveMs: leaveMs,
+        emptyShowcase: true,
+        activeShowcaseAudio: true,
         lightweightMode: true,
         noWebglFallback390px: true,
         reducedMotionDefault: true,

@@ -1,10 +1,16 @@
 "use client";
 
+import Link from "next/link";
+import { useEffect } from "react";
 import { useSharedPlayback } from "../../audio/use-shared-playback";
 import { audioPocMessages } from "../../i18n/audio-poc-messages";
 import { defaultLocale } from "../../i18n/messages";
+import { publicShowcaseMessages } from "../../i18n/public-showcase-messages";
 import { showcaseMessages } from "../../i18n/showcase-messages";
-import { useLivePerformance } from "../../showcase/use-live-performance";
+import type { ShowcasePerformanceView } from "../../showcase/types";
+import { usePlaybackAccess, useShowcasePlayer } from "../playback/showcase-player";
+import { PerformanceArtwork, ServiceLink } from "../service-ui";
+import { publicPerformanceHref } from "../showcases/public-schedule-links";
 import styles from "./audio-room.module.css";
 
 const copy = audioPocMessages[defaultLocale];
@@ -21,81 +27,119 @@ const timeOfDay = new Intl.DateTimeFormat(defaultLocale, {
   minute: "2-digit",
 });
 
-export default function AudioRoom({ mode = "demo" }: { mode?: "demo" | "showcase" }) {
-  const isShowcase = mode === "showcase";
-  const player = useSharedPlayback(
-    isShowcase ? "/api/showcase/session" : "/api/audio-poc/session",
+function TrackHeading({
+  title,
+  sessionLabel,
+  description,
+  performance,
+}: {
+  title: string;
+  sessionLabel: string;
+  description: string;
+  performance?: ShowcasePerformanceView | null;
+}) {
+  return (
+    <div className={styles.track}>
+      <p className={styles.sessionLabel}>{sessionLabel}</p>
+      <div className={styles.trackTitle}>
+        {performance && (
+          <PerformanceArtwork performance={performance} className={styles.currentArt} />
+        )}
+        <h2 id="session-track">
+          {performance ? (
+            <Link href={publicPerformanceHref(performance.id)} prefetch={false}>
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
+        </h2>
+      </div>
+      <p>{description}</p>
+    </div>
   );
-  const buttonLabel = player.listening
-    ? copy.pause
-    : player.playback === "error"
-      ? copy.retry
-      : copy.join;
-  const currentPerformance =
-    isShowcase && player.track
-      ? (player.schedule.find((entry) => entry.id === player.track?.id) ?? null)
-      : null;
-  const live = useLivePerformance(
-    currentPerformance?.id ?? null,
-    currentPerformance?.artistPublicId ?? null,
+}
+
+function RoomStatus({
+  player,
+  showcase = false,
+}: {
+  player: Pick<
+    ReturnType<typeof useSharedPlayback>,
+    "connection" | "playback" | "track"
+  >;
+  showcase?: boolean;
+}) {
+  return (
+    <dl className={styles.statuses}>
+      <div>
+        <dt>{copy.connectionLabel}</dt>
+        <dd
+          role="status"
+          className={styles.connection}
+          data-connection={player.connection}
+        >
+          {copy.connection[player.connection]}
+        </dd>
+      </div>
+      <div>
+        <dt>{copy.playbackLabel}</dt>
+        <dd aria-live="polite">
+          {showcase && !player.track
+            ? showcaseCopy.waiting
+            : copy.playback[player.playback]}
+        </dd>
+      </div>
+    </dl>
   );
-  const voiceStatus =
-    live.voice === "connecting"
-      ? showcaseCopy.audienceVoiceConnecting
-      : live.voice === "live"
-        ? showcaseCopy.audienceVoiceLive
-        : live.voice === "blocked"
-          ? showcaseCopy.audienceVoiceBlocked
-          : live.voice === "error"
-            ? showcaseCopy.audienceVoiceError
-            : showcaseCopy.audienceVoiceWaiting;
+}
+
+function DemoRoom() {
+  const player = useSharedPlayback("/api/audio-poc/session");
+  const { startAlternate, releaseAlternate } = usePlaybackAccess();
+  const { endListening } = player;
+  const retry = player.playback === "blocked" || player.playback === "error";
+  const buttonLabel = retry ? copy.retry : player.listening ? copy.pause : copy.join;
+
+  useEffect(
+    () => () => releaseAlternate(endListening),
+    [endListening, releaseAlternate],
+  );
+
+  function toggleDemo() {
+    if (player.listening && !retry) {
+      player.pause();
+      releaseAlternate(endListening);
+    } else {
+      startAlternate("demo", endListening);
+      if (player.active) player.resume();
+      else player.startListening();
+    }
+  }
 
   return (
-    <section className={styles.player} aria-labelledby="session-track" data-mode={mode}>
-      <div className={styles.track}>
-        <p className={styles.sessionLabel}>
-          {isShowcase ? showcaseCopy.sessionLabel : copy.sessionLabel}
-        </p>
-        <h2 id="session-track">
-          {player.track?.title ??
-            (isShowcase ? showcaseCopy.noLivePerformance : copy.trackLoading)}
-        </h2>
-        <p>{isShowcase ? showcaseCopy.description : copy.trackDescription}</p>
-      </div>
+    <section className={styles.player} aria-labelledby="session-track" data-mode="demo">
+      <TrackHeading
+        title={player.track?.title ?? copy.trackLoading}
+        sessionLabel={copy.sessionLabel}
+        description={copy.trackDescription}
+      />
 
       <div className={styles.playerBody}>
         {/* biome-ignore lint/a11y/useMediaCaption: The original test track is instrumental. */}
         <audio
           ref={player.audioRef}
-          src={player.track?.src}
+          data-playback-engine="demo"
           preload="auto"
-          loop={!isShowcase}
+          loop
+          onLoadedMetadata={player.onLoadedMetadata}
           onPlaying={player.onPlaying}
           onWaiting={player.onWaiting}
           onError={player.onError}
           onTimeUpdate={(event) => player.onTimeUpdate(event.currentTarget.currentTime)}
         />
 
-        <dl className={styles.statuses}>
-          <div>
-            <dt>{copy.connectionLabel}</dt>
-            <dd
-              role="status"
-              className={styles.connection}
-              data-connection={player.connection}
-            >
-              {copy.connection[player.connection]}
-            </dd>
-          </div>
-          <div>
-            <dt>{copy.playbackLabel}</dt>
-            <dd aria-live="polite">
-              {isShowcase && !player.track
-                ? showcaseCopy.waiting
-                : copy.playback[player.playback]}
-            </dd>
-          </div>
-        </dl>
+        <RoomStatus player={player} />
 
         <div className={styles.progress}>
           <div className={styles.position}>
@@ -120,7 +164,7 @@ export default function AudioRoom({ mode = "demo" }: { mode?: "demo" | "showcase
             disabled={
               !player.listening && (player.connection !== "connected" || !player.track)
             }
-            onClick={player.toggleListening}
+            onClick={toggleDemo}
           >
             {buttonLabel}
           </button>
@@ -140,8 +184,44 @@ export default function AudioRoom({ mode = "demo" }: { mode?: "demo" | "showcase
             />
           </label>
         </div>
+      </div>
+    </section>
+  );
+}
 
-        {isShowcase && currentPerformance && (
+function ShowcaseRoom() {
+  const { player, currentPerformance, live } = useShowcasePlayer();
+  const voiceStatus = {
+    waiting: showcaseCopy.audienceVoiceWaiting,
+    connecting: showcaseCopy.audienceVoiceConnecting,
+    live: showcaseCopy.audienceVoiceLive,
+    blocked: showcaseCopy.audienceVoiceBlocked,
+    error: showcaseCopy.audienceVoiceError,
+  }[live.voice];
+  const microphoneStatus = {
+    idle: showcaseCopy.audienceVoiceWaiting,
+    requesting: showcaseCopy.microphoneRequesting,
+    live: showcaseCopy.microphoneLive,
+    error: showcaseCopy.microphoneError,
+  }[live.microphone];
+
+  return (
+    <section
+      className={styles.player}
+      aria-labelledby="session-track"
+      data-mode="showcase"
+    >
+      <TrackHeading
+        title={player.track?.title ?? showcaseCopy.noLivePerformance}
+        sessionLabel={showcaseCopy.sessionLabel}
+        description={showcaseCopy.description}
+        performance={currentPerformance}
+      />
+
+      <div className={styles.playerBody}>
+        <RoomStatus player={player} showcase />
+
+        {currentPerformance && (
           <section className={styles.livePanel} aria-labelledby="live-voice-title">
             <div className={styles.liveHeading}>
               <div>
@@ -159,10 +239,14 @@ export default function AudioRoom({ mode = "demo" }: { mode?: "demo" | "showcase
               <div className={styles.voiceControls}>
                 <p>{showcaseCopy.performerLive}</p>
                 <p className={styles.liveHint}>{showcaseCopy.headphoneHint}</p>
+                <p className={styles.liveHint}>{showcaseCopy.microphoneLeaveHint}</p>
                 <button
                   type="button"
                   className={styles.playButton}
-                  disabled={live.microphone === "requesting"}
+                  disabled={
+                    live.microphone === "requesting" ||
+                    (!live.transportConnected && live.microphone !== "live")
+                  }
                   onClick={() =>
                     live.microphone === "live"
                       ? live.stopMicrophone()
@@ -173,30 +257,13 @@ export default function AudioRoom({ mode = "demo" }: { mode?: "demo" | "showcase
                     ? showcaseCopy.microphoneStop
                     : showcaseCopy.microphoneStart}
                 </button>
-                <p role="status">
-                  {live.microphone === "requesting"
-                    ? showcaseCopy.microphoneRequesting
-                    : live.microphone === "live"
-                      ? showcaseCopy.microphoneLive
-                      : live.microphone === "error"
-                        ? showcaseCopy.microphoneError
-                        : showcaseCopy.audienceVoiceWaiting}
-                </p>
+                <p role="status">{microphoneStatus}</p>
               </div>
             ) : (
               <div className={styles.voiceControls}>
-                {/* biome-ignore lint/a11y/useMediaCaption: Live artist speech has no generated caption track in this POC. */}
-                <audio ref={live.remoteAudioRef} autoPlay controls />
-                <p role="status">{voiceStatus}</p>
-                {live.voice === "blocked" && (
-                  <button
-                    type="button"
-                    className={styles.playButton}
-                    onClick={live.enableVoice}
-                  >
-                    {showcaseCopy.enableVoice}
-                  </button>
-                )}
+                <p role="status">
+                  {player.active ? voiceStatus : showcaseCopy.audienceJoinHint}
+                </p>
               </div>
             )}
 
@@ -224,33 +291,49 @@ export default function AudioRoom({ mode = "demo" }: { mode?: "demo" | "showcase
           </section>
         )}
 
-        {isShowcase && (
-          <section className={styles.schedule} aria-labelledby="showcase-schedule">
-            <h3 id="showcase-schedule">{showcaseCopy.schedule}</h3>
-            {player.schedule.length === 0 ? (
-              <p>{showcaseCopy.empty}</p>
-            ) : (
-              <ol>
-                {player.schedule.map((performance) => (
-                  <li key={performance.id} data-status={performance.status}>
-                    <time dateTime={performance.startsAt}>
-                      {timeOfDay.format(new Date(performance.startsAt))}
-                    </time>
+        <section className={styles.schedule} aria-labelledby="showcase-schedule">
+          <h3 id="showcase-schedule">{showcaseCopy.schedule}</h3>
+          <ServiceLink href="/showcases" tone="quiet">
+            {publicShowcaseMessages[defaultLocale].title}
+          </ServiceLink>
+          {player.schedule.length === 0 ? (
+            <p>{showcaseCopy.empty}</p>
+          ) : (
+            <ol>
+              {player.schedule.map((performance) => (
+                <li key={performance.id} data-status={performance.status}>
+                  <time dateTime={performance.startsAt}>
+                    {timeOfDay.format(new Date(performance.startsAt))}
+                  </time>
+                  <div className={styles.scheduleEntry}>
+                    <PerformanceArtwork
+                      performance={performance}
+                      className={styles.scheduleArt}
+                    />
                     <span>
                       <strong>{performance.artistName}</strong>
                       {" · "}
-                      {performance.title}
+                      <Link
+                        href={publicPerformanceHref(performance.id)}
+                        prefetch={false}
+                      >
+                        {performance.title}
+                      </Link>
                     </span>
-                    <span className={styles.scheduleStatus}>
-                      {showcaseCopy.status[performance.status]}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
-        )}
+                  </div>
+                  <span className={styles.scheduleStatus}>
+                    {showcaseCopy.status[performance.status]}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
       </div>
     </section>
   );
+}
+
+export default function AudioRoom({ mode = "demo" }: { mode?: "demo" | "showcase" }) {
+  return mode === "showcase" ? <ShowcaseRoom /> : <DemoRoom />;
 }

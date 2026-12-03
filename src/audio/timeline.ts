@@ -17,6 +17,18 @@ export type ClockSample = {
   clientMidpointMs: number;
 };
 
+export function isSamePlaybackRun(
+  first: PlaybackSession | null,
+  second: PlaybackSession,
+) {
+  return (
+    first?.track.id === second.track.id &&
+    first.track.src === second.track.src &&
+    first.startedAtMs === second.startedAtMs &&
+    (first.loop !== false) === (second.loop !== false)
+  );
+}
+
 export function sampleClock(
   session: PlaybackSession,
   requestSentAtMs: number,
@@ -42,7 +54,10 @@ export function getPositionGap(
   first: number,
   second: number,
   duration: number,
+  loop = true,
 ): number {
-  const directGap = Math.abs(first - second) % duration;
-  return Math.min(directGap, duration - directGap);
+  const directGap = Math.abs(first - second);
+  if (!loop || duration <= 0) return directGap;
+  const wrappedGap = directGap % duration;
+  return Math.min(wrappedGap, duration - wrappedGap);
 }

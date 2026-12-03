@@ -2,8 +2,10 @@
 
 import { type FormEvent, useState } from "react";
 import { authClient } from "../../auth/client";
+import { DEFAULT_AUTH_RETURN_TO } from "../../auth/return-to";
 import { authMessages } from "../../i18n/auth-messages";
 import { defaultLocale } from "../../i18n/messages";
+import { usePlaybackAccess } from "../playback/showcase-player";
 import styles from "./auth.module.css";
 
 const copy = authMessages[defaultLocale];
@@ -12,8 +14,11 @@ function localTimeZone() {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 }
 
-export default function AuthForm() {
-  const [mode, setMode] = useState<"signin" | "signup">("signup");
+export default function AuthForm({ returnTo }: { returnTo: string }) {
+  const { resetForAuth } = usePlaybackAccess();
+  const [mode, setMode] = useState<"signin" | "signup">(
+    returnTo === DEFAULT_AUTH_RETURN_TO ? "signup" : "signin",
+  );
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -32,7 +37,8 @@ export default function AuthForm() {
         setPending(false);
         return;
       }
-      window.location.assign("/profile");
+      resetForAuth();
+      window.location.assign(returnTo);
       return;
     }
 
@@ -48,6 +54,7 @@ export default function AuthForm() {
       return;
     }
 
+    resetForAuth();
     const profile = await fetch("/api/profile", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -66,7 +73,7 @@ export default function AuthForm() {
       setPending(false);
       return;
     }
-    window.location.assign("/profile");
+    window.location.assign(returnTo);
   }
 
   return (

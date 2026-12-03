@@ -1,10 +1,16 @@
 # KC / FIRST STAGE
 
-신진·독립 아티스트가 첫 관객을 만나는 공동 청취 및 공연 프로젝트다. 랜딩 페이지에서 `Enter the venue`로 가상 공연장에 입장하거나 `Try shared listening`으로 공동 청취 데모를 열 수 있다.
+신진·독립 아티스트가 첫 관객을 만나는 공동 청취 및 공연 프로젝트다. 홈페이지는 현재 공연과 대기열, 새로 등록된 공개 음악, 아티스트를 보여준다. `Discover music`으로 음악을 탐색하고 `Enter the venue`로 공동 공연장에 들어갈 수 있다. 하단의 `Try shared listening`은 공동 청취 데모를 연다.
 
 ## 현재 상태
 
-**Phase 04 쇼케이스 핵심 흐름을 구현·로컬 검증했다. Supabase의 새 마이그레이션은 미적용 상태이며 Stage Credits는 Phase 05 범위다.**
+**UI-02는 UI-01의 서비스 디자인을 음악·아티스트 탐색, 공개 아티스트 프로필, 개인 보관함, Studio로 확장한다. Stage Credits와 크레딧 예약 개발은 보류 중이다.**
+
+MEDIA-01에서는 Profile에서 사진과 배너, Studio의 각 곡에서 커버를 선택해 크롭·등록·교체·삭제할 수 있다. 입력은 JPG·PNG·WebP, 10MiB, 24메가픽셀까지다. 등록 시 사용 권한을 확인한다. 개발 서버에서 `0011`이 적용되면 로컬 이미지 저장 기본 위치는 `.data/tracks/artwork`이며 `KC_MEDIA_STORAGE_DIR`로 변경할 수 있다.
+
+Supabase 모드에서는 `SUPABASE_MEDIA_BUCKET`으로 별도의 비공개 이미지 버킷을 지정한다. 격리 환경의 버킷 초기화 명령은 `npm run storage:setup:media`다. 서버는 승인된 정규화 이미지에만 공개 경로를 제공한다. MEDIA-01 브라우저 검증은 `KC_MEDIA_TEST_ORIGIN`과 `KC_MEDIA_TEST_ID`를 신규 격리 DB의 검증용 값으로 지정한 뒤 `npm run test:media -- http://127.0.0.1:3001`로 실행한다.
+
+PLAYER-01에서는 하단 플레이어에서 공동 청취를 시작한 뒤 서비스 화면과 공연장을 이동할 수 있다. 공연장 퇴장은 아바타와 송출을 정리한다. 공동 청취를 끄려면 플레이어에서 End listening을 선택한다. Studio에서는 전환을 확인한 뒤 소유자 미리 듣기를 재생하고 Return to live로 현재 공연에 돌아간다. 새로고침하면 Join listening을 다시 선택한다.
 
 프로젝트를 처음 보는 사람이나 개발 에이전트는 [REPORT.md](REPORT.md)에서 제품 목표, 구현 범위와 검증 결과를 확인한다. 작업을 시작할 때는 [AGENTS.md](AGENTS.md)를 읽고 [ROADMAP.md](ROADMAP.md)에서 승인 범위와 다음 완료 기준을 확인한다.
 
@@ -50,6 +56,8 @@ npm run db:migrate:supabase
 npm run storage:setup:supabase
 ```
 
+로컬과 Supabase 마이그레이션은 적용된 SHA-256을 새로 쓰지 않는다. SQL 원문이 일치하거나 UTF-8 파일의 전체 줄바꿈이 LF와 CRLF 사이에서만 바뀐 경우 재실행할 수 있다. Supabase는 전용 연결에서 마이그레이션마다 SQL과 체크섬 등록을 같은 트랜잭션으로 처리한다.
+
 Vercel에는 `DATABASE_URL`, `BETTER_AUTH_SECRET`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, Secret key와 버킷 이름을 Production 및 Preview에 등록한다. `BETTER_AUTH_URL`은 Production에 실제 도메인으로만 설정한다. Preview가 같은 Supabase 프로젝트를 사용하면 Preview 테스트 데이터도 같은 DB와 Storage에 저장된다.
 
 Supabase 모드에서 브라우저는 서명된 업로드 주소로 파일을 직접 올리고, 서버가 실제 형식·크기·길이를 확인한 후 트랙으로 등록한다. 소유자 미리 듣기는 짧게 만료되는 서명 주소를 사용한다. 오디오 데모의 시작 시각은 DB에 저장하고, 공연장 접속 정보는 Supabase Realtime으로 전달한다. 로컬 PGlite 계정과 업로드 파일은 Supabase로 자동 이전되지 않는다.
@@ -71,7 +79,21 @@ Supabase 모드에서 브라우저는 서명된 업로드 주소로 파일을 �
 
 트랙은 계정 소유자만 목록·수정·삭제할 수 있다. 활성 트랙의 공개 API는 제목, 설명, 길이, 콘텐츠 유형과 공개 아티스트 정보만 반환하며 이메일, 내부 사용자 ID, 저장 경로와 원본 파일명은 제외한다. 사용자는 권리 확인된 활성 트랙을 커뮤니티 쇼케이스 대기열에 등록할 수 있다. 진행 중이거나 예정된 공연이 끝난 뒤에는 같은 아티스트도 다시 신청할 수 있다.
 
-각 트랙의 `Private preview` 오디오 컨트롤은 로그인한 소유자에게만 원본을 전달한다. `/api/tracks/[publicId]/audio`는 브라우저 탐색을 위한 Range 요청을 지원하고 다른 계정에는 파일 존재 여부를 숨긴다. 쇼케이스 신청에 성공하면 `/venue`로 이동한다. 첫 곡은 즉시 시작하고 뒤의 공연은 앞 곡의 실제 서버 검증 길이 뒤에 배정된다. 진행 중이거나 예정된 트랙만 비활성화·삭제를 막고 완료 뒤에는 다시 관리할 수 있다. 다른 참가자는 현재 곡과 순서를 보고 같은 서버 시각으로 청취하며, 곡 파일은 공연이 실제 진행 중일 때만 공개된다. Stage Credits 차감·예약과 미래 날짜의 쇼케이스 개설은 이 단계에 포함하지 않는다.
+각 트랙의 `Preview track` 버튼은 로그인한 소유자에게만 원본을 전달한다. `/api/tracks/[publicId]/audio`는 브라우저 탐색을 위한 Range 요청을 지원하고 다른 계정에는 파일 존재 여부를 숨긴다. 쇼케이스 신청에 성공하면 `/venue`로 이동한다. 첫 곡은 즉시 시작하고 뒤의 공연은 앞 곡의 실제 서버 검증 길이 뒤에 배정된다. 진행 중이거나 예정된 트랙만 비활성화·삭제를 막고 완료 뒤에는 다시 관리할 수 있다. 다른 참가자는 현재 곡과 순서를 보고 같은 서버 시각으로 청취하며, 곡 파일은 공연이 실제 진행 중일 때만 공개된다. Stage Credits 차감·예약과 미래 날짜의 쇼케이스 개설은 이 단계에 포함하지 않는다.
+
+## 음악과 아티스트 탐색
+
+- [`/discover`](http://127.0.0.1:3000/discover)에서 로그인 없이 곡명 또는 아티스트명으로 검색한다. 활성 상태이고 권리 확인을 마친 곡만 목록에 표시한다.
+- [`/discover/artists`](http://127.0.0.1:3000/discover/artists)에서 아티스트를 찾고 공개 프로필 ID로 열린 상세 화면에서 소개와 공개 음악을 확인한다. 아티스트명을 설정한 계정과 공개 음악을 등록한 계정이 탐색 대상이다.
+- 현재 공연과 다음 공연은 기존 쇼케이스의 서버 순서를 표시한다. 진행 중인 공연의 입장 링크는 `/venue`로 연결된다. 탐색 화면에는 곡 파일과 소유자 미리 듣기 링크를 제공하지 않는다.
+- 공개 JSON 조회는 `/api/discovery/tracks`, `/api/discovery/artists`, `/api/discovery/artists/[publicId]`에서 제공한다. `q`는 최대 100자, `page`는 1~100이다. 페이지당 최대 20건을 반환한다.
+
+## 팔로우와 개인 보관함
+
+- 로그인한 뒤 공개 탐색 또는 아티스트 상세에서 아티스트를 팔로우하거나 곡을 저장한다. 비로그인 상태의 로그인 링크는 인증 성공 후 같은 탐색 경로와 검색 조건으로 돌아온다.
+- [`/library`](http://127.0.0.1:3000/library)에서 본인의 팔로우·저장 목록과 팔로우한 아티스트의 현재·다음 공연을 확인한다. 공연장 입장과 재생에는 기존 쇼케이스 상태와 재생 권한을 사용한다.
+- 비활성화하거나 권리를 철회한 곡은 보관함에서 숨긴다. 다시 공개하면 저장 상태가 돌아오며, 곡을 영구 삭제하면 저장 관계도 정리된다. 저장된 곡에도 기존 소유자 미리 듣기 권한을 적용한다.
+- 인증 API `/api/engagement/follows`와 `/api/engagement/saved-tracks`에서 `GET`으로 본인의 목록을 읽는다. 각 경로에 `/{publicId}`를 붙이면 `GET`으로 상태를 확인하고 `PUT`·`DELETE`로 등록·해제한다. 요청 사용자는 서버 세션에서 확인한다.
 
 ## 공동 청취 데모
 
@@ -105,7 +127,9 @@ npm run build
 
 브라우저 실측에는 설치된 Chrome과 Edge가 필요하다. `npm run build` 후 첫 터미널에서 `npm start -- --port 3001`, 두 번째 터미널에서 `npm run test:audio-poc -- http://127.0.0.1:3001`을 실행한다. 정상 재생·중간 입장·재접속의 측정 방법과 기록은 [ROADMAP.md](ROADMAP.md)에 있다.
 
-공연장 검증은 같은 로컬 서버 주소에서 `npm run test:venue -- http://127.0.0.1:3001`을 실행한다. 공연장 경로에서 오디오를 실측하려면 `npm run test:audio-poc -- http://127.0.0.1:3001 /venue`를 실행한다. 서버를 다른 포트에서 시작한 경우 테스트 명령의 포트도 맞춘다.
+공연장 검증과 `/venue` 공동 청취 검증은 각각 비어 있는 격리 DB에서 실행한다. 두 검사 모두 실제 테스트용 계정·음원·공연을 만들므로 아래 쇼케이스 격리 절차를 사용한다. `/audio-poc` 데모 경로의 검사는 공연 등록 없이 실행할 수 있다.
+
+PLAYER-01 회귀도 새 격리 DB에서 실행한다. 서버를 연 뒤 두 번째 터미널에서 `KC_PLAYER_TEST_ORIGIN`에 검증용 로컬 주소를 설정하고 `npm run test:player -- http://127.0.0.1:3001`을 실행한다. `KC_PLAYER_SCREENSHOT_DIR`을 설정하면 데스크톱·모바일 PNG와 재생 연속성 측정 JSON도 저장한다.
 
 인증 검증은 비어 있는 테스트용 데이터베이스와 프로덕션 서버를 실행한 뒤 다음 명령을 사용한다. 두 계정 가입, 잘못된 로그인, 권한 분리, 공개 응답, 로그아웃, 공연장 신원 전환과 390px 화면을 검사한다.
 
@@ -114,7 +138,7 @@ $env:KC_AUTH_TEST_ID="restart-proof"
 npm run test:auth -- http://127.0.0.1:3001
 ```
 
-`npm run test:auth-persistence -- http://127.0.0.1:3001 restart-proof`는 동일한 `KC_DATABASE_FILE`로 서버를 재시작한 뒤 위 테스트가 만든 기존 계정과 프로필을 확인한다. `KC_SESSION_EXPIRES_IN=2`로 별도 서버를 시작하고 `npm run test:auth-expiry -- http://127.0.0.1:3001`을 실행하면 3.1초 뒤 만료를 확인할 수 있다. 이 만료 변수는 테스트 전용이며 기본값은 604800초다.
+`npm run test:auth-persistence -- http://127.0.0.1:3001 restart-proof`는 동일한 `KC_DATABASE_FILE`로 서버를 재시작한 뒤 위 테스트가 만든 기존 계정과 프로필을 확인한다. `npm run test:auth-expiry -- http://127.0.0.1:3001`은 가입 후 보호 경로에서 정상 응답, 만료 뒤 `401` 및 로그인 화면 이동을 검증한다. 별도 서버와 테스트 명령에 같은 `KC_SESSION_EXPIRES_IN`을 지정한다. 로컬 DB 스냅샷 저장 때문에 가입 직후 세션이 만료되는 환경에서는 8초를 사용할 수 있다. 만료 변수는 테스트 전용이며 서비스 기본값은 604800초다.
 
 Phase 04 검증은 비어 있는 테스트 데이터베이스와 저장 경로를 지정한 서버에서 실행한다.
 
@@ -128,7 +152,7 @@ npm run test:tracks -- http://127.0.0.1:3001
 쇼케이스 브라우저 검증은 비어 있는 임시 DB와 저장 경로에서 실행한다. `.env.local`의 원격 자격 증명이 섞이지 않도록 PowerShell의 빈 환경 변수를 그대로 넘기는 대신 Node `--env-file`을 사용한다. 아래 설정은 테스트용 로컬 자격 증명만 담으며 저장소에 추가하지 않는다. 첫 터미널에서 다음을 실행한다.
 
 ```powershell
-$testRoot = Join-Path $env:TEMP "kc-phase04-showcase"
+$testRoot = Join-Path $env:TEMP "kc-phase04-showcase-$([Guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Force -Path $testRoot | Out-Null
 $envFile = Join-Path $testRoot "isolation.env"
 @"
@@ -159,7 +183,41 @@ $env:KC_SHOWCASE_TEST_ID="phase04-showcase-local"
 npm run test:showcase -- http://127.0.0.1:3001
 ```
 
-Supabase 배포 DB에는 `0008_phase04_showcase.sql`과 `0009_phase04_showcase_lifecycle.sql` 마이그레이션을 적용해야 한다. 배포 전에 로컬에서 검증하고, 승인된 배포 DB에 `npm run db:migrate:supabase`를 실행한다.
+공연장 검사는 대기열이 빈 화면과 실제 음원으로 시작한 활성 공연을 확인한다. `/venue` 공동 청취 검사는 활성 공연을 만들고 기존 재생 위치·중간 입장·재접속 기준을 적용한다. 위 격리 설정으로 원격 자격 증명을 비우고, 검사마다 새 임시 DB·저장 경로로 서버를 시작한다. 테스트 프로세스에서 실제 루프백 서버의 출처를 명시한 뒤 아래 둘 중 하나를 실행한다.
+
+```powershell
+$env:KC_SHOWCASE_TEST_ORIGIN="http://127.0.0.1:3001"
+npm run test:venue -- http://127.0.0.1:3001
+# 새 격리 DB와 저장 경로로 서버를 재시작한 뒤 실행한다.
+npm run test:audio-poc -- http://127.0.0.1:3001 /venue
+```
+
+쇼케이스에는 `0008_phase04_showcase.sql`과 `0009_phase04_showcase_lifecycle.sql`, 개인 보관함에는 `0010_service02_artist_engagement.sql`이 필요하다. 로컬에서는 시작 시 마이그레이션을 적용한다. Supabase 적용은 배포 환경 승인 후 진행한다.
+
+SERVICE-01 브라우저 검사는 위와 같은 방법으로 원격 자격 증명을 비운 신규 임시 DB와 저장 경로를 사용한다. 설치된 Chrome에서 합성 음원을 등록하고 공개 탐색, 권한, 공연장 연결과 390px 화면을 확인한다. 필요하면 `KC_DISCOVERY_SCREENSHOT_DIR`에 캡처 경로를 지정한다.
+
+```powershell
+$env:KC_DISCOVERY_TEST_ORIGIN="http://127.0.0.1:3001"
+npm run test:discovery -- http://127.0.0.1:3001
+```
+
+SERVICE-02 브라우저 검사도 원격 자격 증명을 비운 신규 임시 DB와 저장 경로를 사용한다. 재시작 검사까지 동일한 테스트 ID, DB 스냅샷과 저장 경로를 사용한다. 필요하면 `KC_LIBRARY_SCREENSHOT_DIR`에 캡처 경로를 지정한다.
+
+```powershell
+$env:KC_LIBRARY_TEST_ORIGIN="http://127.0.0.1:3001"
+$env:KC_LIBRARY_TEST_ID=[Guid]::NewGuid().ToString('N')
+npm run test:library -- http://127.0.0.1:3001
+# 같은 테스트용 환경으로 서버를 재시작한 뒤 실행한다.
+npm run test:library -- http://127.0.0.1:3001 --persist
+```
+
+UI-01 홈페이지 검사도 원격 자격 증명을 비운 신규 임시 DB와 저장 경로를 사용한다. 비어 있는 상태를 먼저 검사하고 합성 음원을 통해 활성 공연, 다음 공연, 공개 목록을 확인한다. 필요하면 `KC_HOME_SCREENSHOT_DIR`로 활성 화면을 캡처할 경로를 지정한다.
+
+```powershell
+$env:KC_HOME_TEST_ORIGIN="http://127.0.0.1:3001"
+$env:KC_SHOWCASE_TEST_ORIGIN="http://127.0.0.1:3001"
+npm run test:home -- http://127.0.0.1:3001
+```
 
 ## 프로젝트 문서
 

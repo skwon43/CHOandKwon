@@ -121,6 +121,7 @@ try {
   await firstArtist.goto(new URL("/venue", base).href);
   await firstArtist.getByRole("heading", { name: "Showcase First" }).waitFor();
   await firstArtist.getByRole("button", { name: "Start microphone" }).click();
+  await listener.getByRole("button", { name: "Join listening", exact: true }).click();
   await firstArtist
     .getByText("Your microphone is live for connected audience members.")
     .waitFor();
@@ -159,15 +160,13 @@ try {
     401,
   );
 
-  await listener.goto(new URL("/venue", base).href);
   await listener.getByRole("heading", { name: "Showcase First" }).waitFor();
   await listener.getByRole("heading", { name: "Performance schedule" }).waitFor();
-  await listener.getByRole("button", { name: "Join listening" }).click();
   await listener.getByRole("heading", { name: "Showcase Second" }).waitFor({
     timeout: 20_000,
   });
   await listener.waitForFunction(() => {
-    const audio = document.querySelector("audio");
+    const audio = document.querySelector('[data-playback-engine="showcase"]');
     return audio instanceof HTMLAudioElement && audio.currentTime > 0;
   });
 

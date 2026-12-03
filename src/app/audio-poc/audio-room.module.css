@@ -43,6 +43,25 @@
   letter-spacing: -0.04em;
 }
 
+.trackTitle,
+.scheduleEntry {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.currentArt {
+  width: clamp(2.75rem, 6vw, 4rem);
+  flex: none;
+}
+
+.scheduleArt {
+  width: 2.5rem;
+  flex: none;
+}
+
 .track p {
   color: var(--muted);
   font-size: 0.9375rem;
@@ -251,11 +270,6 @@
 
 .voiceControls p {
   margin: 0;
-}
-
-.voiceControls audio {
-  width: 100%;
-  max-width: 28rem;
 }
 
 .liveHint {

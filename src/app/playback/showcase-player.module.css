@@ -1,0 +1,154 @@
+.withDock {
+  padding-block-end: var(--showcase-dock-size, 9rem);
+}
+
+.dock {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 30;
+  padding-block-end: env(safe-area-inset-bottom, 0);
+  border-block-start: 1px solid var(--stage-border);
+  background: var(--stage-surface);
+  color: var(--stage-text);
+  font-family: var(--stage-body);
+}
+
+.dockInner {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) minmax(8rem, 1fr) auto;
+  align-items: center;
+  gap: 0.625rem clamp(0.75rem, 2vw, 1.5rem);
+  width: min(100% - 2.5rem, 82rem);
+  margin-inline: auto;
+  padding-block: 0.75rem;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.cover {
+  flex: 0 0 3.25rem;
+  width: 3.25rem;
+}
+
+.identityText {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.artist,
+.state,
+.position,
+.volume {
+  color: var(--stage-muted);
+  font-size: 0.875rem;
+}
+
+.timeline {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.position {
+  display: grid;
+  grid-template-columns: auto minmax(2rem, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.position progress {
+  appearance: none;
+  width: 100%;
+  height: 0.25rem;
+  border: 0;
+  background: var(--stage-border);
+}
+
+.position progress::-webkit-progress-bar {
+  background: var(--stage-border);
+}
+
+.position progress::-webkit-progress-value {
+  background: var(--stage-accent);
+}
+
+.position progress::-moz-progress-bar {
+  background: var(--stage-accent);
+}
+
+.actions,
+.volume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.volume input {
+  width: 5.75rem;
+  min-height: 2.75rem;
+  accent-color: var(--stage-accent);
+}
+
+.dock :focus-visible,
+.preview :focus-visible {
+  outline: 2px solid var(--stage-accent);
+  outline-offset: 3px;
+}
+
+.notice {
+  grid-column: 1 / -1;
+  color: var(--stage-muted);
+  font-size: 0.875rem;
+}
+
+.preview,
+.previewPrompt {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.preview audio {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (width <= 72rem) {
+  .dockInner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width <= 36rem) {
+  .dockInner {
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(100% - 1.5rem);
+  }
+
+  .cover {
+    flex-basis: 2.5rem;
+    width: 2.5rem;
+  }
+
+  .actions {
+    gap: 0.25rem 0.5rem;
+  }
+
+  .actions :is(a, button) {
+    padding-inline: 0.6rem;
+  }
+}
