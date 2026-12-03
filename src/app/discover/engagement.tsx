@@ -1,12 +1,11 @@
 import "server-only";
 
 import { headers } from "next/headers";
-import Link from "next/link";
 import { getSession } from "../../auth/server";
 import { getEngagementState } from "../../engagement/repository";
 import { libraryMessages } from "../../i18n/library-messages";
 import { defaultLocale } from "../../i18n/messages";
-import authStyles from "../auth/auth.module.css";
+import { ServiceLink, ServiceNotice } from "../service-ui";
 import { LibraryAction, type LibraryActionKind } from "./library-action";
 
 const copy = libraryMessages[defaultLocale];
@@ -53,11 +52,7 @@ export async function getDiscoveryEngagement(
 
 export function EngagementError({ engagement }: { engagement: EngagementView }) {
   if (engagement.kind !== "unavailable") return null;
-  return (
-    <p className={authStyles.message} data-error="true" role="alert">
-      {copy.loadFailed}
-    </p>
-  );
+  return <ServiceNotice tone="error">{copy.loadFailed}</ServiceNotice>;
 }
 
 export function EngagementControl({
@@ -73,9 +68,9 @@ export function EngagementControl({
   if (engagement.kind === "guest") {
     return (
       <div className="mt-3">
-        <Link className="account-link" href={engagement.signInHref} prefetch={false}>
+        <ServiceLink href={engagement.signInHref} tone="quiet">
           {kind === "follow" ? copy.signInToFollow : copy.signInToSave}
-        </Link>
+        </ServiceLink>
       </div>
     );
   }

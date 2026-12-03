@@ -1,0 +1,32 @@
+export const serviceMessages = {
+  en: {
+    home: "Home",
+    discover: "Discover",
+    live: "Live",
+    studio: "Studio",
+    primaryNavigation: "Primary navigation",
+    skipToContent: "Skip to main content",
+    signOutFailed: "Sign out failed. Try again.",
+    loading: "Loading…",
+  },
+  ja: {
+    home: "ホーム",
+    discover: "見つける",
+    live: "ライブ",
+    studio: "スタジオ",
+    primaryNavigation: "メインナビゲーション",
+    skipToContent: "メインコンテンツに移動",
+    signOutFailed: "ログアウトできませんでした。もう一度お試しください。",
+    loading: "読み込み中…",
+  },
+  ko: {
+    home: "홈",
+    discover: "탐색",
+    live: "라이브",
+    studio: "스튜디오",
+    primaryNavigation: "주 메뉴",
+    skipToContent: "본문으로 건너뛰기",
+    signOutFailed: "로그아웃하지 못했습니다. 다시 시도하세요.",
+    loading: "불러오는 중…",
+  },
+} as const;

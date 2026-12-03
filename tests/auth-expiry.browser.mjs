@@ -3,6 +3,8 @@ import { chromium } from "playwright";
 
 const base = new URL(process.argv[2] ?? "http://127.0.0.1:3000");
 assert.equal(base.hostname, "127.0.0.1", "Use the local loopback server.");
+const sessionSeconds = Number(process.env.KC_SESSION_EXPIRES_IN ?? "2");
+assert.ok(Number.isSafeInteger(sessionSeconds) && sessionSeconds > 0);
 const browser = await chromium.launch({ channel: "chrome" });
 
 try {
@@ -18,14 +20,16 @@ try {
     await page.evaluate(async () => (await fetch("/api/profile")).status),
     200,
   );
-  await page.waitForTimeout(3_100);
+  await page.waitForTimeout(sessionSeconds * 1_000 + 1_100);
   assert.equal(
     await page.evaluate(async () => (await fetch("/api/profile")).status),
     401,
   );
   await page.goto(new URL("/profile", base).href);
   await page.waitForURL(new URL("/auth", base).href);
-  console.log(JSON.stringify({ chrome: browser.version(), sessionExpired: true }));
+  console.log(
+    JSON.stringify({ chrome: browser.version(), sessionSeconds, sessionExpired: true }),
+  );
 } finally {
   await browser.close();
 }

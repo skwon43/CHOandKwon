@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { parseDiscoveryQuery } from "../../../discovery/query";
 import { listPublicArtists } from "../../../discovery/repository";
 import { defaultLocale, messages } from "../../../i18n/messages";
+import { ServiceNotice } from "../../service-ui";
 import {
   ArtistList,
   copy,
@@ -46,13 +47,13 @@ export default async function DiscoverArtistsPage({
             {artists.items.length > 0 ? (
               <ArtistList artists={artists.items} engagement={engagement} />
             ) : (
-              <p className={styles.description}>
+              <ServiceNotice>
                 {query.page > 1
                   ? copy.emptyPage
                   : query.q
                     ? copy.noMatchingArtists
                     : copy.emptyArtists}
-              </p>
+              </ServiceNotice>
             )}
             <ResultsPagination
               page={artists.page}

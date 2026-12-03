@@ -8,7 +8,13 @@ import { defaultLocale } from "../../i18n/messages";
 import { showcaseMessages } from "../../i18n/showcase-messages";
 import { venueMessages } from "../../i18n/venue-messages";
 import type { ShowcasePerformanceView } from "../../showcase/types";
-import authStyles from "../auth/auth.module.css";
+import {
+  ServiceButton,
+  ServiceCard,
+  ServiceLink,
+  ServiceNotice,
+  ServiceStatus,
+} from "../service-ui";
 import styles from "./discovery.module.css";
 import { EngagementControl, type EngagementView } from "./engagement";
 
@@ -49,18 +55,18 @@ export function DiscoveryPanel({
   children: ReactNode;
 }) {
   return (
-    <section className={`${authStyles.card} ${styles.panel}`} aria-labelledby={id}>
+    <ServiceCard className={styles.panel} aria-labelledby={id}>
       <h2 id={id}>{heading}</h2>
       {children}
-    </section>
+    </ServiceCard>
   );
 }
 
 export function ResultsError({ invalidSearch = false }: { invalidSearch?: boolean }) {
   return (
-    <p className={authStyles.message} data-error="true" role="alert">
+    <ServiceNotice tone="error">
       {invalidSearch ? copy.invalidSearch(DISCOVERY_QUERY_MAX_LENGTH) : copy.loadFailed}
-    </p>
+    </ServiceNotice>
   );
 }
 
@@ -76,22 +82,25 @@ export function SearchForm({
   value: string;
 }) {
   return (
-    <form action={action} method="get" className={styles.searchFields}>
-      <div className={authStyles.field}>
-        <label htmlFor="discovery-search">{label}</label>
-        <input
-          id="discovery-search"
-          name="q"
-          type="search"
-          maxLength={DISCOVERY_QUERY_MAX_LENGTH}
-          defaultValue={value}
-          placeholder={placeholder}
-        />
-      </div>
-      <button className="account-link" type="submit">
-        {copy.search}
-      </button>
-    </form>
+    <search>
+      <form action={action} method="get" className={styles.searchFields}>
+        <div className="service-field">
+          <label htmlFor="discovery-search">{label}</label>
+          <input
+            id="discovery-search"
+            className="service-input"
+            name="q"
+            type="search"
+            maxLength={DISCOVERY_QUERY_MAX_LENGTH}
+            defaultValue={value}
+            placeholder={placeholder}
+          />
+        </div>
+        <ServiceButton type="submit" tone="primary">
+          {copy.search}
+        </ServiceButton>
+      </form>
+    </search>
   );
 }
 
@@ -109,15 +118,11 @@ export function ResultsPagination({
   return (
     <nav className={styles.pagination} aria-label={copy.pagination}>
       {page > 1 && (
-        <Link className="account-link" href={pageHref(page - 1)} prefetch={false}>
-          {copy.previousPage}
-        </Link>
+        <ServiceLink href={pageHref(page - 1)}>{copy.previousPage}</ServiceLink>
       )}
       <span aria-current="page">{copy.pageNumber(page)}</span>
       {hasNextPage && (
-        <Link className="account-link" href={pageHref(page + 1)} prefetch={false}>
-          {copy.nextPage}
-        </Link>
+        <ServiceLink href={pageHref(page + 1)}>{copy.nextPage}</ServiceLink>
       )}
     </nav>
   );
@@ -151,13 +156,13 @@ export function PublishedTracks({
               engagement={engagement}
             />
           ) : (
-            <p className={styles.description}>
+            <ServiceNotice>
               {query.page > 1
                 ? copy.emptyPage
                 : query.q
                   ? copy.noMatchingTracks
                   : copy.emptyTracks}
-            </p>
+            </ServiceNotice>
           )}
           <ResultsPagination
             page={result.page}
@@ -180,14 +185,18 @@ export function TrackList({
   linkArtists?: boolean;
 }) {
   return (
-    <ul className={styles.entries}>
+    <ul className="service-list">
       {tracks.map((track) => {
         const artistName = track.artistName ?? track.ownerDisplayName;
         return (
-          <li key={track.publicId} className={styles.entry}>
-            <h3>{track.title}</h3>
+          <li key={track.publicId} className="service-list-item">
+            <h3 className={styles.itemTitle}>{track.title}</h3>
             {linkArtists ? (
-              <Link href={artistHref(track.ownerPublicId)} prefetch={false}>
+              <Link
+                className={styles.textLink}
+                href={artistHref(track.ownerPublicId)}
+                prefetch={false}
+              >
                 {artistName}
               </Link>
             ) : (
@@ -226,11 +235,15 @@ export function ArtistList({
   engagement: EngagementView;
 }) {
   return (
-    <ul className={styles.entries}>
+    <ul className="service-list">
       {artists.map((artist) => (
-        <li className={styles.entry} key={artist.publicId}>
-          <h3>
-            <Link href={artistHref(artist.publicId)} prefetch={false}>
+        <li className="service-list-item" key={artist.publicId}>
+          <h3 className={styles.itemTitle}>
+            <Link
+              className={styles.textLink}
+              href={artistHref(artist.publicId)}
+              prefetch={false}
+            >
               {artist.artistName ?? artist.displayName}
             </Link>
           </h3>
@@ -257,9 +270,13 @@ function PerformanceEntry({
 }) {
   return (
     <>
-      <h3>{performance.title}</h3>
+      <h3 className={styles.itemTitle}>{performance.title}</h3>
       {linkArtist ? (
-        <Link href={artistHref(performance.artistPublicId)} prefetch={false}>
+        <Link
+          className={styles.textLink}
+          href={artistHref(performance.artistPublicId)}
+          prefetch={false}
+        >
           {performance.artistName}
         </Link>
       ) : (
@@ -288,9 +305,7 @@ export function ShowcasePanels({
   if (!schedule) {
     return (
       <DiscoveryPanel id="showcase-heading" heading={showcaseCopy.sessionLabel}>
-        <p className={authStyles.message} data-error="true" role="alert">
-          {copy.scheduleUnavailable}
-        </p>
+        <ServiceNotice tone="error">{copy.scheduleUnavailable}</ServiceNotice>
       </DiscoveryPanel>
     );
   }
@@ -314,32 +329,34 @@ export function ShowcasePanels({
     <>
       <DiscoveryPanel id="current-performance" heading={copy.currentPerformance}>
         {current ? (
-          <div className={styles.entry}>
+          <div className="service-list-item">
             <PerformanceEntry
               performance={current}
               linkArtist={!artistPublicId}
               engagement={engagement}
             />
-            <p className={styles.description}>{showcaseCopy.status.live}</p>
-            <Link className="loop-link mt-3" href="/venue" prefetch={false}>
+            <p className={styles.description}>
+              <ServiceStatus tone="live">{showcaseCopy.status.live}</ServiceStatus>
+            </p>
+            <ServiceLink className="mt-3" href="/venue" tone="primary">
               {venueMessages[defaultLocale].enter}
-            </Link>
+            </ServiceLink>
           </div>
         ) : (
-          <p className={authStyles.hint}>
+          <ServiceNotice>
             {artistPublicId
               ? copy.artistNotLive
               : followed
                 ? libraryCopy.noFollowedArtistLive
                 : showcaseCopy.noLivePerformance}
-          </p>
+          </ServiceNotice>
         )}
       </DiscoveryPanel>
       <DiscoveryPanel id="upcoming-performances" heading={copy.upcomingPerformances}>
         {visibleUpcoming.length ? (
-          <ol className={styles.entries}>
+          <ol className="service-list">
             {visibleUpcoming.map((performance) => (
-              <li key={performance.id} className={styles.entry}>
+              <li key={performance.id} className="service-list-item">
                 <PerformanceEntry
                   performance={performance}
                   linkArtist={!artistPublicId}
@@ -352,15 +369,17 @@ export function ShowcasePanels({
                       {" · "}
                     </>
                   )}
-                  <span>{showcaseCopy.status.scheduled}</span>
+                  <ServiceStatus tone="scheduled">
+                    {showcaseCopy.status.scheduled}
+                  </ServiceStatus>
                 </p>
               </li>
             ))}
           </ol>
         ) : (
-          <p className={authStyles.hint}>
+          <ServiceNotice>
             {followed ? libraryCopy.noFollowedArtistScheduled : copy.emptyUpcoming}
-          </p>
+          </ServiceNotice>
         )}
       </DiscoveryPanel>
     </>

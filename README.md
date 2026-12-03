@@ -1,10 +1,10 @@
 # KC / FIRST STAGE
 
-신진·독립 아티스트가 첫 관객을 만나는 공동 청취 및 공연 프로젝트다. 랜딩에서 `Discover music`으로 음악과 아티스트를 탐색하거나, `Enter the venue`로 가상 공연장에 들어갈 수 있다. `Try shared listening`은 공동 청취 데모를 연다.
+신진·독립 아티스트가 첫 관객을 만나는 공동 청취 및 공연 프로젝트다. 홈페이지는 현재 공연과 대기열, 새로 등록된 공개 음악, 아티스트를 보여준다. `Discover music`으로 음악을 탐색하고 `Enter the venue`로 공동 공연장에 들어갈 수 있다. 하단의 `Try shared listening`은 공동 청취 데모를 연다.
 
 ## 현재 상태
 
-**공개 음악·아티스트 탐색과 SERVICE-02 개인 보관함을 제공한다. Stage Credits와 크레딧 예약 개발은 보류 중이다.**
+**UI-01 홈페이지와 공통 서비스 내비게이션을 제공한다. 공개 음악·아티스트 탐색, 개인 보관함, 쇼케이스를 기존 경로에서 이용한다. Stage Credits와 크레딧 예약 개발은 보류 중이다.**
 
 프로젝트를 처음 보는 사람이나 개발 에이전트는 [REPORT.md](REPORT.md)에서 제품 목표, 구현 범위와 검증 결과를 확인한다. 작업을 시작할 때는 [AGENTS.md](AGENTS.md)를 읽고 [ROADMAP.md](ROADMAP.md)에서 승인 범위와 다음 완료 기준을 확인한다.
 
@@ -130,7 +130,7 @@ $env:KC_AUTH_TEST_ID="restart-proof"
 npm run test:auth -- http://127.0.0.1:3001
 ```
 
-`npm run test:auth-persistence -- http://127.0.0.1:3001 restart-proof`는 동일한 `KC_DATABASE_FILE`로 서버를 재시작한 뒤 위 테스트가 만든 기존 계정과 프로필을 확인한다. `KC_SESSION_EXPIRES_IN=2`로 별도 서버를 시작하고 `npm run test:auth-expiry -- http://127.0.0.1:3001`을 실행하면 3.1초 뒤 만료를 확인할 수 있다. 이 만료 변수는 테스트 전용이며 기본값은 604800초다.
+`npm run test:auth-persistence -- http://127.0.0.1:3001 restart-proof`는 동일한 `KC_DATABASE_FILE`로 서버를 재시작한 뒤 위 테스트가 만든 기존 계정과 프로필을 확인한다. `npm run test:auth-expiry -- http://127.0.0.1:3001`은 가입 후 보호 경로에서 정상 응답, 만료 뒤 `401` 및 로그인 화면 이동을 검증한다. 별도 서버와 테스트 명령에 같은 `KC_SESSION_EXPIRES_IN`을 지정한다. 로컬 DB 스냅샷 저장 때문에 가입 직후 세션이 만료되는 환경에서는 8초를 사용할 수 있다. 만료 변수는 테스트 전용이며 서비스 기본값은 604800초다.
 
 Phase 04 검증은 비어 있는 테스트 데이터베이스와 저장 경로를 지정한 서버에서 실행한다.
 
@@ -201,6 +201,14 @@ $env:KC_LIBRARY_TEST_ID=[Guid]::NewGuid().ToString('N')
 npm run test:library -- http://127.0.0.1:3001
 # 같은 테스트용 환경으로 서버를 재시작한 뒤 실행한다.
 npm run test:library -- http://127.0.0.1:3001 --persist
+```
+
+UI-01 홈페이지 검사도 원격 자격 증명을 비운 신규 임시 DB와 저장 경로를 사용한다. 비어 있는 상태를 먼저 검사하고 합성 음원을 통해 활성 공연, 다음 공연, 공개 목록을 확인한다. 필요하면 `KC_HOME_SCREENSHOT_DIR`로 활성 화면을 캡처할 경로를 지정한다.
+
+```powershell
+$env:KC_HOME_TEST_ORIGIN="http://127.0.0.1:3001"
+$env:KC_SHOWCASE_TEST_ORIGIN="http://127.0.0.1:3001"
+npm run test:home -- http://127.0.0.1:3001
 ```
 
 ## 프로젝트 문서

@@ -1,22 +1,28 @@
 .main {
   display: grid;
-  gap: 1.5rem;
-  padding-block: clamp(1.5rem, 4vw, 3rem);
+  gap: var(--stage-space-4);
+  padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2rem, 6vw, 5rem);
 }
 
 .heading {
   font-size: clamp(2rem, 5vw, 3.6rem);
-  font-weight: 800;
+  font-family: var(--stage-heading);
+  font-weight: 700;
+  letter-spacing: -0.05em;
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
-.nav,
-.pagination {
+.pagination,
+.subnav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
+}
+
+.subnav {
+  justify-content: space-between;
 }
 
 .searchFields {
@@ -32,41 +38,34 @@
 
 .panel {
   display: grid;
-  gap: 0.8rem;
+  gap: var(--stage-space-3);
   min-width: 0;
-  padding: clamp(1rem, 3vw, 1.5rem);
 }
 
 .panel h2 {
   font-size: 1.375rem;
-  font-weight: 700;
+  font-weight: 650;
+  letter-spacing: -0.03em;
 }
 
-.entries {
-  display: grid;
-}
-
-.entry {
-  min-width: 0;
-  padding-block: 0.9rem;
-  border-top: 1px solid var(--border);
-  overflow-wrap: anywhere;
-}
-
-.entry h3 {
+.itemTitle {
   font-size: 1.125rem;
-  font-weight: 700;
+  font-weight: 650;
 }
 
-.entry a,
 .textLink {
-  color: var(--accent);
+  color: var(--stage-text);
   text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.textLink:hover {
+  color: var(--stage-accent);
 }
 
 .description {
   margin-top: 0.3rem;
-  color: var(--muted);
+  color: var(--stage-muted);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -76,7 +75,7 @@
   flex-wrap: wrap;
   gap: 0.25rem 1rem;
   margin-top: 0.4rem;
-  color: var(--muted);
+  color: var(--stage-muted);
   font-size: 0.875rem;
 }
 

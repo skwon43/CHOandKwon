@@ -54,3 +54,15 @@ FIRST STAGE는 독립 음악 커뮤니티의 작은 지하 공연장을 지향�
 ```text
 Create one photorealistic editorial film still for the wide hero of an independent music project's local prototype. A tiny standing-room underground music club, seen at eye level from behind an intimate shoulder-to-shoulder audience. A single anonymous performer at a small low stage on the right third, near black silhouettes and gritty old brick, sparse muted violet beams and a few warm white highlights through subtle haze. Wide 3:2 landscape that can be cropped to cinematic panoramic and also cropped to its right side: keep the performer around 70% of the width and 55% down, with the left half shadowy, subdued, and almost empty of highlights for large light text. Restrained alternative music editorial look, tactile subtle 35 mm film grain, charcoal black and smoky gray-purple. Emphasize the close scale of an independent basement gig, not an arena. No readable text, signage, logos, borders, watermark, colored neon signage, or interface.
 ```
+
+## UI-01 서비스 화면 · 2026-12-02
+
+시각 디자인은 제품 소유자 최종 승인 대기 상태다.
+
+- 차콜 `#0c0d0d`, 아이보리 `#f2eee5`, 코럴 `#f28d79`, Inter를 서비스 토큰으로 사용한다. 데스크톱은 공연 사진과 제목을 겹치고, 모바일은 사진과 내용을 위아래로 배치한다. [Discover](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-2) · [Discover Mobile](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-62)
+- 어두운 검색 입력, 얇은 구분선과 곡 목록, 아티스트 소개 및 행동 영역, 보관함 섹션을 공통 컴포넌트로 구성한다. 공개 프로필 아트워크는 이니셜로 표시한다. [Search](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-58) · [Artist](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-18) · [Following](https://www.figma.com/design/w1lGm5oBbXeMvIDRDJURpU/?node-id=2-22)
+- 홈페이지는 공개 음악·아티스트 조회와 요청 시점의 쇼케이스 일정을 사용한다. 진행 중인 공연이 있으면 현재 아티스트와 곡을 표시하며, 대기열의 첫 항목은 다음 공연으로 표시한다. 공연이 비어 있으면 탐색과 아티스트 목록이 대표 진입점이 된다. 아티스트 프로필에 등록 이미지가 생기면 이니셜과 함께 표시 우선순위를 정한다.
+
+### 전역 재생 아키텍처 검토
+
+`/venue`가 공연용 `AudioRoom`을 마운트하고 해당 요소의 `useSharedPlayback`이 페이지에서 오디오와 서버 타임라인을 관리한다. 페이지를 벗어나 구성 요소가 해제되면 훅이 오디오를 일시 정지한다. `/audio-poc`에는 별도 데모 타임라인이 있다. 향후 지속 재생을 승인할 경우 유지되는 클라이언트 레이아웃에 단일 오디오 인스턴스를 두는 방안과 공연장 입장·퇴장, 미디어 인가, 브라우저 재생 동의, 마이크 수명주기를 함께 검증한다.

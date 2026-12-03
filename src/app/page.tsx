@@ -1,76 +1,310 @@
+import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { getSession } from "../auth/server";
+import { parseDiscoveryQuery } from "../discovery/query";
+import { listPublicArtists, listPublicTracks } from "../discovery/repository";
 import { audioPocMessages } from "../i18n/audio-poc-messages";
 import { discoveryMessages } from "../i18n/discovery-messages";
-import { communitySteps, defaultLocale, messages } from "../i18n/messages";
+import { homeMessages } from "../i18n/home-messages";
+import { defaultLocale } from "../i18n/messages";
+import { showcaseMessages } from "../i18n/showcase-messages";
 import { venueMessages } from "../i18n/venue-messages";
-import AccountNav from "./account-nav";
+import { getShowcaseSession } from "../showcase/repository";
+import type { ShowcasePerformanceView } from "../showcase/types";
+import { artistHref } from "./discover/components";
+import styles from "./home.module.css";
+import { ServiceCard, ServiceLink, ServiceNotice, ServiceStatus } from "./service-ui";
+import SiteNavigation from "./site-navigation";
 
-const content = messages[defaultLocale];
+export const dynamic = "force-dynamic";
+
+const copy = homeMessages[defaultLocale];
+const discovery = discoveryMessages[defaultLocale];
+const showcase = showcaseMessages[defaultLocale];
+const venue = venueMessages[defaultLocale];
+const catalogQuery = { q: "", page: 1 };
+const duration = new Intl.NumberFormat(defaultLocale, {
+  style: "unit",
+  unit: "second",
+  maximumFractionDigits: 1,
+});
+
+function Artwork({ name, kind }: { name: string; kind: "artist" | "track" }) {
+  const initials = name
+    .trim()
+    .split(/\s+/u)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0] ?? "")
+    .join("")
+    .toLocaleUpperCase(defaultLocale);
+
+  return (
+    <div className={styles.artwork} data-artwork={kind} aria-hidden="true">
+      <span>{initials}</span>
+    </div>
+  );
+}
+
+function Hero({ performance }: { performance?: ShowcasePerformanceView }) {
+  return (
+    <section className={styles.hero} aria-labelledby="welcome-heading">
+      <div className={styles.heroMedia}>
+        <Image
+          src="/first-stage-live.jpg"
+          alt=""
+          fill
+          preload
+          unoptimized
+          sizes="(max-width: 767px) calc(100vw - 40px), 1312px"
+          className={styles.heroImage}
+        />
+      </div>
+      <div className={styles.heroContent}>
+        {performance && <ServiceStatus tone="live">{copy.liveNow}</ServiceStatus>}
+        <h1 id="welcome-heading">
+          {copy.headlineFirst}
+          <br /> {copy.headlineSecond}
+        </h1>
+        <p className={styles.heroIntro}>{copy.intro}</p>
+        {performance && (
+          <p className={styles.heroTrack}>
+            <Link href={artistHref(performance.artistPublicId)} prefetch={false}>
+              {performance.artistName}
+            </Link>
+            <span>{performance.title}</span>
+          </p>
+        )}
+        <div className={styles.actions}>
+          {performance && (
+            <ServiceLink href="/venue" tone="primary" prefetch={false}>
+              {venue.enter}
+            </ServiceLink>
+          )}
+          <ServiceLink href="/discover" tone={performance ? "secondary" : "primary"}>
+            {discovery.discover}
+          </ServiceLink>
+          {!performance && (
+            <ServiceLink href="/discover/artists" tone="secondary">
+              {discovery.browseArtists}
+            </ServiceLink>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Lineup({
+  schedule,
+  live,
+}: {
+  schedule: ShowcasePerformanceView[] | null;
+  live?: ShowcasePerformanceView;
+}) {
+  const upcoming = schedule?.filter(
+    (performance) => performance.status === "scheduled",
+  );
+
+  return (
+    <section className={styles.section} aria-labelledby="home-lineup">
+      <header className={styles.sectionHeader}>
+        <h2 id="home-lineup">{copy.lineup}</h2>
+        {!live && (
+          <ServiceLink href="/venue" tone="quiet" prefetch={false}>
+            {venue.enter}
+          </ServiceLink>
+        )}
+      </header>
+      {upcoming?.length ? (
+        <ol className={styles.lineup}>
+          {upcoming.map((performance, index) => (
+            <li key={performance.id} className={styles.lineupItem}>
+              <Artwork name={performance.artistName} kind="artist" />
+              <div className={styles.itemText}>
+                <ServiceStatus tone="scheduled">
+                  {index === 0 ? discovery.nextPerformance : showcase.status.scheduled}
+                </ServiceStatus>
+                <h3>{performance.title}</h3>
+                <Link href={artistHref(performance.artistPublicId)} prefetch={false}>
+                  {performance.artistName}
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <ServiceNotice tone={schedule ? "empty" : "error"}>
+          {schedule
+            ? live
+              ? discovery.emptyUpcoming
+              : showcase.noLivePerformance
+            : discovery.scheduleUnavailable}
+        </ServiceNotice>
+      )}
+    </section>
+  );
+}
+
+type TrackPage = Awaited<ReturnType<typeof listPublicTracks>>;
+type ArtistPage = Awaited<ReturnType<typeof listPublicArtists>>;
+
+function NewMusic({ result }: { result: TrackPage | null }) {
+  return (
+    <section className={styles.section} aria-labelledby="home-music">
+      <header className={styles.sectionHeader}>
+        <h2 id="home-music">{copy.newMusic}</h2>
+        <ServiceLink href="/discover" tone="quiet">
+          {copy.allMusic}
+        </ServiceLink>
+      </header>
+      {result?.items.length ? (
+        <ul className={styles.tracks}>
+          {result.items.slice(0, 4).map((track) => {
+            const searchQuery = parseDiscoveryQuery({ q: track.title });
+            const searchHref = searchQuery?.q
+              ? `/discover?${new URLSearchParams({ q: searchQuery.q })}`
+              : null;
+            return (
+              <li key={track.publicId}>
+                <ServiceCard as="article" className={styles.trackCard}>
+                  <Artwork name={track.title} kind="track" />
+                  <div className={styles.trackBody}>
+                    <h3>
+                      {searchHref ? (
+                        <Link href={searchHref} prefetch={false}>
+                          {track.title}
+                        </Link>
+                      ) : (
+                        track.title
+                      )}
+                    </h3>
+                    <Link
+                      href={artistHref(track.ownerPublicId)}
+                      className={styles.byline}
+                      prefetch={false}
+                    >
+                      {track.artistName ?? track.ownerDisplayName}
+                    </Link>
+                    {track.description && <p>{track.description}</p>}
+                    <span className={styles.duration}>
+                      {duration.format(track.durationSeconds)}
+                    </span>
+                  </div>
+                </ServiceCard>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <ServiceNotice tone={result ? "empty" : "error"}>
+          {result ? discovery.emptyTracks : discovery.loadFailed}
+        </ServiceNotice>
+      )}
+    </section>
+  );
+}
+
+function DiscoverArtists({ result }: { result: ArtistPage | null }) {
+  return (
+    <section className={styles.section} aria-labelledby="home-artists">
+      <header className={styles.sectionHeader}>
+        <h2 id="home-artists">{copy.discoverArtists}</h2>
+        <ServiceLink href="/discover/artists" tone="quiet">
+          {copy.allArtists}
+        </ServiceLink>
+      </header>
+      {result?.items.length ? (
+        <ul className={styles.artists}>
+          {result.items.slice(0, 6).map((artist) => {
+            const name = artist.artistName ?? artist.displayName;
+            return (
+              <li key={artist.publicId}>
+                <Link
+                  href={artistHref(artist.publicId)}
+                  className={styles.artistCard}
+                  prefetch={false}
+                >
+                  <Artwork name={name} kind="artist" />
+                  <h3>{name}</h3>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <ServiceNotice tone={result ? "empty" : "error"}>
+          {result ? discovery.emptyArtists : discovery.loadFailed}
+        </ServiceNotice>
+      )}
+    </section>
+  );
+}
+
+async function HomeContents() {
+  const requestHeaders = await headers();
+  const [trackRead, artistRead, showcaseRead, sessionRead] = await Promise.allSettled([
+    listPublicTracks(catalogQuery),
+    listPublicArtists(catalogQuery),
+    getShowcaseSession(),
+    getSession(requestHeaders),
+  ]);
+  const schedule =
+    showcaseRead.status === "fulfilled" ? showcaseRead.value.schedule : null;
+  const live = schedule?.find((performance) => performance.status === "live");
+  const signedIn = sessionRead.status === "fulfilled" && Boolean(sessionRead.value);
+
+  return (
+    <>
+      <Hero performance={live} />
+      <Lineup schedule={schedule} live={live} />
+      <NewMusic result={trackRead.status === "fulfilled" ? trackRead.value : null} />
+      <DiscoverArtists
+        result={artistRead.status === "fulfilled" ? artistRead.value : null}
+      />
+      {signedIn && (
+        <ServiceCard
+          as="section"
+          className={styles.library}
+          aria-labelledby="home-library"
+        >
+          <h2 id="home-library">{copy.yourLibrary}</h2>
+          <div className={styles.actions}>
+            <ServiceLink href="/library" tone="secondary" prefetch={false}>
+              {copy.openLibrary}
+            </ServiceLink>
+            <ServiceLink
+              href="/library#followed-on-stage"
+              tone="quiet"
+              prefetch={false}
+            >
+              {copy.followedOnStage}
+            </ServiceLink>
+          </div>
+        </ServiceCard>
+      )}
+      <footer className={styles.footer}>
+        <p>{copy.freeListening}</p>
+        <Link href="/audio-poc" prefetch={false}>
+          {audioPocMessages[defaultLocale].openDemo}
+        </Link>
+      </footer>
+    </>
+  );
+}
 
 export default function Home() {
   return (
-    <>
-      <header className="site-header">
-        <div className="content-width flex flex-wrap items-center justify-between gap-4">
-          <div className="wordmark">
-            <span className="wordmark-mark" aria-hidden="true" />
-            {content.productName}
-          </div>
-          <div className="header-actions flex-wrap">
-            <span className="prototype-status">{content.prototypeStatus}</span>
-            <AccountNav />
-          </div>
-        </div>
-      </header>
-
-      <main>
-        <section className="hero" aria-labelledby="welcome-heading">
-          <Image
-            className="hero-image"
-            src="/underground-stage.webp"
-            alt=""
-            fill
-            preload
-            unoptimized
-          />
-          <div className="content-width hero-content">
-            <h1 id="welcome-heading">{content.headline}</h1>
-            <p>{content.description}</p>
-            <div className="flex flex-wrap gap-3">
-              <Link className="loop-link" href="/venue">
-                {venueMessages[defaultLocale].enter}
-              </Link>
-              <Link className="loop-link" href="/discover" prefetch={false}>
-                {discoveryMessages[defaultLocale].discover}
-              </Link>
-              <a className="loop-link" href="#community-loop">
-                {content.loopLink}
-              </a>
-              <Link className="loop-link" href="/audio-poc">
-                {audioPocMessages[defaultLocale].openDemo}
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        <section
-          id="community-loop"
-          className="content-width loop"
-          aria-labelledby="loop-heading"
-          tabIndex={-1}
+    <div className="service-site">
+      <SiteNavigation />
+      <main id="main-content" tabIndex={-1} className={`content-width ${styles.home}`}>
+        <Suspense
+          fallback={<ServiceNotice tone="loading">{copy.loading}</ServiceNotice>}
         >
-          <h2 id="loop-heading">{content.loopHeading}</h2>
-          <ol className="loop-steps">
-            {communitySteps.map((step) => (
-              <li key={step}>
-                <h3>{content.steps[step].title}</h3>
-                <p>{content.steps[step].description}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
+          <HomeContents />
+        </Suspense>
       </main>
-    </>
+    </div>
   );
 }

@@ -3,6 +3,7 @@ import { parseDiscoveryQuery } from "../../discovery/query";
 import { listPublicTracks } from "../../discovery/repository";
 import { defaultLocale, messages } from "../../i18n/messages";
 import { getShowcaseSession } from "../../showcase/repository";
+import { ServiceLink } from "../service-ui";
 import {
   copy,
   discoveryHref,
@@ -36,7 +37,10 @@ export default async function DiscoverPage({
 
   return (
     <>
-      <h1 className={styles.heading}>{copy.discover}</h1>
+      <div className={styles.subnav}>
+        <h1 className={styles.heading}>{copy.discover}</h1>
+        <ServiceLink href="/discover/artists">{copy.browseArtists}</ServiceLink>
+      </div>
       <SearchForm
         action="/discover"
         label={copy.searchTracks}

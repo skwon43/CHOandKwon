@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { libraryMessages } from "../../i18n/library-messages";
 import { defaultLocale } from "../../i18n/messages";
-import authStyles from "../auth/auth.module.css";
+import { ServiceButton, ServiceNotice } from "../service-ui";
 
 const copy = libraryMessages[defaultLocale];
 export type LibraryActionKind = "follow" | "save";
@@ -58,18 +58,13 @@ export function LibraryAction({
 
   return (
     <>
-      <button
-        className="account-link cursor-pointer disabled:opacity-60"
-        type="button"
-        disabled={pending}
-        onClick={change}
-      >
+      <ServiceButton disabled={pending} onClick={change}>
         {label}
-      </button>
+      </ServiceButton>
       {error && (
-        <p className={authStyles.message} data-error="true" role="alert">
+        <ServiceNotice className="mt-2" tone="error">
           {error}
-        </p>
+        </ServiceNotice>
       )}
     </>
   );

@@ -12,7 +12,6 @@ import {
 import { libraryMessages } from "../../i18n/library-messages";
 import { defaultLocale, messages } from "../../i18n/messages";
 import { getShowcaseSession } from "../../showcase/repository";
-import authStyles from "../auth/auth.module.css";
 import {
   ArtistList,
   copy as discoveryCopy,
@@ -24,6 +23,7 @@ import {
 import DiscoveryShell from "../discover/discovery-shell";
 import styles from "../discover/discovery.module.css";
 import { memberEngagement, signInFor } from "../discover/engagement";
+import { ServiceNotice } from "../service-ui";
 
 const copy = libraryMessages[defaultLocale];
 
@@ -48,11 +48,7 @@ async function getFollowedShowcase(userId: string) {
 }
 
 function LibraryError({ message = copy.loadFailed }: { message?: string }) {
-  return (
-    <p className={authStyles.message} data-error="true" role="alert">
-      {message}
-    </p>
-  );
+  return <ServiceNotice tone="error">{message}</ServiceNotice>;
 }
 
 function LibraryResults({
@@ -76,9 +72,7 @@ function LibraryResults({
       {result.items.length > 0 ? (
         children
       ) : (
-        <p className={styles.description}>
-          {page > 1 ? discoveryCopy.emptyPage : empty}
-        </p>
+        <ServiceNotice>{page > 1 ? discoveryCopy.emptyPage : empty}</ServiceNotice>
       )}
       <ResultsPagination
         page={result.page}

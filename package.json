@@ -27,6 +27,7 @@
     "test:tracks": "node tests/tracks.browser.mjs",
     "test:discovery": "node tests/discovery.browser.mjs",
     "test:library": "node tests/library.browser.mjs",
+    "test:home": "node tests/home.browser.mjs",
     "test:tracks-persistence": "node tests/tracks-persistence.browser.mjs",
     "test:showcase": "node tests/showcase.browser.mjs",
     "test:watch": "vitest"

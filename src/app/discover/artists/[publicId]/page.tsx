@@ -7,6 +7,7 @@ import {
 } from "../../../../discovery/repository";
 import { defaultLocale, messages } from "../../../../i18n/messages";
 import { getShowcaseSession } from "../../../../showcase/repository";
+import { ServiceLink } from "../../../service-ui";
 import {
   artistHref,
   copy,
@@ -63,7 +64,10 @@ export default async function DiscoveryArtistPage({
   return (
     <>
       <div>
-        <h1 className={styles.heading}>{artist.artistName ?? artist.displayName}</h1>
+        <div className={styles.subnav}>
+          <h1 className={styles.heading}>{artist.artistName ?? artist.displayName}</h1>
+          <ServiceLink href="/discover/artists">{copy.browseArtists}</ServiceLink>
+        </div>
         {artist.bio && <p className={styles.description}>{artist.bio}</p>}
         <EngagementControl
           kind="follow"
