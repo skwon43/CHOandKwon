@@ -24,6 +24,7 @@ export type WorldSnapshot = {
   selfId: string;
   active: boolean;
   guests: WorldGuest[];
+  awaitingPose?: boolean;
   gesture?: WorldGesture | null;
   gestureAvailable?: boolean;
   gestureConsent?: boolean | null;

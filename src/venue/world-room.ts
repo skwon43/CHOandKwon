@@ -47,9 +47,10 @@ type WorldMember = {
 export type WorldRoomState = {
   members: Record<string, WorldMember>;
   gesture: WorldGesture | null;
+  sequence?: number;
 };
 export function emptyWorldRoom(): WorldRoomState {
-  return { members: {}, gesture: null };
+  return { members: {}, gesture: null, sequence: 0 };
 }
 
 function spawnFor(members: WorldMember[], role: WorldGuest["role"]) {
@@ -87,6 +88,14 @@ export function updateWorldRoom({
 }) {
   const { publicId, displayName } = identity;
   const { members } = state;
+  let sequence =
+    state.sequence ??
+    Math.max(0, ...Object.values(members).map(({ guest }) => guest.sequence));
+  function nextSequence() {
+    sequence += 1;
+    state.sequence = sequence;
+    return sequence;
+  }
   let changed = false;
   for (const [id, member] of Object.entries(members)) {
     if (member.expiresAt > now) continue;
@@ -124,7 +133,7 @@ export function updateWorldRoom({
         floor: pose.floor,
         heading: self?.guest.heading ?? 0,
         clip: "Idle",
-        sequence: (self?.guest.sequence ?? 0) + 1,
+        sequence: nextSequence(),
       },
     };
     changed = true;
@@ -179,7 +188,7 @@ export function updateWorldRoom({
           x: placement.x,
           y: placement.y,
           floor: placement.floor,
-          sequence: previous.sequence + 1,
+          sequence: nextSequence(),
         };
         changed = true;
       }

@@ -269,6 +269,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let lastPublished: WorldPose | undefined;
   let nextSend = 0;
   let nudgeUntil = 0;
+  let settleAfter = 0;
   let frameRequest = 0;
   let previousFrame = 0;
   let frames = 0;
@@ -406,6 +407,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     if (advance(right / amount, ahead / amount, Math.min(amount, 1))) {
       heading = desiredHeading;
       nudgeUntil = performance.now() + 180;
+      settleAfter = nudgeUntil + 230;
     }
   }
 
@@ -432,6 +434,50 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     options.onPose(current);
   }
 
+  function settlePrediction(now: number, dt: number) {
+    const self = localGuest();
+    if (
+      !pose ||
+      !room ||
+      !localId ||
+      !snapshot?.active ||
+      snapshot.awaitingPose ||
+      !self ||
+      clip !== "Idle" ||
+      self.clip !== "Idle" ||
+      now < settleAfter
+    )
+      return;
+    const dx = self.x - pose.x;
+    const dy = self.y - pose.y;
+    const distance = Math.hypot(dx, dy, self.floor - pose.floor);
+    const turn = turnTo(heading, self.heading);
+    if (distance < 0.004 && Math.abs(turn) < 0.004) return;
+
+    const blend = 1 - Math.exp(-16 * dt);
+    const correction = moveStudioPlayer(
+      room.plan,
+      pose,
+      [dx * blend, dy * blend],
+      self.role,
+    );
+    if (distance > 0.8 || correction.hit || distance < 0.02) {
+      const authoritative = {
+        x: self.x,
+        y: self.y,
+        floor: self.floor,
+        surface: pose.surface,
+      };
+      pose = moveStudioPlayer(room.plan, authoritative, [0, 0], self.role).pose;
+    } else pose = correction.pose;
+    desiredHeading = self.heading;
+    heading = Math.atan2(
+      Math.sin(heading + turn * blend),
+      Math.cos(heading + turn * blend),
+    );
+    lastPublished = localPose();
+  }
+
   function draw(now: number) {
     if (disposed || unavailable || !pose || !camera || !room) return;
     const elapsed = previousFrame ? Math.max(0, now - previousFrame) : 0;
@@ -444,11 +490,13 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     const ahead =
       Number(keys.has("w") || keys.has("arrowup")) -
       Number(keys.has("s") || keys.has("arrowdown"));
+    if (right || ahead) settleAfter = now + 390;
     const moved = !!(right || ahead) && advance(right, ahead, speed * dt);
     heading += turnTo(heading, desiredHeading) * (1 - Math.exp(-15 * dt));
     heading = Math.atan2(Math.sin(heading), Math.cos(heading));
     clip = moved || now < nudgeUntil ? "Walk" : "Idle";
     publishPose(now);
+    settlePrediction(now, dt);
     camera.tick(pose, { right, ahead, lift: 0 }, dt);
 
     const event = latestGesture;

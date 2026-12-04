@@ -124,7 +124,7 @@ export function useWorldPresence() {
         if (message.type === "sync" && incomingPose.current === pose)
           incomingPose.current = null;
         if (!next.active) incomingPose.current = null;
-        setSnapshot(next);
+        setSnapshot({ ...next, awaitingPose: incomingPose.current !== null });
         setConnection(
           next.active ? "connected" : stillPresent ? "replaced" : "reconnecting",
         );

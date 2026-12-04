@@ -94,9 +94,9 @@ describe("authoritative venue room", () => {
     expect(
       room(partner, { type: "sync", connectionId: c }, 6250).snapshot.guests,
     ).toHaveLength(0);
-    expect(room(partner, { type: "join", connectionId: c }, 6260).snapshot.selfId).toBe(
-      partner.publicId,
-    );
+    const rejoined = room(partner, { type: "join", connectionId: c }, 6260).snapshot;
+    expect(rejoined.selfId).toBe(partner.publicId);
+    expect(rejoined.guests[0].sequence).toBeGreaterThan(second.guests[1].sequence);
   });
 
   it("advances constrained server pose and accepts only the allowed motion fields", () => {
