@@ -300,11 +300,10 @@ export async function getPerformanceHistory(
   };
 }
 
-function livePerformanceTracks(performancePublicId: string, now: Date) {
+function livePerformanceTracks(now: Date) {
   return database
     .selectFrom("performances")
     .innerJoin("tracks", "tracks.id", "performances.track_id")
-    .where("performances.public_id", "=", performancePublicId)
     .where("performances.showcase_id", "=", COMMUNITY_SHOWCASE_ID)
     .where("performances.status", "in", ["scheduled", "live"])
     .where("performances.starts_at", "<=", now)
@@ -313,13 +312,23 @@ function livePerformanceTracks(performancePublicId: string, now: Date) {
     .where("tracks.rights_confirmed", "=", true);
 }
 
+export async function isCurrentVenuePerformer(userId: string, now: Date) {
+  return Boolean(
+    await livePerformanceTracks(now)
+      .select("performances.id")
+      .where("performances.artist_user_id", "=", userId)
+      .executeTakeFirst(),
+  );
+}
+
 export async function canBroadcastLivePerformance(
   performancePublicId: string,
   userId: string,
   now = new Date(),
 ) {
-  const performance = await livePerformanceTracks(performancePublicId, now)
+  const performance = await livePerformanceTracks(now)
     .select("performances.id")
+    .where("performances.public_id", "=", performancePublicId)
     .where("performances.artist_user_id", "=", userId)
     .executeTakeFirst();
   return Boolean(performance);
@@ -329,7 +338,8 @@ export async function getLivePerformanceAudio(
   performancePublicId: string,
   now = new Date(),
 ) {
-  return livePerformanceTracks(performancePublicId, now)
+  return livePerformanceTracks(now)
+    .where("performances.public_id", "=", performancePublicId)
     .select([
       "tracks.public_id as publicId",
       "tracks.storage_key as storageKey",

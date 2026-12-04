@@ -1,0 +1,887 @@
+{
+  "scope": "Static Blender geometry. Browser movement, service permissions and accessibility compliance not tested here.",
+  "blender_version": "5.3.0",
+  "scene": "WORLD-01-B Underground Club",
+  "blend_sha256": "c4d714cd1b2c5e880c36e54066ff51324084c53c07e0e036a7a95833d2d1a080",
+  "plan_sha256": "d165100d31d997747b41dc52f040ffab50abd768ad1ebe95c5e384e451dcb3a8",
+  "checks": {
+    "scene_unit_is_meter": true,
+    "room_and_stage_dimensions_match_plan": true,
+    "entry_clear_opening_matches_plan": true,
+    "collision_proxies_match_plan_bounds": true,
+    "visual_furniture_and_proxies_have_distinct_metadata": true,
+    "cameras_and_markers_match_plan_positions": true,
+    "walk_surface_geometry_matches_plan": true,
+    "public_ramp_grade_meets_blockout_target": true,
+    "public_routes_clear_and_supported": true,
+    "entry_reaches_all_public_routes": true,
+    "perimeter_step_links_join_dance_and_terraces": true,
+    "avatar_scale_guide_matches_planned_height": true,
+    "entry_camera_matches_planned_eye_height": true,
+    "performer_and_led_visible_in_reference_cameras": true,
+    "performer_and_led_visible_from_audience_eye": true,
+    "stage_is_separate_from_public_route_meshes": true
+  },
+  "dimensions": {
+    "interior_width": {
+      "planned_m": 24,
+      "measured_m": 24.0
+    },
+    "interior_depth": {
+      "planned_m": 32,
+      "measured_m": 32.0
+    },
+    "ceiling_underside": {
+      "planned_m": 6,
+      "measured_m": 6.0
+    },
+    "stage_width": {
+      "planned_m": 14,
+      "measured_m": 14.0
+    },
+    "stage_depth": {
+      "planned_m": 5,
+      "measured_m": 5.0
+    },
+    "stage_height": {
+      "planned_m": 0.75,
+      "measured_m": 0.75
+    }
+  },
+  "entry_opening": {
+    "planned_opening_m": [
+      4.6,
+      3.7
+    ],
+    "facade_collider_opening_m": [
+      4.6,
+      3.7
+    ],
+    "visible_narrowest_sample_m": [
+      4.6,
+      3.7
+    ],
+    "pass": true
+  },
+  "max_collider_bounds_error_m": 0.0,
+  "collider_count": 54,
+  "visual_proxy_id_violations": [],
+  "visual_furniture_associations": {
+    "Left lounge bay 01": "WestSofa1",
+    "Left lounge table 01": "WestTable1",
+    "Left lounge bay 02": "WestSofa2",
+    "Left lounge table 02": "WestTable2",
+    "Left lounge bay 03": "WestSofa3",
+    "Left lounge table 03": "WestTable3",
+    "Left lounge bay 04": "WestSofa4",
+    "Left lounge table 04": "WestTable4",
+    "Left lounge bay 05": "WestSofa5",
+    "Left lounge table 05": "WestTable5",
+    "Right lounge bay 01": "EastSofa1",
+    "Right lounge table 01": "EastTable1",
+    "Right lounge bay 02": "EastSofa2",
+    "Right lounge table 02": "EastTable2",
+    "Right lounge bay 03": "EastSofa3",
+    "Right lounge table 03": "EastTable3",
+    "Right lounge bay 04": "EastSofa4",
+    "Right lounge table 04": "EastTable4",
+    "Right lounge bay 05": "EastSofa5",
+    "Right lounge table 05": "EastTable5"
+  },
+  "max_camera_position_error_m": 0.0,
+  "max_marker_position_error_m": 0.0,
+  "walk_surfaces": {
+    "Main": {
+      "object": "Walk_Main",
+      "kind": "floor",
+      "public": true,
+      "xy_m": [
+        -12.0,
+        -16.0,
+        12.0,
+        16.0
+      ],
+      "height_m_near_ends": [
+        -0.0,
+        -0.0
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "WestRamp": {
+      "object": "Walk_WestRamp",
+      "kind": "ramp",
+      "public": true,
+      "xy_m": [
+        -9.8,
+        -10.5,
+        -8.2,
+        -5.1
+      ],
+      "height_m_near_ends": [
+        0.00083,
+        0.44917
+      ],
+      "planned_grade_percent": 8.33333,
+      "measured_grade_percent": 8.33333,
+      "pass": true
+    },
+    "WestDeck": {
+      "object": "Walk_WestDeck",
+      "kind": "deck",
+      "public": true,
+      "xy_m": [
+        -9.8,
+        -5.1,
+        -8.2,
+        8.1
+      ],
+      "height_m_near_ends": [
+        0.45,
+        0.45
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "WestSeatingRibbon": {
+      "object": "Walk_WestSeatingRibbon",
+      "kind": "deck",
+      "public": true,
+      "xy_m": [
+        -11.8,
+        -10.5,
+        -9.8,
+        8.1
+      ],
+      "height_m_near_ends": [
+        0.45,
+        0.45
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "WestStep1": {
+      "object": "Walk_WestStep1",
+      "kind": "step",
+      "public": true,
+      "xy_m": [
+        -8.2,
+        3.9,
+        -7.85,
+        5.7
+      ],
+      "height_m_near_ends": [
+        0.45,
+        0.45
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "WestStep2": {
+      "object": "Walk_WestStep2",
+      "kind": "step",
+      "public": true,
+      "xy_m": [
+        -7.85,
+        3.9,
+        -7.5,
+        5.7
+      ],
+      "height_m_near_ends": [
+        0.3,
+        0.3
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "WestStep3": {
+      "object": "Walk_WestStep3",
+      "kind": "step",
+      "public": true,
+      "xy_m": [
+        -7.5,
+        3.9,
+        -7.15,
+        5.7
+      ],
+      "height_m_near_ends": [
+        0.15,
+        0.15
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "EastRamp": {
+      "object": "Walk_EastRamp",
+      "kind": "ramp",
+      "public": true,
+      "xy_m": [
+        8.2,
+        -10.5,
+        9.8,
+        -5.1
+      ],
+      "height_m_near_ends": [
+        0.00083,
+        0.44917
+      ],
+      "planned_grade_percent": 8.33333,
+      "measured_grade_percent": 8.33333,
+      "pass": true
+    },
+    "EastDeck": {
+      "object": "Walk_EastDeck",
+      "kind": "deck",
+      "public": true,
+      "xy_m": [
+        8.2,
+        -5.1,
+        9.8,
+        8.1
+      ],
+      "height_m_near_ends": [
+        0.45,
+        0.45
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "EastSeatingRibbon": {
+      "object": "Walk_EastSeatingRibbon",
+      "kind": "deck",
+      "public": true,
+      "xy_m": [
+        9.8,
+        -10.5,
+        11.8,
+        8.1
+      ],
+      "height_m_near_ends": [
+        0.45,
+        0.45
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "EastStep1": {
+      "object": "Walk_EastStep1",
+      "kind": "step",
+      "public": true,
+      "xy_m": [
+        7.15,
+        3.9,
+        7.5,
+        5.7
+      ],
+      "height_m_near_ends": [
+        0.15,
+        0.15
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "EastStep2": {
+      "object": "Walk_EastStep2",
+      "kind": "step",
+      "public": true,
+      "xy_m": [
+        7.5,
+        3.9,
+        7.85,
+        5.7
+      ],
+      "height_m_near_ends": [
+        0.3,
+        0.3
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "EastStep3": {
+      "object": "Walk_EastStep3",
+      "kind": "step",
+      "public": true,
+      "xy_m": [
+        7.85,
+        3.9,
+        8.2,
+        5.7
+      ],
+      "height_m_near_ends": [
+        0.45,
+        0.45
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "Stage": {
+      "object": "Walk_Stage",
+      "kind": "deck",
+      "public": false,
+      "xy_m": [
+        -7.0,
+        7.5,
+        7.0,
+        12.5
+      ],
+      "height_m_near_ends": [
+        0.75,
+        0.75
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "StageWestStep1": {
+      "object": "Walk_StageWestStep1",
+      "kind": "step",
+      "public": false,
+      "xy_m": [
+        -6.6,
+        6.3,
+        -4.8,
+        6.54
+      ],
+      "height_m_near_ends": [
+        0.15,
+        0.15
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "StageWestStep2": {
+      "object": "Walk_StageWestStep2",
+      "kind": "step",
+      "public": false,
+      "xy_m": [
+        -6.6,
+        6.54,
+        -4.8,
+        6.78
+      ],
+      "height_m_near_ends": [
+        0.3,
+        0.3
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "StageWestStep3": {
+      "object": "Walk_StageWestStep3",
+      "kind": "step",
+      "public": false,
+      "xy_m": [
+        -6.6,
+        6.78,
+        -4.8,
+        7.02
+      ],
+      "height_m_near_ends": [
+        0.45,
+        0.45
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "StageWestStep4": {
+      "object": "Walk_StageWestStep4",
+      "kind": "step",
+      "public": false,
+      "xy_m": [
+        -6.6,
+        7.02,
+        -4.8,
+        7.26
+      ],
+      "height_m_near_ends": [
+        0.6,
+        0.6
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "StageWestStep5": {
+      "object": "Walk_StageWestStep5",
+      "kind": "step",
+      "public": false,
+      "xy_m": [
+        -6.6,
+        7.26,
+        -4.8,
+        7.5
+      ],
+      "height_m_near_ends": [
+        0.75,
+        0.75
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "StageEastStep1": {
+      "object": "Walk_StageEastStep1",
+      "kind": "step",
+      "public": false,
+      "xy_m": [
+        4.8,
+        6.3,
+        6.6,
+        6.54
+      ],
+      "height_m_near_ends": [
+        0.15,
+        0.15
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "StageEastStep2": {
+      "object": "Walk_StageEastStep2",
+      "kind": "step",
+      "public": false,
+      "xy_m": [
+        4.8,
+        6.54,
+        6.6,
+        6.78
+      ],
+      "height_m_near_ends": [
+        0.3,
+        0.3
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "StageEastStep3": {
+      "object": "Walk_StageEastStep3",
+      "kind": "step",
+      "public": false,
+      "xy_m": [
+        4.8,
+        6.78,
+        6.6,
+        7.02
+      ],
+      "height_m_near_ends": [
+        0.45,
+        0.45
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "StageEastStep4": {
+      "object": "Walk_StageEastStep4",
+      "kind": "step",
+      "public": false,
+      "xy_m": [
+        4.8,
+        7.02,
+        6.6,
+        7.26
+      ],
+      "height_m_near_ends": [
+        0.6,
+        0.6
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    },
+    "StageEastStep5": {
+      "object": "Walk_StageEastStep5",
+      "kind": "step",
+      "public": false,
+      "xy_m": [
+        4.8,
+        7.26,
+        6.6,
+        7.5
+      ],
+      "height_m_near_ends": [
+        0.75,
+        0.75
+      ],
+      "planned_grade_percent": 0.0,
+      "measured_grade_percent": 0.0,
+      "pass": true
+    }
+  },
+  "route_probes": {
+    "support_sample_spacing_m": 0.1,
+    "cross_section_offsets": 5,
+    "route_link_tolerance_m": 0.075
+  },
+  "routes": {
+    "Entry": {
+      "purpose": "입구 → 로비 → 댄스 플로어",
+      "length_m": 6.85,
+      "required_clear_width_m": 3.6,
+      "collider_limited_clear_width_m": 4.6,
+      "limiting_collider": "PortalEast",
+      "avatar_diameters_across_required_width": 6.0,
+      "visible_geometry_intersections": [],
+      "minimum_observed_headroom_m": 3.7,
+      "support_samples": 355,
+      "missing_support_count": 0,
+      "example_missing_samples_m": [],
+      "measured_max_grade_percent": 0.0,
+      "measured_max_riser_m": null,
+      "pass": true
+    },
+    "DanceLoop": {
+      "purpose": "댄스 플로어를 둘러보는 관객 루프",
+      "length_m": 58.5,
+      "required_clear_width_m": 1.3,
+      "collider_limited_clear_width_m": 1.4,
+      "limiting_collider": "StageAudienceBoundary",
+      "avatar_diameters_across_required_width": 2.16667,
+      "visible_geometry_intersections": [],
+      "minimum_observed_headroom_m": 5.0675,
+      "support_samples": 2955,
+      "missing_support_count": 0,
+      "example_missing_samples_m": [],
+      "measured_max_grade_percent": 1e-05,
+      "measured_max_riser_m": null,
+      "pass": true
+    },
+    "LoungeWest": {
+      "purpose": "좌측 1:12 경사로 → 상부 라운지 통로",
+      "length_m": 28.21872,
+      "required_clear_width_m": 1.6,
+      "collider_limited_clear_width_m": 1.74,
+      "limiting_collider": "FrontLoungeTable",
+      "avatar_diameters_across_required_width": 2.66667,
+      "visible_geometry_intersections": [],
+      "minimum_observed_headroom_m": 5.295,
+      "support_samples": 1440,
+      "missing_support_count": 0,
+      "example_missing_samples_m": [],
+      "measured_max_grade_percent": 8.33348,
+      "measured_max_riser_m": null,
+      "pass": true
+    },
+    "LoungeEast": {
+      "purpose": "우측 1:12 경사로 → 상부 라운지 통로",
+      "length_m": 28.21872,
+      "required_clear_width_m": 1.6,
+      "collider_limited_clear_width_m": 1.72,
+      "limiting_collider": "BarStool4",
+      "avatar_diameters_across_required_width": 2.66667,
+      "visible_geometry_intersections": [],
+      "minimum_observed_headroom_m": 5.295,
+      "support_samples": 1440,
+      "missing_support_count": 0,
+      "example_missing_samples_m": [],
+      "measured_max_grade_percent": 8.33348,
+      "measured_max_riser_m": null,
+      "pass": true
+    },
+    "Bar": {
+      "purpose": "로비 → 바 주문 접근점",
+      "length_m": 10.42,
+      "required_clear_width_m": 1.3,
+      "collider_limited_clear_width_m": 2.5,
+      "limiting_collider": "PortalEast",
+      "avatar_diameters_across_required_width": 2.16667,
+      "visible_geometry_intersections": [],
+      "minimum_observed_headroom_m": 5.6,
+      "support_samples": 535,
+      "missing_support_count": 0,
+      "example_missing_samples_m": [],
+      "measured_max_grade_percent": 1e-05,
+      "measured_max_riser_m": null,
+      "pass": true
+    },
+    "FrontLounge": {
+      "purpose": "로비 → 곡면 라운지 입구",
+      "length_m": 5.65,
+      "required_clear_width_m": 1.2,
+      "collider_limited_clear_width_m": 2.5,
+      "limiting_collider": "PortalWest",
+      "avatar_diameters_across_required_width": 2.0,
+      "visible_geometry_intersections": [],
+      "minimum_observed_headroom_m": 6.0,
+      "support_samples": 295,
+      "missing_support_count": 0,
+      "example_missing_samples_m": [],
+      "measured_max_grade_percent": 0.0,
+      "measured_max_riser_m": null,
+      "pass": true
+    },
+    "LoungeWestSteps": {
+      "purpose": "댄스 플로어 ↔ 좌측 라운지, 계단 선택",
+      "length_m": 3.11707,
+      "required_clear_width_m": 1.5,
+      "collider_limited_clear_width_m": 2.9,
+      "limiting_collider": "StageAudienceBoundary",
+      "avatar_diameters_across_required_width": 2.5,
+      "visible_geometry_intersections": [],
+      "minimum_observed_headroom_m": 4.7675,
+      "support_samples": 185,
+      "missing_support_count": 0,
+      "example_missing_samples_m": [],
+      "measured_max_grade_percent": null,
+      "measured_max_riser_m": 0.15,
+      "pass": true
+    },
+    "LoungeEastSteps": {
+      "purpose": "댄스 플로어 ↔ 우측 라운지, 계단 선택",
+      "length_m": 3.06707,
+      "required_clear_width_m": 1.5,
+      "collider_limited_clear_width_m": 2.9,
+      "limiting_collider": "StageAudienceBoundary",
+      "avatar_diameters_across_required_width": 2.5,
+      "visible_geometry_intersections": [],
+      "minimum_observed_headroom_m": 4.7675,
+      "support_samples": 185,
+      "missing_support_count": 0,
+      "example_missing_samples_m": [],
+      "measured_max_grade_percent": null,
+      "measured_max_riser_m": 0.15,
+      "pass": true
+    }
+  },
+  "route_links": {
+    "Entry": [
+      "Bar",
+      "DanceLoop",
+      "FrontLounge",
+      "LoungeEast",
+      "LoungeWest"
+    ],
+    "DanceLoop": [
+      "Bar",
+      "Entry",
+      "FrontLounge",
+      "LoungeEast",
+      "LoungeEastSteps",
+      "LoungeWest",
+      "LoungeWestSteps"
+    ],
+    "LoungeWest": [
+      "Bar",
+      "DanceLoop",
+      "Entry",
+      "FrontLounge",
+      "LoungeEast",
+      "LoungeWestSteps"
+    ],
+    "LoungeEast": [
+      "Bar",
+      "DanceLoop",
+      "Entry",
+      "FrontLounge",
+      "LoungeEastSteps",
+      "LoungeWest"
+    ],
+    "Bar": [
+      "DanceLoop",
+      "Entry",
+      "FrontLounge",
+      "LoungeEast",
+      "LoungeWest"
+    ],
+    "FrontLounge": [
+      "Bar",
+      "DanceLoop",
+      "Entry",
+      "LoungeEast",
+      "LoungeWest"
+    ],
+    "LoungeWestSteps": [
+      "DanceLoop",
+      "LoungeWest"
+    ],
+    "LoungeEastSteps": [
+      "DanceLoop",
+      "LoungeEast"
+    ]
+  },
+  "routes_reachable_from_entry": [
+    "Bar",
+    "DanceLoop",
+    "Entry",
+    "FrontLounge",
+    "LoungeEast",
+    "LoungeEastSteps",
+    "LoungeWest",
+    "LoungeWestSteps"
+  ],
+  "avatar": {
+    "scale_guide": "Scale guide • 1.75 m Blender-only",
+    "scale_guide_height_above_floor_m": 1.75,
+    "planned_height_m": 1.75,
+    "planned_collision_diameter_m": 0.6,
+    "planned_eye_height_m": 1.62,
+    "audience_eye_m": [
+      0.0,
+      -4.85,
+      1.62
+    ],
+    "audience_sight_lines": {
+      "performer_eye": {
+        "target_m": [
+          0.0,
+          10.73,
+          2.37
+        ],
+        "first_intersection": null,
+        "first_intersection_distance_m": null,
+        "unobstructed": true
+      },
+      "led_center": {
+        "target_m": [
+          0.0,
+          12.24,
+          3.45
+        ],
+        "first_intersection": "LED wall placeholder",
+        "first_intersection_distance_m": 17.04489,
+        "unobstructed": true
+      }
+    }
+  },
+  "cameras": {
+    "REF-03": {
+      "actual_position_m": [
+        -1.65,
+        -0.6,
+        1.62
+      ],
+      "surface_z_m": -0.0,
+      "eye_height_m": 1.62,
+      "targets": {
+        "performer_eye": {
+          "target_m": [
+            0.0,
+            10.73,
+            2.37
+          ],
+          "first_intersection": null,
+          "first_intersection_distance_m": null,
+          "unobstructed": true,
+          "projected_xy": [
+            0.49863,
+            0.46995
+          ],
+          "in_camera_frame": true
+        },
+        "led_center": {
+          "target_m": [
+            0.0,
+            12.24,
+            3.45
+          ],
+          "first_intersection": "LED wall placeholder",
+          "first_intersection_distance_m": 12.9297,
+          "unobstructed": true,
+          "projected_xy": [
+            0.48871,
+            0.54949
+          ],
+          "in_camera_frame": true
+        }
+      }
+    },
+    "REF-04": {
+      "actual_position_m": [
+        0.0,
+        -10.85,
+        2.4
+      ],
+      "surface_z_m": 0.0,
+      "eye_height_m": 2.4,
+      "targets": {
+        "performer_eye": {
+          "target_m": [
+            0.0,
+            10.73,
+            2.37
+          ],
+          "first_intersection": null,
+          "first_intersection_distance_m": null,
+          "unobstructed": true,
+          "projected_xy": [
+            0.5,
+            0.50918
+          ],
+          "in_camera_frame": true
+        },
+        "led_center": {
+          "target_m": [
+            0.0,
+            12.24,
+            3.45
+          ],
+          "first_intersection": "LED wall placeholder",
+          "first_intersection_distance_m": 22.97171,
+          "unobstructed": true,
+          "projected_xy": [
+            0.5,
+            0.56252
+          ],
+          "in_camera_frame": true
+        }
+      }
+    },
+    "REF-05": {
+      "actual_position_m": [
+        0.0,
+        -15.55,
+        1.62
+      ],
+      "surface_z_m": -0.0,
+      "eye_height_m": 1.62,
+      "targets": {
+        "performer_eye": {
+          "target_m": [
+            0.0,
+            10.73,
+            2.37
+          ],
+          "first_intersection": null,
+          "first_intersection_distance_m": null,
+          "unobstructed": true,
+          "projected_xy": [
+            0.5,
+            0.50576
+          ],
+          "in_camera_frame": true
+        },
+        "led_center": {
+          "target_m": [
+            0.0,
+            12.24,
+            3.45
+          ],
+          "first_intersection": "LED wall placeholder",
+          "first_intersection_distance_m": 27.70788,
+          "unobstructed": true,
+          "projected_xy": [
+            0.5,
+            0.53664
+          ],
+          "in_camera_frame": true
+        }
+      }
+    }
+  }
+}

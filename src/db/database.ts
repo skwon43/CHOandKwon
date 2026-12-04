@@ -5,6 +5,7 @@ import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { Kysely, PostgresDialect, PGliteDialect } from "kysely";
 import pg from "pg";
+import { assertWorldPreviewStorage } from "../venue/world-environment";
 import type { Database } from "./types";
 
 type DatabaseGlobals = typeof globalThis & {
@@ -14,6 +15,7 @@ type DatabaseGlobals = typeof globalThis & {
 };
 
 const globals = globalThis as DatabaseGlobals;
+assertWorldPreviewStorage();
 const isProductionBuild = process.env.npm_lifecycle_event === "build";
 const connectionString =
   process.env.DATABASE_URL ||

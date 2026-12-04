@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Underground Club · World Studio</title>
+    <link rel="stylesheet" href="./studio.css" />
+  </head>
+  <body>
+    <header class="masthead">
+      <div><p class="eyebrow">FIRST STAGE / WORLD STUDIO</p><h1>Underground Club</h1></div>
+      <p class="build"><strong id="studio-phase">WORLD-02-A</strong> <span aria-hidden="true"></span> 로컬 검수</p>
+    </header>
+    <main class="workspace">
+      <section class="viewport" aria-label="Underground Club 3D 뷰포트">
+        <div id="viewport" class="viewport-host"></div>
+        <div class="viewport-top">
+          <span id="view-label">3인칭 플레이</span>
+          <button id="reset" data-testid="reset" type="button">입장 위치로</button>
+        </div>
+        <div class="viewport-bottom">
+          <p id="zone">입구</p>
+          <p id="controls">WASD 이동 <span>·</span> 드래그 시점 <span>·</span> 휠 거리</p>
+        </div>
+      </section>
+      <aside class="sidebar" aria-label="검수 설정">
+        <section class="panel">
+          <h2>플레이</h2>
+          <label for="view-mode">시점</label>
+          <select id="view-mode" data-testid="view-mode">
+            <option value="follow">3인칭 추적</option>
+            <option value="free">자유 카메라</option>
+            <option value="observer">관람 카메라</option>
+          </select>
+          <label for="observer-camera" id="observer-label" hidden>관람 구도</label>
+          <select id="observer-camera" data-testid="observer-camera" hidden>
+            <option value="REF-01">REF-01 건축 컷어웨이</option>
+            <option value="REF-02">REF-02 라운지와 바</option>
+            <option value="REF-03">REF-03 무대</option>
+            <option value="REF-04" selected>REF-04 관객 시야</option>
+            <option value="REF-05">REF-05 입구</option>
+          </select>
+          <label for="role">검수 역할</label>
+          <select id="role" data-testid="role">
+            <option value="audience">관객</option>
+            <option value="performer">공연자</option>
+          </select>
+          <label for="crowd">로컬 테스트 관객</label>
+          <select id="crowd" data-testid="crowd">
+            <option value="0">없음</option><option value="5">5명</option><option value="15">15명</option>
+            <option value="30">30명</option><option value="50">50명</option>
+          </select>
+          <label class="check" for="proxies"><input id="proxies" data-testid="proxies" type="checkbox" /> 충돌체 표시</label>
+        </section>
+        <section class="panel">
+          <h2>공간 모델</h2>
+          <label for="model-version">그래픽 버전</label>
+          <select id="model-version" data-testid="model-version">
+            <option value="blockout">기존 블록아웃</option>
+            <option value="art">신규 무대 그래픽</option>
+            <option value="art2">클럽 인테리어 · ART-02</option>
+            <option value="opt">클럽 최적화 · OPT-01</option>
+            <option value="local" hidden>로컬 GLB</option>
+          </select>
+          <label class="file" for="model-file">GLB 교체</label>
+          <input id="model-file" data-testid="model-file" type="file" accept=".glb,model/gltf-binary" />
+          <div class="buttons">
+            <button id="reload" data-testid="reload" type="button">다시 로드</button>
+            <button id="restore" data-testid="restore" type="button">기본 모델</button>
+          </div>
+          <p id="status" data-testid="status" role="status" data-state="loading">모델을 불러오는 중…</p>
+          <div class="graphics-options">
+            <div>
+              <label for="quality">그래픽 품질</label>
+              <select id="quality" data-testid="quality">
+                <option value="high">HIGH</option><option value="balanced">BALANCED</option><option value="low">LOW</option>
+              </select>
+            </div>
+            <div>
+              <label for="optimization">최적화 비교</label>
+              <select id="optimization" data-testid="optimization" disabled>
+                <option value="both">둘 다 적용</option>
+                <option value="bake">조명 베이크</option>
+                <option value="crowd">관객 최적화</option>
+                <option value="off">둘 다 끄기</option>
+              </select>
+            </div>
+          </div>
+          <p id="quality-details" class="quality-details"></p>
+        </section>
+        <section class="panel stats" id="performance" data-testid="performance" aria-label="렌더링 성능">
+          <h2>렌더링 성능</h2>
+          <dl>
+            <div><dt>FPS</dt><dd id="fps">–</dd></div>
+            <div><dt>프레임</dt><dd id="frame-time">–</dd></div>
+            <div><dt>CPU 제출</dt><dd id="cpu-time">–</dd></div>
+            <div><dt>드로콜</dt><dd id="draw-calls">–</dd></div>
+            <div><dt>삼각형</dt><dd id="triangles">–</dd></div>
+            <div><dt>관객 최소 간격</dt><dd id="crowd-spacing">–</dd></div>
+          </dl>
+        </section>
+      </aside>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

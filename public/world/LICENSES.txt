@@ -1,0 +1,16 @@
+FIRST STAGE world preview
+
+B-03 uses MakeHuman Community MPFB 2.0.18 graphics and MakeHuman System Assets
+for the base mesh, face presets, skin, eyes, eyelashes, eyebrows, and rig.
+Those graphics are available under CC0 1.0 Universal.
+
+MPFB license
+https://github.com/makehumancommunity/mpfb2/blob/v2.0.18/LICENSE.md
+
+MakeHuman System Assets
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+FIRST STAGE produced the venue, B-03 clothing, hair, and animation.

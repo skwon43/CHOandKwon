@@ -1,0 +1,181 @@
+"use client";
+
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { WorldBootstrap, WorldPose, WorldSnapshot } from "./world-contract";
+
+const endpoint = "/api/venue/world";
+const movingInterval = 135;
+const idleInterval = 340;
+type Connection = "joining" | "connected" | "reconnecting" | "replaced";
+
+export function useWorldPresence() {
+  const [snapshot, setSnapshot] = useState<WorldSnapshot | null>(null);
+  const [connection, setConnection] = useState<Connection>("joining");
+  const incomingPose = useRef<WorldPose | null>(null);
+  const consent = useRef<boolean | null>(null);
+  const gesture = useRef(false);
+  const schedule = useRef<(delay?: number) => void>(() => {});
+
+  useEffect(() => {
+    const connectionId = crypto.randomUUID();
+    const abort = new AbortController();
+    let timer: number | undefined;
+    let scheduledAt = Infinity;
+    let refresh: number | undefined;
+    let client: SupabaseClient | undefined;
+    let joined = false;
+    let busy = false;
+    let lastSent = 0;
+    let channelToken = "";
+
+    async function requestBootstrap() {
+      const response = await fetch(endpoint, {
+        cache: "no-store",
+        signal: abort.signal,
+      });
+      if (!response.ok) return;
+      const { realtime } = (await response.json()) as WorldBootstrap;
+      if (!realtime || abort.signal.aborted) return;
+      channelToken = realtime.token;
+      if (client) {
+        await client.realtime.setAuth(channelToken);
+        return;
+      }
+      client = createClient(realtime.url, realtime.publishableKey, {
+        accessToken: async () => channelToken,
+      });
+      client
+        .channel(realtime.topic, {
+          config: { private: true, broadcast: { self: false } },
+        })
+        .on("broadcast", { event: "changed" }, () => arm(movingInterval))
+        .subscribe();
+      refresh = window.setInterval(() => {
+        void requestBootstrap().catch(() => {});
+      }, 600_000);
+    }
+
+    function arm(delay = movingInterval) {
+      if (abort.signal.aborted || busy) return;
+      const now = performance.now();
+      const at = Math.max(now + delay, lastSent + movingInterval);
+      if (at >= scheduledAt) return;
+      window.clearTimeout(timer);
+      scheduledAt = at;
+      timer = window.setTimeout(() => {
+        scheduledAt = Infinity;
+        void tick();
+      }, at - now);
+    }
+
+    function leave() {
+      if (!joined) return;
+      void fetch(endpoint, {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "leave", connectionId }),
+      }).catch(() => {});
+    }
+
+    async function tick() {
+      if (busy || abort.signal.aborted) return;
+      busy = true;
+      const pose = incomingPose.current;
+      const consentChange = consent.current;
+      const gestureRequested = gesture.current;
+      const message = !joined
+        ? { type: "join" as const }
+        : consentChange !== null
+          ? { type: "consent" as const, consent: consentChange }
+          : gestureRequested
+            ? { type: "gesture" as const }
+            : {
+                type: "sync" as const,
+                ...(pose
+                  ? {
+                      pose: {
+                        x: pose.x,
+                        y: pose.y,
+                        heading: pose.heading,
+                        clip: pose.clip,
+                      },
+                    }
+                  : {}),
+              };
+      lastSent = performance.now();
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          cache: "no-store",
+          signal: abort.signal,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ connectionId, ...message }),
+        });
+        if (!response.ok) throw new Error(`World session ${response.status}`);
+        const next = (await response.json()) as WorldSnapshot;
+        if (abort.signal.aborted) return;
+        const stillPresent = next.guests.some(({ id }) => id === next.selfId);
+        joined = next.active || stillPresent;
+        if (message.type === "consent" && consent.current === consentChange)
+          consent.current = null;
+        if (message.type === "gesture") gesture.current = false;
+        if (message.type === "sync" && incomingPose.current === pose)
+          incomingPose.current = null;
+        if (!next.active) incomingPose.current = null;
+        setSnapshot({ ...next, awaitingPose: incomingPose.current !== null });
+        setConnection(
+          next.active ? "connected" : stillPresent ? "replaced" : "reconnecting",
+        );
+      } catch {
+        if (!abort.signal.aborted) setConnection("reconnecting");
+        if (message.type === "gesture") gesture.current = false;
+      } finally {
+        busy = false;
+        const pending =
+          incomingPose.current || gesture.current || consent.current !== null;
+        arm(pending ? movingInterval : idleInterval);
+      }
+    }
+
+    function online() {
+      arm(0);
+    }
+    function offline() {
+      setConnection("reconnecting");
+    }
+    schedule.current = arm;
+    void requestBootstrap().catch(() => {});
+    void tick();
+    window.addEventListener("online", online);
+    window.addEventListener("offline", offline);
+    window.addEventListener("pagehide", leave);
+    return () => {
+      leave();
+      abort.abort();
+      window.clearTimeout(timer);
+      window.clearInterval(refresh);
+      window.removeEventListener("online", online);
+      window.removeEventListener("offline", offline);
+      window.removeEventListener("pagehide", leave);
+      void client?.removeAllChannels();
+      schedule.current = () => {};
+    };
+  }, []);
+
+  const publishPose = useCallback((pose: WorldPose) => {
+    const alreadyPending = !!incomingPose.current;
+    incomingPose.current = pose;
+    if (!alreadyPending) schedule.current();
+  }, []);
+  const publishConsent = useCallback((value: boolean) => {
+    consent.current = value;
+    schedule.current();
+  }, []);
+  const publishGesture = useCallback(() => {
+    gesture.current = true;
+    schedule.current();
+  }, []);
+  return { snapshot, connection, publishPose, publishConsent, publishGesture };
+}

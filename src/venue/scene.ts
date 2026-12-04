@@ -2,7 +2,6 @@ import {
   BoxGeometry,
   type BufferGeometry,
   CircleGeometry,
-  Color,
   CylinderGeometry,
   DirectionalLight,
   Group,
@@ -14,10 +13,10 @@ import {
   type Object3D,
   OrthographicCamera,
   RingGeometry,
-  Scene,
-  WebGLRenderer,
+  type Scene,
 } from "three";
 import { avatarColors, type Guest, type Position } from "./presence";
+import { createVenueRenderSurface } from "./render-surface";
 
 function box(
   parent: Object3D,
@@ -117,17 +116,10 @@ function disposeMeshes(root: Object3D) {
 }
 
 export function createVenueScene(host: HTMLElement, onUnavailable: () => void) {
-  const canvas = document.createElement("canvas");
-  const context = canvas.getContext("webgl2", { antialias: true, alpha: false });
-  if (!context) return null;
+  const surface = createVenueRenderSurface(host, "#131018", onUnavailable);
+  if (!surface) return null;
 
-  const renderer = new WebGLRenderer({ canvas, context, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-  canvas.addEventListener("webglcontextlost", onUnavailable);
-  host.append(canvas);
-
-  const scene = new Scene();
-  scene.background = new Color("#131018");
+  const { scene } = surface;
   const camera = new OrthographicCamera(-8, 8, 6, -6, 0.1, 60);
   camera.position.set(0, 11.5, 15.5);
   camera.lookAt(0, 0.2, -1.6);
@@ -135,13 +127,9 @@ export function createVenueScene(host: HTMLElement, onUnavailable: () => void) {
 
   const avatars = new Map<string, Group>();
 
-  function render() {
-    renderer.render(scene, camera);
-  }
+  const render = () => surface.render(camera);
 
-  function resize() {
-    const { clientWidth: width, clientHeight: height } = host;
-    if (!width || !height) return;
+  surface.observeSize((width, height) => {
     const aspect = width / height;
     const halfHeight = Math.max(6.2, 7.1 / aspect);
     camera.top = halfHeight;
@@ -149,13 +137,8 @@ export function createVenueScene(host: HTMLElement, onUnavailable: () => void) {
     camera.left = -halfHeight * aspect;
     camera.right = halfHeight * aspect;
     camera.updateProjectionMatrix();
-    renderer.setSize(width, height, false);
     render();
-  }
-
-  const observer = new ResizeObserver(resize);
-  observer.observe(host);
-  resize();
+  });
 
   return {
     update(guests: Guest[], selfId: string | undefined, local: Position | null) {
@@ -182,12 +165,8 @@ export function createVenueScene(host: HTMLElement, onUnavailable: () => void) {
     },
 
     dispose() {
-      observer.disconnect();
-      canvas.removeEventListener("webglcontextlost", onUnavailable);
       disposeMeshes(scene);
-      renderer.dispose();
-      renderer.forceContextLoss();
-      canvas.remove();
+      surface.dispose();
     },
   };
 }

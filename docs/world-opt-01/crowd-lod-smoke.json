@@ -1,0 +1,45 @@
+{
+  "execution": "Standalone Node 24.14.1 smoke against docs/world-02-a/avatar/avatar.glb and the Studio crowd runtime",
+  "exit_code": 0,
+  "quality": "high",
+  "viewport_height_px": 820,
+  "camera": {
+    "kind": "perspective",
+    "position": [0, 1.65, 0],
+    "vertical_fov_degrees": 50,
+    "aspect": "16:9"
+  },
+  "members": {
+    "near_idle": 1,
+    "mid_idle": 1,
+    "far_idle": 1,
+    "far_walk": 1,
+    "far_dance": 1,
+    "behind_camera_idle": 1
+  },
+  "initial": {
+    "visible": 5,
+    "culled": 1,
+    "independent": 3,
+    "mid": 1,
+    "far": 1,
+    "batches": 2,
+    "count": 6,
+    "animated": 6,
+    "batched": 2,
+    "cachedPoseCount": 2
+  },
+  "near_individuals_created_including_after_camera_reversal": 4,
+  "mid_triangles_per_avatar": 2728,
+  "far_triangles_per_avatar": 1266,
+  "assertions_passed": [
+    "Walking and dancing members remain independent at far distance",
+    "Compatible solid-color materials combine to one batch per active idle cohort",
+    "The baked mesh carries the original vertex colors",
+    "Idle pose advances when animation is enabled",
+    "Idle pose remains stable during diagnostic freeze",
+    "Reversing the camera culls five members and submits no idle batches",
+    "Crowd disposal releases every created individual and detaches the root"
+  ],
+  "scope": "CPU-side asset, LOD and lifecycle checks. Browser rendering and FPS are measured separately."
+}

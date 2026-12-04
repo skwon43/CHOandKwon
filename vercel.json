@@ -3,7 +3,8 @@
   "buildCommand": "npm run build",
   "git": {
     "deploymentEnabled": {
-      "release-02": false
+      "release-02": false,
+      "world-multiplayer-preview": false
     }
   }
 }

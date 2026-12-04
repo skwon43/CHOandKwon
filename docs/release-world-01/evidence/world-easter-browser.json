@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "transport": "Real Better Auth and two authenticated Chrome contexts on the isolated loopback app",
+  "event": {
+    "id": "7907f3c3-429a-4e08-8c09-bede6524169c",
+    "actorId": "50af651e-5b8d-481f-a376-d2d02e3bc755",
+    "targetId": "531ffa78-fcb7-4cf5-ac42-cbd354e20f07",
+    "startedAt": 1796369344355
+  },
+  "bothCanvases": [
+    [
+      {
+        "event": "7907f3c3-429a-4e08-8c09-bede6524169c",
+        "actorEffect": "gesture",
+        "targetEffect": null
+      },
+      {
+        "event": "7907f3c3-429a-4e08-8c09-bede6524169c",
+        "actorEffect": "gesture",
+        "targetEffect": "stagger"
+      }
+    ],
+    [
+      {
+        "event": "7907f3c3-429a-4e08-8c09-bede6524169c",
+        "actorEffect": "gesture",
+        "targetEffect": null
+      },
+      {
+        "event": "7907f3c3-429a-4e08-8c09-bede6524169c",
+        "actorEffect": "gesture",
+        "targetEffect": "stagger"
+      }
+    ]
+  ],
+  "beforeOptInGestureRequests": 0,
+  "afterOptInGestureRequests": 1,
+  "optOutAdditionalGestureRequests": 0,
+  "pageErrors": [],
+  "offOrigin": []
+}

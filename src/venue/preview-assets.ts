@@ -1,0 +1,249 @@
+import {
+  Box3,
+  Light,
+  LoadingManager,
+  type Material,
+  Mesh,
+  MeshStandardMaterial,
+  type Object3D,
+  SkinnedMesh,
+  SRGBColorSpace,
+  TextureLoader,
+} from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import {
+  type AvatarAsset,
+  disposeAsset,
+  readVenueModel,
+  type WorldPlan,
+} from "../../docs/world-02-a/studio/assets";
+
+type AssetReference = { url: string };
+type ReleaseManifest = {
+  schemaVersion: number;
+  venue: {
+    model: AssetReference;
+    plan: AssetReference;
+    lightmap: AssetReference;
+    lightmapManifest: AssetReference;
+  };
+  avatar: {
+    id: string;
+    faceId: string;
+    joints: number;
+    runtimeYawCorrectionRadians: number;
+    model: AssetReference;
+  };
+};
+type LightmapManifest = {
+  atlas: string;
+  atlasIntensity: number;
+  receiverNodes: string[];
+  replacedLights: string[];
+};
+
+function localAsset({ url }: AssetReference) {
+  if (!/^\/world\/[A-Za-z0-9_-]+\.(glb|png|json)$/.test(url)) {
+    throw new Error("Invalid preview asset location.");
+  }
+  return url;
+}
+
+async function request(url: string, signal: AbortSignal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok)
+    throw new Error(`Preview asset request failed (${response.status}): ${url}`);
+  return response;
+}
+
+async function readB03(
+  buffer: ArrayBuffer,
+  manifest: ReleaseManifest["avatar"],
+): Promise<AvatarAsset> {
+  if (
+    manifest.id !== "B-03" ||
+    manifest.faceId !== "B-03" ||
+    manifest.joints !== 53 ||
+    Math.abs(manifest.runtimeYawCorrectionRadians - Math.PI) > 1e-6
+  ) {
+    throw new Error("The preview avatar configuration is invalid.");
+  }
+
+  const manager = new LoadingManager();
+  manager.setURLModifier((url) => {
+    if (url.startsWith("blob:") || url.startsWith("data:")) return url;
+    throw new Error("Preview avatar resources must be embedded.");
+  });
+  const gltf = await new GLTFLoader(manager).parseAsync(buffer, "");
+  const expectedNodes = new Set([
+    "B03_Face_Eyes",
+    "B03_Face_Eyebrows",
+    "B03_Face_Eyelashes",
+    "B03_Skin_Visible",
+  ]);
+  let hasSkeleton = false;
+  gltf.scene.traverse((object) => {
+    expectedNodes.delete(String(object.userData.name ?? object.name));
+    if (
+      object instanceof SkinnedMesh &&
+      object.skeleton.bones.length === manifest.joints
+    )
+      hasSkeleton = true;
+  });
+  const bounds = new Box3().setFromObject(gltf.scene, true);
+  const idle = gltf.animations.find(({ name }) => name === "Idle");
+  const walk = gltf.animations.find(({ name }) => name === "Walk");
+  if (
+    !hasSkeleton ||
+    expectedNodes.size ||
+    !idle ||
+    !walk ||
+    Math.abs(bounds.min.y) > 0.025 ||
+    Math.abs(bounds.max.y - 1.75) > 0.025
+  ) {
+    disposeAsset(gltf.scene);
+    throw new Error("The B-03 avatar failed the face, skin or movement check.");
+  }
+  gltf.scene.rotation.y = manifest.runtimeYawCorrectionRadians;
+  gltf.scene.updateMatrixWorld(true);
+  return { root: gltf.scene, idle, walk };
+}
+
+async function applyLightmap(
+  root: Object3D,
+  manifest: LightmapManifest,
+  imageUrl: string,
+  signal: AbortSignal,
+) {
+  if (
+    imageUrl !== `/world/${manifest.atlas}` ||
+    !Number.isFinite(manifest.atlasIntensity) ||
+    manifest.atlasIntensity <= 0 ||
+    !manifest.receiverNodes?.length ||
+    !manifest.replacedLights?.length
+  ) {
+    throw new Error("Preview lightmap configuration does not match the venue.");
+  }
+  const receivers = new Set(manifest.receiverNodes);
+  const lightsToHide = new Set(manifest.replacedLights);
+  const matched = new Set<string>();
+  const lights: Light[] = [];
+  const meshes: Mesh[] = [];
+  const name = (object: Object3D) => String(object.userData.name ?? object.name);
+  root.traverse((object) => {
+    if (object instanceof Light && lightsToHide.has(name(object))) lights.push(object);
+    if (!(object instanceof Mesh) || !object.geometry.getAttribute("uv1")) return;
+    for (
+      let parent: Object3D | null = object;
+      parent && parent !== root;
+      parent = parent.parent
+    ) {
+      const id = name(parent);
+      if (!receivers.has(id)) continue;
+      matched.add(id);
+      meshes.push(object);
+      break;
+    }
+  });
+  if (matched.size !== receivers.size || lights.length !== lightsToHide.size) {
+    throw new Error(
+      "Preview lightmap receivers or lighting do not match the venue model.",
+    );
+  }
+  const image = await (await request(imageUrl, signal)).blob();
+  signal.throwIfAborted();
+  const blobUrl = URL.createObjectURL(image);
+  const atlas = await new TextureLoader()
+    .loadAsync(blobUrl)
+    .finally(() => URL.revokeObjectURL(blobUrl));
+  if (signal.aborted) {
+    atlas.dispose();
+    signal.throwIfAborted();
+  }
+  atlas.colorSpace = SRGBColorSpace;
+  atlas.channel = 1;
+  atlas.flipY = false;
+  atlas.anisotropy = 4;
+  atlas.needsUpdate = true;
+  const materials = new Map<MeshStandardMaterial, MeshStandardMaterial>();
+  function bakedMaterial(material: Material): Material {
+    if (!(material instanceof MeshStandardMaterial)) return material;
+    const existing = materials.get(material);
+    if (existing) return existing;
+    const baked = material.clone();
+    baked.lightMap = atlas;
+    baked.lightMapIntensity = manifest.atlasIntensity;
+    materials.set(material, baked);
+    return baked;
+  }
+  const originals = meshes.map((mesh) => ({ mesh, material: mesh.material }));
+  for (const mesh of meshes) {
+    mesh.material = Array.isArray(mesh.material)
+      ? mesh.material.map(bakedMaterial)
+      : bakedMaterial(mesh.material);
+  }
+  for (const light of lights) light.visible = false;
+  const size = [atlas.image.width as number, atlas.image.height as number];
+  return {
+    receivers: meshes.length,
+    size,
+    replacedLights: lights.length,
+    dispose() {
+      for (const { mesh, material } of originals) mesh.material = material;
+      for (const material of materials.values()) material.dispose();
+      atlas.dispose();
+    },
+  };
+}
+
+export async function loadWorldPreviewAssets(signal: AbortSignal) {
+  const manifest = (await (
+    await request("/world/manifest.json", signal)
+  ).json()) as ReleaseManifest;
+  if (manifest.schemaVersion !== 1)
+    throw new Error("Unsupported preview asset manifest.");
+  const planResponse = request(localAsset(manifest.venue.plan), signal);
+  const venueResponse = request(localAsset(manifest.venue.model), signal);
+  const avatarResponse = request(localAsset(manifest.avatar.model), signal);
+  const lightingResponse = request(localAsset(manifest.venue.lightmapManifest), signal);
+
+  const [venue, avatar, lighting] = await Promise.allSettled([
+    Promise.all([
+      planResponse.then((value) => value.json() as Promise<WorldPlan>),
+      venueResponse.then((value) => value.arrayBuffer()),
+    ]).then(async ([plan, buffer]) => ({
+      plan,
+      model: await readVenueModel(buffer, plan),
+    })),
+    avatarResponse
+      .then((value) => value.arrayBuffer())
+      .then((buffer) => readB03(buffer, manifest.avatar)),
+    lightingResponse.then((value) => value.json() as Promise<LightmapManifest>),
+  ]);
+  if (
+    venue.status !== "fulfilled" ||
+    avatar.status !== "fulfilled" ||
+    lighting.status !== "fulfilled" ||
+    signal.aborted
+  ) {
+    if (venue.status === "fulfilled") disposeAsset(venue.value.model.root);
+    if (avatar.status === "fulfilled") disposeAsset(avatar.value.root);
+    if (venue.status === "rejected") throw venue.reason;
+    if (avatar.status === "rejected") throw avatar.reason;
+    if (lighting.status === "rejected") throw lighting.reason;
+    throw signal.reason;
+  }
+  try {
+    const lightmap = await applyLightmap(
+      venue.value.model.root,
+      lighting.value,
+      localAsset(manifest.venue.lightmap),
+      signal,
+    );
+    return { ...venue.value, avatar: avatar.value, lightmap };
+  } catch (error) {
+    disposeAsset(venue.value.model.root);
+    disposeAsset(avatar.value.root);
+    throw error;
+  }
+}

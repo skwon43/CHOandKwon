@@ -12,3 +12,9 @@ npm-debug.log*
 
 .vercel
 .env*
+
+# Original artwork is retained in local authoring storage and the local archive branch.
+/docs/**/*.blend
+/docs/**/*.blend1
+/docs/**/*.exr
+/docs/world-01-b/reference/

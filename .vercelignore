@@ -1,0 +1,19 @@
+tests/
+.data/
+.env*
+**/*.blend
+**/*.blend1
+**/*.zip
+**/*.exr
+**/__pycache__/
+
+# The venue shares four Studio runtime modules.
+docs/*
+!docs/world-02-a/
+docs/world-02-a/*
+!docs/world-02-a/studio/
+docs/world-02-a/studio/*
+!docs/world-02-a/studio/assets.ts
+!docs/world-02-a/studio/camera.ts
+!docs/world-02-a/studio/art-light.ts
+!docs/world-02-a/studio/quality.ts

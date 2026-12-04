@@ -1,0 +1,64 @@
+:root {
+  font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+  color: #e4eeec;
+  background: #101718;
+  color-scheme: dark;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, select, input { font: inherit; }
+button, select { color: #e4eeec; border: 1px solid #415155; background: #202c2e; border-radius: 4px; }
+button { padding: 8px 12px; cursor: pointer; }
+button:hover, select:hover { border-color: #70b5ab; }
+:focus-visible { outline: 2px solid #87dbc9; outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+.masthead { min-height: 71px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 10px 22px; border-bottom: 1px solid #2b393c; }
+.eyebrow { margin: 0 0 3px; color: #87c3b9; font-size: 10px; font-weight: 700; letter-spacing: .14em; }
+h1 { margin: 0; font-size: clamp(19px, 2.6vw, 28px); font-weight: 650; letter-spacing: -.025em; }
+.build { margin: 0; color: #a7b9b5; white-space: nowrap; font-size: 12px; }
+.build strong { font-weight: 400; }
+.build span { width: 5px; height: 5px; border-radius: 50%; background: #88c9aa; display: inline-block; margin: 0 5px 2px; }
+.workspace { min-height: calc(100dvh - 71px); display: grid; grid-template-columns: minmax(0, 1fr) 276px; }
+.viewport { position: relative; min-height: 500px; background: #151d23; overflow: hidden; }
+.viewport-host { position: absolute; inset: 0; }
+.viewport-host canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.viewport-host canvas:active { cursor: grabbing; }
+.viewport-top, .viewport-bottom { position: absolute; display: flex; align-items: center; gap: 10px; left: 16px; right: 16px; pointer-events: none; }
+.viewport-top { top: 14px; justify-content: space-between; }
+.viewport-top button { pointer-events: auto; }
+.viewport-bottom { bottom: 15px; justify-content: space-between; flex-wrap: wrap; }
+.viewport-top span, .viewport-top button, .viewport-bottom p { margin: 0; padding: 8px 10px; border: 1px solid #75848342; border-radius: 4px; color: #e6f5ef; background: #111a1cde; font-size: 12px; }
+.viewport-bottom p span { color: #89cbbb; padding-inline: 3px; }
+.sidebar { background: #182123; border-left: 1px solid #2b393c; }
+.panel { padding: 15px 17px; border-bottom: 1px solid #2c3a3d; }
+.panel h2 { margin: 0 0 10px; font-size: 14px; font-weight: 650; color: #e8f3ef; }
+.panel label { color: #b2c5c0; display: block; margin: 8px 0 5px; font-size: 12px; }
+.panel select { width: 100%; min-height: 34px; padding: 5px 7px; }
+.panel .check { margin: 12px 0 0; display: flex; align-items: center; gap: 7px; }
+.check input { margin: 0; accent-color: #8ad7c5; }
+.panel .file { width: max-content; margin: 9px 0 8px; border: 1px solid #516d6a; background: #223638; color: #b6e4da; border-radius: 4px; padding: 7px 9px; cursor: pointer; }
+#model-file { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.panel:has(#model-file:focus-visible) .file { outline: 2px solid #87dbc9; outline-offset: 3px; }
+.buttons { display: flex; gap: 7px; }
+.buttons button { flex: 1; font-size: 12px; white-space: nowrap; }
+#status { color: #8dd6bc; margin: 8px 0 0; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+#status[data-state="loading"] { color: #b8c6cc; }
+#status[data-state="error"] { color: #ffac9a; }
+.graphics-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.quality-details { color: #a9bdb8; margin: 6px 0 0; font-size: 11px; line-height: 1.4; }
+.stats dl { margin: 0; display: grid; gap: 5px; }
+.stats dl div { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+.stats dt { color: #a9bdb8; }
+.stats dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 760px) {
+  .masthead { padding-inline: 14px; }
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .viewport { min-height: clamp(370px, 65dvh, 640px); }
+  .sidebar { border-left: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel { padding: 13px; }
+  .stats { grid-column: 1 / -1; }
+}

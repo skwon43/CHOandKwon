@@ -1,0 +1,47 @@
+{
+  "blender_version": "5.3.0",
+  "source_blend": {
+    "bytes": 193702,
+    "sha256": "29c05161889993c23d031facc7da49f29bcdb5125e4b374e5ef3fe6ed55d7be0",
+    "rest_height_m": 1.75,
+    "rest_origin_z": 0.0,
+    "weighted_vertices": 1404,
+    "bone_count": 22,
+    "gait": {
+      "Idle": {
+        "start_frame": 1,
+        "end_frame": 91,
+        "minimum_mesh_z_m": -0.0,
+        "largest_vertex_displacement_m": 0.029535
+      },
+      "Walk": {
+        "start_frame": 1,
+        "end_frame": 37,
+        "minimum_mesh_z_m": -0.0,
+        "largest_vertex_displacement_m": 0.520893
+      }
+    }
+  },
+  "glb": {
+    "bytes": 165968,
+    "sha256": "a5bd352eb4b662c9293f2c97210cef974cbbca28a40e6bc5d254edae0ec7c06b",
+    "skin_count": 1,
+    "primitive_count": 9,
+    "triangle_count": 2728,
+    "bone_count": 22,
+    "clip_durations_s": {
+      "Idle": 3.0,
+      "Walk": 1.2
+    },
+    "zero_based_seamless_in_place_clips": true,
+    "forward_axis": "-Z",
+    "up_axis": "+Y"
+  },
+  "reimport": {
+    "bones": 22,
+    "actions": [
+      "Idle",
+      "Walk"
+    ]
+  }
+}

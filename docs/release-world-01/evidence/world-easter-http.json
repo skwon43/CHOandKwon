@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "transport": "Authenticated loopback HTTP with isolated PGlite fixture",
+  "initialDisabledGate": "PASS",
+  "registeredProfiles": 3,
+  "privatePair": {
+    "developerId": "50af651e-5b8d-481f-a376-d2d02e3bc755",
+    "partnerId": "531ffa78-fcb7-4cf5-ac42-cbd354e20f07"
+  },
+  "consentRequired": "PASS",
+  "optIn": "PASS",
+  "authorizedEvent": {
+    "id": "8f4f5291-7bdd-4e8c-b34d-011ccbfd012c",
+    "actorId": "50af651e-5b8d-481f-a376-d2d02e3bc755",
+    "targetId": "531ffa78-fcb7-4cf5-ac42-cbd354e20f07",
+    "startedAt": 1796369331587
+  },
+  "identicalPartnerEvent": "PASS",
+  "outsiderConsentDenied": "PASS",
+  "outsiderTriggerDenied": "PASS",
+  "outsiderEventHidden": "PASS",
+  "partnerTriggerDenied": "PASS",
+  "immediateRepeatCreatedNoNewEvent": "PASS",
+  "optOutBlocksAfterCooldown": "PASS"
+}

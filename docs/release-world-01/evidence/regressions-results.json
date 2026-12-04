@@ -1,0 +1,133 @@
+[
+  {
+    "label": "build migrations",
+    "code": 0,
+    "elapsedMs": 3038,
+    "output": "Applied 0001_phase03_auth.sql\nApplied 0002_phase04_tracks.sql\nApplied 0003_phase04_track_duration_precision.sql\nApplied 0004_phase04_track_duration_float.sql\nApplied 0005_phase_shared_deployment_rls.sql\nApplied 0006_phase_deployment_uploads.sql\nApplied 0007_phase_deployment_runtime.sql\nApplied 0008_phase04_showcase.sql\nApplied 0009_phase04_showcase_lifecycle.sql\nApplied 0010_service02_artist_engagement.sql\nApplied 0011_media01_artwork.sql\nApplied 0012_service03_performance_history.sql\nApplied 0013_service03_showcase_editions.sql\nApplied 0014_service03_performance_reservations.sql\nApplied 0015_service03_showcase_controls.sql\nApplied 0016_world_preview_rooms.sql\nDatabase ready at <workspace>\\.data\\service-03-c\\release-world-01-P2Grnc\\build\\database.tar.gz\n"
+  },
+  {
+    "label": "isolated Next production build",
+    "code": 0,
+    "elapsedMs": 73594,
+    "output": "▲ Next.js 16.4.6 (webpack)\n⚠ Warning: Next.js ignored package-lock.json in <user-directory> because it is outside the current Git repository (<workspace>).\n To use this directory, set `outputFileTracingRoot` in your Next.js config.\n\n✓ Running next.config.ts took 44ms\n\n  Creating an optimized production build ...\n✓ Compiled successfully in 20.9s\n  Running TypeScript ...\n  Finished TypeScript in 14.8s ...\n  Collecting page data using 11 workers ...\n  Generating static pages using 11 workers (0/23) ...\n  Generating static pages using 11 workers (5/23) \r\n  Generating static pages using 11 workers (11/23) \r\n  Generating static pages using 11 workers (17/23) \r\n✓ Generating static pages using 11 workers (23/23) in 11.2s\n  Finalizing page optimization ...\n  Collecting build traces ...\n\nRoute (app)\n┌ ƒ /\n├ ○ /_not-found\n├ ƒ /api/audio-poc/session\n├ ƒ /api/auth/[...all]\n├ ƒ /api/discovery/artists\n├ ƒ /api/discovery/artists/[publicId]\n├ ƒ /api/discovery/tracks\n├ ƒ /api/engagement/follows\n├ ƒ /api/engagement/follows/[publicId]\n├ ƒ /api/engagement/saved-tracks\n├ ƒ /api/engagement/saved-tracks/[publicId]\n├ ƒ /api/media/[kind]/[publicId]\n├ ƒ /api/media/[kind]/[publicId]/owner\n├ ƒ /api/media/[kind]/[publicId]/upload-finalize\n├ ƒ /api/media/[kind]/[publicId]/upload-intent\n├ ƒ /api/profile\n├ ƒ /api/profiles/[publicId]\n├ ƒ /api/showcase/editions\n├ ƒ /api/showcase/live\n├ ƒ /api/showcase/my-performances\n├ ƒ /api/showcase/operations\n├ ƒ /api/showcase/operator\n├ ƒ /api/showcase/performances/[publicId]/audio\n├ ƒ /api/showcase/queue\n├ ƒ /api/showcase/reservations\n├ ƒ /api/showcase/schedule\n├ ƒ /api/showcase/schedule/[publicId]\n├ ƒ /api/showcase/schedule/editions/[publicId]\n├ ƒ /api/showcase/session\n├ ƒ /api/tracks\n├ ƒ /api/tracks/[publicId]\n├ ƒ /api/tracks/[publicId]/audio\n├ ƒ /api/tracks/[publicId]/rights-withdrawal\n├ ƒ /api/tracks/public/[publicId]\n├ ƒ /api/tracks/upload-finalize\n├ ƒ /api/tracks/upload-intent\n├ ƒ /api/venue/identity\n├ ƒ /api/venue/presence\n├ ƒ /api/venue/world\n├ ○ /audio-poc\n├ ƒ /auth\n├ ƒ /discover\n├ ƒ /discover/artists\n├ ƒ /discover/artists/[publicId]\n├ ƒ /library\n├ ○ /profile\n├ ƒ /showcases\n├ ƒ /showcases/editions/[publicId]\n├ ƒ /showcases/manage\n├ ƒ /showcases/performances/[publicId]\n├ ƒ /showcases/reservations\n├ ƒ /tracks\n└ ƒ /venue\n\n\n○  (Static)   prerendered as static content\nƒ  (Dynamic)  server-rendered on demand\n\n"
+  },
+  {
+    "label": "reservations migrations",
+    "code": 0,
+    "elapsedMs": 5050,
+    "output": "Applied 0001_phase03_auth.sql\nApplied 0002_phase04_tracks.sql\nApplied 0003_phase04_track_duration_precision.sql\nApplied 0004_phase04_track_duration_float.sql\nApplied 0005_phase_shared_deployment_rls.sql\nApplied 0006_phase_deployment_uploads.sql\nApplied 0007_phase_deployment_runtime.sql\nApplied 0008_phase04_showcase.sql\nApplied 0009_phase04_showcase_lifecycle.sql\nApplied 0010_service02_artist_engagement.sql\nApplied 0011_media01_artwork.sql\nApplied 0012_service03_performance_history.sql\nApplied 0013_service03_showcase_editions.sql\nApplied 0014_service03_performance_reservations.sql\nApplied 0015_service03_showcase_controls.sql\nApplied 0016_world_preview_rooms.sql\nDatabase ready at <workspace>\\.data\\service-03-c\\release-world-01-P2Grnc\\reservations\\database.tar.gz\n"
+  },
+  {
+    "label": "auth migrations",
+    "code": 0,
+    "elapsedMs": 5246,
+    "output": "Applied 0001_phase03_auth.sql\nApplied 0002_phase04_tracks.sql\nApplied 0003_phase04_track_duration_precision.sql\nApplied 0004_phase04_track_duration_float.sql\nApplied 0005_phase_shared_deployment_rls.sql\nApplied 0006_phase_deployment_uploads.sql\nApplied 0007_phase_deployment_runtime.sql\nApplied 0008_phase04_showcase.sql\nApplied 0009_phase04_showcase_lifecycle.sql\nApplied 0010_service02_artist_engagement.sql\nApplied 0011_media01_artwork.sql\nApplied 0012_service03_performance_history.sql\nApplied 0013_service03_showcase_editions.sql\nApplied 0014_service03_performance_reservations.sql\nApplied 0015_service03_showcase_controls.sql\nApplied 0016_world_preview_rooms.sql\nDatabase ready at <workspace>\\.data\\service-03-c\\release-world-01-P2Grnc\\auth\\database.tar.gz\n"
+  },
+  {
+    "label": "reservation-setup unauthenticated world endpoint",
+    "code": 0,
+    "status": 404
+  },
+  {
+    "label": "auth unauthenticated world endpoint",
+    "code": 0,
+    "status": 404
+  },
+  {
+    "label": "reservation setup",
+    "code": 0,
+    "elapsedMs": 13543,
+    "output": ""
+  },
+  {
+    "label": "reservation grant",
+    "code": 0,
+    "elapsedMs": 2969,
+    "output": ""
+  },
+  {
+    "label": "reservation-booking unauthenticated world endpoint",
+    "code": 0,
+    "status": 404
+  },
+  {
+    "label": "auth",
+    "code": 0,
+    "elapsedMs": 27408,
+    "output": "{\n  \"chrome\": \"158.0.8127.108\",\n  \"edge\": \"158.0.4370.45\",\n  \"accountsCreated\": 2,\n  \"duplicateDisplayNamesAllowed\": true,\n  \"duplicateEmailRejected\": true,\n  \"privateProfileAuthorization\": true,\n  \"publicProfileRedaction\": true,\n  \"crossOriginProfileUpdateRejected\": true,\n  \"sessionReloadRestored\": true,\n  \"signOutRevokedSession\": true,\n  \"venueAccountIdentity\": true,\n  \"venueIdentityTransitions\": true,\n  \"authenticationViewport390px\": true,\n  \"persistenceAccount\": \"<test-email>\"\n}\n"
+  },
+  {
+    "label": "venue migrations",
+    "code": 0,
+    "elapsedMs": 3768,
+    "output": "Applied 0001_phase03_auth.sql\nApplied 0002_phase04_tracks.sql\nApplied 0003_phase04_track_duration_precision.sql\nApplied 0004_phase04_track_duration_float.sql\nApplied 0005_phase_shared_deployment_rls.sql\nApplied 0006_phase_deployment_uploads.sql\nApplied 0007_phase_deployment_runtime.sql\nApplied 0008_phase04_showcase.sql\nApplied 0009_phase04_showcase_lifecycle.sql\nApplied 0010_service02_artist_engagement.sql\nApplied 0011_media01_artwork.sql\nApplied 0012_service03_performance_history.sql\nApplied 0013_service03_showcase_editions.sql\nApplied 0014_service03_performance_reservations.sql\nApplied 0015_service03_showcase_controls.sql\nApplied 0016_world_preview_rooms.sql\nDatabase ready at <workspace>\\.data\\service-03-c\\release-world-01-P2Grnc\\venue\\database.tar.gz\n"
+  },
+  {
+    "label": "venue unauthenticated world endpoint",
+    "code": 0,
+    "status": 404
+  },
+  {
+    "label": "reservation book",
+    "code": 0,
+    "elapsedMs": 30433,
+    "output": "Booked UTC 2026-12-04T07:26:31.000Z and 2026-12-04T07:27:23.000Z; returning after the isolated server restart.\n"
+  },
+  {
+    "label": "venue",
+    "code": 0,
+    "elapsedMs": 22860,
+    "output": "{\n  \"chrome\": \"158.0.8127.108\",\n  \"edge\": \"158.0.4370.45\",\n  \"remoteMovementMs\": 575.4593999999997,\n  \"lostConnectionRemovalMs\": 4134.5707999999995,\n  \"reconnectPresenceMs\": 201.40259999999944,\n  \"explicitLeaveMs\": 405.5738999999994,\n  \"emptyShowcase\": true,\n  \"activeShowcaseAudio\": true,\n  \"lightweightMode\": true,\n  \"noWebglFallback390px\": true,\n  \"reducedMotionDefault\": true\n}\n"
+  },
+  {
+    "label": "reservation-restart unauthenticated world endpoint",
+    "code": 0,
+    "status": 404
+  },
+  {
+    "label": "showcase migrations",
+    "code": 0,
+    "elapsedMs": 5423,
+    "output": "Applied 0001_phase03_auth.sql\nApplied 0002_phase04_tracks.sql\nApplied 0003_phase04_track_duration_precision.sql\nApplied 0004_phase04_track_duration_float.sql\nApplied 0005_phase_shared_deployment_rls.sql\nApplied 0006_phase_deployment_uploads.sql\nApplied 0007_phase_deployment_runtime.sql\nApplied 0008_phase04_showcase.sql\nApplied 0009_phase04_showcase_lifecycle.sql\nApplied 0010_service02_artist_engagement.sql\nApplied 0011_media01_artwork.sql\nApplied 0012_service03_performance_history.sql\nApplied 0013_service03_showcase_editions.sql\nApplied 0014_service03_performance_reservations.sql\nApplied 0015_service03_showcase_controls.sql\nApplied 0016_world_preview_rooms.sql\nDatabase ready at <workspace>\\.data\\service-03-c\\release-world-01-P2Grnc\\showcase\\database.tar.gz\n"
+  },
+  {
+    "label": "showcase unauthenticated world endpoint",
+    "code": 0,
+    "status": 404
+  },
+  {
+    "label": "showcase",
+    "code": 0,
+    "elapsedMs": 24764,
+    "output": "{\n  \"browser\": \"158.0.8127.108\",\n  \"twoAccountsInQueue\": true,\n  \"firstComeFirstServed\": true,\n  \"nonOverlappingSchedule\": true,\n  \"ownerOnlyQueueAuthorization\": true,\n  \"scheduledAudioHiddenUntilLive\": true,\n  \"activeAudioRangePlayback\": true,\n  \"liveMicrophoneWebRtc\": true,\n  \"audienceReactionDelivered\": true,\n  \"trackCannotBeDeletedDuringPerformance\": true,\n  \"automaticTrackTransition\": true,\n  \"sharedListenerPlayback\": true\n}\n"
+  },
+  {
+    "label": "player migrations",
+    "code": 0,
+    "elapsedMs": 3566,
+    "output": "Applied 0001_phase03_auth.sql\nApplied 0002_phase04_tracks.sql\nApplied 0003_phase04_track_duration_precision.sql\nApplied 0004_phase04_track_duration_float.sql\nApplied 0005_phase_shared_deployment_rls.sql\nApplied 0006_phase_deployment_uploads.sql\nApplied 0007_phase_deployment_runtime.sql\nApplied 0008_phase04_showcase.sql\nApplied 0009_phase04_showcase_lifecycle.sql\nApplied 0010_service02_artist_engagement.sql\nApplied 0011_media01_artwork.sql\nApplied 0012_service03_performance_history.sql\nApplied 0013_service03_showcase_editions.sql\nApplied 0014_service03_performance_reservations.sql\nApplied 0015_service03_showcase_controls.sql\nApplied 0016_world_preview_rooms.sql\nDatabase ready at <workspace>\\.data\\service-03-c\\release-world-01-P2Grnc\\player\\database.tar.gz\n"
+  },
+  {
+    "label": "player unauthenticated world endpoint",
+    "code": 0,
+    "status": 404
+  },
+  {
+    "label": "player",
+    "code": 0,
+    "elapsedMs": 163881,
+    "output": "{\n  \"browser\": {\n    \"chrome\": \"158.0.8127.108\",\n    \"edge\": \"158.0.4370.45\"\n  },\n  \"fixture\": \"isolated loopback with synthetic WAV and PNG\",\n  \"realAudioContinuityPerception\": \"NOT_RUN\",\n  \"externalNetworks\": \"NOT_RUN\",\n  \"physicalMobileDevices\": \"NOT_RUN\",\n  \"startupMediaRequests\": 0,\n  \"navigation\": {\n    \"samples\": [\n      {\n        \"route\": \"/\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 10.152786,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/discover\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 10.326167,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/discover?q=Player+One+Artist\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 10.510696,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/discover (cleared search)\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 10.635311,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/discover/artists/cb76facf-a822-44cf-a475-e7458a0151a8\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 10.739286,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/library\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 10.868149,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/tracks\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 11.051804,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/venue\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 11.514185,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 11.922726,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      }\n    ],\n    \"events\": []\n  },\n  \"navigationPolls\": 2,\n  \"navigationSeconds\": 1.809940999999999,\n  \"mobile\": {\n    \"samples\": [\n      {\n        \"route\": \"/\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 19.390215,\n        \"paused\": false,\n        \"volume\": 0.99,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/discover\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 19.525745,\n        \"paused\": false,\n        \"volume\": 0.99,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/discover?q=Player+One+Artist\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 19.671821,\n        \"paused\": false,\n        \"volume\": 0.99,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/discover (cleared search)\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 19.75939,\n        \"paused\": false,\n        \"volume\": 0.99,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/discover/artists/cb76facf-a822-44cf-a475-e7458a0151a8\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 19.912331,\n        \"paused\": false,\n        \"volume\": 0.99,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/library\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 20.035012,\n        \"paused\": false,\n        \"volume\": 0.99,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/tracks\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 20.180692,\n        \"paused\": false,\n        \"volume\": 0.99,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/venue\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 20.371316,\n        \"paused\": false,\n        \"volume\": 0.99,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 20.685127,\n        \"paused\": false,\n        \"volume\": 0.99,\n        \"muted\": false\n      }\n    ],\n    \"events\": [],\n    \"keyboard\": true,\n    \"widths\": {\n      \"viewport\": 390,\n      \"layout\": 390\n    }\n  },\n  \"voice\": {\n    \"remoteSameAcrossRoutes\": true,\n    \"oneAudienceId\": true,\n    \"venuePresenceRemoved\": true,\n    \"microphoneStoppedOnVenueExit\": true,\n    \"pendingMicrophoneStoppedOnVenueExit\": true,\n    \"microphoneStoppedOnLogout\": true\n  },\n  \"edgeJoin\": {\n    \"elapsedMs\": 1225,\n    \"gapMs\": 25\n  },\n  \"edgeReconnect\": {\n    \"elapsedMs\": 247,\n    \"gapMs\": 20\n  },\n  \"edgeNavigation\": {\n    \"samples\": [\n      {\n        \"route\": \"/\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 8.427514,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/discover\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 8.780377,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/discover?q=Player+One+Artist\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 8.912929,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/discover (cleared search)\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 9.035236,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/discover/artists/cb76facf-a822-44cf-a475-e7458a0151a8\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 9.151606,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/library\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 9.245516,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/tracks\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 9.42833,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/venue\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 9.828467,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      },\n      {\n        \"route\": \"/\",\n        \"sameElement\": true,\n        \"sameSource\": true,\n        \"instances\": 1,\n        \"position\": 10.127139,\n        \"paused\": false,\n        \"volume\": 1,\n        \"muted\": false\n      }\n    ],\n    \"events\": []\n  },\n  \"resumeGapMs\": 12,\n  \"transitionResumeGapMs\": 190,\n  \"nextPerformanceObservedAfterMs\": 884,\n  \"encoreObservedAfterMs\": 868,\n  \"steadyGapMs\": [\n    25,\n    41,\n    41,\n    45,\n    21,\n    41,\n    45,\n    25,\n    41,\n    41\n  ],\n  \"pausedTransitionStayedPaused\": true,\n  \"repeatedSongUsesDifferentPerformanceId\": true,\n  \"reloadAwaitsConsent\": true,\n  \"blockedPlaybackRetry\": true,\n  \"blockedPlaybackFixture\": \"A synthetic NotAllowedError triggers the actual retry UI.\",\n  \"studioPreviewExclusive\": true,\n  \"demoExclusive\": true,\n  \"endDisconnected\": true\n}\n"
+  },
+  {
+    "label": "reservation playback",
+    "code": 0,
+    "elapsedMs": 391491,
+    "output": "Listener opted in before 2026-12-04T07:26:31.000Z; waiting on the actual UTC schedule.\nMeasured start 1679 ms, Edge late join 461 ms and difference 169 ms, reconnect 120 ms, next start 870 ms.\n"
+  },
+  {
+    "label": "reservation audit",
+    "code": 0,
+    "elapsedMs": 984,
+    "output": ""
+  }
+]

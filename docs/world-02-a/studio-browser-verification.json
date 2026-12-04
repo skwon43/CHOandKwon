@@ -1,0 +1,497 @@
+{
+  "environment": {
+    "os": "win32 10.0.26200 x64",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+    "logicalCpus": 12,
+    "memoryGiB": 15.691,
+    "chrome": "158.0.8127.89",
+    "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "viewport": {
+      "width": 1440,
+      "height": 960
+    },
+    "dpr": 1,
+    "drawingBuffer": [
+      1164,
+      889
+    ],
+    "devicePixelRatio": 1,
+    "context": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "controls": {
+    "idle": [
+      {
+        "clip": "Idle",
+        "time": 0.4804999999940395
+      },
+      {
+        "clip": "Idle",
+        "time": 0.6638999999940394
+      }
+    ],
+    "walk": {
+      "position": [
+        0,
+        -11.329640000000007,
+        0
+      ],
+      "heading": 0,
+      "animation": {
+        "clip": "Walk",
+        "time": 0.9501
+      },
+      "lastCollision": null,
+      "surface": "Main",
+      "zone": "중앙 입구·전실"
+    },
+    "orbit": {
+      "before": {
+        "position": [
+          0,
+          -15.698737927419185,
+          2.4258476528570525
+        ],
+        "target": [
+          0,
+          -9.311234867296314,
+          1.44
+        ],
+        "yaw": 0,
+        "pitch": 0.25,
+        "distance": 4.749511211272205,
+        "requestedDistance": 4.7,
+        "lastCollision": null
+      },
+      "after": {
+        "position": [
+          1.4770563994920078,
+          -15.21406412416311,
+          2.7472992680756545
+        ],
+        "target": [
+          -0.6333500750784862,
+          -9.347292919290327,
+          1.44
+        ],
+        "yaw": -0.5700000000000001,
+        "pitch": 0.3620000000000001,
+        "distance": 4.620230187073371,
+        "requestedDistance": 4.7,
+        "lastCollision": null
+      },
+      "zoomed": {
+        "position": [
+          1.7439817551462502,
+          -15.030932217523391,
+          2.7927133959011274
+        ],
+        "target": [
+          -0.7624632885360536,
+          -9.394272054272166,
+          1.44
+        ],
+        "yaw": -0.5700000000000001,
+        "pitch": 0.3620000000000001,
+        "distance": 4.567767994202893,
+        "requestedDistance": 2.99,
+        "lastCollision": null
+      }
+    },
+    "modes": {
+      "follow": {
+        "position": [
+          0,
+          -15.82546631367434,
+          1.5546116347421117
+        ],
+        "target": [
+          0,
+          -12.85,
+          1.44
+        ],
+        "yaw": 0,
+        "pitch": 0.25,
+        "distance": 1.1099726761429805,
+        "requestedDistance": 4.7,
+        "lastCollision": "camera_boundary"
+      },
+      "free": {
+        "position": [
+          1.7439817551462502,
+          -15.030932217523391,
+          3.142813395901129
+        ],
+        "target": [
+          1.2043497064122808,
+          -14.189031242361123,
+          2.7641254627765046
+        ],
+        "yaw": -0.5700000000000001,
+        "pitch": 0.3620000000000001,
+        "distance": 4.695346246942211,
+        "requestedDistance": 2.99,
+        "lastCollision": null
+      },
+      "observer": {
+        "position": [
+          0,
+          -10.850000381469727,
+          2.4000000953674316
+        ],
+        "target": [
+          1.2043497064122808,
+          -14.189031242361123,
+          2.7641254627765046
+        ],
+        "yaw": -0.5700000000000001,
+        "pitch": 0.3620000000000001,
+        "distance": 4.695346246942211,
+        "requestedDistance": 2.99,
+        "lastCollision": null,
+        "selected": "REF-04"
+      }
+    },
+    "proxies": {
+      "visible": true,
+      "count": 54
+    },
+    "captures": {
+      "follow": "screenshots/studio-third-person.png",
+      "walk": "screenshots/studio-walk-animation.png",
+      "free": "screenshots/studio-free.png",
+      "observer": "screenshots/studio-observer.png",
+      "proxies": "screenshots/studio-collision-debug.png"
+    }
+  },
+  "routes": {
+    "visited": {
+      "Entry": [
+        0,
+        -14.75,
+        0
+      ],
+      "FrontLounge": [
+        -5.040000000000004,
+        -12.110120000000002,
+        0
+      ],
+      "Bar": [
+        8.579880000000012,
+        -13.48963999999999,
+        0
+      ],
+      "Dance": [
+        0,
+        -7.969760000000014,
+        0
+      ],
+      "LoungeWest": [
+        -8.940240000000008,
+        4.750119999999995,
+        0.45
+      ],
+      "LoungeEast": [
+        8.940599999999998,
+        4.750119999999995,
+        0.45
+      ],
+      "Stage": [
+        5.580000000000004,
+        9.071199999999985,
+        0.75
+      ],
+      "Backstage": [
+        7.440119999999993,
+        13.15215999999997,
+        0
+      ]
+    },
+    "westRamp": {
+      "position": [
+        -8.940240000000008,
+        -8.029520000000021,
+        0.20587333333333155
+      ],
+      "heading": -6.2831848273895705,
+      "animation": {
+        "clip": "Walk",
+        "time": 0.9001998569488532
+      },
+      "lastCollision": null,
+      "surface": "WestRamp",
+      "zone": "좌측 라운지"
+    },
+    "eastRamp": {
+      "position": [
+        8.940599999999998,
+        -7.970120000000004,
+        0.210823333333333
+      ],
+      "heading": -9.424777960769378,
+      "animation": {
+        "clip": "Walk",
+        "time": 1.1333999046325651
+      },
+      "lastCollision": null,
+      "surface": "EastRamp",
+      "zone": "우측 라운지"
+    },
+    "westSteps": {
+      "position": [
+        -7.680240000000004,
+        4.750119999999995,
+        0.3
+      ],
+      "heading": -7.84573885134826,
+      "animation": {
+        "clip": "Walk",
+        "time": 0.0000996662139902682
+      },
+      "lastCollision": null,
+      "surface": "WestStep2",
+      "zone": "클럽 통로"
+    },
+    "eastSteps": {
+      "position": [
+        7.619760000000004,
+        4.750119999999995,
+        0.3
+      ],
+      "heading": -7.853981633974482,
+      "animation": {
+        "clip": "Walk",
+        "time": 0.6500995231628423
+      },
+      "lastCollision": null,
+      "surface": "EastStep2",
+      "zone": "클럽 통로"
+    },
+    "wall": {
+      "collider": "PortalWest",
+      "position": [
+        -1.98,
+        -13.190479999999997,
+        0
+      ]
+    },
+    "furniture": {
+      "collider": "BarStool2",
+      "position": [
+        9.539640000000011,
+        -13.48963999999999,
+        0
+      ]
+    },
+    "separateCamera": {
+      "collider": "FacadeWest",
+      "player": [
+        -1.98,
+        -13.190479999999997,
+        0
+      ],
+      "camera": [
+        -2.431072767260036,
+        -15.825776621918244,
+        1.9945211981650328
+      ],
+      "requestedDistance": 4.7,
+      "actualDistance": 2.767452884781337
+    },
+    "audienceStage": {
+      "collider": "StageAudienceBoundary",
+      "position": [
+        0,
+        5.9500000000000135,
+        0
+      ]
+    },
+    "audienceBackstageApproach": {
+      "collider": "StageAudienceBoundary",
+      "position": [
+        7.139880000000017,
+        5.950000000000013,
+        0
+      ]
+    },
+    "captures": {
+      "cameraContact": "screenshots/studio-camera-contact.png",
+      "performerStage": "screenshots/studio-performer-stage.png",
+      "performerBackstage": "screenshots/studio-performer-backstage.png"
+    }
+  },
+  "density": [
+    {
+      "requested": 5,
+      "count": 5,
+      "animated": 5,
+      "minSpacing": 2.8785866780430482,
+      "inView": 5,
+      "performance": {
+        "frames": 120,
+        "elapsedMs": 2000,
+        "fps": 60,
+        "frameMs": {
+          "p50": 16.7,
+          "p95": 16.8
+        },
+        "cpuSubmitMs": {
+          "p50": 1.6,
+          "p95": 2
+        },
+        "drawCalls": {
+          "min": 220,
+          "max": 220
+        },
+        "triangles": {
+          "min": 22718,
+          "max": 22718
+        }
+      },
+      "screenshot": "screenshots/studio-crowd-5.png"
+    },
+    {
+      "requested": 15,
+      "count": 15,
+      "animated": 15,
+      "minSpacing": 1.0091693768922332,
+      "inView": 15,
+      "performance": {
+        "frames": 120,
+        "elapsedMs": 2000.2,
+        "fps": 59.994,
+        "frameMs": {
+          "p50": 16.7,
+          "p95": 16.8
+        },
+        "cpuSubmitMs": {
+          "p50": 1.7,
+          "p95": 3
+        },
+        "drawCalls": {
+          "min": 310,
+          "max": 310
+        },
+        "triangles": {
+          "min": 49998,
+          "max": 49998
+        }
+      },
+      "screenshot": "screenshots/studio-crowd-15.png"
+    },
+    {
+      "requested": 30,
+      "count": 30,
+      "animated": 30,
+      "minSpacing": 0.9523229520419609,
+      "inView": 30,
+      "performance": {
+        "frames": 120,
+        "elapsedMs": 2000,
+        "fps": 60,
+        "frameMs": {
+          "p50": 16.7,
+          "p95": 16.9
+        },
+        "cpuSubmitMs": {
+          "p50": 2.7,
+          "p95": 3.7
+        },
+        "drawCalls": {
+          "min": 445,
+          "max": 445
+        },
+        "triangles": {
+          "min": 90918,
+          "max": 90918
+        }
+      },
+      "screenshot": "screenshots/studio-crowd-30.png"
+    },
+    {
+      "requested": 50,
+      "count": 50,
+      "animated": 50,
+      "minSpacing": 0.9523229520419609,
+      "inView": 50,
+      "performance": {
+        "frames": 120,
+        "elapsedMs": 2000.2,
+        "fps": 59.994,
+        "frameMs": {
+          "p50": 16.7,
+          "p95": 16.8
+        },
+        "cpuSubmitMs": {
+          "p50": 3.4,
+          "p95": 4.5
+        },
+        "drawCalls": {
+          "min": 625,
+          "max": 625
+        },
+        "triangles": {
+          "min": 145478,
+          "max": 145478
+        }
+      },
+      "screenshot": "screenshots/studio-crowd-50.png"
+    }
+  ],
+  "model": {
+    "initial": {
+      "ready": true,
+      "loadRevision": 1,
+      "source": "underground_club.glb",
+      "meshes": 171,
+      "animations": [
+        "Idle",
+        "Walk"
+      ]
+    },
+    "reloaded": {
+      "ready": true,
+      "loadRevision": 2,
+      "source": "underground_club.glb",
+      "meshes": 171,
+      "animations": [
+        "Idle",
+        "Walk"
+      ]
+    },
+    "replaced": {
+      "ready": true,
+      "loadRevision": 3,
+      "source": "world-02-valid-recolor.glb",
+      "meshes": 171,
+      "animations": [
+        "Idle",
+        "Walk"
+      ]
+    },
+    "failure": "유효한 GLB 파일이 아닙니다. 기존 모델에서 계속합니다.",
+    "retained": {
+      "ready": true,
+      "loadRevision": 3,
+      "source": "world-02-valid-recolor.glb",
+      "meshes": 171,
+      "animations": [
+        "Idle",
+        "Walk"
+      ]
+    },
+    "restored": {
+      "ready": true,
+      "loadRevision": 4,
+      "source": "underground_club.glb",
+      "meshes": 171,
+      "animations": [
+        "Idle",
+        "Walk"
+      ]
+    },
+    "captures": {
+      "recolor": "screenshots/studio-local-replacement.png",
+      "error": "screenshots/studio-load-error.png"
+    }
+  }
+}
