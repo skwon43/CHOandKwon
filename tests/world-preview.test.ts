@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import { assertWorldPreviewStorage, worldMode } from "../src/venue/world-environment";
+import { emptyWorldRoom, updateWorldRoom, worldMessage, type WorldMessage } from "../src/venue/world-room";
+
+const actor = { publicId: "11111111-1111-4111-8111-111111111111", displayName: "Artist" };
+const partner = { publicId: "22222222-2222-4222-8222-222222222222", displayName: "Listener" };
+const a = "11111111-1111-4111-8111-111111111112";
+const b = "11111111-1111-4111-8111-111111111113";
+const c = "11111111-1111-4111-8111-111111111114";
+
+describe("isolated world deployment", () => {
+  const testRef = "testprojectabc123456";
+  const liveRef = "liveprojectabc123456";
+  const preview = {
+    VERCEL: "1", VERCEL_ENV: "preview", VERCEL_GIT_COMMIT_REF: "world-multiplayer-preview",
+    WORLD_PREVIEW_ENABLED: "1", WORLD_PREVIEW_SUPABASE_REF: testRef, WORLD_PRODUCTION_SUPABASE_REF: liveRef,
+    WORLD_PREVIEW_PARTICIPANTS: `${actor.publicId},${partner.publicId}`,
+    WORLD_PREVIEW_REALTIME_JWT_SECRET: "fixture-not-a-key-".repeat(3),
+    SUPABASE_PUBLISHABLE_KEY: "fixture", SUPABASE_SECRET_KEY: "fixture",
+    SUPABASE_URL: `https://${testRef}.supabase.co`, DATABASE_URL: `postgresql://postgres@db.${testRef}.supabase.co/postgres`,
+  };
+
+  it("enables only a local test or an isolated named preview", () => {
+    expect(worldMode({ WORLD_LOCAL_PREVIEW: "1" })).toBe("local");
+    expect(worldMode(preview)).toBe("preview");
+    expect(worldMode({ ...preview, VERCEL_ENV: "production", WORLD_LOCAL_PREVIEW: "1" })).toBeNull();
+    expect(worldMode({ ...preview, VERCEL_GIT_COMMIT_REF: "release-02" })).toBeNull();
+    expect(worldMode({ ...preview, WORLD_PREVIEW_PARTICIPANTS: "" })).toBeNull();
+  });
+
+  it("fails closed when a staging app points at the production project", () => {
+    const wrong = { ...preview, POSTGRES_URL: `postgres://postgres@db.${liveRef}.supabase.co/postgres` };
+    expect(worldMode(wrong)).toBeNull();
+    expect(() => assertWorldPreviewStorage(wrong)).toThrow();
+    expect(() => assertWorldPreviewStorage({ WORLD_LOCAL_PREVIEW: "1", DATABASE_URL: wrong.POSTGRES_URL })).toThrow();
+  });
+});
+
+describe("authoritative venue room", () => {
+  function fixture(env: NodeJS.ProcessEnv = {}) {
+    const state = emptyWorldRoom();
+    return (identity: typeof actor, message: WorldMessage, now: number) =>
+      updateWorldRoom({ state, identity, message, role: "audience", mode: "local", now, env, eventId: "effect" });
+  }
+
+  it("keeps one avatar and protects the latest connection against stale tabs and leave", () => {
+    const room = fixture();
+    const first = room(actor, { type: "join", connectionId: a }, 1000).snapshot;
+    const second = room(partner, { type: "join", connectionId: c }, 1010).snapshot;
+    expect(second.guests).toHaveLength(2);
+    expect(second.guests[1].x).not.toBe(first.guests[0].x);
+    expect(room(actor, { type: "join", connectionId: b }, 1020).snapshot.active).toBe(true);
+    const fromOld = room(actor, { type: "leave", connectionId: a }, 1030).snapshot;
+    expect(fromOld.active).toBe(false);
+    expect(fromOld.guests.filter(({ id }) => id === actor.publicId)).toHaveLength(1);
+    expect(room(partner, { type: "sync", connectionId: c }, 6250).snapshot.guests).toHaveLength(0);
+    expect(room(partner, { type: "join", connectionId: c }, 6260).snapshot.selfId).toBe(partner.publicId);
+  });
+
+  it("advances constrained server pose and accepts only the allowed motion fields", () => {
+    const room = fixture();
+    const [spawn] = room(actor, { type: "join", connectionId: a }, 1000).snapshot.guests;
+    const pose = { x: 0, y: 30, heading: 0.7, clip: "Walk" as const };
+    expect(worldMessage.safeParse({ type: "sync", connectionId: a, pose: { ...pose, role: "performer" } }).success).toBe(false);
+    const [first] = room(actor, { type: "sync", connectionId: a, pose }, 1100).snapshot.guests;
+    const [spam] = room(actor, { type: "sync", connectionId: a, pose }, 1101).snapshot.guests;
+    expect(first.role).toBe("audience");
+    expect(first.y).toBeGreaterThan(spawn.y);
+    expect(first.y - spawn.y).toBeLessThanOrEqual(0.41);
+    expect(first.clip).toBe("Walk");
+    expect(first.heading).toBe(0.7);
+    expect(spam.y).toBe(first.y);
+    expect(room(actor, { type: "sync", connectionId: a }, 1500).snapshot.guests[0].clip).toBe("Idle");
+  });
+
+  it("shares the optional effect after partner consent and enforces cooldown", () => {
+    const room = fixture({ WORLD_EASTER_ENABLED: "true", WORLD_EASTER_ALLOW_LOCAL: "true",
+      WORLD_EASTER_DEVELOPER_ID: actor.publicId, WORLD_EASTER_PARTNER_ID: partner.publicId });
+    room(actor, { type: "join", connectionId: a }, 1000);
+    room(partner, { type: "join", connectionId: b }, 1000);
+    expect(room(actor, { type: "gesture", connectionId: a }, 1020).snapshot.gesture).toBeNull();
+    room(partner, { type: "consent", consent: true, connectionId: b }, 1100);
+    const { gesture } = room(actor, { type: "gesture", connectionId: a }, 1200).snapshot;
+    expect(gesture?.targetId).toBe(partner.publicId);
+    expect(room(partner, { type: "sync", connectionId: b }, 1250).snapshot.gesture).toEqual(gesture);
+    expect(room(actor, { type: "gesture", connectionId: a }, 1300).rejected).toBe("cooldown");
+  });
+});

@@ -268,4 +268,8 @@ export type Database = {
   showcase_content_operators: ShowcaseOperatorTable;
   showcase_operation_audit: ShowcaseOperationAuditTable;
   showcase_control_actions: ShowcaseControlActionTable;
+  world_preview_rooms: {
+    room_key: string;
+    state: ColumnType<import("../venue/world-room").WorldRoomState, string, string>;
+  };
 };
