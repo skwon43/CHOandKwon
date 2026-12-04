@@ -1,0 +1,1284 @@
+{
+  "art01_source_sha256": "e9534e89f5495b2e75d44015c9bdb9787ad6b7f6beda6c52c9f7cb5804df169a",
+  "protected_object_count": 99,
+  "preserved_stage_meshes": [
+    "ART Articulated Showlight Housings Front",
+    "ART Articulated Showlight Housings Rear",
+    "ART DJ Booth",
+    "ART Decks and Mixer",
+    "ART LED Display",
+    "ART LED Wall Frame",
+    "ART Line Array L",
+    "ART Line Array R",
+    "ART Stage Service Fascia",
+    "ART Subwoofer Stack L",
+    "ART Subwoofer Stack R",
+    "ART Wedge Monitors",
+    "ART | Stage apron panels and tread joints",
+    "Backstage work and equipment blocks",
+    "Stage safety edge and landing trims",
+    "Walk_Stage",
+    "Walk_StageEastStep1",
+    "Walk_StageEastStep2",
+    "Walk_StageEastStep3",
+    "Walk_StageEastStep4",
+    "Walk_StageEastStep5",
+    "Walk_StageWestStep1",
+    "Walk_StageWestStep2",
+    "Walk_StageWestStep3",
+    "Walk_StageWestStep4",
+    "Walk_StageWestStep5"
+  ],
+  "preserved_floor_meshes": [
+    "ART Floor Color Bounce",
+    "Dance floor perimeter inlay"
+  ],
+  "furniture_fits": {
+    "FrontLoungeRear": {
+      "object": "AR2 FrontLoungeRear",
+      "min": [
+        -10.779999732971191,
+        -15.3100004196167,
+        0.0
+      ],
+      "max": [
+        -5.859999656677246,
+        -14.230000495910645,
+        0.9300000071525574
+      ],
+      "error_m": 4.959106441049244e-07
+    },
+    "FrontLoungeEnd": {
+      "object": "AR2 FrontLoungeEnd",
+      "min": [
+        -11.34999942779541,
+        -14.239999771118164,
+        0.0
+      ],
+      "max": [
+        -10.300000190734863,
+        -12.100000381469727,
+        0.9300000071525574
+      ],
+      "error_m": 5.722045894884786e-07
+    },
+    "FrontLoungeTable": {
+      "object": "AR2 Front Oval Coffee Table",
+      "min": [
+        -9.819999694824219,
+        -13.960000038146973,
+        0.0
+      ],
+      "max": [
+        -7.190000057220459,
+        -12.570000648498535,
+        0.47999998927116394
+      ],
+      "error_m": 6.484985348720329e-07
+    },
+    "WestSofa1": {
+      "object": "AR2 WestSofa1",
+      "min": [
+        -11.700000762939453,
+        -9.510000228881836,
+        0.44999998807907104
+      ],
+      "max": [
+        -10.989999771118164,
+        -7.489999771118164,
+        1.2899999618530273
+      ],
+      "error_m": 7.629394538355427e-07
+    },
+    "WestTable1": {
+      "object": "AR2 WestTable1",
+      "min": [
+        -10.75,
+        -8.970000267028809,
+        0.44999998807907104
+      ],
+      "max": [
+        -10.15999984741211,
+        -8.029999732971191,
+        0.9299999475479126
+      ],
+      "error_m": 2.6702880795426154e-07
+    },
+    "WestSofa2": {
+      "object": "AR2 WestSofa2",
+      "min": [
+        -11.700000762939453,
+        -5.510000228881836,
+        0.44999998807907104
+      ],
+      "max": [
+        -10.989999771118164,
+        -3.490000009536743,
+        1.2899999618530273
+      ],
+      "error_m": 7.629394538355427e-07
+    },
+    "WestTable2": {
+      "object": "AR2 WestTable2",
+      "min": [
+        -10.75,
+        -4.96999979019165,
+        0.44999998807907104
+      ],
+      "max": [
+        -10.15999984741211,
+        -4.03000020980835,
+        0.9299999475479126
+      ],
+      "error_m": 2.0980834936068504e-07
+    },
+    "WestSofa3": {
+      "object": "AR2 WestSofa3",
+      "min": [
+        -11.700000762939453,
+        -1.5099999904632568,
+        0.44999998807907104
+      ],
+      "max": [
+        -10.989999771118164,
+        0.5099999904632568,
+        1.2899999618530273
+      ],
+      "error_m": 7.629394538355427e-07
+    },
+    "WestTable3": {
+      "object": "AR2 WestTable3",
+      "min": [
+        -10.75,
+        -0.9700000286102295,
+        0.44999998807907104
+      ],
+      "max": [
+        -10.15999984741211,
+        -0.02999998815357685,
+        0.9299999475479126
+      ],
+      "error_m": 1.5258789076710855e-07
+    },
+    "WestSofa4": {
+      "object": "AR2 WestSofa4",
+      "min": [
+        -11.700000762939453,
+        2.190000057220459,
+        0.44999998807907104
+      ],
+      "max": [
+        -10.989999771118164,
+        4.210000038146973,
+        1.2899999618530273
+      ],
+      "error_m": 7.629394538355427e-07
+    },
+    "WestTable4": {
+      "object": "AR2 WestTable4",
+      "min": [
+        -10.75,
+        2.7300000190734863,
+        0.44999998807907104
+      ],
+      "max": [
+        -10.15999984741211,
+        3.6700000762939453,
+        0.9299999475479126
+      ],
+      "error_m": 1.5258789076710855e-07
+    },
+    "WestSofa5": {
+      "object": "AR2 WestSofa5",
+      "min": [
+        -11.700000762939453,
+        5.889999866485596,
+        0.44999998807907104
+      ],
+      "max": [
+        -10.989999771118164,
+        7.910000324249268,
+        1.2899999618530273
+      ],
+      "error_m": 7.629394538355427e-07
+    },
+    "WestTable5": {
+      "object": "AR2 WestTable5",
+      "min": [
+        -10.75,
+        6.430000305175781,
+        0.44999998807907104
+      ],
+      "max": [
+        -10.15999984741211,
+        7.369999885559082,
+        0.9299999475479126
+      ],
+      "error_m": 3.051757815342171e-07
+    },
+    "EastSofa1": {
+      "object": "AR2 EastSofa1",
+      "min": [
+        10.989999771118164,
+        -9.510000228881836,
+        0.44999998807907104
+      ],
+      "max": [
+        11.700000762939453,
+        -7.489999771118164,
+        1.2899999618530273
+      ],
+      "error_m": 7.629394538355427e-07
+    },
+    "EastTable1": {
+      "object": "AR2 EastTable1",
+      "min": [
+        10.15999984741211,
+        -8.970000267028809,
+        0.44999998807907104
+      ],
+      "max": [
+        10.75,
+        -8.029999732971191,
+        0.9299999475479126
+      ],
+      "error_m": 2.6702880795426154e-07
+    },
+    "EastSofa2": {
+      "object": "AR2 EastSofa2",
+      "min": [
+        10.989999771118164,
+        -5.510000228881836,
+        0.44999998807907104
+      ],
+      "max": [
+        11.700000762939453,
+        -3.490000009536743,
+        1.2899999618530273
+      ],
+      "error_m": 7.629394538355427e-07
+    },
+    "EastTable2": {
+      "object": "AR2 EastTable2",
+      "min": [
+        10.15999984741211,
+        -4.96999979019165,
+        0.44999998807907104
+      ],
+      "max": [
+        10.75,
+        -4.03000020980835,
+        0.9299999475479126
+      ],
+      "error_m": 2.0980834936068504e-07
+    },
+    "EastSofa3": {
+      "object": "AR2 EastSofa3",
+      "min": [
+        10.989999771118164,
+        -1.5099999904632568,
+        0.44999998807907104
+      ],
+      "max": [
+        11.700000762939453,
+        0.5099999904632568,
+        1.2899999618530273
+      ],
+      "error_m": 7.629394538355427e-07
+    },
+    "EastTable3": {
+      "object": "AR2 EastTable3",
+      "min": [
+        10.15999984741211,
+        -0.9700000286102295,
+        0.44999998807907104
+      ],
+      "max": [
+        10.75,
+        -0.02999998815357685,
+        0.9299999475479126
+      ],
+      "error_m": 1.5258789076710855e-07
+    },
+    "EastSofa4": {
+      "object": "AR2 EastSofa4",
+      "min": [
+        10.989999771118164,
+        2.190000057220459,
+        0.44999998807907104
+      ],
+      "max": [
+        11.700000762939453,
+        4.210000038146973,
+        1.2899999618530273
+      ],
+      "error_m": 7.629394538355427e-07
+    },
+    "EastTable4": {
+      "object": "AR2 EastTable4",
+      "min": [
+        10.15999984741211,
+        2.7300000190734863,
+        0.44999998807907104
+      ],
+      "max": [
+        10.75,
+        3.6700000762939453,
+        0.9299999475479126
+      ],
+      "error_m": 1.5258789076710855e-07
+    },
+    "EastSofa5": {
+      "object": "AR2 EastSofa5",
+      "min": [
+        10.989999771118164,
+        5.889999866485596,
+        0.44999998807907104
+      ],
+      "max": [
+        11.700000762939453,
+        7.910000324249268,
+        1.2899999618530273
+      ],
+      "error_m": 7.629394538355427e-07
+    },
+    "EastTable5": {
+      "object": "AR2 EastTable5",
+      "min": [
+        10.15999984741211,
+        6.430000305175781,
+        0.44999998807907104
+      ],
+      "max": [
+        10.75,
+        7.369999885559082,
+        0.9299999475479126
+      ],
+      "error_m": 3.051757815342171e-07
+    },
+    "BarCounter": {
+      "object": "AR2 Bar | Counter cabinet and stone worktop",
+      "min": [
+        10.406999588012695,
+        -15.36299991607666,
+        0.0
+      ],
+      "max": [
+        11.123000144958496,
+        -10.746999740600586,
+        1.1200000047683716
+      ],
+      "error_m": 0.007000083923339062
+    },
+    "BarShelf": {
+      "object": "AR2 Bar | Framed back-bar cabinets and shelves",
+      "min": [
+        11.477999687194824,
+        -15.371500015258789,
+        0.0
+      ],
+      "max": [
+        11.945500373840332,
+        -10.758500099182129,
+        3.0950000286102295
+      ],
+      "error_m": 0.008500099182128906
+    },
+    "BarStool1": {
+      "object": "AR2 Bar | Stool 1 finished asset",
+      "min": [
+        9.895000457763672,
+        -14.968000411987305,
+        0.0020000000949949026
+      ],
+      "max": [
+        10.274999618530273,
+        -14.531999588012695,
+        0.7674999833106995
+      ],
+      "error_m": 0.03500045776367244
+    },
+    "BarStool2": {
+      "object": "AR2 Bar | Stool 2 finished asset",
+      "min": [
+        9.895000457763672,
+        -13.868000030517578,
+        0.0020000000949949026
+      ],
+      "max": [
+        10.274999618530273,
+        -13.432000160217285,
+        0.7674999833106995
+      ],
+      "error_m": 0.03500045776367244
+    },
+    "BarStool3": {
+      "object": "AR2 Bar | Stool 3 finished asset",
+      "min": [
+        9.895000457763672,
+        -12.767999649047852,
+        0.0020000000949949026
+      ],
+      "max": [
+        10.274999618530273,
+        -12.331999778747559,
+        0.7674999833106995
+      ],
+      "error_m": 0.03500045776367244
+    },
+    "BarStool4": {
+      "object": "AR2 Bar | Stool 4 finished asset",
+      "min": [
+        9.895000457763672,
+        -11.668000221252441,
+        0.0020000000949949026
+      ],
+      "max": [
+        10.274999618530273,
+        -11.232000350952148,
+        0.7674999833106995
+      ],
+      "error_m": 0.03500045776367244
+    }
+  },
+  "assets": [
+    "AR2 Architecture | Entry and Guards",
+    "AR2 Asset | Bar | Grouped counter service items and lamps",
+    "AR2 Asset | Bar | Stool 1 finished asset",
+    "AR2 Asset | Bar | Stool 2 finished asset",
+    "AR2 Asset | Bar | Stool 3 finished asset",
+    "AR2 Asset | Bar | Stool 4 finished asset",
+    "AR2 Asset | Brass Opal Table Lamp Mesh",
+    "AR2 Asset | Crescent Sofa FrontLoungeEnd Mesh",
+    "AR2 Asset | Crescent Sofa FrontLoungeRear Mesh",
+    "AR2 Asset | Large Potted Rubber Plant Mesh",
+    "AR2 Asset | Low Potted Rubber Plant Mesh",
+    "AR2 Asset | Oval Table Module Mesh",
+    "AR2 Asset | Side Brass Opal Table Lamp Mesh",
+    "AR2 Asset | Side Sofa Module Mesh",
+    "AR2 Asset | Side Table Module Mesh",
+    "AR2 Bar | Amber sculpted decanter",
+    "AR2 Bar | Back Shelving",
+    "AR2 Bar | Faceted rocks tumbler",
+    "AR2 Bar | Interior",
+    "AR2 Bar | Ivory ceramic flask",
+    "AR2 Bar | Olive tall bottle",
+    "AR2 Bar | Rimmed highball",
+    "AR2 Bar | Service Counter",
+    "AR2 Bar | Smoky round bottle",
+    "AR2 Bar | Stemmed coupe",
+    "AR2 Bar | Stools",
+    "AR2 Lounge | Front",
+    "AR2 Lounge | Practical Fixtures",
+    "AR2 Lounge | Screens and Plants",
+    "AR2 Lounge | Side Bays"
+  ],
+  "bar": {
+    "collections": [
+      "AR2 Bar | Interior",
+      "AR2 Bar | Service Counter",
+      "AR2 Bar | Back Shelving",
+      "AR2 Bar | Stools"
+    ],
+    "fit_groups": {
+      "BarCounter": "AR2 Bar | Counter cabinet and stone worktop",
+      "BarShelf": "AR2 Bar | Framed back-bar cabinets and shelves",
+      "BarStool1": "AR2 Bar | Stool 1 finished asset",
+      "BarStool2": "AR2 Bar | Stool 2 finished asset",
+      "BarStool3": "AR2 Bar | Stool 3 finished asset",
+      "BarStool4": "AR2 Bar | Stool 4 finished asset"
+    },
+    "decor": {
+      "AR2 Bar | Curated shelf bottles and glasses": {
+        "placements": [
+          {
+            "prototype": "AR2 Bar | Faceted rocks tumbler",
+            "position": [
+              11.679043314247522,
+              -15.17181195710371,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Rimmed highball",
+            "position": [
+              11.700789742139557,
+              -15.016558038629697,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Stemmed coupe",
+            "position": [
+              11.706604856998576,
+              -14.860615643970757,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.684943278784926,
+              -14.688612889464206,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.687979539190327,
+              -14.532346998813182,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.692169602279561,
+              -14.36658832074914,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.692698290199157,
+              -14.208839168760166,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.69475341356182,
+              -14.041221920489045,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.684814990602476,
+              -13.658387983548176,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.69637974405243,
+              -13.491650943952068,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.681840972000936,
+              -13.329883712443047,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Ivory ceramic flask",
+            "position": [
+              11.69249974127403,
+              -13.16573510972806,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.691470918191097,
+              -12.999904647497525,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.704897326253736,
+              -12.842372954778265,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.68908414247544,
+              -12.686665461737602,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Ivory ceramic flask",
+            "position": [
+              11.68372554739311,
+              -12.514957102204335,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.695121712465586,
+              -12.1456851684689,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.708234790313778,
+              -11.982177569344254,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.70678939548194,
+              -11.806373948892272,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.691470524123858,
+              -11.653913981651025,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.704363880259775,
+              -11.4913706304542,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.705089478318014,
+              -11.317432283492801,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.69614303085816,
+              -11.156277356525658,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.686629368333902,
+              -10.99385086425428,
+              1.265
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.697516609928392,
+              -15.182613780428241,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.705079809115693,
+              -15.007302357410968,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.704117319157655,
+              -14.843847044567747,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Ivory ceramic flask",
+            "position": [
+              11.697069027580495,
+              -14.696625486545779,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.708883345961604,
+              -14.53368520114708,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.700226241571231,
+              -14.364582478896054,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.686909680403819,
+              -14.19736482156812,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Ivory ceramic flask",
+            "position": [
+              11.690825292142831,
+              -14.045793302652823,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.698645838124369,
+              -13.65090682751681,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.678753917652664,
+              -13.493817032774881,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.69714648686488,
+              -13.325465792671562,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.702040301196153,
+              -13.162067006026911,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.680129402735108,
+              -13.00712108129533,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.694566221986513,
+              -12.849674260018755,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.690761434874112,
+              -12.679023302888853,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.686882057253344,
+              -12.520850627470859,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Ivory ceramic flask",
+            "position": [
+              11.67865640100681,
+              -12.142069251974128,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.70777286344977,
+              -11.981887621130664,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.707962937389151,
+              -11.805917599133169,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.69782460211469,
+              -11.6460247565671,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Ivory ceramic flask",
+            "position": [
+              11.704202727220778,
+              -11.48062743416893,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.703975636190279,
+              -11.333351701715367,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.694028608625914,
+              -11.165757647361204,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.680746442227123,
+              -11.0073349114231,
+              1.827
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.692156274065027,
+              -15.184411020162564,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.706472064348507,
+              -15.006343839284337,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.69106887867955,
+              -14.852160963504321,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.705639289351545,
+              -14.697880665341852,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.692328099096777,
+              -14.520167369867904,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.70727770413962,
+              -14.37322639993273,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.698935155811274,
+              -14.19315701904423,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.702076656749155,
+              -14.030690763561118,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Ivory ceramic flask",
+            "position": [
+              11.68539495121081,
+              -13.65463964482433,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.680798660954505,
+              -13.488492216867835,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.686360006591785,
+              -13.326763522711538,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.683911341661531,
+              -13.161151566150096,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Ivory ceramic flask",
+            "position": [
+              11.703365318171427,
+              -13.004508870793444,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.698510302401635,
+              -12.850749279064281,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.679103997091747,
+              -12.687992924886085,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              11.687097417723244,
+              -12.522469320063331,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.684422082948977,
+              -12.145844559653755,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.705151021488293,
+              -11.97438351857218,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.688390813207175,
+              -11.810964874441126,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.690642120013823,
+              -11.650845940174927,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.69360161027453,
+              -11.485806664432923,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.70494462507889,
+              -11.317787793651577,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Olive tall bottle",
+            "position": [
+              11.698696066099405,
+              -11.15657259513688,
+              2.389
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              11.681836859819805,
+              -10.990725623366721,
+              2.389
+            ]
+          }
+        ],
+        "fit": "within BarShelf"
+      },
+      "AR2 Bar | Grouped counter service items and lamps": {
+        "placements": [
+          {
+            "prototype": "AR2 Bar | Smoky round bottle",
+            "position": [
+              10.925,
+              -14.334999999999999,
+              1.12
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Stemmed coupe",
+            "position": [
+              10.745000000000001,
+              -14.245,
+              1.12
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Faceted rocks tumbler",
+            "position": [
+              10.855,
+              -13.795,
+              1.12
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Faceted rocks tumbler",
+            "position": [
+              10.805,
+              -13.605,
+              1.12
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Amber sculpted decanter",
+            "position": [
+              10.943000000000001,
+              -12.635,
+              1.12
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Rimmed highball",
+            "position": [
+              10.793000000000001,
+              -12.504999999999999,
+              1.12
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Stemmed coupe",
+            "position": [
+              10.798,
+              -11.875,
+              1.12
+            ]
+          },
+          {
+            "prototype": "AR2 Bar | Faceted rocks tumbler",
+            "position": [
+              10.873000000000001,
+              -11.754999999999999,
+              1.12
+            ]
+          }
+        ],
+        "fit": "within BarCounter XY; objects rest above the worktop"
+      }
+    },
+    "prototypes": [
+      {
+        "object": "AR2 Bar | Amber sculpted decanter",
+        "mesh": "AR2 Bar | Amber sculpted decanter",
+        "kind": "Bottle",
+        "origin": "center of base"
+      },
+      {
+        "object": "AR2 Bar | Olive tall bottle",
+        "mesh": "AR2 Bar | Olive tall bottle",
+        "kind": "Bottle",
+        "origin": "center of base"
+      },
+      {
+        "object": "AR2 Bar | Smoky round bottle",
+        "mesh": "AR2 Bar | Smoky round bottle",
+        "kind": "Bottle",
+        "origin": "center of base"
+      },
+      {
+        "object": "AR2 Bar | Ivory ceramic flask",
+        "mesh": "AR2 Bar | Ivory ceramic flask",
+        "kind": "Bottle",
+        "origin": "center of base"
+      },
+      {
+        "object": "AR2 Bar | Faceted rocks tumbler",
+        "mesh": "AR2 Bar | Faceted rocks tumbler",
+        "kind": "Glass",
+        "origin": "center of base"
+      },
+      {
+        "object": "AR2 Bar | Rimmed highball",
+        "mesh": "AR2 Bar | Rimmed highball",
+        "kind": "Glass",
+        "origin": "center of base"
+      },
+      {
+        "object": "AR2 Bar | Stemmed coupe",
+        "mesh": "AR2 Bar | Stemmed coupe",
+        "kind": "Glass",
+        "origin": "center of base"
+      }
+    ],
+    "materials": [
+      "AR2 Bar | Polished flamed basalt",
+      "AR2 Bar | Graphite powder-coated steel",
+      "AR2 Bar | Smoked oak cabinetry",
+      "AR2 Bar | Satin aged brass",
+      "AR2 Bar | Carbon leather seat",
+      "AR2 Bar | Charcoal welt cord",
+      "AR2 Bar | Amber under-shelf diffuser",
+      "AR2 Bar | Amber shelf backplate",
+      "AR2 Bar | Amber bottle glass",
+      "AR2 Bar | Olive bottle glass",
+      "AR2 Bar | Smoky bottle glass",
+      "AR2 Bar | Ivory ceramic bottle",
+      "AR2 Bar | Warm unbranded stock",
+      "AR2 Bar | Ink and foil label accent",
+      "AR2 Bar | Clear bar glass",
+      "AR2 Bar | Cut glass edge"
+    ]
+  },
+  "light_groups": {
+    "House practicals": [
+      "ART Bar umbrella",
+      "ART Column wash -1 -3.8",
+      "ART Column wash -1 -9.2",
+      "ART Column wash -1 1.6",
+      "ART Column wash -1 6.55",
+      "ART Column wash 1 -3.8",
+      "ART Column wash 1 -9.2",
+      "ART Column wash 1 1.6",
+      "ART Column wash 1 6.55",
+      "ART Entry wash -1",
+      "ART Entry wash 1",
+      "ART Lounge umbrella"
+    ],
+    "Stage spots": [
+      "ART Show Aqua 02",
+      "ART Show Aqua 04",
+      "ART Show Aqua 06",
+      "ART Show UV 01",
+      "ART Show UV 03",
+      "ART Show UV 05",
+      "ART Show UV 07"
+    ],
+    "Media spill": [
+      "ART LED cyan spill",
+      "ART LED violet spill"
+    ],
+    "Offline atmosphere": [
+      "ART Blender atmosphere",
+      "ART Blender audience fill",
+      "ART Blender front stage fill",
+      "ART Blender side bounce +1",
+      "ART Blender side bounce -1"
+    ],
+    "Interior fixtures - offline bounce": [
+      "AR2 Interior fixture LoungeEastTable1Amber",
+      "AR2 Interior fixture LoungeEastTable2Amber",
+      "AR2 Interior fixture LoungeEastTable3Amber",
+      "AR2 Interior fixture LoungeEastTable4Amber",
+      "AR2 Interior fixture LoungeEastTable5Amber",
+      "AR2 Interior fixture LoungeFrontLoungeTableAmber",
+      "AR2 Interior fixture LoungeWestTable1Amber",
+      "AR2 Interior fixture LoungeWestTable2Amber",
+      "AR2 Interior fixture LoungeWestTable3Amber",
+      "AR2 Interior fixture LoungeWestTable4Amber",
+      "AR2 Interior fixture LoungeWestTable5Amber"
+    ]
+  },
+  "mode_profiles": {
+    "LOUNGE": {
+      "house": 1.0,
+      "show": 0.16,
+      "media": 0.14
+    },
+    "PRE-SHOW": {
+      "house": 0.78,
+      "show": 0.55,
+      "media": 0.68
+    },
+    "LIVE": {
+      "house": 0.6,
+      "show": 1.0,
+      "media": 1.0
+    },
+    "AFTER-SHOW": {
+      "house": 0.95,
+      "show": 0.23,
+      "media": 0.18
+    }
+  },
+  "mode_profiles_linked_to_service": false,
+  "media_surface": "ART LED Display",
+  "interior_bounce": "AR2 Interior | Shared bounce cards",
+  "web_house_fill_gain": {
+    "ART Lounge umbrella": 0.008,
+    "ART Bar umbrella": 0.009
+  }
+}
