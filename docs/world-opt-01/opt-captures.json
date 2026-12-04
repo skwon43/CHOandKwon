@@ -1,0 +1,905 @@
+{
+  "method": {
+    "repetitions": 3,
+    "sampleIntervals": 60,
+    "densityWarmFrames": 18,
+    "maxSecondsPerTrial": 6,
+    "matrix": "Rotate view/density order and alternate model blocks, with high quality and the same viewport.",
+    "gpu": "Separate browser context with timer queries on. Samples de-duplicate the reported pass/frame IDs."
+  },
+  "assets": {
+    "avatar.glb": {
+      "file": "avatar.glb",
+      "contentLength": 165968,
+      "bytes": 165968,
+      "sha256": "a5bd352eb4b662c9293f2c97210cef974cbbca28a40e6bc5d254edae0ec7c06b",
+      "images": 0,
+      "encodedTextureBytes": 0,
+      "meshes": 1,
+      "exportedLights": 0,
+      "markerCount": 0,
+      "colliderCount": 0,
+      "walkCount": 0
+    },
+    "underground_club_art02.glb": {
+      "file": "underground_club_art02.glb",
+      "contentLength": 11416232,
+      "bytes": 11416232,
+      "sha256": "07968f822de807f832d37a891dfc1cbdcdf3413c5b13af9309a439fdb8313b70",
+      "images": 22,
+      "encodedTextureBytes": 6730493,
+      "meshes": 155,
+      "exportedLights": 21,
+      "markerCount": 16,
+      "colliderCount": 54,
+      "walkCount": 24
+    },
+    "underground_club_baked.glb": {
+      "file": "underground_club_baked.glb",
+      "contentLength": 11894860,
+      "bytes": 11894860,
+      "sha256": "86049b6cf8ea61aefef916d908fa79794f866842e530e3ec7aedb1286832bcd5",
+      "images": 22,
+      "encodedTextureBytes": 6730493,
+      "meshes": 155,
+      "exportedLights": 21,
+      "markerCount": 16,
+      "colliderCount": 54,
+      "walkCount": 24
+    },
+    "house-bake.json": {
+      "file": "house-bake.json",
+      "contentLength": 6109,
+      "bytes": 6109,
+      "sha256": "e349b80d46c2684e261014f2690a60c4091e41b1fff032fd767bca5f5ba28139"
+    },
+    "house-lightmap.png": {
+      "file": "house-lightmap.png",
+      "contentLength": 610241,
+      "bytes": 610241,
+      "sha256": "0954cca008bd7d34d6d60128fae93aabd66c448f5f9eb87e14f8fd2927923978"
+    }
+  },
+  "environment": {
+    "os": "win32 10.0.26200 x64",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+    "logicalCpus": 12,
+    "memoryGiB": 15.691,
+    "browser": "158.0.8127.108",
+    "viewport": {
+      "width": 1440,
+      "height": 960
+    },
+    "flags": [
+      "--disable-background-networking",
+      "--enable-unsafe-swiftshader"
+    ],
+    "drawingBuffer": [
+      1164,
+      889
+    ],
+    "devicePixelRatio": 1,
+    "context": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpuRenderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "captures": {
+    "follow": {
+      "file": "screenshots/follow-comparison.png",
+      "drawingBuffer": [
+        1164,
+        889
+      ],
+      "crowd": 0,
+      "meanAbsoluteSrgbDifference": 0.066,
+      "baseline": {
+        "luma": 0.293,
+        "camera": {
+          "position": [
+            0,
+            -15.82546631367434,
+            2.366655539630366
+          ],
+          "target": [
+            0,
+            -9.669778354431232,
+            1.44
+          ],
+          "yaw": 0,
+          "pitch": 0.25,
+          "distance": 4.392249593324254,
+          "requestedDistance": 4.7,
+          "lastCollision": "camera_boundary"
+        },
+        "actor": [
+          0,
+          -11.569759999999992,
+          0
+        ],
+        "crowd": {
+          "requested": 0,
+          "count": 0,
+          "animated": 0,
+          "minSpacing": null,
+          "inView": 0
+        },
+        "sha256": "8e0977980a3609e7d8f46c9c52e67b9a996a33ca964eb92e3701e4beb310eef3"
+      },
+      "optimized": {
+        "luma": 0.228,
+        "camera": {
+          "position": [
+            0,
+            -15.82546631367434,
+            2.36647508529194
+          ],
+          "target": [
+            0,
+            -9.670485070890336,
+            1.44
+          ],
+          "yaw": 0,
+          "pitch": 0.25,
+          "distance": 4.391507331260636,
+          "requestedDistance": 4.7,
+          "lastCollision": "camera_boundary"
+        },
+        "actor": [
+          0,
+          -11.57048000000002,
+          0
+        ],
+        "crowd": {
+          "requested": 0,
+          "count": 0,
+          "animated": 0,
+          "minSpacing": null,
+          "inView": 0,
+          "lod": {
+            "visible": 0,
+            "culled": 0,
+            "independent": 0,
+            "mid": 0,
+            "far": 0,
+            "batches": 0,
+            "count": 0,
+            "animated": 0,
+            "batched": 0,
+            "cachedPoseCount": 59
+          }
+        },
+        "sha256": "82df28b74929e42c5a5313a1f48684aafa064ef3e3ff36951f2c48b06a61f41b"
+      }
+    },
+    "REF-01": {
+      "file": "screenshots/ref-01-comparison.png",
+      "drawingBuffer": [
+        1164,
+        889
+      ],
+      "crowd": 0,
+      "meanAbsoluteSrgbDifference": 0.008,
+      "baseline": {
+        "luma": 0.111,
+        "camera": {
+          "position": [
+            28,
+            -37,
+            28
+          ],
+          "target": [
+            0,
+            -12.85,
+            1.44
+          ],
+          "yaw": 0,
+          "pitch": 0.25,
+          "distance": 1.1099726761429805,
+          "requestedDistance": 4.7,
+          "lastCollision": null,
+          "selected": "REF-01"
+        },
+        "actor": [
+          0,
+          -14.75,
+          0
+        ],
+        "crowd": {
+          "requested": 0,
+          "count": 0,
+          "animated": 0,
+          "minSpacing": null,
+          "inView": 0
+        },
+        "sha256": "998e346fd4be21aed3903257d1d8996f81ed40c451e0dfe58c818a97d2fe5fa9"
+      },
+      "optimized": {
+        "luma": 0.104,
+        "camera": {
+          "position": [
+            28,
+            -37,
+            28
+          ],
+          "target": [
+            0,
+            -12.85,
+            1.44
+          ],
+          "yaw": 0,
+          "pitch": 0.25,
+          "distance": 1.1099726761429805,
+          "requestedDistance": 4.7,
+          "lastCollision": null,
+          "selected": "REF-01"
+        },
+        "actor": [
+          0,
+          -14.75,
+          0
+        ],
+        "crowd": {
+          "requested": 0,
+          "count": 0,
+          "animated": 0,
+          "minSpacing": null,
+          "inView": 0,
+          "lod": {
+            "visible": 0,
+            "culled": 0,
+            "independent": 0,
+            "mid": 0,
+            "far": 0,
+            "batches": 0,
+            "count": 0,
+            "animated": 0,
+            "batched": 0,
+            "cachedPoseCount": 59
+          }
+        },
+        "sha256": "2470f1732cac4c35da3526747ef58633feb71e86256628dc4220b2c6a69f365d"
+      }
+    },
+    "REF-03": {
+      "file": "screenshots/ref-03-comparison.png",
+      "drawingBuffer": [
+        1164,
+        889
+      ],
+      "crowd": 0,
+      "meanAbsoluteSrgbDifference": 0,
+      "baseline": {
+        "luma": 0.351,
+        "camera": {
+          "position": [
+            -1.649999976158142,
+            -0.6000000238418579,
+            1.6200000047683716
+          ],
+          "target": [
+            0,
+            -12.85,
+            1.44
+          ],
+          "yaw": 0,
+          "pitch": 0.25,
+          "distance": 1.1099726761429805,
+          "requestedDistance": 4.7,
+          "lastCollision": null,
+          "selected": "REF-03"
+        },
+        "actor": [
+          0,
+          -14.75,
+          0
+        ],
+        "crowd": {
+          "requested": 0,
+          "count": 0,
+          "animated": 0,
+          "minSpacing": null,
+          "inView": 0
+        },
+        "sha256": "e74335ec925b4b3eae78cba9c78c442aad3efb51575a4b3526cf7dfc5ba5eb06"
+      },
+      "optimized": {
+        "luma": 0.351,
+        "camera": {
+          "position": [
+            -1.649999976158142,
+            -0.6000000238418579,
+            1.6200000047683716
+          ],
+          "target": [
+            0,
+            -12.85,
+            1.44
+          ],
+          "yaw": 0,
+          "pitch": 0.25,
+          "distance": 1.1099726761429805,
+          "requestedDistance": 4.7,
+          "lastCollision": null,
+          "selected": "REF-03"
+        },
+        "actor": [
+          0,
+          -14.75,
+          0
+        ],
+        "crowd": {
+          "requested": 0,
+          "count": 0,
+          "animated": 0,
+          "minSpacing": null,
+          "inView": 0,
+          "lod": {
+            "visible": 0,
+            "culled": 0,
+            "independent": 0,
+            "mid": 0,
+            "far": 0,
+            "batches": 0,
+            "count": 0,
+            "animated": 0,
+            "batched": 0,
+            "cachedPoseCount": 59
+          }
+        },
+        "sha256": "83389c92783a8a2bf8fb5645f2ed4797f65b0cb27b5dda39ebe249cf77c12fcd"
+      }
+    },
+    "AR2-Lounge": {
+      "file": "screenshots/lounge-comparison.png",
+      "drawingBuffer": [
+        1164,
+        889
+      ],
+      "crowd": 0,
+      "meanAbsoluteSrgbDifference": 0.009,
+      "baseline": {
+        "luma": 0.4,
+        "camera": {
+          "position": [
+            -5.699999809265137,
+            -11.25,
+            1.5199999809265137
+          ],
+          "target": [
+            0,
+            -12.85,
+            1.44
+          ],
+          "yaw": 0,
+          "pitch": 0.25,
+          "distance": 1.1099726761429805,
+          "requestedDistance": 4.7,
+          "lastCollision": null,
+          "selected": "AR2-Lounge"
+        },
+        "actor": [
+          0,
+          -14.75,
+          0
+        ],
+        "crowd": {
+          "requested": 0,
+          "count": 0,
+          "animated": 0,
+          "minSpacing": null,
+          "inView": 0
+        },
+        "sha256": "b2e02f6016cf4f2e8fde493c9644c12c6c9ff90943404ec342d89449dec0112c"
+      },
+      "optimized": {
+        "luma": 0.402,
+        "camera": {
+          "position": [
+            -5.699999809265137,
+            -11.25,
+            1.5199999809265137
+          ],
+          "target": [
+            0,
+            -12.85,
+            1.44
+          ],
+          "yaw": 0,
+          "pitch": 0.25,
+          "distance": 1.1099726761429805,
+          "requestedDistance": 4.7,
+          "lastCollision": null,
+          "selected": "AR2-Lounge"
+        },
+        "actor": [
+          0,
+          -14.75,
+          0
+        ],
+        "crowd": {
+          "requested": 0,
+          "count": 0,
+          "animated": 0,
+          "minSpacing": null,
+          "inView": 0,
+          "lod": {
+            "visible": 0,
+            "culled": 0,
+            "independent": 0,
+            "mid": 0,
+            "far": 0,
+            "batches": 0,
+            "count": 0,
+            "animated": 0,
+            "batched": 0,
+            "cachedPoseCount": 59
+          }
+        },
+        "sha256": "fc8469d30bae31ee34757470838b3fa21af88efb2ff65388dac47201bf3d5d8d"
+      }
+    },
+    "AR2-Bar": {
+      "file": "screenshots/bar-comparison.png",
+      "drawingBuffer": [
+        1164,
+        889
+      ],
+      "crowd": 0,
+      "meanAbsoluteSrgbDifference": 0.017,
+      "baseline": {
+        "luma": 0.352,
+        "camera": {
+          "position": [
+            8.039999961853027,
+            -15.5600004196167,
+            1.590000033378601
+          ],
+          "target": [
+            0,
+            -12.85,
+            1.44
+          ],
+          "yaw": 0,
+          "pitch": 0.25,
+          "distance": 1.1099726761429805,
+          "requestedDistance": 4.7,
+          "lastCollision": null,
+          "selected": "AR2-Bar"
+        },
+        "actor": [
+          0,
+          -14.75,
+          0
+        ],
+        "crowd": {
+          "requested": 0,
+          "count": 0,
+          "animated": 0,
+          "minSpacing": null,
+          "inView": 0
+        },
+        "sha256": "c2c1bb47a3f8c1cd15ae1e85975d3d17d95d3b5814c36333de20d2789e06c46b"
+      },
+      "optimized": {
+        "luma": 0.351,
+        "camera": {
+          "position": [
+            8.039999961853027,
+            -15.5600004196167,
+            1.590000033378601
+          ],
+          "target": [
+            0,
+            -12.85,
+            1.44
+          ],
+          "yaw": 0,
+          "pitch": 0.25,
+          "distance": 1.1099726761429805,
+          "requestedDistance": 4.7,
+          "lastCollision": null,
+          "selected": "AR2-Bar"
+        },
+        "actor": [
+          0,
+          -14.75,
+          0
+        ],
+        "crowd": {
+          "requested": 0,
+          "count": 0,
+          "animated": 0,
+          "minSpacing": null,
+          "inView": 0,
+          "lod": {
+            "visible": 0,
+            "culled": 0,
+            "independent": 0,
+            "mid": 0,
+            "far": 0,
+            "batches": 0,
+            "count": 0,
+            "animated": 0,
+            "batched": 0,
+            "cachedPoseCount": 59
+          }
+        },
+        "sha256": "970e29245bf3cd8c742ca7151ce6ae33f0d1ad75f25c305bf551c68800d0ab20"
+      }
+    },
+    "follow-30": {
+      "file": "screenshots/follow-30-comparison.png",
+      "drawingBuffer": [
+        1164,
+        889
+      ],
+      "crowd": 30,
+      "meanAbsoluteSrgbDifference": 0.068,
+      "baseline": {
+        "luma": 0.283,
+        "camera": {
+          "position": [
+            0,
+            -15.82546631367434,
+            2.351309069898233
+          ],
+          "target": [
+            0,
+            -9.729880000329198,
+            1.44
+          ],
+          "yaw": 0,
+          "pitch": 0.25,
+          "distance": 4.330201801156354,
+          "requestedDistance": 4.7,
+          "lastCollision": "camera_boundary"
+        },
+        "actor": [
+          0,
+          -11.629879999999991,
+          0
+        ],
+        "crowd": {
+          "requested": 30,
+          "count": 30,
+          "animated": 30,
+          "minSpacing": 0.9523229520419609,
+          "inView": 30
+        },
+        "sha256": "f61bfb0e247bdf497c6672b2704214070ad8ce95c730ab6fcd04cd2e4baf03db"
+      },
+      "optimized": {
+        "luma": 0.223,
+        "camera": {
+          "position": [
+            0,
+            -15.82546631367434,
+            2.3666601795394793
+          ],
+          "target": [
+            0,
+            -9.669760183074601,
+            1.44
+          ],
+          "yaw": 0,
+          "pitch": 0.25,
+          "distance": 4.392250741253804,
+          "requestedDistance": 4.7,
+          "lastCollision": "camera_boundary"
+        },
+        "actor": [
+          0,
+          -11.56975999999998,
+          0
+        ],
+        "crowd": {
+          "requested": 30,
+          "count": 30,
+          "animated": 30,
+          "minSpacing": 0.9523229520419609,
+          "inView": 30,
+          "lod": {
+            "visible": 30,
+            "culled": 0,
+            "independent": 6,
+            "mid": 24,
+            "far": 0,
+            "batches": 19,
+            "count": 30,
+            "animated": 30,
+            "batched": 24,
+            "cachedPoseCount": 60
+          }
+        },
+        "sha256": "80610f9b633a23d8d657b99f7a50ea38525a39f304e083b94b213d71a0e72221"
+      }
+    },
+    "ref-01-50": {
+      "file": "screenshots/ref-01-50-comparison.png",
+      "drawingBuffer": [
+        1164,
+        889
+      ],
+      "crowd": 50,
+      "meanAbsoluteSrgbDifference": 0.008,
+      "baseline": {
+        "luma": 0.11,
+        "camera": {
+          "position": [
+            28,
+            -37,
+            28
+          ],
+          "target": [
+            0,
+            -12.85,
+            1.44
+          ],
+          "yaw": 0,
+          "pitch": 0.25,
+          "distance": 1.1099726761429805,
+          "requestedDistance": 4.7,
+          "lastCollision": null,
+          "selected": "REF-01"
+        },
+        "actor": [
+          0,
+          -14.75,
+          0
+        ],
+        "crowd": {
+          "requested": 50,
+          "count": 50,
+          "animated": 50,
+          "minSpacing": 0.9523229520419609,
+          "inView": 50
+        },
+        "sha256": "3df337102ee7cc66fec1ac361495e6272d70dff1a9001a48ac1697ad93f9a0d2"
+      },
+      "optimized": {
+        "luma": 0.104,
+        "camera": {
+          "position": [
+            28,
+            -37,
+            28
+          ],
+          "target": [
+            0,
+            -12.85,
+            1.44
+          ],
+          "yaw": 0,
+          "pitch": 0.25,
+          "distance": 1.1099726761429805,
+          "requestedDistance": 4.7,
+          "lastCollision": null,
+          "selected": "REF-01"
+        },
+        "actor": [
+          0,
+          -14.75,
+          0
+        ],
+        "crowd": {
+          "requested": 50,
+          "count": 50,
+          "animated": 50,
+          "minSpacing": 0.9523229520419609,
+          "inView": 50,
+          "lod": {
+            "visible": 50,
+            "culled": 0,
+            "independent": 0,
+            "mid": 0,
+            "far": 50,
+            "batches": 18,
+            "count": 50,
+            "animated": 50,
+            "batched": 50,
+            "cachedPoseCount": 60
+          }
+        },
+        "sha256": "0579c0cfcab7a4a04937c22fb743d5f776fe73d1e5dc7d47460dd79556509984"
+      }
+    },
+    "playable": "screenshots/optimized-playable.png",
+    "qualities": {
+      "file": "screenshots/quality-comparison.png",
+      "sha256": "cb061c0fb35bc48a23349799ae008e8250372227121b668dd62604382bccbac5",
+      "order": [
+        {
+          "quality": "high",
+          "drawingBuffer": [
+            1164,
+            889
+          ],
+          "dpr": 1,
+          "camera": [
+            0,
+            -15.82546631367434,
+            2.3665681657713504
+          ],
+          "crowd": {
+            "requested": 30,
+            "count": 30,
+            "animated": 30,
+            "minSpacing": 0.9523229520419609,
+            "inView": 30,
+            "lod": {
+              "visible": 30,
+              "culled": 0,
+              "independent": 6,
+              "mid": 24,
+              "far": 0,
+              "batches": 19,
+              "count": 30,
+              "animated": 30,
+              "batched": 24,
+              "cachedPoseCount": 60
+            }
+          },
+          "sha256": "97cdad5169655b8cedaa98c3edcf74fa5c7a2867d44a9231f2aea2c1d18185a7"
+        },
+        {
+          "quality": "balanced",
+          "drawingBuffer": [
+            1047,
+            800
+          ],
+          "dpr": 0.9,
+          "camera": [
+            0,
+            -15.82546631367434,
+            2.366568303193888
+          ],
+          "crowd": {
+            "requested": 30,
+            "count": 30,
+            "animated": 30,
+            "minSpacing": 0.9523229520419609,
+            "inView": 30,
+            "lod": {
+              "visible": 30,
+              "culled": 0,
+              "independent": 3,
+              "mid": 27,
+              "far": 0,
+              "batches": 21,
+              "count": 30,
+              "animated": 30,
+              "batched": 27,
+              "cachedPoseCount": 93
+            }
+          },
+          "sha256": "5519fd2637254f0191316413e877f5a4f59dcc7d685f98ae19baca8e8fbd6b2c"
+        },
+        {
+          "quality": "low",
+          "drawingBuffer": [
+            873,
+            666
+          ],
+          "dpr": 0.75,
+          "camera": [
+            0,
+            -15.82546631367434,
+            2.366568303194454
+          ],
+          "crowd": {
+            "requested": 30,
+            "count": 30,
+            "animated": 30,
+            "minSpacing": 0.9523229520419609,
+            "inView": 30,
+            "lod": {
+              "visible": 30,
+              "culled": 0,
+              "independent": 0,
+              "mid": 18,
+              "far": 12,
+              "batches": 22,
+              "count": 30,
+              "animated": 30,
+              "batched": 30,
+              "cachedPoseCount": 129
+            }
+          },
+          "sha256": "8251b5ba07fca5b26783a7f88d43894547015378ef16b07ffa7de3a98f999ba1"
+        }
+      ],
+      "cssCanvas": [
+        1164,
+        889
+      ],
+      "crowd": 30,
+      "view": "follow"
+    }
+  },
+  "movement": {
+    "portal": {
+      "collider": "PortalWest",
+      "position": [
+        -1.9803599999999948,
+        -13.129999999999999,
+        0
+      ]
+    },
+    "barStool": {
+      "collider": "BarStool2",
+      "position": [
+        9.539999999999996,
+        -13.490000000000029,
+        0
+      ]
+    },
+    "ramp": {
+      "position": [
+        -9,
+        -7.9697600000000195,
+        0.2108533333333317
+      ],
+      "heading": 2.2731768721421995e-7,
+      "animation": {
+        "clip": "Idle",
+        "time": 0.016599999999998546
+      },
+      "lastCollision": null,
+      "surface": "WestRamp",
+      "zone": "좌측 라운지"
+    },
+    "lounge": {
+      "position": [
+        -9,
+        -4.5494000000000145,
+        0.45
+      ],
+      "heading": 8.906434626136064e-14,
+      "animation": {
+        "clip": "Walk",
+        "time": 0.9500999999999984
+      },
+      "lastCollision": null,
+      "surface": "WestDeck",
+      "zone": "좌측 라운지"
+    },
+    "stage": {
+      "collider": "StageAudienceBoundary",
+      "position": [
+        0,
+        5.9499999999999975,
+        0
+      ]
+    }
+  },
+  "direct": {
+    "ready": true,
+    "version": "opt",
+    "loadRevision": 1,
+    "source": "underground_club_baked.glb",
+    "meshes": 375,
+    "instanced": {
+      "batches": 36,
+      "sourceMeshes": 90
+    },
+    "animations": [
+      "Idle",
+      "Walk"
+    ],
+    "optimization": {
+      "quality": "high",
+      "mode": "both",
+      "baked": true,
+      "crowd": true,
+      "resolution": 1,
+      "liveShadows": false,
+      "bake": {
+        "receivers": 85,
+        "lightMapSize": [
+          1024,
+          1024
+        ],
+        "replacedLights": 10
+      }
+    }
+  }
+}

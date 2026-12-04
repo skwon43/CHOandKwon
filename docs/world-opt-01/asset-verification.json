@@ -1,0 +1,26 @@
+{
+  "sourceSha256": "07968f822de807f832d37a891dfc1cbdcdf3413c5b13af9309a439fdb8313b70",
+  "optSha256": "86049b6cf8ea61aefef916d908fa79794f866842e530e3ec7aedb1286832bcd5",
+  "atlasSha256": "0954cca008bd7d34d6d60128fae93aabd66c448f5f9eb87e14f8fd2927923978",
+  "atlas": {
+    "width": 1024,
+    "height": 1024,
+    "space": "srgb",
+    "channels": 3,
+    "bytes": 610241
+  },
+  "sourceBytes": 11416232,
+  "optBytes": 11894860,
+  "preserved": {
+    "colliders": 54,
+    "walkSurfaces": 24,
+    "markers": 16,
+    "cameras": 8
+  },
+  "triangles": 121604,
+  "comparedCorners": 17232,
+  "mappedPrimitives": 85,
+  "receivers": 42,
+  "baselinePointAndSpotLights": 21,
+  "bakedLightCount": 10
+}
