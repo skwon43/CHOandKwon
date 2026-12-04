@@ -81,7 +81,7 @@ export function updateWorldRoom({
   identity: PresenceIdentity;
   role: WorldGuest["role"];
   message: WorldMessage;
-  mode: "local" | "preview";
+  mode: "local" | "preview" | "production";
   now: number;
   eventId: string;
   env?: Readonly<Record<string, string | undefined>>;

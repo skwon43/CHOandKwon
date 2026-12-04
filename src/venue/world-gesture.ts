@@ -1,4 +1,4 @@
-export type WorldGestureMode = "local" | "preview";
+export type WorldGestureMode = "local" | "preview" | "production";
 
 export type WorldGestureEnv = Readonly<Record<string, string | undefined>>;
 

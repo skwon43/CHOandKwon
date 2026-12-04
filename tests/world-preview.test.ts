@@ -45,6 +45,13 @@ describe("isolated world deployment", () => {
     ).toBeNull();
     expect(worldMode({ ...preview, VERCEL_GIT_COMMIT_REF: "release-02" })).toBeNull();
     expect(worldMode({ ...preview, WORLD_PREVIEW_PARTICIPANTS: "" })).toBeNull();
+    expect(
+      worldMode({
+        ...preview,
+        VERCEL_ENV: "production",
+        WORLD_PRODUCTION_SUPABASE_REF: testRef,
+      }),
+    ).toBe("production");
   });
 
   it("fails closed when a staging app points at the production project", () => {

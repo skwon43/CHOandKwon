@@ -52,7 +52,11 @@ export async function POST(request: Request) {
     ? "performer"
     : "audience";
   const roomKey =
-    member.mode === "preview" ? WORLD_PREVIEW_TOPIC : "local:release-world-01";
+    member.mode === "preview"
+      ? WORLD_PREVIEW_TOPIC
+      : member.mode === "production"
+        ? "production:community"
+        : "local:release-world-01";
   const result = await database.transaction().execute(async (transaction) => {
     await transaction
       .insertInto("world_preview_rooms")
