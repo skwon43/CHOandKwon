@@ -2,3 +2,6 @@
 *.png binary
 *.webp binary
 *.wav binary
+*.glb binary
+*.blend binary
+public/world/*.json -text diff
