@@ -1,8 +1,9 @@
 import { WORLD_PREVIEW_BRANCH } from "./world-contract";
 
 const projectRef = /^[a-z0-9]{20}$/;
+type WorldEnvironment = Readonly<Record<string, string | undefined>>;
 
-function supabaseProjects(env: NodeJS.ProcessEnv) {
+function supabaseProjects(env: WorldEnvironment) {
   const expected = env.WORLD_PREVIEW_SUPABASE_REF;
   const production = env.WORLD_PRODUCTION_SUPABASE_REF;
   if (
@@ -38,13 +39,13 @@ function supabaseProjects(env: NodeJS.ProcessEnv) {
   }
 }
 
-export function isWorldPreviewDeployment(env: NodeJS.ProcessEnv = process.env) {
+export function isWorldPreviewDeployment(env: WorldEnvironment = process.env) {
   return (
     env.VERCEL_ENV === "preview" && env.VERCEL_GIT_COMMIT_REF === WORLD_PREVIEW_BRANCH
   );
 }
 
-export function assertWorldPreviewStorage(env: NodeJS.ProcessEnv = process.env) {
+export function assertWorldPreviewStorage(env: WorldEnvironment = process.env) {
   if (isWorldPreviewDeployment(env) && !supabaseProjects(env)) {
     throw new Error(
       "WORLD Preview requires a confirmed, separate Supabase database and API project.",
@@ -62,7 +63,7 @@ export function assertWorldPreviewStorage(env: NodeJS.ProcessEnv = process.env) 
   }
 }
 
-function externalDatabase(env: NodeJS.ProcessEnv) {
+function externalDatabase(env: WorldEnvironment) {
   return !!(
     env.DATABASE_URL ||
     env.POSTGRES_URL ||
@@ -71,7 +72,7 @@ function externalDatabase(env: NodeJS.ProcessEnv) {
   );
 }
 
-export function worldPreviewAccounts(env: NodeJS.ProcessEnv = process.env) {
+export function worldPreviewAccounts(env: WorldEnvironment = process.env) {
   const configured =
     env.WORLD_PREVIEW_PARTICIPANTS?.split(",")
       .map((id) => id.trim())
@@ -88,7 +89,7 @@ export function worldPreviewAccounts(env: NodeJS.ProcessEnv = process.env) {
 }
 
 export function worldMode(
-  env: NodeJS.ProcessEnv = process.env,
+  env: WorldEnvironment = process.env,
 ): "local" | "preview" | null {
   if (
     !env.VERCEL &&

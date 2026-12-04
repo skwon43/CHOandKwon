@@ -64,7 +64,7 @@ describe("isolated world deployment", () => {
 });
 
 describe("authoritative venue room", () => {
-  function fixture(env: NodeJS.ProcessEnv = {}) {
+  function fixture(env: Readonly<Record<string, string | undefined>> = {}) {
     const state = emptyWorldRoom();
     return (identity: typeof actor, message: WorldMessage, now: number) =>
       updateWorldRoom({

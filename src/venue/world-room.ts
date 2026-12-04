@@ -84,7 +84,7 @@ export function updateWorldRoom({
   mode: "local" | "preview";
   now: number;
   eventId: string;
-  env?: NodeJS.ProcessEnv;
+  env?: Readonly<Record<string, string | undefined>>;
 }) {
   const { publicId, displayName } = identity;
   const { members } = state;
