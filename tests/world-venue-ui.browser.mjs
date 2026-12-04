@@ -188,7 +188,7 @@ async function fitDrawingBuffer(page, target) {
 
 async function assertClosed(page) {
   await dock(page).waitFor({ state: "hidden" });
-  for (const panel of ["roster", "schedule", "settings", "chat"]) {
+  for (const panel of ["roster", "schedule", "settings"]) {
     assert.equal(await button(page, panel).getAttribute("aria-expanded"), "false");
   }
 }
@@ -432,16 +432,14 @@ try {
       ),
       true,
     );
+    const chat = chrome.getByTestId("world-chat");
+    await chat.waitFor();
     await button(chrome, "chat").click();
-    await dock(chrome)
-      .getByText("Chat is unavailable in this preview.", { exact: true })
-      .waitFor();
-    assert.equal(await dock(chrome).getByRole("textbox").count(), 0);
-    assert.equal(await dock(chrome).getByRole("button", { name: /send/i }).count(), 0);
-    await closePanel(chrome, "chat");
-    evidence.checks.push(
-      "Roster and schedule toggle separately and chat shows a non-interactive placeholder",
-    );
+    await chat.waitFor({ state: "hidden" });
+    await button(chrome, "chat").click();
+    await chat.getByRole("textbox").waitFor();
+    await dock(chrome).waitFor({ state: "hidden" });
+    evidence.checks.push("Roster and schedule toggle separately from the chat panel");
 
     await button(chrome, "settings").click();
     const quality = chrome.getByTestId("world-quality");

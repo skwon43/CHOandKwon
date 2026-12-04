@@ -3,11 +3,13 @@
 import { type RefObject, useEffect, useRef } from "react";
 import {
   createWorldVenueScene,
+  type WorldAvatarChatBubble,
   type WorldRenderResolution,
 } from "../../venue/preview-scene";
 import type { WorldPose, WorldSnapshot } from "../../venue/world-contract";
 import type { WorldQuality } from "../../venue/world-render-quality";
 import styles from "./venue.module.css";
+import bubbleStyles from "./world-venue-bubble.module.css";
 
 export type WorldRendererRef = RefObject<ReturnType<
   typeof createWorldVenueScene
@@ -19,6 +21,7 @@ export default function WorldVenueCanvas({
   quality,
   diagnosticsAllowed,
   inputBlocked,
+  chatBubbles,
   onUnavailable,
   onReady,
   onRenderResolution,
@@ -30,6 +33,7 @@ export default function WorldVenueCanvas({
   quality: WorldQuality;
   diagnosticsAllowed: boolean;
   inputBlocked: boolean;
+  chatBubbles?: readonly WorldAvatarChatBubble[];
   onUnavailable: () => void;
   onReady: () => void;
   onRenderResolution: (resolution: WorldRenderResolution) => void;
@@ -50,6 +54,7 @@ export default function WorldVenueCanvas({
         onRenderResolution,
         onPose,
         onGesture,
+        chatBubbleClassName: bubbleStyles.bubble,
         diagnostics,
       });
       if (!renderer.current) onUnavailable();
@@ -75,6 +80,9 @@ export default function WorldVenueCanvas({
   useEffect(() => {
     renderer.current?.setInputBlocked(inputBlocked);
   }, [inputBlocked, renderer]);
+  useEffect(() => {
+    renderer.current?.setChatBubbles(chatBubbles ?? []);
+  }, [chatBubbles, renderer]);
   useEffect(() => {
     renderer.current?.update(snapshot);
   }, [snapshot, renderer]);

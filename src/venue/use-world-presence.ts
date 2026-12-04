@@ -12,6 +12,7 @@ type Connection = "joining" | "connected" | "reconnecting" | "replaced";
 export function useWorldPresence() {
   const [snapshot, setSnapshot] = useState<WorldSnapshot | null>(null);
   const [connection, setConnection] = useState<Connection>("joining");
+  const [activeConnectionId, setActiveConnectionId] = useState<string | null>(null);
   const incomingPose = useRef<WorldPose | null>(null);
   const consent = useRef<boolean | null>(null);
   const gesture = useRef(false);
@@ -125,6 +126,7 @@ export function useWorldPresence() {
           incomingPose.current = null;
         if (!next.active) incomingPose.current = null;
         setSnapshot({ ...next, awaitingPose: incomingPose.current !== null });
+        setActiveConnectionId(next.active ? connectionId : null);
         setConnection(
           next.active ? "connected" : stillPresent ? "replaced" : "reconnecting",
         );
@@ -177,5 +179,12 @@ export function useWorldPresence() {
     gesture.current = true;
     schedule.current();
   }, []);
-  return { snapshot, connection, publishPose, publishConsent, publishGesture };
+  return {
+    snapshot,
+    connection,
+    activeConnectionId: connection === "connected" ? activeConnectionId : null,
+    publishPose,
+    publishConsent,
+    publishGesture,
+  };
 }

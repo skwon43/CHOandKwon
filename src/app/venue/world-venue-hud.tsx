@@ -1,11 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { defaultLocale } from "../../i18n/messages";
 import { venueMessages } from "../../i18n/venue-messages";
+import { worldChatMessages } from "../../i18n/world-chat-messages";
 import { worldVenueHudMessages } from "../../i18n/world-venue-hud-messages";
 import type { WorldRenderResolution } from "../../venue/preview-scene";
+import type { useWorldChat } from "../../venue/use-world-chat";
 import type { useWorldPresence } from "../../venue/use-world-presence";
 import type { WorldSnapshot } from "../../venue/world-contract";
 import type { WorldQuality } from "../../venue/world-render-quality";
@@ -13,14 +22,23 @@ import AudioRoom from "../audio-poc/audio-room";
 import { useShowcasePlayer } from "../playback/showcase-player";
 import { PerformanceArtwork } from "../service-ui";
 import { publicPerformanceHref } from "../showcases/public-schedule-links";
+import WorldVenueChat, { type ChatView } from "./world-venue-chat";
 import styles from "./world-venue-hud.module.css";
 
 const copy = venueMessages[defaultLocale];
 const hudCopy = worldVenueHudMessages[defaultLocale];
+const chatCopy = worldChatMessages[defaultLocale];
 const number = new Intl.NumberFormat(defaultLocale);
 const percent = new Intl.NumberFormat(defaultLocale, { style: "percent" });
 const tools = ["roster", "schedule", "chat", "settings"] as const;
-type Panel = (typeof tools)[number] | "help";
+type Panel = Exclude<(typeof tools)[number], "chat"> | "help";
+const narrowChatQuery = "(width <= 43rem)";
+
+function subscribeToNarrowChat(update: () => void) {
+  const media = window.matchMedia(narrowChatQuery);
+  media.addEventListener("change", update);
+  return () => media.removeEventListener("change", update);
+}
 
 const icons = {
   settings:
@@ -87,6 +105,11 @@ type HudProps = {
   onConsent: (value: boolean) => void;
   onNudge: (dx: number, dy: number) => void;
   onPanelChange: (open: boolean) => void;
+  chat: ReturnType<typeof useWorldChat>;
+  showBubbles: boolean;
+  onToggleBubbles: (visible: boolean) => void;
+  onChatFocus: (active: boolean) => void;
+  onExitChatInput: () => void;
 };
 
 export default function WorldVenueHud({
@@ -106,14 +129,35 @@ export default function WorldVenueHud({
   onConsent,
   onNudge,
   onPanelChange,
+  chat,
+  showBubbles,
+  onToggleBubbles,
+  onChatFocus,
+  onExitChatInput,
 }: HudProps) {
   const { player, currentPerformance } = useShowcasePlayer();
   const [panel, setPanel] = useState<Panel | null>(null);
+  const [chatPreference, setChatPreference] = useState<ChatView | null>(null);
+  const narrowChat = useSyncExternalStore(
+    subscribeToNarrowChat,
+    () => window.matchMedia(narrowChatQuery).matches,
+    () => false,
+  );
+  const chatView = chatPreference ?? (narrowChat ? "hidden" : "compact");
+  const chatOpen = chatView !== "hidden";
+  const chatTool = useRef<HTMLButtonElement>(null);
   const openedBy = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const dockId = useId();
+  const chatId = useId();
+  const openChat = useCallback(() => {
+    setChatPreference((view) => (view === "expanded" ? view : "compact"));
+  }, []);
+  const chatToggle = chatOpen ? chatCopy.hide : chatCopy.show;
+  const newMessages = chatCopy.unread.replace("{count}", number.format(chat.unread));
   const isConnected = connection === "connected";
-  const count = isConnected && snapshot ? number.format(snapshot.guests.length) : "—";
+  const guestCount = isConnected && snapshot ? snapshot.guests.length : null;
+  const count = guestCount === null ? "—" : number.format(guestCount);
   const onStage = player.connection === "connected" ? currentPerformance : null;
   const track = player.connection === "connected" ? player.track : null;
   const stageTitle =
@@ -149,6 +193,7 @@ export default function WorldVenueHud({
       return;
     }
     openedBy.current = trigger;
+    if (narrowChat) setChatPreference("hidden");
     setPanel(next);
     onPanelChange(true);
   }
@@ -269,21 +314,52 @@ export default function WorldVenueHud({
       </section>
 
       <nav className={styles.rail} aria-label={hudCopy.dock}>
-        {tools.map((tool) => (
-          <button
-            key={tool}
-            type="button"
-            className={styles.iconButton}
-            aria-label={hudCopy[tool]}
-            aria-controls={dockId}
-            aria-expanded={panel === tool}
-            title={hudCopy[tool]}
-            data-testid={`world-panel-${tool}`}
-            onClick={(event) => togglePanel(tool, event.currentTarget)}
-          >
-            <Icon name={tool} />
-          </button>
-        ))}
+        {tools.map((tool) =>
+          tool === "chat" ? (
+            <button
+              key={tool}
+              ref={chatTool}
+              type="button"
+              className={styles.iconButton}
+              aria-label={
+                chat.unread > 0 ? `${chatToggle}. ${newMessages}` : chatToggle
+              }
+              aria-controls={chatId}
+              aria-expanded={chatOpen}
+              title={chatToggle}
+              data-testid="world-panel-chat"
+              onClick={() => {
+                if (chatOpen) setChatPreference("hidden");
+                else {
+                  if (narrowChat && panel) {
+                    setPanel(null);
+                    onPanelChange(false);
+                  }
+                  openChat();
+                }
+              }}
+            >
+              <Icon name="chat" />
+              {chat.unread > 0 && (
+                <span className={styles.chatUnread} aria-hidden="true" />
+              )}
+            </button>
+          ) : (
+            <button
+              key={tool}
+              type="button"
+              className={styles.iconButton}
+              aria-label={hudCopy[tool]}
+              aria-controls={dockId}
+              aria-expanded={panel === tool}
+              title={hudCopy[tool]}
+              data-testid={`world-panel-${tool}`}
+              onClick={(event) => togglePanel(tool, event.currentTarget)}
+            >
+              <Icon name={tool} />
+            </button>
+          ),
+        )}
       </nav>
 
       <aside
@@ -368,14 +444,6 @@ export default function WorldVenueHud({
 
           {panel === "schedule" && <AudioRoom mode="showcase" />}
 
-          {panel === "chat" && (
-            <div className={styles.chatEmpty}>
-              <Icon name="chat" />
-              <p>{hudCopy.chatUnavailable}</p>
-              <span>{hudCopy.chatExplanation}</span>
-            </div>
-          )}
-
           {panel === "settings" && (
             <div className={styles.settings}>
               <p className={styles.eyebrow}>{hudCopy.display}</p>
@@ -408,6 +476,15 @@ export default function WorldVenueHud({
                   </output>
                 </p>
               )}
+              <label className={styles.consent}>
+                <input
+                  type="checkbox"
+                  checked={showBubbles}
+                  data-testid="world-chat-bubbles"
+                  onChange={(event) => onToggleBubbles(event.currentTarget.checked)}
+                />
+                <span>{chatCopy.bubbles}</span>
+              </label>
               <button
                 type="button"
                 className={styles.settingButton}
@@ -434,12 +511,32 @@ export default function WorldVenueHud({
           {panel === "help" && (
             <div className={styles.helpBody}>
               <p>{copy.worldControls}</p>
+              <p>{chatCopy.controls}</p>
               <p>{hudCopy.nextFocus}</p>
               {snapshot?.gestureAvailable && <p>{hudCopy.interactionKey}</p>}
             </div>
           )}
         </div>
       </aside>
+
+      <WorldVenueChat
+        id={chatId}
+        view={chatView}
+        chat={chat}
+        selfId={snapshot?.selfId}
+        guestCount={guestCount}
+        panelOpen={panel !== null}
+        onOpen={openChat}
+        onHide={() => {
+          setChatPreference("hidden");
+          chatTool.current?.focus({ preventScroll: true });
+        }}
+        onResize={() =>
+          setChatPreference(chatView === "expanded" ? "compact" : "expanded")
+        }
+        onFocusChange={onChatFocus}
+        onExitInput={onExitChatInput}
+      />
 
       {!lite && (
         <fieldset className={styles.movement} disabled={!readyForPlay}>

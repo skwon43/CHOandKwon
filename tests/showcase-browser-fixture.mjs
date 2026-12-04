@@ -69,7 +69,11 @@ function fixtureWav() {
   return wav;
 }
 
-export async function seedActiveShowcase(browser, base) {
+export async function seedActiveShowcase(
+  browser,
+  base,
+  { navigationTimeoutMs = 12_000 } = {},
+) {
   requireIsolatedShowcaseOrigin(base);
   const context = await browser.newContext();
   const headers = { Origin: base.origin };
@@ -101,7 +105,9 @@ export async function seedActiveShowcase(browser, base) {
     await page.getByLabel("Email").fill(`showcase-${runId}@example.test`);
     await page.getByLabel("Password").fill(`LocalShowcase!${randomUUID()}`);
     await page.locator('form button[type="submit"]').click();
-    await page.waitForURL(new URL("/profile", base).href, { timeout: 12_000 });
+    await page.waitForURL(new URL("/profile", base).href, {
+      timeout: navigationTimeoutMs,
+    });
 
     const upload = await context.request.post(new URL("/api/tracks", base).href, {
       ...requestOptions,

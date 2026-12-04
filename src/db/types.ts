@@ -272,4 +272,14 @@ export type Database = {
     room_key: string;
     state: ColumnType<import("../venue/world-room").WorldRoomState, string, string>;
   };
+  world_chat_messages: {
+    id: ColumnType<number, never, never>;
+    room_key: string;
+    sender_user_id: string;
+    sender_public_id: string;
+    sender_display_name: string;
+    client_id: string;
+    body: string;
+    sent_at: Timestamp;
+  };
 };

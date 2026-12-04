@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { isSameOrigin } from "../../../../auth/request-origin";
 import { database } from "../../../../db/database";
 import { isCurrentVenuePerformer } from "../../../../showcase/repository";
-import { WORLD_PREVIEW_TOPIC } from "../../../../venue/world-contract";
 import {
   emptyWorldRoom,
   updateWorldRoom,
@@ -12,6 +11,7 @@ import {
   notifyWorldChange,
   worldMember,
   worldRealtime,
+  worldRoomKey,
 } from "../../../../venue/world-server";
 
 const headers = { "Cache-Control": "private, no-store" };
@@ -51,12 +51,7 @@ export async function POST(request: Request) {
   const role = (await isCurrentVenuePerformer(member.userId, new Date()))
     ? "performer"
     : "audience";
-  const roomKey =
-    member.mode === "preview"
-      ? WORLD_PREVIEW_TOPIC
-      : member.mode === "production"
-        ? "production:community"
-        : "local:release-world-01";
+  const roomKey = worldRoomKey(member.mode);
   const result = await database.transaction().execute(async (transaction) => {
     await transaction
       .insertInto("world_preview_rooms")

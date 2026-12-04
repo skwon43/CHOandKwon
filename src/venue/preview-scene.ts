@@ -17,7 +17,17 @@ import { type AvatarAsset, disposeAsset } from "../../docs/world-02-a/studio/ass
 import { createStudioCamera, setAspect } from "../../docs/world-02-a/studio/camera";
 import { loadWorldPreviewAssets } from "./preview-assets";
 import { createVenueRenderSurface } from "./render-surface";
-import { getStudioSpawn, moveStudioPlayer, type StudioPose } from "./studio-motion";
+import {
+  getStudioSpawn,
+  hasStudioLineOfSight,
+  moveStudioPlayer,
+  type StudioPose,
+} from "./studio-motion";
+import {
+  createWorldAvatarChat,
+  WORLD_CHAT_BUBBLE_RANGE_SQUARED,
+  type WorldAvatarChatBubble,
+} from "./world-avatar-chat";
 import type {
   WorldGesture,
   WorldGuest,
@@ -32,6 +42,8 @@ import {
   worldRenderScale,
   worldScenePixelRatio,
 } from "./world-render-quality";
+
+export type { WorldAvatarChatBubble } from "./world-avatar-chat";
 
 export type WorldRenderResolution = {
   scale: WorldRenderScale;
@@ -49,6 +61,7 @@ type SceneOptions = {
   onRenderResolution(resolution: WorldRenderResolution): void;
   onPose(pose: WorldPose): void;
   onGesture(): void;
+  chatBubbleClassName: string;
   diagnostics?: boolean;
 };
 
@@ -109,7 +122,7 @@ function createGuestAvatar(asset: AvatarAsset, guest: WorldGuest, layer: HTMLEle
   label.textContent = guest.displayName;
   label.style.cssText = [
     "position:absolute",
-    "top:max(var(--world-label-safe-top,0px),var(--world-actor-y,0px))",
+    "top:max(var(--world-label-safe-top,0px),var(--world-chat-label-floor,0px),var(--world-actor-y,0px))",
     "transform:translate(-50%,-100%)",
     "max-width:14rem",
     "overflow:hidden",
@@ -247,6 +260,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     fail("WebGL2 is unavailable.");
     return {
       update(_snapshot: WorldSnapshot | null) {},
+      setChatBubbles(_messages: readonly WorldAvatarChatBubble[]) {},
       setQuality(_quality: WorldQuality) {},
       setInputBlocked(_blocked: boolean) {},
       nudge(_right: number, _ahead: number) {},
@@ -268,6 +282,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   labels.style.cssText =
     "position:absolute;inset:0;pointer-events:none;overflow:hidden";
   host.append(labels);
+  const chat = createWorldAvatarChat(labels, options.chatBubbleClassName);
 
   const controller = new AbortController();
   const { signal } = controller;
@@ -622,9 +637,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     } finally {
       renderer.autoClear = true;
     }
-    for (const { avatar } of guests.values()) {
-      projected.copy(avatar.root.position);
-      projected.y += avatar.labelHeight();
+    const chatFrame = chat.beginFrame();
+    for (const { guest, avatar } of guests.values()) {
+      const position = avatar.root.position;
+      const labelHeight = avatar.labelHeight();
+      projected.copy(position);
+      projected.y += labelHeight;
       projected.project(view);
       const visible =
         projected.z >= -1 &&
@@ -633,13 +651,37 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         Math.abs(projected.y) < 1;
       avatar.label.hidden = !visible;
       if (visible) {
-        avatar.label.style.left = `${((projected.x + 1) * screenWidth) / 2}px`;
-        avatar.label.style.setProperty(
-          "--world-actor-y",
-          `${((1 - projected.y) * screenHeight) / 2}px`,
-        );
+        const x = ((projected.x + 1) * screenWidth) / 2;
+        const y = ((1 - projected.y) * screenHeight) / 2;
+        avatar.label.style.left = `${x}px`;
+        avatar.label.style.setProperty("--world-actor-y", `${y}px`);
+        const message = chatFrame && chat.messageFor(guest.id);
+        if (message) {
+          const distanceSquared =
+            (position.x - pose.x) ** 2 +
+            (position.y - pose.floor) ** 2 +
+            (position.z + pose.y) ** 2;
+          if (
+            distanceSquared <= WORLD_CHAT_BUBBLE_RANGE_SQUARED &&
+            hasStudioLineOfSight(
+              room.plan,
+              [view.position.x, -view.position.z, view.position.y],
+              [position.x, -position.z, position.y + labelHeight - 0.23],
+            )
+          ) {
+            chat.place({
+              message,
+              label: avatar.label,
+              x,
+              y,
+              distanceSquared,
+              self: guest.id === localId,
+            });
+          }
+        }
       }
     }
+    if (chatFrame) chat.endFrame();
     drawCalls = renderer.info.render.calls;
     triangles = renderer.info.render.triangles;
     frames += 1;
@@ -651,7 +693,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       target instanceof Element &&
       Boolean(
         target.closest(
-          "input, select, textarea, button, a[href], summary, [contenteditable]:not([contenteditable='false']), [role='textbox']",
+          "input, select, textarea, button, a[href], summary, [contenteditable]:not([contenteditable='false']), [role='textbox'], [role='log']",
         ),
       )
     );
@@ -829,6 +871,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
 
   return {
     update,
+    setChatBubbles: chat.setMessages,
     setInputBlocked(blocked: boolean) {
       inputBlocked = blocked;
       if (blocked) releaseInput();
@@ -845,6 +888,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       disposed = true;
       controller.abort();
       cancelAnimationFrame(frameRequest);
+      chat.dispose();
       for (const { avatar } of guests.values()) avatar.dispose();
       guests.clear();
       if (room) {

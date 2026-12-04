@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import plan from "../docs/world-01-b/club_plan.json";
 import {
   getStudioSpawn,
+  hasStudioLineOfSight,
   moveStudioPlayer,
   placeStudioCrowd,
   resolveStudioCamera,
@@ -106,6 +107,13 @@ describe("studio player geometry", () => {
 });
 
 describe("studio third-person camera geometry", () => {
+  it("occludes avatar overlays behind the walls and columns but keeps open sightlines", () => {
+    expect(hasStudioLineOfSight(plan, [0, 11, 2.2], [0, 14, 1.75])).toBe(false);
+    expect(hasStudioLineOfSight(plan, [-7, 1.57, 2.2], [-8.5, 1.57, 1.75])).toBe(false);
+    expect(hasStudioLineOfSight(plan, [0, -14.75, 2.2], [0, -12.4, 1.75])).toBe(true);
+    expect(hasStudioLineOfSight(plan, [0, 5, 1.62], [0, 7.4, 1.62])).toBe(true);
+  });
+
   it("shortens the boom against visible columns and keeps it above raised floors", () => {
     const column = resolveStudioCamera(plan, [0, 1.57, 1.62], [-10, 1.57, 1.62]);
     expect(column.hit).toBe("WestColumn3");

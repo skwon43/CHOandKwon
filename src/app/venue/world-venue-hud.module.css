@@ -367,8 +367,20 @@
 }
 
 .rail .iconButton {
+  position: relative;
   inline-size: 100%;
   background: transparent;
+}
+
+.chatUnread {
+  position: absolute;
+  inset: 0.32rem 0.32rem auto auto;
+  inline-size: 0.46rem;
+  block-size: 0.46rem;
+  border: 1px solid #211833;
+  border-radius: 50%;
+  background: #d6b5ff;
+  box-shadow: 0 0 0.45rem #b38cff80;
 }
 
 .rail .iconButton:where(:hover, [aria-expanded="true"]) {
@@ -510,8 +522,7 @@
 }
 
 .notice,
-.helpBody,
-.chatEmpty {
+.helpBody {
   color: var(--hud-muted);
   font-size: 0.84rem;
   line-height: 1.5;
@@ -521,20 +532,10 @@
   margin-block: 0.75rem;
 }
 
-.chatEmpty,
 .helpBody,
 .settings {
   display: grid;
   gap: 0.85rem;
-}
-
-.chatEmpty > p {
-  color: var(--hud-text);
-  font-weight: 730;
-}
-
-.chatEmpty > svg {
-  color: var(--hud-accent);
 }
 
 .renderResolution {

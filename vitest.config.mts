@@ -13,6 +13,7 @@ const pgliteTests = [
   "tests/showcase-reservations.test.ts",
   "tests/showcase-schedule-and-history.test.ts",
   "tests/showcase-schedule.test.ts",
+  "tests/world-chat.test.ts",
 ];
 
 export default defineConfig({
