@@ -9,12 +9,11 @@ export function getAuthOrigins(environment: AuthOriginEnvironment) {
   const productionOrigin = environment.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${environment.VERCEL_PROJECT_PRODUCTION_URL}`
     : undefined;
-  const previewOrigin =
-    environment.VERCEL_ENV === "preview" && environment.VERCEL_URL
-      ? `https://${environment.VERCEL_URL}`
-      : undefined;
+  const deploymentOrigin = environment.VERCEL_URL
+    ? `https://${environment.VERCEL_URL}`
+    : undefined;
   const baseURL =
-    previewOrigin ??
+    (environment.VERCEL_ENV === "preview" ? deploymentOrigin : undefined) ??
     environment.BETTER_AUTH_URL ??
     productionOrigin ??
     "http://127.0.0.1:3000";
@@ -34,7 +33,7 @@ export function getAuthOrigins(environment: AuthOriginEnvironment) {
         baseURL,
         ...localOrigins,
         ...(productionOrigin ? [productionOrigin] : []),
-        ...(previewOrigin ? [previewOrigin] : []),
+        ...(deploymentOrigin ? [deploymentOrigin] : []),
       ]),
     ),
   };
