@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "venue": {
+    "model": {
+      "url": "/world/underground_club_baked.glb",
+      "bytes": 11894860,
+      "sha256": "86049b6cf8ea61aefef916d908fa79794f866842e530e3ec7aedb1286832bcd5"
+    },
+    "plan": {
+      "url": "/world/club_plan.json",
+      "bytes": 12508,
+      "sha256": "d165100d31d997747b41dc52f040ffab50abd768ad1ebe95c5e384e451dcb3a8"
+    },
+    "lightmap": {
+      "url": "/world/house-lightmap.png",
+      "bytes": 610241,
+      "sha256": "0954cca008bd7d34d6d60128fae93aabd66c448f5f9eb87e14f8fd2927923978"
+    },
+    "lightmapManifest": {
+      "url": "/world/house-bake.json",
+      "bytes": 6109,
+      "sha256": "e349b80d46c2684e261014f2690a60c4091e41b1fff032fd767bca5f5ba28139"
+    }
+  },
+  "avatar": {
+    "id": "B-03",
+    "faceId": "B-03",
+    "model": {
+      "url": "/world/b03.glb",
+      "bytes": 5095008,
+      "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+    },
+    "rig": "KC Humanoid v1",
+    "joints": 53,
+    "forwardAxis": "+Z",
+    "runtimeYawCorrectionRadians": 3.141592653589793,
+    "clips": {
+      "Idle": 3.2,
+      "Walk": 1.0666666666666667
+    }
+  },
+  "licenses": "/world/LICENSES.txt"
+}
