@@ -22,6 +22,12 @@ const english = {
   you: "You",
   joining: "Joining the venue…",
   reconnecting: "Reconnecting to the venue…",
+  worldQuality: "Graphics quality",
+  worldLoading: "Loading the 3D club…",
+  worldControls:
+    "Focus the 3D view to use WASD. Drag to look around and scroll to adjust camera distance.",
+  worldReplaced: "Your other venue tab is active. Reopen this tab to take control.",
+  worldConsent: "Allow the private two-person test effect",
 };
 
 type VenueCopy = { [Key in keyof typeof english]: string };
@@ -51,6 +57,12 @@ export const venueMessages = {
     you: "自分",
     joining: "会場に接続中…",
     reconnecting: "会場に再接続中…",
+    worldQuality: "画質",
+    worldLoading: "3D会場を読み込み中…",
+    worldControls:
+      "3D画面を選び、WASDで移動、ドラッグで視点変更、スクロールで距離を調整できます。",
+    worldReplaced: "別のタブで操作中です。このタブを開き直すと操作を切り替えられます。",
+    worldConsent: "2人限定のテスト演出を許可する",
   },
   ko: {
     enter: "공연장 들어가기",
@@ -77,5 +89,12 @@ export const venueMessages = {
     you: "나",
     joining: "공연장에 입장하는 중…",
     reconnecting: "공연장에 다시 연결하는 중…",
+    worldQuality: "그래픽 품질",
+    worldLoading: "3D 공연장을 불러오는 중…",
+    worldControls:
+      "3D 화면을 선택한 뒤 WASD로 이동하고 드래그로 시점을 돌리세요. 휠로 카메라 거리를 조절합니다.",
+    worldReplaced:
+      "다른 공연장 탭에서 조작 중입니다. 이 탭을 다시 열면 조작을 가져올 수 있습니다.",
+    worldConsent: "두 사람의 비공개 테스트 연출 허용",
   },
 } satisfies Record<"en" | "ja" | "ko", VenueCopy>;

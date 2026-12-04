@@ -1,4 +1,10 @@
-export type WorldPose = { x: number; y: number; floor: number; heading: number; clip: "Idle" | "Walk" };
+export type WorldPose = {
+  x: number;
+  y: number;
+  floor: number;
+  heading: number;
+  clip: "Idle" | "Walk";
+};
 
 export type WorldGuest = WorldPose & {
   id: string;
@@ -7,7 +13,12 @@ export type WorldGuest = WorldPose & {
   sequence: number;
 };
 
-export type WorldGesture = { id: string; actorId: string; targetId: string; startedAt: number };
+export type WorldGesture = {
+  id: string;
+  actorId: string;
+  targetId: string;
+  startedAt: number;
+};
 
 export type WorldSnapshot = {
   selfId: string;
@@ -18,7 +29,12 @@ export type WorldSnapshot = {
   gestureConsent?: boolean | null;
 };
 
-export type WorldRealtime = { url: string; publishableKey: string; topic: string; token: string };
+export type WorldRealtime = {
+  url: string;
+  publishableKey: string;
+  topic: string;
+  token: string;
+};
 
 export type WorldBootstrap = { realtime: WorldRealtime | null };
 

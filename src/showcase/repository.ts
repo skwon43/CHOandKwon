@@ -313,10 +313,12 @@ function livePerformanceTracks(now: Date) {
 }
 
 export async function isCurrentVenuePerformer(userId: string, now: Date) {
-  return Boolean(await livePerformanceTracks(now)
-    .select("performances.id")
-    .where("performances.artist_user_id", "=", userId)
-    .executeTakeFirst());
+  return Boolean(
+    await livePerformanceTracks(now)
+      .select("performances.id")
+      .where("performances.artist_user_id", "=", userId)
+      .executeTakeFirst(),
+  );
 }
 
 export async function canBroadcastLivePerformance(
