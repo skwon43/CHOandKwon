@@ -9,14 +9,33 @@
 | GitHub `main` | 읽기 전용 원격 조회 당시 `f3f887aabcfd966138054d71513b14e4d8765d86`. 이 커밋의 Vercel 체크가 성공했다. [기존 배포 체크](https://vercel.com/tntechskwon-6722s-projects/kc-first-stage/6vrcdpXoPWSXvyTocqV2mKuziQS6) |
 | GitHub `release-02` | 같은 조회에서 `b29c5afe718e8e849a5d20e578f8f9a630d79f8b`. |
 | `world-multiplayer-preview` | 로컬 통합 브랜치. 원격 조사에서는 이 브랜치가 발견되지 않았다. 현재 저장소 설정은 이 브랜치와 `release-02`의 Git 자동 배포를 비활성화한다. [저장소 설정](../../vercel.json) · [Vercel Git 배포 규칙](https://vercel.com/docs/project-configuration/git-configuration#gitdeploymentenabled) |
-| Vercel Git 연결과 Production Branch | 현재 로그인된 브라우저에서 `kc-first-stage` Git 설정이 404를 반환했다. 연결 저장소, Root Directory, Production Branch와 Ignored Build Step은 프로젝트 권한자가 확인해야 한다. 기존 커밋의 배포 성공 기록은 현재 프로젝트 설정의 확인 자료와 구분한다. |
+| Vercel Git 연결과 Production Branch | 현재 로그인된 브라우저에서 `kc-first-stage` Git 설정이 `404 / Log In as a Different User`를 반환했다. 프로젝트 설정에는 연결 저장소, Root Directory, Production Branch와 Ignored Build Step이 포함된다. |
+| Supabase GitHub 연동 | 원격 `main`의 커밋에 별도 `Supabase Preview` 체크가 있다. GitHub 통합의 `Automatic branching`과 `Supabase changes only` 적용 상태는 확인 대기다. [Supabase GitHub 통합](https://supabase.com/docs/guides/deployment/branching/github-integration#syncing-github-branches) |
 | 접근 보호와 운영 격리 | Preview의 실제 접근 보호, 파트너 권한, 비운영 데이터베이스·Storage·Realtime 연결을 확인할 수 없었다. 아래 항목을 프로젝트 권한자가 확인하기 전까지 외부 공동 검수는 대기한다. [Vercel Deployment Protection](https://vercel.com/docs/deployment-protection) |
+
+## GitHub Push 전 확인
+
+1. Vercel에서 Git 연결 저장소가 `skwon43/CHOandKwon`인지 확인한다. Root Directory가 Push 후보의 `vercel.json`을 읽는 위치인지, 해당 브랜치가 Production Branch로 지정되지 않았는지, 이 저장소에 연결된 다른 프로젝트나 별도 배포 연동도 첫 Push를 배포 트리거로 사용하지 않는지 확인한다. [Vercel Git 배포 규칙](https://vercel.com/docs/project-configuration/git-configuration#gitdeploymentenabled) · [Vercel 프로젝트 연결](https://vercel.com/docs/projects)
+2. Supabase의 GitHub 통합에서 이 브랜치가 운영 프로젝트에 동기화되거나 별도 과금 브랜치를 자동 생성하지 않는지 확인한다. 현재 Push 후보에는 `supabase/` 또는 `.github/workflows/` 변경이 없다. [Supabase GitHub 통합](https://supabase.com/docs/guides/deployment/branching/github-integration#syncing-github-branches)
+3. 위 확인이 끝나면 `git push -u origin world-multiplayer-preview`로 해당 브랜치만 올린다. Preview 배포는 별도 승인 후 수동으로 실행한다.
 
 ## Preview 배포 전 확인
 
-1. Vercel에서 Git 연결 저장소가 `skwon43/CHOandKwon`인지 확인한다. Production Branch가 `world-multiplayer-preview`와 다르고, 검수 대상 브랜치의 배포가 Preview 환경으로 표시되는지 확인한다. `main`이 실제 Production Branch인지는 대시보드에서 읽어 확인한다. [Vercel 배포 환경](https://vercel.com/docs/deployments/environments)
-2. 프로젝트의 Preview URL이 접근 보호 대상인지 확인한다. 개발자와 파트너는 승인된 접근 권한으로 통과하고, 권한 없는 브라우저 세션은 차단돼야 한다. Vercel 접근 보호를 통과한 뒤에도 공연장에서는 각각의 테스트 서비스 계정으로 로그인한다. [Vercel Authentication](https://vercel.com/docs/deployment-protection/methods-to-protect-deployments/vercel-authentication)
-3. 아래 DB, Storage, Realtime 격리와 두 계정 등록을 확인한다. 이후 소유자가 Push 및 Preview 배포를 별도로 승인한다. 승인과 확인이 끝날 때까지 `vercel.json`의 브랜치별 자동 배포 제외 규칙을 유지한다. [Preview 환경 변수 범위](https://vercel.com/docs/environment-variables#preview-environment-variables)
+1. Vercel에서 Preview에 Standard Protection과 Vercel Authentication이 적용되는지 확인한다. 배포 담당자는 프로젝트에서 수동 배포할 권한이 필요하다. 파트너에게는 보호된 Preview 배포에 대한 개인 접근 권한만 부여한다. Vercel 인증을 통과한 뒤 두 사람은 공연장에서 서로 다른 테스트 서비스 계정으로 로그인한다. [Vercel Authentication](https://vercel.com/docs/deployment-protection/methods-to-protect-deployments/vercel-authentication) · [배포 접근 공유](https://vercel.com/docs/deployments/sharing-deployments)
+2. 아래 DB, Storage, Realtime 격리와 두 계정 등록을 확인한다. 환경 변수는 `world-multiplayer-preview`에 한정한다. [Preview 환경 변수 범위](https://vercel.com/docs/environment-variables#preview-environment-variables)
+3. 별도 배포 승인 후 Vercel의 Deployments에서 Push로 검증한 커밋 SHA를 선택해 수동으로 Preview를 만든다. 브랜치와 환경을 확인하고 생성된 보호 URL을 두 PC에서 공통으로 사용한다. [Git 커밋으로 수동 배포](https://vercel.com/docs/git#creating-a-deployment-from-a-git-reference)
+
+### 예상 비용
+
+2026-12-04 확인 기준 미국 달러 월 요금이며, 세금과 사용량 초과 비용은 별도다. 연결 프로젝트의 현재 요금제는 프로젝트 열람 권한이 필요하다.
+
+| 구성 | 월 기본 예상 비용 | 적용 조건 |
+| --- | ---: | --- |
+| Vercel Hobby + Supabase Free | $0 | Hobby의 개인·비상업 용도 조건과 별도 Supabase Free 프로젝트 한도를 충족한다. |
+| Vercel Pro + Supabase Free | $20 | Vercel 배포 담당자 한 명과 비공개 Preview에 이름으로 초대한 파트너 한 명을 기준으로 한다. |
+| Vercel Pro + 별도 Supabase Pro 조직 | $45 | Vercel Pro $20, Supabase Pro $25 및 해당 조직의 Micro 프로젝트 한 개를 기준으로 한다. 기존 Supabase Pro 조직에 독립 Micro 프로젝트를 하나 더 둘 경우, 크레딧을 이미 쓰고 있다면 일반적으로 월 $10의 추가 컴퓨트 비용이 든다. |
+
+Free 프로젝트는 비활성 상태에서 일시 정지될 수 있다. 테스트 직전에 DB와 Realtime 상태를 확인한다. 검수용 3D 초기 자산은 PC 한 대당 약 17.62 MB이며 JS와 스트리밍 음원 전송량은 별도다. 비용 결정을 위해 새 리소스를 생성하거나 요금제를 변경하지 않았다. [Vercel Hobby 조건](https://vercel.com/docs/limits/fair-use-guidelines#commercial-usage) · [Vercel Pro 요금](https://vercel.com/docs/plans/pro-plan#pro-plan-pricing) · [Supabase 요금](https://supabase.com/pricing) · [Supabase 컴퓨트 요금](https://supabase.com/docs/guides/platform/manage-your-usage/compute)
 
 ## 테스트 프로젝트, DB와 계정
 
@@ -61,6 +80,7 @@ Vercel에서 아래 설정을 Preview의 `world-multiplayer-preview` 브랜치 �
 ## 승인된 Preview에서 남길 실제 검증 기록
 
 - 보호된 Preview URL에서 승인된 두 사용자만 접근하고, 다른 계정과 비로그인 세션은 World API에 입장할 수 없는지 확인한다.
+- 각자 다른 PC와 서비스 계정에서 같은 `/venue`에 입장한다. 양쪽에서 상대 닉네임, 위치, 회전, Idle·Walk 전환을 확인하고 새로고침과 퇴장 후 재입장 시 상대 아바타가 한 개만 나타나는지 확인한다. 공유 음악의 재생 위치와 경량 모드도 확인한다. 두 PC에서 같은 배포 URL과 커밋 SHA, 브라우저, 시각, 2인 FPS를 기록한다.
 - 승인된 양측의 비공개 채널 구독 성공과 서버 `changed` 알림 수신을 각각 확인한다. 일반 토큰이나 잘못된 룸 클레임의 체결, 브라우저 Broadcast 전송과 Presence 게시가 거부되는지 확인한다. 사용자 기록에는 성공 여부와 상태 코드만 남긴다.
 - Preview 요청이 기록한 테스트 계정, 룸과 콘텐츠를 테스트 프로젝트에서만 확인한다. `/world/manifest.json`과 GLB·라이트맵 응답은 같은 Preview 원점에서 확인하고 배포 파일 해시를 [에셋 매니페스트](../../public/world/manifest.json)와 비교한다.
 - 특수 상호작용을 포함하더라도 지정 사용자 외에는 동작할 수 없고, 파트너가 동의를 끄면 실행이 거부되는지 확인한다. Production에서는 World Preview API와 해당 동작이 활성화되지 않아야 한다.

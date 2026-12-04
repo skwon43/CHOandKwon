@@ -1,0 +1,48 @@
+[
+  {
+    "label": "build migrations",
+    "code": 0,
+    "elapsedMs": 2005,
+    "output": "Applied 0001_phase03_auth.sql\nApplied 0002_phase04_tracks.sql\nApplied 0003_phase04_track_duration_precision.sql\nApplied 0004_phase04_track_duration_float.sql\nApplied 0005_phase_shared_deployment_rls.sql\nApplied 0006_phase_deployment_uploads.sql\nApplied 0007_phase_deployment_runtime.sql\nApplied 0008_phase04_showcase.sql\nApplied 0009_phase04_showcase_lifecycle.sql\nApplied 0010_service02_artist_engagement.sql\nApplied 0011_media01_artwork.sql\nApplied 0012_service03_performance_history.sql\nApplied 0013_service03_showcase_editions.sql\nApplied 0014_service03_performance_reservations.sql\nApplied 0015_service03_showcase_controls.sql\nApplied 0016_world_preview_rooms.sql\nDatabase ready at <workspace>\\.data\\service-03-c\\release-world-01-235XOT\\build\\database.tar.gz\n"
+  },
+  {
+    "label": "isolated Next production build",
+    "code": 0,
+    "elapsedMs": 50243,
+    "output": "▲ Next.js 16.4.6 (webpack)\n⚠ Warning: Next.js ignored package-lock.json in <user-directory> because it is outside the current Git repository (<workspace>).\n To use this directory, set `outputFileTracingRoot` in your Next.js config.\n\n✓ Running next.config.ts took 42ms\n\n  Creating an optimized production build ...\n✓ Compiled successfully in 14.5s\n  Running TypeScript ...\n  Finished TypeScript in 6.8s ...\n  Collecting page data using 11 workers ...\n  Generating static pages using 11 workers (0/23) ...\n  Generating static pages using 11 workers (5/23) \r\n  Generating static pages using 11 workers (11/23) \r\n  Generating static pages using 11 workers (17/23) \r\n✓ Generating static pages using 11 workers (23/23) in 9.4s\n  Finalizing page optimization ...\n  Collecting build traces ...\n\nRoute (app)\n┌ ƒ /\n├ ○ /_not-found\n├ ƒ /api/audio-poc/session\n├ ƒ /api/auth/[...all]\n├ ƒ /api/discovery/artists\n├ ƒ /api/discovery/artists/[publicId]\n├ ƒ /api/discovery/tracks\n├ ƒ /api/engagement/follows\n├ ƒ /api/engagement/follows/[publicId]\n├ ƒ /api/engagement/saved-tracks\n├ ƒ /api/engagement/saved-tracks/[publicId]\n├ ƒ /api/media/[kind]/[publicId]\n├ ƒ /api/media/[kind]/[publicId]/owner\n├ ƒ /api/media/[kind]/[publicId]/upload-finalize\n├ ƒ /api/media/[kind]/[publicId]/upload-intent\n├ ƒ /api/profile\n├ ƒ /api/profiles/[publicId]\n├ ƒ /api/showcase/editions\n├ ƒ /api/showcase/live\n├ ƒ /api/showcase/my-performances\n├ ƒ /api/showcase/operations\n├ ƒ /api/showcase/operator\n├ ƒ /api/showcase/performances/[publicId]/audio\n├ ƒ /api/showcase/queue\n├ ƒ /api/showcase/reservations\n├ ƒ /api/showcase/schedule\n├ ƒ /api/showcase/schedule/[publicId]\n├ ƒ /api/showcase/schedule/editions/[publicId]\n├ ƒ /api/showcase/session\n├ ƒ /api/tracks\n├ ƒ /api/tracks/[publicId]\n├ ƒ /api/tracks/[publicId]/audio\n├ ƒ /api/tracks/[publicId]/rights-withdrawal\n├ ƒ /api/tracks/public/[publicId]\n├ ƒ /api/tracks/upload-finalize\n├ ƒ /api/tracks/upload-intent\n├ ƒ /api/venue/identity\n├ ƒ /api/venue/presence\n├ ƒ /api/venue/world\n├ ○ /audio-poc\n├ ƒ /auth\n├ ƒ /discover\n├ ƒ /discover/artists\n├ ƒ /discover/artists/[publicId]\n├ ƒ /library\n├ ○ /profile\n├ ƒ /showcases\n├ ƒ /showcases/editions/[publicId]\n├ ƒ /showcases/manage\n├ ƒ /showcases/performances/[publicId]\n├ ƒ /showcases/reservations\n├ ƒ /tracks\n└ ƒ /venue\n\n\n○  (Static)   prerendered as static content\nƒ  (Dynamic)  server-rendered on demand\n\n"
+  },
+  {
+    "label": "easter migrations",
+    "code": 0,
+    "elapsedMs": 3250,
+    "output": "Applied 0001_phase03_auth.sql\nApplied 0002_phase04_tracks.sql\nApplied 0003_phase04_track_duration_precision.sql\nApplied 0004_phase04_track_duration_float.sql\nApplied 0005_phase_shared_deployment_rls.sql\nApplied 0006_phase_deployment_uploads.sql\nApplied 0007_phase_deployment_runtime.sql\nApplied 0008_phase04_showcase.sql\nApplied 0009_phase04_showcase_lifecycle.sql\nApplied 0010_service02_artist_engagement.sql\nApplied 0011_media01_artwork.sql\nApplied 0012_service03_performance_history.sql\nApplied 0013_service03_showcase_editions.sql\nApplied 0014_service03_performance_reservations.sql\nApplied 0015_service03_showcase_controls.sql\nApplied 0016_world_preview_rooms.sql\nDatabase ready at <workspace>\\.data\\service-03-c\\release-world-01-235XOT\\easter\\database.tar.gz\n"
+  },
+  {
+    "label": "easter-registration unauthenticated world endpoint",
+    "code": 0,
+    "status": 401
+  },
+  {
+    "label": "easter Better Auth fixtures and disabled gate",
+    "code": 0,
+    "elapsedMs": 4270,
+    "output": "Registered three isolated Better Auth profiles and checked the disabled gate.\n"
+  },
+  {
+    "label": "easter-enabled unauthenticated world endpoint",
+    "code": 0,
+    "status": 401
+  },
+  {
+    "label": "easter authenticated HTTP",
+    "code": 0,
+    "elapsedMs": 4438,
+    "output": "Authenticated consent, private pair, third account, cooldown and opt-out checks passed.\n"
+  },
+  {
+    "label": "easter two authenticated Chrome clients",
+    "code": 0,
+    "elapsedMs": 12446,
+    "output": "Two authenticated Chrome contexts rendered the same authorized F effect.\n"
+  }
+]

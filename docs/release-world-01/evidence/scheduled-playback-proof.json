@@ -1,0 +1,179 @@
+{
+  "fixture": "Loopback PGlite with original generated WAV fixture tones and no real credentials.",
+  "reservationChrome": "158.0.8127.108",
+  "editionId": "0f6ec541-4018-40b2-b6ee-f543dff7f1dd",
+  "primary": {
+    "id": "8152746c-4482-4199-8a02-aefa8f143c71",
+    "editionId": "0f6ec541-4018-40b2-b6ee-f543dff7f1dd",
+    "editionTitle": "First Stage Night Sessions",
+    "slotId": "dd19d7bf-248f-422d-99aa-3a8e178ae2a3",
+    "slotEndsAt": "2026-12-04T07:27:18.000Z",
+    "performancePublicId": "a71e2c97-2f32-451e-ad0b-e3b853cd5125",
+    "trackPublicId": "07fafd27-3b96-4cae-b8c4-b6a7237f5da3",
+    "trackTitle": "Late Night Frequency",
+    "status": "confirmed",
+    "reservedAt": "2026-12-04T07:20:53.151Z",
+    "startsAt": "2026-12-04T07:26:31.000Z",
+    "endsAt": "2026-12-04T07:27:05.000Z",
+    "cancelledAt": null,
+    "interruptedAt": null,
+    "replacementReservationId": null,
+    "policyVersion": "free-first-come-v1"
+  },
+  "followup": {
+    "id": "d75cf5e0-6f1c-4595-8e48-2bc33b36c28e",
+    "editionId": "0f6ec541-4018-40b2-b6ee-f543dff7f1dd",
+    "editionTitle": "First Stage Night Sessions",
+    "slotId": "12b003df-dade-47d2-9189-5ba8a921eaa6",
+    "slotEndsAt": "2026-12-04T07:27:51.000Z",
+    "performancePublicId": "aa95bbb0-0f27-4299-8d60-daac4ea1fedb",
+    "trackPublicId": "6514d516-1444-4dda-9e5f-e4101d31ffa5",
+    "trackTitle": "Dawn Signal",
+    "status": "confirmed",
+    "reservedAt": "2026-12-04T07:21:00.377Z",
+    "startsAt": "2026-12-04T07:27:23.000Z",
+    "endsAt": "2026-12-04T07:27:41.000Z",
+    "cancelledAt": null,
+    "interruptedAt": null,
+    "replacementReservationId": null,
+    "policyVersion": "free-first-come-v1"
+  },
+  "openStage": {
+    "id": "7ba6312e-c33b-4bb8-8f9b-82efa9cfb9ad",
+    "title": "Open Stage Intro",
+    "artistName": "Signal Host",
+    "artistPublicId": "c36bcb0d-b91c-4bd8-b101-21d06b714d06",
+    "durationSeconds": 12,
+    "startsAt": "2026-12-04T07:21:02.266Z",
+    "endsAt": "2026-12-04T07:21:14.266Z",
+    "status": "live"
+  },
+  "simultaneousDifferentAccounts": [
+    {
+      "status": 201
+    },
+    {
+      "status": 409,
+      "code": "slot-occupied"
+    }
+  ],
+  "simultaneousSameAccount": [
+    {
+      "status": 201
+    },
+    {
+      "status": 409,
+      "code": "active-request"
+    }
+  ],
+  "idempotency": {
+    "sameOriginalId": true,
+    "browserRecoveredDroppedResponseAfterReload": true,
+    "differentInputRejected": true,
+    "cancelledRequestCannotRebook": true
+  },
+  "cancellation": {
+    "repeatedUsesOriginalTimestamp": true,
+    "reopenedBeforeDeadline": true,
+    "mobileConfirmed": true
+  },
+  "security": {
+    "guestMutation401": true,
+    "foreignSlotReservation404": true,
+    "origin403": true,
+    "foreignTrack422": true,
+    "futureAudio404": true
+  },
+  "activeEditionWithdrawalCode": "edition-reserved",
+  "mobile": {
+    "width": 390,
+    "horizontalOverflow": false,
+    "timeZone": "Asia/Seoul"
+  },
+  "restartReceiptUnchanged": true,
+  "listeningWithoutPerformer": true,
+  "waitingBeforeStart": true,
+  "playback": {
+    "chrome": "158.0.8127.108",
+    "edge": "158.0.4370.45",
+    "first": {
+      "id": "a71e2c97-2f32-451e-ad0b-e3b853cd5125",
+      "source": "/api/showcase/performances/a71e2c97-2f32-451e-ad0b-e3b853cd5125/audio",
+      "atMs": 1796369192679,
+      "position": 0.9498499999940395,
+      "paused": false,
+      "serverStart": "2026-12-04T07:26:31.000Z",
+      "startedAfterMs": 1679
+    },
+    "edgeMidEntry": {
+      "id": "a71e2c97-2f32-451e-ad0b-e3b853cd5125",
+      "source": "/api/showcase/performances/a71e2c97-2f32-451e-ad0b-e3b853cd5125/audio",
+      "atMs": 1796369194195,
+      "position": 3.1063,
+      "paused": false,
+      "differenceMs": 169,
+      "lateJoinMs": 461
+    },
+    "edgeNetworkRecoveryMs": 120,
+    "gap": {
+      "atMs": 1796369225925,
+      "nextStartsAt": "2026-12-04T07:27:23.000Z",
+      "noAudio": true
+    },
+    "second": {
+      "id": "aa95bbb0-0f27-4299-8d60-daac4ea1fedb",
+      "source": "/api/showcase/performances/aa95bbb0-0f27-4299-8d60-daac4ea1fedb/audio",
+      "atMs": 1796369243870,
+      "position": 0.6099,
+      "paused": false,
+      "serverStart": "2026-12-04T07:27:23.000Z",
+      "startedAfterMs": 870
+    },
+    "completedAtMs": 1796369262003,
+    "cancellationAfterStartRejected": true
+  },
+  "retainedAfterTrackDelete": {
+    "id": "8152746c-4482-4199-8a02-aefa8f143c71",
+    "editionId": "0f6ec541-4018-40b2-b6ee-f543dff7f1dd",
+    "editionTitle": "First Stage Night Sessions",
+    "slotId": "dd19d7bf-248f-422d-99aa-3a8e178ae2a3",
+    "slotEndsAt": "2026-12-04T07:27:18.000Z",
+    "performancePublicId": "a71e2c97-2f32-451e-ad0b-e3b853cd5125",
+    "trackPublicId": null,
+    "trackTitle": null,
+    "status": "completed",
+    "reservedAt": "2026-12-04T07:20:53.151Z",
+    "startsAt": "2026-12-04T07:26:31.000Z",
+    "endsAt": "2026-12-04T07:27:05.000Z",
+    "cancelledAt": null,
+    "interruptedAt": null,
+    "replacementReservationId": null,
+    "policyVersion": "free-first-come-v1"
+  },
+  "stoppedServerSnapshot": [
+    {
+      "reservationId": "8152746c-4482-4199-8a02-aefa8f143c71",
+      "reservationState": "confirmed",
+      "performanceId": "a71e2c97-2f32-451e-ad0b-e3b853cd5125",
+      "performanceState": "completed",
+      "reservationStartsAt": "2026-12-04T07:26:31.000Z",
+      "reservationEndsAt": "2026-12-04T07:27:05.000Z",
+      "performanceStartsAt": "2026-12-04T07:26:31.000Z",
+      "performanceEndsAt": "2026-12-04T07:27:05.000Z",
+      "reservationTrackRemoved": true,
+      "performanceTrackRemoved": true
+    },
+    {
+      "reservationId": "d75cf5e0-6f1c-4595-8e48-2bc33b36c28e",
+      "reservationState": "confirmed",
+      "performanceId": "aa95bbb0-0f27-4299-8d60-daac4ea1fedb",
+      "performanceState": "completed",
+      "reservationStartsAt": "2026-12-04T07:27:23.000Z",
+      "reservationEndsAt": "2026-12-04T07:27:41.000Z",
+      "performanceStartsAt": "2026-12-04T07:27:23.000Z",
+      "performanceEndsAt": "2026-12-04T07:27:41.000Z",
+      "reservationTrackRemoved": false,
+      "performanceTrackRemoved": false
+    }
+  ]
+}
