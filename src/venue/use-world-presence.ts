@@ -21,6 +21,7 @@ export function useWorldPresence() {
     const connectionId = crypto.randomUUID();
     const abort = new AbortController();
     let timer: number | undefined;
+    let scheduledAt = Infinity;
     let refresh: number | undefined;
     let client: SupabaseClient | undefined;
     let joined = false;
@@ -57,11 +58,15 @@ export function useWorldPresence() {
 
     function arm(delay = movingInterval) {
       if (abort.signal.aborted || busy) return;
+      const now = performance.now();
+      const at = Math.max(now + delay, lastSent + movingInterval);
+      if (at >= scheduledAt) return;
       window.clearTimeout(timer);
-      timer = window.setTimeout(
-        tick,
-        Math.max(delay, lastSent + movingInterval - performance.now()),
-      );
+      scheduledAt = at;
+      timer = window.setTimeout(() => {
+        scheduledAt = Infinity;
+        void tick();
+      }, at - now);
     }
 
     function leave() {
