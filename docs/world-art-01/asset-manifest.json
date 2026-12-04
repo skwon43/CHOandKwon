@@ -1,0 +1,383 @@
+{
+  "scene": "WORLD-ART-01 Underground Club",
+  "protected_objects": 99,
+  "architecture": {
+    "materials": [
+      "ART | Honed charcoal slab",
+      "ART | Board-formed concrete",
+      "ART | Powder-coated structural steel",
+      "ART | Burnished stair nosing",
+      "ART | Concrete control joint sealant",
+      "ART | Dark zinc fasteners and plates"
+    ],
+    "images": [
+      {
+        "name": "ART Honed charcoal slab Base Color",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "bytes": 638544
+      },
+      {
+        "name": "ART Honed charcoal slab Normal",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "bytes": 853842
+      },
+      {
+        "name": "ART Honed charcoal slab Roughness Metallic",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "bytes": 377168
+      },
+      {
+        "name": "ART Board-formed concrete Base Color",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "bytes": 835612
+      },
+      {
+        "name": "ART Board-formed concrete Normal",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "bytes": 976359
+      },
+      {
+        "name": "ART Board-formed concrete Roughness Metallic",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "bytes": 502488
+      },
+      {
+        "name": "ART Powder-coated structural steel Base Color",
+        "pixels": [
+          512,
+          512
+        ],
+        "bytes": 182872
+      },
+      {
+        "name": "ART Powder-coated structural steel Normal",
+        "pixels": [
+          512,
+          512
+        ],
+        "bytes": 262975
+      },
+      {
+        "name": "ART Powder-coated structural steel Roughness Metallic",
+        "pixels": [
+          512,
+          512
+        ],
+        "bytes": 163884
+      }
+    ],
+    "updated_meshes": [
+      "Walk_Main",
+      "Walk_WestRamp",
+      "Walk_WestDeck",
+      "Walk_WestSeatingRibbon",
+      "Walk_WestStep1",
+      "Walk_WestStep2",
+      "Walk_WestStep3",
+      "Walk_EastRamp",
+      "Walk_EastDeck",
+      "Walk_EastSeatingRibbon",
+      "Walk_EastStep1",
+      "Walk_EastStep2",
+      "Walk_EastStep3",
+      "Solid_OuterWest",
+      "Solid_OuterEast",
+      "Solid_OuterRear",
+      "Solid_FacadeWest",
+      "Solid_FacadeEast",
+      "Solid_PortalWest",
+      "Solid_PortalEast",
+      "Solid_PortalHeader",
+      "Solid_BackstageScreenWall",
+      "Solid_BackstagePartitionWest",
+      "Solid_BackstagePartitionEast",
+      "Solid_BackstageWestBay",
+      "Solid_BackstageEastBay",
+      "Solid_WestColumn1",
+      "Solid_WestColumn2",
+      "Solid_WestColumn3",
+      "Solid_WestColumn4",
+      "Solid_EastColumn1",
+      "Solid_EastColumn2",
+      "Solid_EastColumn3",
+      "Solid_EastColumn4",
+      "Entry portal and threshold rails",
+      "Truss cross-span 01",
+      "Truss cross-span 02",
+      "Truss cross-span 03",
+      "Truss cross-span 04",
+      "Dance floor perimeter inlay",
+      "Ceiling_OuterEast_cap",
+      "Ceiling_FacadeWest_cap",
+      "Ceiling_FacadeEast_cap",
+      "Ceiling_FacadeHeader_cap",
+      "Ceiling_Slab",
+      "Ceiling_Service_ribs",
+      "Walk_Stage",
+      "Walk_StageWestStep1",
+      "Walk_StageWestStep2",
+      "Walk_StageWestStep3",
+      "Walk_StageWestStep4",
+      "Walk_StageWestStep5",
+      "Walk_StageEastStep1",
+      "Walk_StageEastStep2",
+      "Walk_StageEastStep3",
+      "Walk_StageEastStep4",
+      "Walk_StageEastStep5",
+      "Stage safety edge and landing trims"
+    ],
+    "visual_meshes": [
+      "ART | Sealed slab control joints",
+      "ART | Lounge treads and step nosing",
+      "ART | Stage apron panels and tread joints",
+      "ART | Suspended truss brackets and bolted flanges",
+      "ART | Overhead service conduits and couplers"
+    ]
+  },
+  "stage_asset_collections": [
+    {
+      "collection": "ART Stage | Booth",
+      "objects": [
+        "ART DJ Booth",
+        "ART Decks and Mixer"
+      ],
+      "instance_offset": [
+        0.0,
+        9.907750129699707,
+        0.7584999799728394
+      ]
+    },
+    {
+      "collection": "ART Stage | LED",
+      "objects": [
+        "ART LED Display",
+        "ART LED Wall Frame"
+      ],
+      "instance_offset": [
+        0.0,
+        12.262500762939453,
+        0.7534999847412109
+      ]
+    },
+    {
+      "collection": "ART Stage | Audio L",
+      "objects": [
+        "ART Line Array L",
+        "ART Subwoofer Stack L"
+      ],
+      "instance_offset": [
+        -5.720000267028809,
+        9.944616317749023,
+        0.7479999661445618
+      ]
+    },
+    {
+      "collection": "ART Stage | Audio R",
+      "objects": [
+        "ART Line Array R",
+        "ART Subwoofer Stack R"
+      ],
+      "instance_offset": [
+        5.720000267028809,
+        9.944616317749023,
+        0.7479999661445618
+      ]
+    },
+    {
+      "collection": "ART Stage | Monitors",
+      "objects": [
+        "ART Wedge Monitors"
+      ],
+      "instance_offset": [
+        0.0,
+        8.424999237060547,
+        0.75
+      ]
+    },
+    {
+      "collection": "ART Stage | Apron",
+      "objects": [
+        "ART Stage Service Fascia"
+      ],
+      "instance_offset": [
+        0.0,
+        7.493000030517578,
+        0.061499983072280884
+      ]
+    },
+    {
+      "collection": "ART Stage | Fixtures",
+      "objects": [
+        "ART Articulated Showlight Housings Front",
+        "ART Articulated Showlight Housings Rear"
+      ],
+      "instance_offset": [
+        0.0,
+        7.65000057220459,
+        4.4984869956970215
+      ]
+    }
+  ],
+  "images": [
+    {
+      "name": "ART Board-formed concrete Base Color",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed_bytes": 835612
+    },
+    {
+      "name": "ART Board-formed concrete Normal",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed_bytes": 976359
+    },
+    {
+      "name": "ART Board-formed concrete Roughness Metallic",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed_bytes": 502488
+    },
+    {
+      "name": "ART Honed charcoal slab Base Color",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed_bytes": 638544
+    },
+    {
+      "name": "ART Honed charcoal slab Normal",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed_bytes": 853842
+    },
+    {
+      "name": "ART Honed charcoal slab Roughness Metallic",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed_bytes": 377168
+    },
+    {
+      "name": "ART LED · Liminal currents",
+      "size": [
+        1536,
+        448
+      ],
+      "packed_bytes": 692593
+    },
+    {
+      "name": "ART Powder-coated structural steel Base Color",
+      "size": [
+        512,
+        512
+      ],
+      "packed_bytes": 182872
+    },
+    {
+      "name": "ART Powder-coated structural steel Normal",
+      "size": [
+        512,
+        512
+      ],
+      "packed_bytes": 262975
+    },
+    {
+      "name": "ART Powder-coated structural steel Roughness Metallic",
+      "size": [
+        512,
+        512
+      ],
+      "packed_bytes": 163884
+    },
+    {
+      "name": "ART static floor color bounce",
+      "size": [
+        512,
+        512
+      ],
+      "packed_bytes": 199193
+    },
+    {
+      "name": "Stage original staggered perforation",
+      "size": [
+        192,
+        192
+      ],
+      "packed_bytes": 3348
+    }
+  ],
+  "punctual_lights": [
+    "ART Column wash -1 -9.2",
+    "ART Column wash -1 -3.8",
+    "ART Column wash -1 1.6",
+    "ART Column wash -1 6.55",
+    "ART Entry wash -1",
+    "ART Column wash 1 -9.2",
+    "ART Column wash 1 -3.8",
+    "ART Column wash 1 1.6",
+    "ART Column wash 1 6.55",
+    "ART Entry wash 1",
+    "ART Lounge umbrella",
+    "ART Bar umbrella",
+    "ART Show UV 01",
+    "ART Show Aqua 02",
+    "ART Show UV 03",
+    "ART Show Aqua 04",
+    "ART Show UV 05",
+    "ART Show Aqua 06",
+    "ART Show UV 07",
+    "ART LED cyan spill",
+    "ART LED violet spill"
+  ],
+  "web_light_gains": {
+    "ART Column wash -1 -9.2": 0.01,
+    "ART Column wash -1 -3.8": 0.01,
+    "ART Column wash -1 1.6": 0.01,
+    "ART Column wash -1 6.55": 0.01,
+    "ART Entry wash -1": 0.01,
+    "ART Column wash 1 -9.2": 0.01,
+    "ART Column wash 1 -3.8": 0.01,
+    "ART Column wash 1 1.6": 0.01,
+    "ART Column wash 1 6.55": 0.01,
+    "ART Entry wash 1": 0.01,
+    "ART Lounge umbrella": 0.021,
+    "ART Bar umbrella": 0.021,
+    "ART Show UV 01": 0.018,
+    "ART Show Aqua 02": 0.018,
+    "ART Show UV 03": 0.018,
+    "ART Show Aqua 04": 0.018,
+    "ART Show UV 05": 0.018,
+    "ART Show Aqua 06": 0.018,
+    "ART Show UV 07": 0.018,
+    "ART LED cyan spill": 0.007,
+    "ART LED violet spill": 0.007
+  }
+}
