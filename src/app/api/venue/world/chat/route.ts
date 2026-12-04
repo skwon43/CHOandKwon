@@ -5,6 +5,7 @@ import {
   parseWorldChatCursor,
   readWorldChatPage,
   sendWorldChatMessage,
+  type WorldChatTiming,
   worldChatInput,
 } from "../../../../../venue/world-chat-server";
 import { worldMember, worldRoomKey } from "../../../../../venue/world-server";
@@ -35,6 +36,7 @@ async function authorize(request: Request) {
   );
   if (!connectionId.success) return { error: 403 } as const;
   return {
+    local: member.mode === "local",
     access: {
       ...member.identity,
       userId: member.userId,
@@ -42,6 +44,25 @@ async function authorize(request: Request) {
       connectionId: connectionId.data,
     },
   } as const;
+}
+
+function responseTiming(local: boolean, started: number) {
+  const durations = new Map<string, number>();
+  const record: WorldChatTiming | undefined = local
+    ? (name, duration) => durations.set(name, duration)
+    : undefined;
+  record?.("auth", performance.now() - started);
+  return {
+    record,
+    headers() {
+      if (!record) return headers;
+      record("total", performance.now() - started);
+      const timing = [...durations]
+        .map(([name, duration]) => `${name};dur=${duration.toFixed(2)}`)
+        .join(", ");
+      return { ...headers, "Server-Timing": timing };
+    },
+  };
 }
 
 async function readInput(request: Request) {
@@ -71,39 +92,55 @@ async function readInput(request: Request) {
 }
 
 export async function GET(request: Request) {
+  const started = performance.now();
   try {
     const auth = await authorize(request);
     if (!auth.access) return deny(auth.error, "Chat unavailable");
+    const timing = responseTiming(auth.local, started);
     const cursor = parseWorldChatCursor(new URL(request.url).searchParams);
     if (cursor === false) return deny(400, "Invalid chat cursor");
-    const page = await readWorldChatPage(auth.access, cursor);
+    const page = await readWorldChatPage(auth.access, cursor, timing.record);
     if (!page) return deny(403, "Chat unavailable");
-    return Response.json(page, { headers });
+    if (
+      cursor?.direction === "after" &&
+      page.messages.length === 0 &&
+      request.headers.get("prefer") === "return=minimal"
+    ) {
+      return new Response(null, {
+        status: 204,
+        headers: { ...timing.headers(), "Preference-Applied": "return=minimal" },
+      });
+    }
+    return Response.json(page, { headers: timing.headers() });
   } catch {
     return deny(503, "Chat unavailable");
   }
 }
 
 export async function POST(request: Request) {
+  const started = performance.now();
   try {
     const auth = await authorize(request);
     if (!auth.access) return deny(auth.error, "Chat unavailable");
+    const timing = responseTiming(auth.local, started);
     const contentType = request.headers
       .get("content-type")
       ?.split(";")[0]
       .trim()
       .toLowerCase();
     if (contentType !== "application/json") return deny(415, "Expected JSON");
+    const decodeStart = performance.now();
     const body = await readInput(request);
+    timing.record?.("decode", performance.now() - decodeStart);
     if (body.error) return deny(body.error, "Invalid chat message");
-    const result = await sendWorldChatMessage(auth.access, body.input);
+    const result = await sendWorldChatMessage(auth.access, body.input, timing.record);
     if (result.status === "inactive") return deny(403, "Chat unavailable");
     if (result.status === "limited")
       return deny(429, "Please wait before sending", result.retrySeconds);
     if (result.status === "conflict") return deny(409, "Message ID already used");
     return Response.json(
       { message: result.message, serverTime: result.serverTime },
-      { headers },
+      { headers: timing.headers() },
     );
   } catch {
     return deny(503, "Chat unavailable");

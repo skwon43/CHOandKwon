@@ -6,11 +6,11 @@ import {
   WORLD_CHAT_CONNECTION_HEADER,
   type WorldChatMessage,
   type WorldChatPage,
+  worldChatPollDelay,
 } from "./world-chat-contract";
 
 const endpoint = "/api/venue/world/chat";
 const bubbleLifetime = 5000;
-const pollInterval = 900;
 
 type ChatResponse = { message: WorldChatMessage; serverTime: number };
 type ChatDraft = { clientId: string; text: string };
@@ -25,6 +25,7 @@ function chatFetch(
 ) {
   const headers = new Headers({ [WORLD_CHAT_CONNECTION_HEADER]: connectionId });
   if (payload) headers.set("Content-Type", "application/json");
+  if (query.startsWith("?after=")) headers.set("Prefer", "return=minimal");
   return fetch(endpoint + query, {
     cache: "no-store",
     headers,
@@ -47,6 +48,7 @@ export function useWorldChat(connectionId: string | null, selfId: string | undef
   const newestBubbleBySender = useRef(new Map<string, number>());
   const following = useRef(false);
   const session = useRef<AbortController | null>(null);
+  const wakePolling = useRef<(() => void) | null>(null);
   const olderRequest = useRef<AbortSignal | null>(null);
   const sending = useRef(false);
   const draft = useRef<ChatDraft | null>(null);
@@ -105,6 +107,7 @@ export function useWorldChat(connectionId: string | null, selfId: string | undef
     let timer: number | undefined;
     let polling = false;
     let failures = 0;
+    let emptyReads = 0;
 
     function schedule(delay: number) {
       window.clearTimeout(timer);
@@ -115,7 +118,7 @@ export function useWorldChat(connectionId: string | null, selfId: string | undef
       if (polling || signal.aborted || !connectionId) return;
       polling = true;
       const cursor = after.current;
-      let delay = document.hidden ? 3600 : pollInterval;
+      let delay: number | undefined;
       try {
         const response = await chatFetch(
           connectionId,
@@ -123,27 +126,30 @@ export function useWorldChat(connectionId: string | null, selfId: string | undef
           signal,
         );
         if (!response.ok) throw new Error(`Chat read ${response.status}`);
-        const page = (await response.json()) as WorldChatPage;
+        const page =
+          response.status === 204 ? null : ((await response.json()) as WorldChatPage);
         if (signal.aborted) return;
-        after.current = page.messages.at(-1)?.id ?? cursor ?? 0;
-        addMessages(page.messages);
-        showBubbles(
-          cursor === null
-            ? page.messages.filter(
+        emptyReads = cursor !== null && !page?.messages.length ? emptyReads + 1 : 0;
+        if (page) {
+          after.current = page.messages.at(-1)?.id ?? cursor ?? 0;
+          addMessages(page.messages);
+          if (cursor === null) {
+            showBubbles(
+              page.messages.filter(
                 (row) => page.serverTime - row.sentAt < bubbleLifetime,
-              )
-            : page.messages,
-        );
-        if (cursor === null) {
-          setHasOlder(page.hasMore);
-        } else {
-          if (!following.current) {
-            const received = page.messages.filter(
-              (row) => row.senderId !== selfId,
-            ).length;
-            if (received) setUnread((count) => count + received);
+              ),
+            );
+            setHasOlder(page.hasMore);
+          } else {
+            showBubbles(page.messages);
+            if (!following.current) {
+              const received = page.messages.filter(
+                (row) => row.senderId !== selfId,
+              ).length;
+              if (received) setUnread((count) => count + received);
+            }
+            if (page.hasMore) delay = 0;
           }
-          if (page.hasMore) delay = 0;
         }
         failures = 0;
         setStatus("ready");
@@ -155,26 +161,35 @@ export function useWorldChat(connectionId: string | null, selfId: string | undef
         }
       } finally {
         polling = false;
-        schedule(delay);
+        schedule(delay ?? worldChatPollDelay(emptyReads, document.hidden));
       }
     }
 
     function wake() {
-      if (!document.hidden && !polling) schedule(0);
+      if (document.hidden) {
+        if (!polling) schedule(worldChatPollDelay(emptyReads, true));
+        return;
+      }
+      emptyReads = 0;
+      if (!polling) schedule(0);
     }
 
+    wakePolling.current = wake;
     void poll();
     window.addEventListener("online", wake);
+    window.addEventListener("focus", wake);
     document.addEventListener("visibilitychange", wake);
     return () => {
       controller.abort();
       session.current = null;
+      wakePolling.current = null;
       if (olderRequest.current === signal) {
         olderRequest.current = null;
         setLoadingOlder(false);
       }
       window.clearTimeout(timer);
       window.removeEventListener("online", wake);
+      window.removeEventListener("focus", wake);
       document.removeEventListener("visibilitychange", wake);
     };
   }, [addMessages, connectionId, selfId, showBubbles]);
@@ -228,6 +243,7 @@ export function useWorldChat(connectionId: string | null, selfId: string | undef
       return draft.current === payload ? "failed" : "sent";
     } finally {
       sending.current = false;
+      wakePolling.current?.();
     }
   }
 

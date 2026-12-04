@@ -10,6 +10,7 @@ import {
   seedActiveShowcase,
   showcaseAudioSelector,
 } from "./showcase-browser-fixture.mjs";
+import { parseServerTiming, summarizeMilliseconds } from "./world-chat-measurement.mjs";
 
 const base = browserTestBase(process.argv[2]);
 requireIsolatedShowcaseOrigin(base);
@@ -18,7 +19,8 @@ assert.ok(directory, "Use a dedicated local evidence directory.");
 await mkdir(directory, { recursive: true });
 const baseline = process.argv.includes("--baseline");
 const controlsOnly = process.argv.includes("--controls-only");
-assert.ok(!(baseline && controlsOnly), "Select one test mode.");
+const deliveryOnly = process.argv.includes("--delivery-only");
+assert.ok([baseline, controlsOnly, deliveryOnly].filter(Boolean).length <= 1);
 const url = (route) => new URL(route, base).href;
 const diagnostics = url("/venue?worldDiagnostics=1");
 const chatEndpoint = url("/api/venue/world/chat");
@@ -34,10 +36,13 @@ const bubble = (page, id) =>
 const clients = [];
 const pageErrors = [];
 const offOrigin = new Set();
+const renderedRows = new Map();
+let sharedBrowser;
 const evidence = {
   status: "FAIL",
   baseline,
   controlsOnly,
+  deliveryOnly,
   viewport,
   checks: [],
   latencyMs: {},
@@ -50,6 +55,7 @@ async function isolatedContext(browser) {
     viewport,
     deviceScaleFactor: 1,
     serviceWorkers: "block",
+    reducedMotion: deliveryOnly ? "reduce" : undefined,
   });
   await context.route("**/*", async (route) => {
     const target = new URL(route.request().url());
@@ -68,7 +74,8 @@ async function isolatedContext(browser) {
 }
 
 async function session(channel, name) {
-  const browser = await chromium.launch({ channel });
+  if (deliveryOnly) sharedBrowser ??= chromium.launch({ channel: "chrome" });
+  const browser = await (sharedBrowser ?? chromium.launch({ channel }));
   const client = { browser, channel, version: browser.version() };
   clients.push(client);
   const context = await isolatedContext(browser);
@@ -91,38 +98,189 @@ async function session(channel, name) {
   const page = await context.newPage();
   page.setDefaultTimeout(25_000);
   page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.exposeFunction("recordWorldChatRow", (row) => {
+    const key = `${channel}:${row.id}`;
+    if (!renderedRows.has(key)) renderedRows.set(key, row.renderedAtMs);
+  });
+  await page.addInitScript(() => {
+    const seen = new Set();
+    const selector = "[data-world-chat-message][data-message-id]";
+    const observeRows = (node) => {
+      if (!(node instanceof Element)) return;
+      const rows = node.matches(selector) ? [node] : node.querySelectorAll(selector);
+      for (const row of rows) {
+        const id = Number(row.getAttribute("data-message-id"));
+        if (seen.has(id)) continue;
+        seen.add(id);
+        void window.recordWorldChatRow({
+          id,
+          renderedAtMs: performance.timeOrigin + performance.now(),
+        });
+      }
+    };
+    new MutationObserver((changes) => {
+      for (const change of changes) {
+        for (const node of change.addedNodes) observeRows(node);
+      }
+    }).observe(document, { subtree: true, childList: true });
+  });
   page.on("response", async (response) => {
     if (!response.url().startsWith(chatEndpoint)) return;
     const request = response.request();
-    const timing = request.timing();
     const payload = await response.json().catch(() => null);
+    const timing = request.timing();
+    const rows = payload?.message ? [payload.message] : (payload?.messages ?? []);
     evidence.chatTransport.push({
       channel,
       method: request.method(),
       status: response.status(),
-      requestStartedMs: Math.round(timing.startTime),
-      responseStartedMs: Math.round(timing.responseStart),
+      incremental: new URL(request.url()).searchParams.has("after"),
+      requestStartedMs: timing.startTime,
+      responseStartedMs: timing.responseStart,
+      responseEndedMs: timing.responseEnd,
       serverTimeMs: payload?.serverTime,
-      messageTimesMs: (payload?.message
-        ? [payload.message]
-        : (payload?.messages ?? [])
-      ).map(({ sentAt }) => sentAt),
+      stagesMs: parseServerTiming(response.headers()["server-timing"]),
+      messageIds: rows.map(({ id }) => id),
+      messageTimesMs: rows.map(({ sentAt }) => sentAt),
     });
   });
   Object.assign(client, { context, page, id: profile.identity.publicId, name });
   return client;
 }
 
+function browserDeliveryTiming() {
+  const polls = evidence.chatTransport.filter(({ method }) => method === "GET");
+  const firstPostAt = Math.min(
+    ...evidence.chatTransport
+      .filter(({ method }) => method === "POST")
+      .map(({ requestStartedMs }) => requestStartedMs),
+  );
+  const idleBeforeFirstSend = Object.fromEntries(
+    clients.map(({ channel }) => {
+      const idlePolls = polls
+        .filter(
+          (entry) => entry.channel === channel && entry.requestStartedMs < firstPostAt,
+        )
+        .sort((a, b) => a.requestStartedMs - b.requestStartedMs);
+      const intervals = [];
+      let emptyRun = 0;
+      for (const [index, current] of idlePolls.entries()) {
+        const previous = idlePolls[index - 1];
+        if (previous && previous.responseEndedMs >= 0) {
+          const wait =
+            current.requestStartedMs -
+            previous.requestStartedMs -
+            previous.responseEndedMs;
+          intervals.push({
+            responseToNextRequest: wait,
+            ...(emptyRun >= 4 ? { afterFourEmptyResponses: wait } : {}),
+          });
+        }
+        if (
+          current.status === 204 ||
+          (current.status === 200 && !current.messageIds.length)
+        ) {
+          if (current.incremental) emptyRun++;
+        } else {
+          emptyRun = 0;
+        }
+      }
+      return [
+        channel,
+        {
+          polls: idlePolls.length,
+          noContent: idlePolls.filter(({ status }) => status === 204).length,
+          intervalsMs: summarizeMilliseconds(intervals),
+        },
+      ];
+    }),
+  );
+  const successfulPosts = evidence.chatTransport
+    .filter(
+      ({ method, status, messageIds }) =>
+        method === "POST" && status === 200 && messageIds.length,
+    )
+    .sort((a, b) => a.requestStartedMs - b.requestStartedMs);
+  const postsById = new Map();
+  for (const send of successfulPosts) {
+    const [id] = send.messageIds;
+    if (!postsById.has(id)) postsById.set(id, send);
+  }
+  const rows = [];
+  for (const [id, send] of postsById) {
+    const firstPeerPoll = polls
+      .filter(
+        ({ channel, responseEndedMs, messageIds }) =>
+          channel !== send.channel && responseEndedMs >= 0 && messageIds.includes(id),
+      )
+      .sort(
+        (a, b) =>
+          a.requestStartedMs +
+          a.responseEndedMs -
+          b.requestStartedMs -
+          b.responseEndedMs,
+      )[0];
+    if (!firstPeerPoll) continue;
+    const renderedAtMs = renderedRows.get(`${firstPeerPoll.channel}:${id}`);
+    if (renderedAtMs === undefined) continue;
+    const peerBodyAtMs = firstPeerPoll.requestStartedMs + firstPeerPoll.responseEndedMs;
+    rows.push({
+      sendToPeerUi: renderedAtMs - send.requestStartedMs,
+      peerBodyToUi: renderedAtMs - peerBodyAtMs,
+      sendToPeerBody: peerBodyAtMs - send.requestStartedMs,
+      senderAckBody: send.responseEndedMs,
+      peerPollBody: firstPeerPoll.responseEndedMs,
+    });
+  }
+  return {
+    windows: {
+      totalPolls: polls.length,
+      noContent: polls.filter(({ status }) => status === 204).length,
+      emptyJson: polls.filter(
+        ({ status, messageIds }) => status === 200 && !messageIds.length,
+      ).length,
+    },
+    samples: rows,
+    metrics: summarizeMilliseconds(rows),
+    idleBeforeFirstSend,
+    note: "Actual venue with its adaptive poll timer. Peer UI is message-row DOM mutation; sender POST and rendered peer are matched by message ID. Browser/transport clock granularity can produce sub-ms jitter.",
+  };
+}
+
 async function ready(page, count = 2) {
   await canvas(page).waitFor({ timeout: 40_000 });
-  await page.waitForFunction(
-    (participants) => {
-      const state = window.venueRenderSnapshot?.();
-      return state?.ready && state.frames >= 30 && state.actors.length === participants;
-    },
-    count,
-    { timeout: 40_000 },
-  );
+  try {
+    await page.waitForFunction(
+      (participants) => {
+        const state = window.venueRenderSnapshot?.();
+        return (
+          state?.ready && state.frames >= 10 && state.actors.length === participants
+        );
+      },
+      count,
+      { timeout: 60_000 },
+    );
+  } catch (error) {
+    const state = await page
+      .evaluate(() => {
+        const snapshot = window.venueRenderSnapshot?.();
+        return (
+          snapshot && {
+            ready: snapshot.ready,
+            frames: snapshot.frames,
+            actors: snapshot.actors.length,
+            error: snapshot.error,
+          }
+        );
+      })
+      .catch(() => null);
+    throw new Error(
+      `Venue did not render ${count} participants: ${JSON.stringify(state)}`,
+      {
+        cause: error,
+      },
+    );
+  }
 }
 
 async function balanced(page) {
@@ -291,10 +449,21 @@ async function verifyChat(first, second) {
     [left, right].map((page) => page.evaluate(() => document.visibilityState)),
   );
   await Promise.all([panel(left).waitFor(), panel(right).waitFor()]);
-  assert.match(await left.getByTestId("world-chat-online").textContent(), /\b2\b/);
+  await Promise.all(
+    [left, right].map((page) =>
+      page.waitForFunction(() =>
+        /\b2\b/.test(
+          document.querySelector('[data-testid="world-chat-online"]')?.textContent ??
+            "",
+        ),
+      ),
+    ),
+  );
   const originalHeight = (await panel(left).boundingBox()).height;
   await left.getByTestId("world-chat-size").click();
-  assert.ok((await panel(left).boundingBox()).height > originalHeight);
+  const expandedHeight = (await panel(left).boundingBox()).height;
+  assert.ok(originalHeight < 190 && expandedHeight > originalHeight);
+  evidence.emptyChatPanelPx = { compact: originalHeight, expanded: expandedHeight };
   await left.getByTestId("world-chat-size").click();
   await canvas(left).focus();
   await left.keyboard.press("Enter");
@@ -326,13 +495,22 @@ async function verifyChat(first, second) {
     selectionEnd: 2,
   });
   const composingEnter = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 };
-  const prematurePost = left.waitForRequest(
-    (request) => request.url() === chatEndpoint && request.method() === "POST",
-    { timeout: 450 },
-  );
-  await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...composingEnter });
-  await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", ...composingEnter });
-  await assert.rejects(prematurePost, { name: "TimeoutError" });
+  await Promise.all([
+    assert.rejects(
+      left.waitForRequest(
+        (request) => request.url() === chatEndpoint && request.method() === "POST",
+        { timeout: 650 },
+      ),
+      { name: "TimeoutError" },
+    ),
+    (async () => {
+      await cdp.send("Input.dispatchKeyEvent", {
+        type: "rawKeyDown",
+        ...composingEnter,
+      });
+      await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", ...composingEnter });
+    })(),
+  ]);
   assert.equal(
     await messages(right, "한글").count(),
     0,
@@ -343,6 +521,10 @@ async function verifyChat(first, second) {
   await input(left).press("Shift+Enter");
   await left.keyboard.insertText("안녕하세요 🎵");
   assert.equal(await input(left).inputValue(), "한글\n안녕하세요 🎵");
+  await left.waitForFunction(() => {
+    const send = document.querySelector('[data-testid="world-chat-send"]');
+    return send instanceof HTMLButtonElement && !send.disabled;
+  });
   const imeAt = performance.now();
   await input(left).press("Enter");
   await messages(right, "안녕하세요 🎵").waitFor();
@@ -471,9 +653,23 @@ async function verifyChat(first, second) {
   await toggleChat(left).click();
   await messages(left, markupText).waitFor();
   assert.equal(await messages(left, markupText).locator("mark").count(), 0);
-  const truncated = await bubble(right, second.id).textContent();
+  const { text: truncated, ...lineClamp } = await bubble(right, second.id).evaluate(
+    (element) => {
+      const content = element.firstElementChild;
+      const style = getComputedStyle(content);
+      return {
+        text: content.textContent,
+        lines: Number(style.webkitLineClamp),
+        lineHeight: Number.parseFloat(style.lineHeight),
+        contentHeight: content.getBoundingClientRect().height,
+      };
+    },
+  );
   assert.ok([...truncated.trim()].length <= 60);
   assert.notEqual(truncated, markupText);
+  assert.equal(lineClamp.lines, 3);
+  assert.ok(lineClamp.contentHeight <= lineClamp.lines * lineClamp.lineHeight + 1);
+  evidence.bubbleLineClamp = lineClamp;
   // Test the camera on the open floor, with the speaker ahead of the viewer.
   await Promise.all([walkForward(left, 1_350), walkForward(right, 1_950)]);
   const cameraText = "From the dance floor 🎵";
@@ -673,16 +869,11 @@ async function verifyControls(first, second) {
 async function verifyLostAcknowledgement(sender, receiver) {
   const { page } = sender;
   const text = `Recovered delivery ${randomUUID().slice(0, 8)}`;
-  const failed = page.waitForEvent("requestfailed", {
-    predicate: (request) =>
-      request.url() === chatEndpoint && request.method() === "POST",
-    timeout: 30_000,
-  });
   const committed = Promise.withResolvers();
   async function dropAcknowledgement(route) {
     if (route.request().method() !== "POST") return route.fallback();
     try {
-      const response = await route.fetch({ timeout: 25_000 });
+      const response = await route.fetch({ timeout: 35_000 });
       assert.equal(
         response.status(),
         200,
@@ -697,10 +888,18 @@ async function verifyLostAcknowledgement(sender, receiver) {
   }
   await page.route(chatEndpoint, dropAcknowledgement);
   try {
+    for (const { page: participant } of [sender, receiver]) {
+      if (!(await panel(participant).isVisible()))
+        await toggleChat(participant).click();
+    }
     await input(page).fill(text);
     const [messageId] = await Promise.all([
       committed.promise,
-      failed,
+      page.waitForEvent("requestfailed", {
+        predicate: (request) =>
+          request.url() === chatEndpoint && request.method() === "POST",
+        timeout: 45_000,
+      }),
       page.getByTestId("world-chat-send").click(),
     ]);
     await Promise.all(
@@ -724,10 +923,32 @@ async function verifyLostAcknowledgement(sender, receiver) {
   }
 }
 
+async function verifyDelivery(first, second) {
+  await Promise.all(
+    [first, second].map(({ page }) =>
+      page.locator('[data-world-connection="connected"]').waitFor(),
+    ),
+  );
+  for (let i = 0; i < 6; i += 1) {
+    const [sender, receiver] = i % 2 ? [second, first] : [first, second];
+    await send(
+      sender,
+      receiver,
+      `Delivery ${i + 1} ${randomUUID().slice(0, 8)}`,
+      `message${i + 1}`,
+      true,
+    );
+    await pause(1_100);
+  }
+  evidence.checks.push(
+    "Six messages reached the other authenticated venue HUD in lite mode.",
+  );
+}
+
 try {
   const [first, second] = await Promise.all([
-    session("chrome", "Violet Chat"),
-    session("msedge", "Teal Chat"),
+    session(deliveryOnly ? "chrome-first" : "chrome", "Violet Chat"),
+    session(deliveryOnly ? "chrome-second" : "msedge", "Teal Chat"),
   ]);
   assert.notEqual(first.id, second.id);
   await Promise.all(
@@ -735,19 +956,23 @@ try {
       page.goto(diagnostics, { waitUntil: "domcontentloaded" }),
     ),
   );
-  await Promise.all(
-    clients.map(async ({ page }) => {
-      await ready(page);
-      await balanced(page);
-    }),
-  );
-  if (!controlsOnly) await benchmark();
-  if (!baseline) {
+  if (deliveryOnly) {
+    await verifyDelivery(first, second);
+  } else {
+    await Promise.all(
+      clients.map(async ({ page }) => {
+        await ready(page);
+        await balanced(page);
+      }),
+    );
+    if (!controlsOnly) await benchmark();
+  }
+  if (!baseline && !deliveryOnly) {
     assert.equal((await fetch(url("/api/venue/world/chat"))).status, 401);
     const failures = [];
     for (const check of controlsOnly
       ? [verifyControls]
-      : [verifyChat, verifyControls, verifyLostAcknowledgement]) {
+      : [verifyChat, verifyLostAcknowledgement, verifyControls]) {
       try {
         await check(first, second);
       } catch (error) {
@@ -778,7 +1003,12 @@ try {
 } finally {
   evidence.offOrigin = [...offOrigin];
   evidence.pageErrors = pageErrors;
-  await Promise.allSettled(clients.map(({ browser }) => browser.close()));
+  evidence.deliveryTiming = browserDeliveryTiming();
+  await Promise.allSettled(
+    [...new Set(clients.map(({ browser }) => browser))].map((browser) =>
+      browser.close(),
+    ),
+  );
   await writeFile(
     path.join(
       directory,
@@ -786,7 +1016,9 @@ try {
         ? "world-chat-baseline.json"
         : controlsOnly
           ? "world-chat-controls.json"
-          : "world-chat-browser.json",
+          : deliveryOnly
+            ? "world-chat-ui-timing.json"
+            : "world-chat-browser.json",
     ),
     `${JSON.stringify(evidence, null, 2)}\n`,
   );

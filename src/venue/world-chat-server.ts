@@ -16,6 +16,8 @@ const rateWindowMs = 10_000;
 const rateLimit = 5;
 const minimumIntervalMs = 1_000;
 
+export type WorldChatTiming = (stage: string, duration: number) => void;
+
 export const worldChatInput = z.strictObject({
   clientId: z.uuid(),
   text: z
@@ -96,8 +98,12 @@ function serializeMessage(
 export async function readWorldChatPage(
   access: ChatAccess,
   cursor: ChatCursor,
+  record?: WorldChatTiming,
 ): Promise<WorldChatPage | null> {
-  if (!(await hasActiveLease(database, access))) return null;
+  const leaseStart = record ? performance.now() : 0;
+  const active = await hasActiveLease(database, access);
+  record?.("lease", performance.now() - leaseStart);
+  if (!active) return null;
   let query = database
     .selectFrom("world_chat_messages")
     .select(messageColumns)
@@ -105,10 +111,12 @@ export async function readWorldChatPage(
     .where("room_key", "=", access.roomKey);
   const forward = cursor?.direction === "after";
   if (cursor) query = query.where("id", forward ? ">" : "<", cursor.id);
+  const queryStart = record ? performance.now() : 0;
   const rows = await query
     .orderBy("id", forward ? "asc" : "desc")
     .limit(pageSize + 1)
     .execute();
+  record?.("query", performance.now() - queryStart);
   const messages = rows
     .slice(0, pageSize)
     .map(({ serverTime: _serverTime, ...row }) =>
@@ -125,16 +133,23 @@ export async function readWorldChatPage(
 export async function sendWorldChatMessage(
   access: ChatAccess,
   input: z.infer<typeof worldChatInput>,
+  record?: WorldChatTiming,
 ) {
+  const transactionStart = record ? performance.now() : 0;
   const result = await database
     .transaction()
     .setIsolationLevel("read committed")
     .execute(async (transaction) => {
       // A room cursor may advance only after its earlier inserts become visible.
+      const advisoryStart = record ? performance.now() : 0;
       await sql`SELECT pg_advisory_xact_lock(hashtextextended(${`world-chat:${access.roomKey}`}, 0))`.execute(
         transaction,
       );
-      if (!(await hasActiveLease(transaction, access, true))) {
+      record?.("advisory", performance.now() - advisoryStart);
+      const leaseStart = record ? performance.now() : 0;
+      const active = await hasActiveLease(transaction, access, true);
+      record?.("lease", performance.now() - leaseStart);
+      if (!active) {
         return { status: "inactive" } as const;
       }
       const { now } = await transaction
@@ -172,6 +187,7 @@ export async function sendWorldChatMessage(
       if (wait > 0)
         return { status: "limited", retrySeconds: Math.ceil(wait / 1000) } as const;
 
+      const insertStart = record ? performance.now() : 0;
       const saved = await transaction
         .insertInto("world_chat_messages")
         .values({
@@ -185,12 +201,18 @@ export async function sendWorldChatMessage(
         })
         .returning(messageColumns)
         .executeTakeFirstOrThrow();
+      record?.("insert", performance.now() - insertStart);
       return {
         status: "ok",
         message: serializeMessage(saved, true),
         serverTime: now.getTime(),
       } as const;
     });
-  if (result.status === "ok") await persistDatabase();
+  record?.("transaction", performance.now() - transactionStart);
+  if (result.status === "ok") {
+    const snapshotStart = record ? performance.now() : 0;
+    await persistDatabase(record);
+    record?.("snapshot", performance.now() - snapshotStart);
+  }
   return result;
 }

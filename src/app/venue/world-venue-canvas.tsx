@@ -55,6 +55,7 @@ export default function WorldVenueCanvas({
         onPose,
         onGesture,
         chatBubbleClassName: bubbleStyles.bubble,
+        chatLabelClassName: bubbleStyles.nameplate,
         diagnostics,
       });
       if (!renderer.current) onUnavailable();

@@ -62,6 +62,7 @@ type SceneOptions = {
   onPose(pose: WorldPose): void;
   onGesture(): void;
   chatBubbleClassName: string;
+  chatLabelClassName: string;
   diagnostics?: boolean;
 };
 
@@ -87,7 +88,12 @@ const smoothstep = (value: number) => {
 const turnTo = (current: number, target: number) =>
   Math.atan2(Math.sin(target - current), Math.cos(target - current));
 
-function createGuestAvatar(asset: AvatarAsset, guest: WorldGuest, layer: HTMLElement) {
+function createGuestAvatar(
+  asset: AvatarAsset,
+  guest: WorldGuest,
+  layer: HTMLElement,
+  labelClassName: string,
+) {
   const root = new Group();
   root.name = "B-03 participant";
   root.userData.avatarId = "B-03";
@@ -109,6 +115,7 @@ function createGuestAvatar(asset: AvatarAsset, guest: WorldGuest, layer: HTMLEle
     if (object instanceof SkinnedMesh) skeletons.add(object.skeleton);
   });
   const arm = rig.getObjectByName("upperarm_r");
+  const head = rig.getObjectByName("head");
   const previousArmPose = new Quaternion();
   const boneWorld = new Quaternion();
   const reach = new Quaternion();
@@ -118,23 +125,9 @@ function createGuestAvatar(asset: AvatarAsset, guest: WorldGuest, layer: HTMLEle
   let effect: "gesture" | "stagger" | "recover" | null = null;
 
   const label = document.createElement("span");
+  label.className = labelClassName;
   label.dataset.testid = "world-avatar-label";
   label.textContent = guest.displayName;
-  label.style.cssText = [
-    "position:absolute",
-    "top:max(var(--world-label-safe-top,0px),var(--world-chat-label-floor,0px),var(--world-actor-y,0px))",
-    "transform:translate(-50%,-100%)",
-    "max-width:14rem",
-    "overflow:hidden",
-    "text-overflow:ellipsis",
-    "white-space:nowrap",
-    "padding:0.24rem 0.46rem",
-    "background:#120f1ad9",
-    "border:1px solid #6c587c",
-    "border-radius:0.28rem",
-    "font:600 0.72rem/1.3 system-ui,sans-serif",
-    "color:#fff4fa",
-  ].join(";");
   layer.append(label);
 
   function animateGesture(event: WorldGesture | null, age: number) {
@@ -193,8 +186,12 @@ function createGuestAvatar(asset: AvatarAsset, guest: WorldGuest, layer: HTMLEle
     appearance() {
       return { clip: current.getClip().name, clipTime: current.time, effect };
     },
-    labelHeight() {
-      return 0.16 + 1.76 * Math.cos(effectRoot.rotation.x);
+    labelAnchor(target: Vector3) {
+      // B-03's head joint starts at the base of the neck. The local offset clears the crown.
+      if (head) return target.set(0, 0.22, 0).applyMatrix4(head.matrixWorld);
+      target.copy(root.position);
+      target.y += 0.16 + 1.76 * Math.cos(effectRoot.rotation.x);
+      return target;
     },
     dispose() {
       mixer.stopAllAction();
@@ -288,6 +285,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   const { signal } = controller;
   const guests = new Map<string, GuestActor>();
   const keys = new Set<string>();
+  const labelAnchor = new Vector3();
   const projected = new Vector3();
   let snapshot: WorldSnapshot | null = null;
   let latestGesture: WorldGesture | null = null;
@@ -341,7 +339,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           existing.guest = guest;
         }
       } else {
-        const avatar = createGuestAvatar(room.avatar, guest, labels);
+        const avatar = createGuestAvatar(
+          room.avatar,
+          guest,
+          labels,
+          options.chatLabelClassName,
+        );
         actors.add(avatar.root);
         guests.set(guest.id, { guest, avatar });
       }
@@ -640,10 +643,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     const chatFrame = chat.beginFrame();
     for (const { guest, avatar } of guests.values()) {
       const position = avatar.root.position;
-      const labelHeight = avatar.labelHeight();
-      projected.copy(position);
-      projected.y += labelHeight;
-      projected.project(view);
+      avatar.labelAnchor(labelAnchor);
+      projected.copy(labelAnchor).project(view);
       const visible =
         projected.z >= -1 &&
         projected.z <= 1 &&
@@ -666,7 +667,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
             hasStudioLineOfSight(
               room.plan,
               [view.position.x, -view.position.z, view.position.y],
-              [position.x, -position.z, position.y + labelHeight - 0.23],
+              [labelAnchor.x, -labelAnchor.z, labelAnchor.y - 0.12],
             )
           ) {
             chat.place({
@@ -681,7 +682,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         }
       }
     }
-    if (chatFrame) chat.endFrame();
+    if (chatFrame) chat.endFrame(screenWidth, screenHeight);
     drawCalls = renderer.info.render.calls;
     triangles = renderer.info.render.triangles;
     frames += 1;

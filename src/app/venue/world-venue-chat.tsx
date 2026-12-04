@@ -119,6 +119,16 @@ export default function WorldVenueChat({
     wasOpen.current = true;
   }, [view, messages, onFocusChange, setFollowing]);
 
+  useEffect(() => {
+    const element = list.current;
+    if (!open || !element) return;
+    const observer = new ResizeObserver(() => {
+      if (following.current) element.scrollTop = element.scrollHeight;
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [open]);
+
   useLayoutEffect(() => {
     if (open && focusRequested) {
       input.current?.focus();
@@ -376,6 +386,7 @@ export default function WorldVenueChat({
           className={styles.send}
           aria-label={copy.send}
           title={copy.send}
+          aria-busy={posting}
           disabled={!canSend}
           data-testid="world-chat-send"
         >

@@ -4,7 +4,10 @@ import { sql } from "kysely";
 import { afterAll, afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { GET, POST } from "../src/app/api/venue/world/chat/route";
 import { database } from "../src/db/database";
-import { WORLD_CHAT_CONNECTION_HEADER } from "../src/venue/world-chat-contract";
+import {
+  WORLD_CHAT_CONNECTION_HEADER,
+  worldChatPollDelay,
+} from "../src/venue/world-chat-contract";
 import { WORLD_PREVIEW_TOPIC } from "../src/venue/world-contract";
 import { emptyWorldRoom, updateWorldRoom } from "../src/venue/world-room";
 import { worldRoomKey } from "../src/venue/world-server";
@@ -225,6 +228,41 @@ describe("authenticated world chat", () => {
     });
   });
 
+  test("negotiates empty incremental responses while retaining JSON for history and new rows", async () => {
+    const account = await addMember("Listener");
+    await setRoom([account]);
+    const minimal = { Prefer: "return=minimal" };
+
+    const initial = await GET(request(account, "", undefined, minimal));
+    expect(initial.status).toBe(200);
+    expect(await initial.json()).toMatchObject({ messages: [] });
+
+    const classic = await GET(request(account, "?after=0"));
+    expect(classic.status).toBe(200);
+    expect(await classic.json()).toMatchObject({ messages: [] });
+
+    const empty = await GET(request(account, "?after=0", undefined, minimal));
+    expect(empty.status).toBe(204);
+    expect(await empty.text()).toBe("");
+    expect(empty.headers.get("Preference-Applied")).toBe("return=minimal");
+    expect(empty.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(empty.headers.get("Server-Timing")).toMatch(/auth;dur=[\d.]+/);
+    expect(empty.headers.get("Server-Timing")).toMatch(/query;dur=[\d.]+/);
+
+    const sent = await post(account, "New message");
+    expect(sent.status).toBe(200);
+    expect(sent.headers.get("Server-Timing")).toMatch(/transaction;dur=[\d.]+/);
+    expect(sent.headers.get("Server-Timing")).toMatch(/snapshot;dur=[\d.]+/);
+    const updated = await GET(request(account, "?after=0", undefined, minimal));
+    expect(updated.status).toBe(200);
+    expect(await updated.json()).toMatchObject({ messages: [{ text: "New message" }] });
+
+    await setRoom([]);
+    const inactive = await GET(request(account, "?after=0", undefined, minimal));
+    expect(inactive.status).toBe(403);
+    expect(inactive.headers.has("Server-Timing")).toBe(false);
+  });
+
   test("rejects spoofed fields and invalid payloads while accepting 200 non-BMP characters", async () => {
     const account = await addMember("Listener");
     await setRoom([account]);
@@ -346,4 +384,11 @@ describe("authenticated world chat", () => {
       { anon: false, authenticated: false, sequence: false, rls: true },
     ]);
   });
+});
+
+test("slows idle and background chat polling without changing active cadence", () => {
+  expect(
+    [0, 3, 4, 12].map((emptyReads) => worldChatPollDelay(emptyReads, false)),
+  ).toEqual([900, 900, 1800, 1800]);
+  expect(worldChatPollDelay(0, true)).toBe(3600);
 });
