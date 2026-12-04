@@ -2,10 +2,11 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { StudioQuality } from "../../../docs/world-02-a/studio/quality";
 import { defaultLocale } from "../../i18n/messages";
 import { venueMessages } from "../../i18n/venue-messages";
+import type { WorldRenderResolution } from "../../venue/preview-scene";
 import { useWorldPresence } from "../../venue/use-world-presence";
+import type { WorldQuality } from "../../venue/world-render-quality";
 import { useShowcasePlayer } from "../playback/showcase-player";
 import type { WorldRendererRef } from "./world-venue-canvas";
 import WorldVenueHud from "./world-venue-hud";
@@ -40,7 +41,9 @@ export default function WorldVenueExperience({
   const [preference, setPreference] = useState<"3d" | "lite" | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [ready, setReady] = useState(false);
-  const [quality, setQuality] = useState<StudioQuality>("high");
+  const [quality, setQuality] = useState<WorldQuality>("auto");
+  const [renderResolution, setRenderResolution] =
+    useState<WorldRenderResolution | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
@@ -122,6 +125,7 @@ export default function WorldVenueExperience({
               inputBlocked={panelOpen}
               onUnavailable={onUnavailable}
               onReady={onReady}
+              onRenderResolution={setRenderResolution}
               onPose={publishPose}
               onGesture={publishGesture}
             />
@@ -140,6 +144,7 @@ export default function WorldVenueExperience({
         unavailable={unavailable}
         readyForPlay={readyForPlay}
         quality={quality}
+        renderResolution={renderResolution}
         fullscreen={fullscreen}
         fullscreenSupported={fullscreenSupported}
         fullscreenFailed={fullscreenFailed}
@@ -147,6 +152,7 @@ export default function WorldVenueExperience({
         onSetQuality={setQuality}
         onToggleLite={() => {
           setReady(false);
+          setRenderResolution(null);
           setPreference(lite ? "3d" : "lite");
         }}
         onConsent={publishConsent}

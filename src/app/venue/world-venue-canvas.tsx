@@ -1,9 +1,12 @@
 "use client";
 
 import { type RefObject, useEffect, useRef } from "react";
-import type { StudioQuality } from "../../../docs/world-02-a/studio/quality";
-import { createWorldVenueScene } from "../../venue/preview-scene";
+import {
+  createWorldVenueScene,
+  type WorldRenderResolution,
+} from "../../venue/preview-scene";
 import type { WorldPose, WorldSnapshot } from "../../venue/world-contract";
+import type { WorldQuality } from "../../venue/world-render-quality";
 import styles from "./venue.module.css";
 
 export type WorldRendererRef = RefObject<ReturnType<
@@ -18,16 +21,18 @@ export default function WorldVenueCanvas({
   inputBlocked,
   onUnavailable,
   onReady,
+  onRenderResolution,
   onPose,
   onGesture,
 }: {
   snapshot: WorldSnapshot | null;
   renderer: WorldRendererRef;
-  quality: StudioQuality;
+  quality: WorldQuality;
   diagnosticsAllowed: boolean;
   inputBlocked: boolean;
   onUnavailable: () => void;
   onReady: () => void;
+  onRenderResolution: (resolution: WorldRenderResolution) => void;
   onPose: (pose: WorldPose) => void;
   onGesture: () => void;
 }) {
@@ -42,6 +47,7 @@ export default function WorldVenueCanvas({
       renderer.current = createWorldVenueScene(host, {
         onUnavailable,
         onReady,
+        onRenderResolution,
         onPose,
         onGesture,
         diagnostics,
@@ -54,7 +60,15 @@ export default function WorldVenueCanvas({
       renderer.current?.dispose();
       renderer.current = null;
     };
-  }, [renderer, diagnosticsAllowed, onUnavailable, onReady, onPose, onGesture]);
+  }, [
+    renderer,
+    diagnosticsAllowed,
+    onUnavailable,
+    onReady,
+    onRenderResolution,
+    onPose,
+    onGesture,
+  ]);
   useEffect(() => {
     renderer.current?.setQuality(quality);
   }, [quality, renderer]);

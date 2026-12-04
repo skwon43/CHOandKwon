@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import type { StudioQuality } from "../../../docs/world-02-a/studio/quality";
 import { defaultLocale } from "../../i18n/messages";
 import { venueMessages } from "../../i18n/venue-messages";
 import { worldVenueHudMessages } from "../../i18n/world-venue-hud-messages";
+import type { WorldRenderResolution } from "../../venue/preview-scene";
 import type { useWorldPresence } from "../../venue/use-world-presence";
 import type { WorldSnapshot } from "../../venue/world-contract";
+import type { WorldQuality } from "../../venue/world-render-quality";
 import AudioRoom from "../audio-poc/audio-room";
 import { useShowcasePlayer } from "../playback/showcase-player";
 import { PerformanceArtwork } from "../service-ui";
@@ -17,6 +18,7 @@ import styles from "./world-venue-hud.module.css";
 const copy = venueMessages[defaultLocale];
 const hudCopy = worldVenueHudMessages[defaultLocale];
 const number = new Intl.NumberFormat(defaultLocale);
+const percent = new Intl.NumberFormat(defaultLocale, { style: "percent" });
 const tools = ["roster", "schedule", "chat", "settings"] as const;
 type Panel = (typeof tools)[number] | "help";
 
@@ -74,12 +76,13 @@ type HudProps = {
   lite: boolean;
   unavailable: boolean;
   readyForPlay: boolean;
-  quality: StudioQuality;
+  quality: WorldQuality;
+  renderResolution: WorldRenderResolution | null;
   fullscreen: boolean;
   fullscreenSupported: boolean;
   fullscreenFailed: boolean;
   onToggleFullscreen: () => void;
-  onSetQuality: (quality: StudioQuality) => void;
+  onSetQuality: (quality: WorldQuality) => void;
   onToggleLite: () => void;
   onConsent: (value: boolean) => void;
   onNudge: (dx: number, dy: number) => void;
@@ -93,6 +96,7 @@ export default function WorldVenueHud({
   unavailable,
   readyForPlay,
   quality,
+  renderResolution,
   fullscreen,
   fullscreenSupported,
   fullscreenFailed,
@@ -382,14 +386,28 @@ export default function WorldVenueHud({
                   value={quality}
                   disabled={lite}
                   onChange={(event) =>
-                    onSetQuality(event.currentTarget.value as StudioQuality)
+                    onSetQuality(event.currentTarget.value as WorldQuality)
                   }
                 >
+                  <option value="auto">AUTO</option>
                   <option value="high">HIGH</option>
                   <option value="balanced">BALANCED</option>
                   <option value="low">LOW</option>
                 </select>
               </label>
+              {!lite && renderResolution && (
+                <p className={styles.renderResolution}>
+                  <span>{hudCopy.renderResolution}</span>
+                  <output
+                    aria-label={hudCopy.renderResolution}
+                    data-testid="world-render-resolution"
+                  >
+                    {percent.format(renderResolution.scale)} ·{" "}
+                    {number.format(renderResolution.width)} ×{" "}
+                    {number.format(renderResolution.height)} px
+                  </output>
+                </p>
+              )}
               <button
                 type="button"
                 className={styles.settingButton}
