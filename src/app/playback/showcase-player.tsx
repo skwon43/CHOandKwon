@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { useSharedPlayback } from "../../audio/use-shared-playback";
 import { authClient } from "../../auth/client";
 import type { ShowcasePerformanceView } from "../../showcase/types";
@@ -32,6 +33,7 @@ type ShowcasePlayer = PlaybackAccess & {
   player: ReturnType<typeof useSharedPlayback>;
   live: ReturnType<typeof useLivePerformance>;
   currentPerformance: ShowcasePerformanceView | null;
+  setVenueDockTarget: (element: HTMLDivElement | null) => void;
 };
 
 const ShowcaseContext = createContext<ShowcasePlayer | null>(null);
@@ -69,7 +71,9 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
   const [returnPending, setReturnPending] = useState(false);
   const shell = useRef<HTMLDivElement>(null);
   const dock = useRef<HTMLElement>(null);
-  const showDock = pathname !== "/audio-poc" || player.active;
+  const [venueDockTarget, setVenueDockTarget] = useState<HTMLDivElement | null>(null);
+  const immersiveDock = inVenue ? venueDockTarget : null;
+  const showDock = !immersiveDock && (pathname !== "/audio-poc" || player.active);
   const audible =
     player.active &&
     player.listening &&
@@ -193,9 +197,39 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
     player.pause();
   }
 
+  const playerControls = (
+    <MiniPlayer
+      dockRef={dock}
+      player={player}
+      performance={currentPerformance}
+      inVenue={inVenue}
+      immersive={Boolean(immersiveDock)}
+      alternateKind={alternateKind}
+      returnPending={returnPending}
+      volume={volume}
+      muted={muted || volume === 0}
+      voiceBlocked={live.voice === "blocked" && audible}
+      microphoneEnded={live.microphoneStoppedOnLeave}
+      onStart={start}
+      onPause={pause}
+      onEnd={end}
+      onEnableVoice={live.enableVoice}
+      onVolume={(next) => {
+        setVolume(next);
+        if (next > 0) setMuted(false);
+      }}
+      onToggleMute={() => {
+        if (volume === 0) setVolume(1);
+        setMuted(volume === 0 ? false : !muted);
+      }}
+    />
+  );
+
   return (
     <PlaybackAccessContext.Provider value={access}>
-      <ShowcaseContext.Provider value={{ ...access, player, live, currentPerformance }}>
+      <ShowcaseContext.Provider
+        value={{ ...access, player, live, currentPerformance, setVenueDockTarget }}
+      >
         <div ref={shell} className={showDock ? styles.withDock : undefined}>
           {children}
           <audio
@@ -218,32 +252,9 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
             data-playback-engine="voice"
             muted={!audible}
           />
-          {showDock && (
-            <MiniPlayer
-              dockRef={dock}
-              player={player}
-              performance={currentPerformance}
-              inVenue={inVenue}
-              alternateKind={alternateKind}
-              returnPending={returnPending}
-              volume={volume}
-              muted={muted || volume === 0}
-              voiceBlocked={live.voice === "blocked" && audible}
-              microphoneEnded={live.microphoneStoppedOnLeave}
-              onStart={start}
-              onPause={pause}
-              onEnd={end}
-              onEnableVoice={live.enableVoice}
-              onVolume={(next) => {
-                setVolume(next);
-                if (next > 0) setMuted(false);
-              }}
-              onToggleMute={() => {
-                if (volume === 0) setVolume(1);
-                setMuted(volume === 0 ? false : !muted);
-              }}
-            />
-          )}
+          {immersiveDock
+            ? createPortal(playerControls, immersiveDock)
+            : showDock && playerControls}
         </div>
       </ShowcaseContext.Provider>
     </PlaybackAccessContext.Provider>

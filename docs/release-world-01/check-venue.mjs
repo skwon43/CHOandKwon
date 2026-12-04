@@ -440,6 +440,7 @@ try {
   await right.getByRole("button", { name: "Join listening", exact: true }).click();
   evidence.audio = { lateJoin: await alignedAudio(left, right, track, "lateJoin") };
   const audioBefore = await audioState(right);
+  await right.getByTestId("world-panel-settings").click();
   await right.getByRole("button", { name: "Use lightweight mode", exact: true }).click();
   await right.locator('[data-venue-mode="lite"]').waitFor();
   assert.equal(await right.locator("canvas").count(), 0);
@@ -448,6 +449,7 @@ try {
   assert.ok(evidence.audio.lite.secondSample.time >= audioBefore.time - 0.2);
   await right.screenshot({ path: path.join(directory, "edge-venue-lite.png") });
   await right.getByRole("button", { name: "Show 3D venue", exact: true }).click();
+  await right.getByTestId("world-dock-close").click();
   await ready(right);
   evidence.audio.returnedTo3D = await alignedAudio(left, right, track, "returnedTo3D");
 
@@ -463,7 +465,11 @@ try {
 
   const profiles = evidence.performance = {};
   for (const quality of ["high", "balanced", "low"]) {
-    await Promise.all([left, right].map((page) => page.getByTestId("world-quality").selectOption(quality)));
+    await Promise.all([left, right].map(async (page) => {
+      await page.getByTestId("world-panel-settings").click();
+      await page.getByTestId("world-quality").selectOption(quality);
+      await page.getByTestId("world-dock-close").click();
+    }));
     for (const page of [left, right]) {
       await page.waitForFunction((quality) => window.venueRenderSnapshot?.()?.quality === quality, quality);
     }

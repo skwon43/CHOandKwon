@@ -94,6 +94,7 @@ function createGuestAvatar(asset: AvatarAsset, guest: WorldGuest, layer: HTMLEle
   label.textContent = guest.displayName;
   label.style.cssText = [
     "position:absolute",
+    "top:max(var(--world-label-safe-top,0px),var(--world-actor-y,0px))",
     "transform:translate(-50%,-100%)",
     "max-width:14rem",
     "overflow:hidden",
@@ -226,6 +227,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     return {
       update(_snapshot: WorldSnapshot | null) {},
       setQuality(_quality: StudioQuality) {},
+      setInputBlocked(_blocked: boolean) {},
       nudge(_right: number, _ahead: number) {},
       dispose() {},
     };
@@ -277,6 +279,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let triangles = 0;
   let frameMs = 0;
   let pointer: { id: number; x: number; y: number } | null = null;
+  let inputBlocked = false;
   let disposed = false;
 
   const localGuest = () => snapshot?.guests.find(({ id }) => id === snapshot?.selfId);
@@ -402,7 +405,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   function nudge(right: number, ahead: number) {
-    if (!Number.isFinite(right) || !Number.isFinite(ahead)) return;
+    if (inputBlocked || !Number.isFinite(right) || !Number.isFinite(ahead)) return;
     const amount = Math.max(1, Math.hypot(right, ahead));
     if (advance(right / amount, ahead / amount, Math.min(amount, 1))) {
       heading = desiredHeading;
@@ -548,7 +551,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       avatar.label.hidden = !visible;
       if (visible) {
         avatar.label.style.left = `${((projected.x + 1) * screenWidth) / 2}px`;
-        avatar.label.style.top = `${((1 - projected.y) * screenHeight) / 2}px`;
+        avatar.label.style.setProperty(
+          "--world-actor-y",
+          `${((1 - projected.y) * screenHeight) / 2}px`,
+        );
       }
     }
     drawCalls = renderer.info.render.calls;
@@ -557,17 +563,38 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     frameRequest = requestAnimationFrame(draw);
   }
 
+  function isInterface(target: EventTarget | null) {
+    return (
+      target instanceof Element &&
+      Boolean(
+        target.closest(
+          "input, select, textarea, button, a[href], summary, [contenteditable]:not([contenteditable='false']), [role='textbox']",
+        ),
+      )
+    );
+  }
+
+  function releaseInput() {
+    keys.clear();
+    const pointerId = pointer?.id;
+    pointer = null;
+    if (pointerId !== undefined && canvas.hasPointerCapture(pointerId))
+      canvas.releasePointerCapture(pointerId);
+  }
+
   window.addEventListener(
     "keydown",
     (event) => {
       if (
+        inputBlocked ||
+        event.defaultPrevented ||
+        event.isComposing ||
         !localId ||
         !snapshot?.active ||
         event.ctrlKey ||
         event.metaKey ||
         event.altKey ||
-        (event.target instanceof HTMLElement &&
-          event.target.matches("input,select,textarea,button,[contenteditable]"))
+        isInterface(event.target)
       )
         return;
       const key = event.key.toLowerCase();
@@ -584,18 +611,18 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()), {
     signal,
   });
+  window.addEventListener("blur", releaseInput, { signal });
   window.addEventListener(
-    "blur",
-    () => {
-      keys.clear();
-      pointer = null;
+    "focusin",
+    (event) => {
+      if (isInterface(event.target)) releaseInput();
     },
     { signal },
   );
   canvas.addEventListener(
     "pointerdown",
     (event) => {
-      if (event.button !== 0 && event.button !== 2) return;
+      if (inputBlocked || (event.button !== 0 && event.button !== 2)) return;
       canvas.focus({ preventScroll: true });
       pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
       if (event.isTrusted) canvas.setPointerCapture(event.pointerId);
@@ -626,7 +653,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   canvas.addEventListener(
     "wheel",
     (event) => {
-      if (!camera) return;
+      if (inputBlocked || !camera) return;
       event.preventDefault();
       camera.zoom(
         event.deltaY *
@@ -711,6 +738,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
 
   return {
     update,
+    setInputBlocked(blocked: boolean) {
+      inputBlocked = blocked;
+      if (blocked) releaseInput();
+    },
     setQuality(next: StudioQuality) {
       quality = next;
       resizeQuality();

@@ -15,6 +15,7 @@ export default function WorldVenueCanvas({
   renderer,
   quality,
   diagnosticsAllowed,
+  inputBlocked,
   onUnavailable,
   onReady,
   onPose,
@@ -24,6 +25,7 @@ export default function WorldVenueCanvas({
   renderer: WorldRendererRef;
   quality: StudioQuality;
   diagnosticsAllowed: boolean;
+  inputBlocked: boolean;
   onUnavailable: () => void;
   onReady: () => void;
   onPose: (pose: WorldPose) => void;
@@ -56,6 +58,9 @@ export default function WorldVenueCanvas({
   useEffect(() => {
     renderer.current?.setQuality(quality);
   }, [quality, renderer]);
+  useEffect(() => {
+    renderer.current?.setInputBlocked(inputBlocked);
+  }, [inputBlocked, renderer]);
   useEffect(() => {
     renderer.current?.update(snapshot);
   }, [snapshot, renderer]);

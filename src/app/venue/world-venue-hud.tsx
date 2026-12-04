@@ -1,0 +1,478 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useId, useRef, useState } from "react";
+import type { StudioQuality } from "../../../docs/world-02-a/studio/quality";
+import { defaultLocale } from "../../i18n/messages";
+import { venueMessages } from "../../i18n/venue-messages";
+import { worldVenueHudMessages } from "../../i18n/world-venue-hud-messages";
+import type { useWorldPresence } from "../../venue/use-world-presence";
+import type { WorldSnapshot } from "../../venue/world-contract";
+import AudioRoom from "../audio-poc/audio-room";
+import { useShowcasePlayer } from "../playback/showcase-player";
+import { PerformanceArtwork } from "../service-ui";
+import { publicPerformanceHref } from "../showcases/public-schedule-links";
+import styles from "./world-venue-hud.module.css";
+
+const copy = venueMessages[defaultLocale];
+const hudCopy = worldVenueHudMessages[defaultLocale];
+const number = new Intl.NumberFormat(defaultLocale);
+const tools = ["roster", "schedule", "chat", "settings"] as const;
+type Panel = (typeof tools)[number] | "help";
+
+const icons = {
+  settings:
+    "M10 3h4l.7 2.4 2 .9 2.3-1 2 3.5-1.7 1.9v2.6l1.7 1.9-2 3.5-2.3-1-2 .9L14 21h-4l-.7-2.4-2-.9-2.3 1-2-3.5 1.7-1.9v-2.6L3 8.8l2-3.5 2.3 1 2-.9L10 3zm5 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+  fullscreen: "M9 3H3v6m12-6h6v6m-6 12h6v-6M3 15v6h6",
+  exitFullscreen: "M3 9h6V3m12 6h-6V3M3 15h6v6m12-6h-6v6",
+  leave: "M13 5h7v14h-7m-9-7h12m-4-4 4 4-4 4",
+  roster:
+    "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.9M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm3-3.8a4 4 0 0 1 0 7.6",
+  schedule:
+    "M4 6h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm-1 5h18M8 3v6m8-6v6",
+  chat: "M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 3V6a2 2 0 0 1 2-2z",
+  close: "m6 6 12 12M18 6 6 18",
+  network: "M3 8a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0m-9 4a5 5 0 0 1 6 0m-3 4h.01",
+  look: "M12 3a7 7 0 0 0-7 7v4a7 7 0 0 0 14 0v-4a7 7 0 0 0-7-7zm0 3v4",
+  music:
+    "M9 18V6l12-3v12M9 18c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2zm12-3c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2z",
+};
+
+function Icon({ name }: { name: keyof typeof icons }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={icons[name]} />
+    </svg>
+  );
+}
+
+const moves = [
+  ["W", copy.forward, 0, 0.48],
+  ["A", copy.left, -0.48, 0],
+  ["S", copy.back, 0, -0.48],
+  ["D", copy.right, 0.48, 0],
+] as const;
+
+const connectionLabel = {
+  joining: hudCopy.connecting,
+  connected: hudCopy.connected,
+  reconnecting: hudCopy.reconnecting,
+  replaced: hudCopy.otherTab,
+};
+
+type HudProps = {
+  snapshot: WorldSnapshot | null;
+  connection: ReturnType<typeof useWorldPresence>["connection"];
+  lite: boolean;
+  unavailable: boolean;
+  readyForPlay: boolean;
+  quality: StudioQuality;
+  fullscreen: boolean;
+  fullscreenSupported: boolean;
+  fullscreenFailed: boolean;
+  onToggleFullscreen: () => void;
+  onSetQuality: (quality: StudioQuality) => void;
+  onToggleLite: () => void;
+  onConsent: (value: boolean) => void;
+  onNudge: (dx: number, dy: number) => void;
+  onPanelChange: (open: boolean) => void;
+};
+
+export default function WorldVenueHud({
+  snapshot,
+  connection,
+  lite,
+  unavailable,
+  readyForPlay,
+  quality,
+  fullscreen,
+  fullscreenSupported,
+  fullscreenFailed,
+  onToggleFullscreen,
+  onSetQuality,
+  onToggleLite,
+  onConsent,
+  onNudge,
+  onPanelChange,
+}: HudProps) {
+  const { player, currentPerformance } = useShowcasePlayer();
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const openedBy = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const dockId = useId();
+  const isConnected = connection === "connected";
+  const count = isConnected && snapshot ? number.format(snapshot.guests.length) : "—";
+  const onStage = player.connection === "connected" ? currentPerformance : null;
+  const track = player.connection === "connected" ? player.track : null;
+  const stageTitle =
+    onStage?.title ??
+    track?.title ??
+    (player.connection === "connecting" || player.connection === "reconnecting"
+      ? hudCopy.performanceLoading
+      : hudCopy.noPerformance);
+  const fullscreenLabel = fullscreen ? hudCopy.exitFullscreen : hudCopy.enterFullscreen;
+
+  useEffect(() => {
+    if (panel) closeButton.current?.focus();
+  }, [panel]);
+
+  useEffect(() => {
+    if (!panel) return;
+    function onEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      setPanel(null);
+      onPanelChange(false);
+      openedBy.current?.focus();
+    }
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, [panel, onPanelChange]);
+
+  function togglePanel(next: Panel, trigger: HTMLButtonElement) {
+    if (panel === next) {
+      setPanel(null);
+      onPanelChange(false);
+      trigger.focus();
+      return;
+    }
+    openedBy.current = trigger;
+    setPanel(next);
+    onPanelChange(true);
+  }
+
+  return (
+    <div className={styles.hud} data-world-hud>
+      <header className={styles.header}>
+        <div className={styles.brand}>
+          <span className={styles.brandMark} aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <div className={styles.brandName}>
+            <span className={styles.eyebrow}>{hudCopy.brand}</span>
+            <h1>{hudCopy.venue}</h1>
+          </div>
+        </div>
+
+        <div className={styles.statusBar}>
+          {track && <span className={styles.live}>{hudCopy.live}</span>}
+          <span
+            className={styles.connection}
+            data-connected={isConnected}
+            role="status"
+          >
+            <Icon name="network" />
+            {connectionLabel[connection]}
+          </span>
+          <button
+            type="button"
+            className={styles.participantCount}
+            aria-label={hudCopy.roster}
+            aria-controls={dockId}
+            aria-expanded={panel === "roster"}
+            title={hudCopy.roster}
+            onClick={(event) => togglePanel("roster", event.currentTarget)}
+          >
+            <Icon name="roster" />
+            <span>{count}</span>
+          </button>
+        </div>
+
+        <div className={styles.headerActions}>
+          <button
+            type="button"
+            className={styles.iconButton}
+            aria-label={hudCopy.settings}
+            aria-controls={dockId}
+            aria-expanded={panel === "settings"}
+            title={hudCopy.settings}
+            data-testid="world-header-settings"
+            onClick={(event) => togglePanel("settings", event.currentTarget)}
+          >
+            <Icon name="settings" />
+          </button>
+          <button
+            type="button"
+            className={styles.iconButton}
+            aria-label={fullscreenLabel}
+            aria-pressed={fullscreen}
+            data-testid="world-toggle-fullscreen"
+            title={
+              fullscreenSupported ? fullscreenLabel : hudCopy.fullscreenUnavailable
+            }
+            disabled={!fullscreenSupported}
+            onClick={onToggleFullscreen}
+          >
+            <Icon name={fullscreen ? "exitFullscreen" : "fullscreen"} />
+          </button>
+          <Link
+            className={styles.leave}
+            href="/"
+            prefetch={false}
+            aria-label={copy.leave}
+            title={copy.leave}
+          >
+            <Icon name="leave" />
+            <span>{copy.leave}</span>
+          </Link>
+        </div>
+      </header>
+
+      <section className={styles.stage} aria-label={hudCopy.nowOnStage}>
+        {onStage ? (
+          <PerformanceArtwork performance={onStage} className={styles.stageArt} />
+        ) : (
+          <span className={styles.stagePlaceholder} aria-hidden="true">
+            <Icon name="music" />
+          </span>
+        )}
+        <div className={styles.stageCopy}>
+          <span className={styles.eyebrow}>{hudCopy.nowOnStage}</span>
+          <h2>
+            {onStage ? (
+              <Link href={publicPerformanceHref(onStage.id)} prefetch={false}>
+                {stageTitle}
+              </Link>
+            ) : (
+              stageTitle
+            )}
+          </h2>
+          {onStage && <p>{onStage.artistName}</p>}
+        </div>
+        {track && (
+          <span
+            className={styles.equalizer}
+            data-playing={player.playback === "playing"}
+            aria-hidden="true"
+          >
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+        )}
+      </section>
+
+      <nav className={styles.rail} aria-label={hudCopy.dock}>
+        {tools.map((tool) => (
+          <button
+            key={tool}
+            type="button"
+            className={styles.iconButton}
+            aria-label={hudCopy[tool]}
+            aria-controls={dockId}
+            aria-expanded={panel === tool}
+            title={hudCopy[tool]}
+            data-testid={`world-panel-${tool}`}
+            onClick={(event) => togglePanel(tool, event.currentTarget)}
+          >
+            <Icon name={tool} />
+          </button>
+        ))}
+      </nav>
+
+      <aside
+        id={dockId}
+        className={styles.dock}
+        aria-labelledby={`${dockId}-title`}
+        hidden={!panel}
+        data-testid="world-dock"
+      >
+        <div className={styles.dockHeading}>
+          <div>
+            <span className={styles.eyebrow}>{hudCopy.venue}</span>
+            <h2 id={`${dockId}-title`}>{panel ? hudCopy[panel] : hudCopy.roster}</h2>
+          </div>
+          <button
+            ref={closeButton}
+            className={styles.iconButton}
+            type="button"
+            aria-label={hudCopy.close}
+            data-testid="world-dock-close"
+            onClick={() => {
+              setPanel(null);
+              onPanelChange(false);
+              openedBy.current?.focus();
+            }}
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+
+        <div className={styles.dockBody}>
+          <section hidden={panel !== "roster"} aria-label={hudCopy.roster}>
+            <div className={styles.rosterSummary}>
+              <span>{hudCopy.inRoom}</span>
+              <strong>{count}</strong>
+            </div>
+            {connection !== "connected" && (
+              <p className={styles.notice} role="status">
+                {connection === "replaced" ? copy.worldReplaced : copy[connection]}
+              </p>
+            )}
+            {snapshot ? (
+              <ul className={styles.guests} aria-label={hudCopy.roster}>
+                {snapshot.guests.map((guest) => (
+                  <li
+                    key={guest.id}
+                    data-guest-id={guest.id}
+                    data-local={guest.id === snapshot.selfId}
+                    data-x={guest.x}
+                    data-y={guest.floor}
+                    data-z={-guest.y}
+                    data-heading={guest.heading}
+                    data-clip={guest.clip}
+                    data-role={guest.role}
+                  >
+                    <span className={styles.avatarLetter} aria-hidden="true">
+                      {Array.from(guest.displayName.trim())[0]?.toLocaleUpperCase(
+                        defaultLocale,
+                      )}
+                    </span>
+                    <span className={styles.guestIdentity}>
+                      <strong>{guest.displayName}</strong>
+                      <span>
+                        {guest.role === "performer"
+                          ? hudCopy.performer
+                          : hudCopy.audience}
+                      </span>
+                    </span>
+                    {guest.id === snapshot.selfId && (
+                      <span className={styles.self}>{copy.you}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={styles.notice}>{hudCopy.waitingForParticipants}</p>
+            )}
+            {snapshot?.guests.length === 0 && (
+              <p className={styles.notice}>{hudCopy.emptyRoom}</p>
+            )}
+          </section>
+
+          {panel === "schedule" && <AudioRoom mode="showcase" />}
+
+          {panel === "chat" && (
+            <div className={styles.chatEmpty}>
+              <Icon name="chat" />
+              <p>{hudCopy.chatUnavailable}</p>
+              <span>{hudCopy.chatExplanation}</span>
+            </div>
+          )}
+
+          {panel === "settings" && (
+            <div className={styles.settings}>
+              <p className={styles.eyebrow}>{hudCopy.display}</p>
+              <label>
+                <span>{copy.worldQuality}</span>
+                <select
+                  data-testid="world-quality"
+                  value={quality}
+                  disabled={lite}
+                  onChange={(event) =>
+                    onSetQuality(event.currentTarget.value as StudioQuality)
+                  }
+                >
+                  <option value="high">HIGH</option>
+                  <option value="balanced">BALANCED</option>
+                  <option value="low">LOW</option>
+                </select>
+              </label>
+              <button
+                type="button"
+                className={styles.settingButton}
+                data-testid="world-toggle-lite"
+                disabled={unavailable}
+                onClick={onToggleLite}
+              >
+                {lite ? copy.show3d : copy.lite}
+              </button>
+              {unavailable && <p className={styles.notice}>{copy.webglUnavailable}</p>}
+              {typeof snapshot?.gestureConsent === "boolean" && (
+                <label className={styles.consent}>
+                  <input
+                    type="checkbox"
+                    checked={snapshot.gestureConsent}
+                    onChange={(event) => onConsent(event.currentTarget.checked)}
+                  />
+                  <span>{copy.worldConsent}</span>
+                </label>
+              )}
+            </div>
+          )}
+
+          {panel === "help" && (
+            <div className={styles.helpBody}>
+              <p>{copy.worldControls}</p>
+              <p>{hudCopy.nextFocus}</p>
+              {snapshot?.gestureAvailable && <p>{hudCopy.interactionKey}</p>}
+            </div>
+          )}
+        </div>
+      </aside>
+
+      {!lite && (
+        <fieldset className={styles.movement} disabled={!readyForPlay}>
+          <legend className="sr-only">{copy.movement}</legend>
+          <div className={styles.movementGroup}>
+            <div className={styles.directionKeys}>
+              {moves.map(([key, label, dx, dy]) => (
+                <button
+                  type="button"
+                  key={key}
+                  className={styles.key}
+                  aria-label={label}
+                  onClick={() => onNudge(dx, dy)}
+                >
+                  {key}
+                </button>
+              ))}
+            </div>
+            <span>{hudCopy.move}</span>
+          </div>
+          <span className={styles.movementLook} title={hudCopy.lookHint}>
+            <Icon name="look" />
+            {hudCopy.look}
+          </span>
+          {snapshot?.gestureAvailable && (
+            <span className={styles.movementGesture} title={hudCopy.interactionKey}>
+              <kbd>F</kbd>
+              {hudCopy.interact}
+            </span>
+          )}
+        </fieldset>
+      )}
+
+      <button
+        type="button"
+        className={styles.helpButton}
+        aria-label={hudCopy.help}
+        title={hudCopy.help}
+        aria-expanded={panel === "help"}
+        aria-controls={dockId}
+        data-testid="world-panel-help"
+        onClick={(event) => togglePanel("help", event.currentTarget)}
+      >
+        ?
+      </button>
+
+      {fullscreenFailed && (
+        <p className={styles.fullscreenNotice} role="status">
+          {hudCopy.fullscreenFailed}
+        </p>
+      )}
+    </div>
+  );
+}

@@ -28,6 +28,7 @@ export default async function VenuePage() {
     const member = await worldMember(await headers());
     if (member.error === 401) redirect(signInFor("/venue"));
     if (member.error) notFound();
+    return <WorldVenueExperience diagnosticsAllowed={mode === "local"} />;
   }
   return (
     <>
@@ -42,11 +43,7 @@ export default async function VenuePage() {
           <h1>{copy.title}</h1>
           <p>{copy.description}</p>
         </div>
-        {mode ? (
-          <WorldVenueExperience diagnosticsAllowed={mode === "local"} />
-        ) : (
-          <VenueExperience />
-        )}
+        <VenueExperience />
       </main>
     </>
   );
