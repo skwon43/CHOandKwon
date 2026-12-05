@@ -156,6 +156,11 @@ export function WorldSocialProfileActions({
   } = actions;
   return (
     <div className={styles.profileActions} data-testid="world-social-profile-actions">
+      {!relationship && !error && (
+        <p className={styles.hint} role="status">
+          {copy.loading}
+        </p>
+      )}
       {relationship === "none" && (
         <Action
           onClick={onRequest}

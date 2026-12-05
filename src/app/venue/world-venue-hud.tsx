@@ -240,6 +240,15 @@ export default function WorldVenueHud({
     return () => window.removeEventListener("keydown", onEscape);
   }, [panel, onPanelChange]);
 
+  useEffect(() => {
+    if (!socialPanel) return;
+    if (panel) {
+      setPanel(null);
+      onPanelChange(false);
+    }
+    if (narrowChat) setChatPreference("hidden");
+  }, [narrowChat, onPanelChange, panel, socialPanel]);
+
   function confirmDeparture() {
     const dialog = leaveDialog.current;
     if (!dialog || dialog.open) return;
@@ -443,9 +452,12 @@ export default function WorldVenueHud({
               onClick={() => {
                 if (chatOpen) setChatPreference("hidden");
                 else {
-                  if (narrowChat && panel) {
-                    setPanel(null);
-                    onPanelChange(false);
+                  if (narrowChat) {
+                    if (panel) {
+                      setPanel(null);
+                      onPanelChange(false);
+                    }
+                    if (socialPanel) onCloseSocial();
                   }
                   openChat();
                 }

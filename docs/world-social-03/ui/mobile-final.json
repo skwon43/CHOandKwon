@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "checks": [
+    "A private authenticated API request seeds the scenario; the receiving browser shows the badge and accepts it in the Friends window.",
+    "Global chat can open a scoped report; touch block confirms, removes the friendship, and hides that sender's public message while the player remains mounted.",
+    "Unblocking does not restore friendship; the detailed profile offers a new friend request."
+  ],
+  "captures": {
+    "mobile-safety": {
+      "file": "mobile-safety.png",
+      "sha256": "547eb0a346737a341818f54106cd8c613abce6bdbfd4a3a3b950ed7a47189147"
+    }
+  },
+  "requests": {
+    "GET /api/venue/world": 2,
+    "POST /api/venue/world": 66,
+    "GET /api/venue/world/social?summary=<value>": 9,
+    "GET /api/venue/world/chat": 7,
+    "GET /api/venue/world/chat?after=<value>": 30,
+    "GET /api/venue/world/social": 6,
+    "POST /api/venue/world/social": 4,
+    "POST /api/venue/world/chat": 3,
+    "GET /api/venue/world/social?peer=<value>": 4
+  },
+  "relationshipResponses": [
+    {
+      "status": 200,
+      "relation": "friends"
+    },
+    {
+      "status": 200,
+      "relation": "blocked"
+    },
+    {
+      "status": 200,
+      "relation": "none"
+    },
+    {
+      "status": 200,
+      "relation": "outgoing"
+    }
+  ],
+  "pageErrors": [],
+  "blockedBubble": {
+    "observedBeforeBlock": false,
+    "observedAfterNewBlockedMessage": false
+  },
+  "offOrigin": []
+}

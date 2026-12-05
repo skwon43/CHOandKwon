@@ -13,3 +13,11 @@
 ## 검증
 
 `npm test -- --no-cache --configLoader runner --maxWorkers 1 --testTimeout 30000 tests/world-moderation.test.ts`로 격리 PGlite의 신고·운영자 검토 테스트 5건을 실행했다. 신고자 사칭 방지, 역할 분리·회수, 중복 상태 변경, 채팅 증거 검증, 개인 메시지 접근 권한, 동시 도배 제한, Supabase 역할의 테이블 권한을 확인했다.
+
+## 프로덕션 브라우저
+
+Webpack 프로덕션 빌드에서 포트 4345의 전용 로컬 데이터베이스를 사용했다. Better Auth 계정 3개로 실제 전체 채팅 메시지를 작성해 신고했고, 대문자 자기 ID 제출과 신고 대상의 운영자 API 접근은 403을 받았다. 기존 오프라인 CLI로 권한을 부여한 뒤 공연 편성 운영자의 API와 화면 접근 제한, 콘텐츠 운영자의 신고 공개 범위와 검토 시작을 확인했다. 브라우저가 작성한 격리 스냅샷의 복제본에서 `received`, `reviewing` 이벤트를 확인했다. [브라우저 진행 원자료](moderation-browser-progress.json)
+
+남은 브라우저 검증을 마치기 전에 독립 서버를 종료했다. 처리 완료 버튼과 완료 목록의 이력은 브라우저에서 미확인이며, 동일한 상태 변경과 감사 이력은 PGlite API 테스트에서 통과했다.
+
+프로덕션 빌드 후 `node tests/world-moderation.browser.mjs 4345`로 격리 브라우저 검증을 실행할 수 있다.

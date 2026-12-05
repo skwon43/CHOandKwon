@@ -369,3 +369,7 @@ Chrome 158과 Edge 158을 동일한 Windows·격리 로컬 서버에서 순차 �
 ## WORLD-UI-03 · SUBLEVEL 01 미니멀 HUD
 
 - 상세 음악 프로필 기준의 기존 공연장에 독립 상단 그룹, 컴팩트한 공연 카드와 퇴장 확인을 적용한다. [HUD 구현과 로컬 실행](docs/world-ui-03/REPORT_KO.md)
+
+## WORLD-SOCIAL-03 · 공연장 관계와 안전한 소통
+
+- 기존 공연장에서 친구 요청과 목록, 개인 대화, 차단, 신고와 운영 검토를 제공한다. [구현과 로컬 실행](docs/world-social-03/REPORT_KO.md)

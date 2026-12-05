@@ -33,7 +33,7 @@ const optionalNote = (limit: number) =>
     .optional();
 
 export const worldReportInput = z.strictObject({
-  targetId: z.uuid(),
+  targetId: z.uuid().transform((id) => id.toLowerCase()),
   reason: z.enum(worldReportReasons),
   details: optionalNote(1000),
   evidence: z
@@ -119,7 +119,8 @@ async function reportEvidence(
 export async function submitWorldReport(access: ReportAccess, input: WorldReportInput) {
   const result = await database.transaction().execute(async (transaction) => {
     const target = await worldSocialPeer(transaction, access, input.targetId);
-    if (!target) return { kind: "unavailable" } as const;
+    if (!target || target.userId === access.userId)
+      return { kind: "unavailable" } as const;
 
     const reportLock = `world-report:${access.userId}`;
     await sql`SELECT pg_advisory_xact_lock(hashtextextended(${reportLock}, 0))`.execute(

@@ -1,0 +1,56 @@
+{
+  "status": "FAIL",
+  "checks": [
+    "A private authenticated API request seeds the scenario; the receiving browser shows the badge and accepts it in the Friends window.",
+    "Music profile opens a separate direct conversation; Hangul composition and emoji send exactly once without global chat.",
+    "A minimized window retains unread counts, restoring marks them read, and a dragged position survives reopening.",
+    "Fullscreen keeps the direct history and the authorized report dialog inside the venue; a real report receipt is returned.",
+    "Offline delivery persists into an authenticated mobile session with unread badge and a lower sheet."
+  ],
+  "captures": {
+    "desktop-private-messages": {
+      "file": "desktop-private-messages.png",
+      "sha256": "218b98d5956f1c5fe731d9e05131ece5a761ed8866eb947a3cd759b1a295d1e8"
+    },
+    "desktop-private-received": {
+      "file": "desktop-private-received.png",
+      "sha256": "daeb71c93388b88c236e865b044ab9653c8cf873bb456cc3994d279e4556e2bf"
+    },
+    "mobile-direct-sheet": {
+      "file": "mobile-direct-sheet.png",
+      "sha256": "4d5d6482685eb2f674a89f9de65ebc2c29aadfaea7e71ee8c38513a5b3e29c1e"
+    }
+  },
+  "requests": {
+    "GET /api/venue/world": 3,
+    "POST /api/venue/world": 359,
+    "GET /api/venue/world/social?summary=<value>": 9,
+    "GET /api/venue/world/chat": 8,
+    "GET /api/venue/world/chat?after=<value>": 95,
+    "GET /api/venue/world/social": 20,
+    "POST /api/venue/world/social": 2,
+    "GET /api/venue/world/social?peer=<value>": 3,
+    "GET /api/venue/world/social/messages?peer=<value>": 5,
+    "POST /api/venue/world/social/messages": 7,
+    "GET /api/venue/world/social/messages?peer=<value>&after=<value>": 10,
+    "POST /api/venue/world/reports": 1,
+    "POST /api/venue/world/chat": 1
+  },
+  "relationshipResponses": [
+    {
+      "status": 200,
+      "relation": "friends"
+    },
+    {
+      "status": 200,
+      "relation": "friends"
+    },
+    {
+      "status": 200,
+      "relation": "blocked"
+    }
+  ],
+  "pageErrors": [],
+  "failure": "locator.click: Timeout 45000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('world-chat-send')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"submit\" aria-busy=\"false\" title=\"Send message\" aria-label=\"Send message\" data-testid=\"world-chat-send\" class=\"world-venue-chat_send__tIJHz\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div class=\"world-social-windows_rowActions__reC2C\">…</div> from <section role=\"dialog\" tabindex=\"-1\" data-dragging=\"false\" data-minimized=\"false\" aria-labelledby=\"_r_f_\" data-world-user-menu-avoid=\"true\" data-testid=\"world-floating-window\" class=\"world-floating-window_window__qA4eG\">…</section> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div class=\"world-social-windows_rowActions__reC2C\">…</div> from <section role=\"dialog\" tabindex=\"-1\" data-dragging=\"false\" data-minimized=\"false\" aria-labelledby=\"_r_f_\" data-world-user-menu-avoid=\"true\" data-testid=\"world-floating-window\" class=\"world-floating-window_window__qA4eG\">…</section> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    81 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <div class=\"world-social-windows_rowActions__reC2C\">…</div> from <section role=\"dialog\" tabindex=\"-1\" data-dragging=\"false\" data-minimized=\"false\" aria-labelledby=\"_r_f_\" data-world-user-menu-avoid=\"true\" data-testid=\"world-floating-window\" class=\"world-floating-window_window__qA4eG\">…</section> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\n    at sendGlobal (C:\\Users\\02whd\\.codex\\worktrees\\world-social-03\\CHOandKwon\\tests\\world-social-ui.browser.mjs:319:39)\n    at async file:///C:/Users/02whd/.codex/worktrees/world-social-03/CHOandKwon/tests/world-social-ui.browser.mjs:494:3",
+  "offOrigin": []
+}

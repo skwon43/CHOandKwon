@@ -50,7 +50,8 @@ export function useWorldSocial(
   const [status, setStatus] = useState<LoadStatus>("loading");
   const [peerRelation, setPeerRelation] = useState<{
     id: string;
-    relation: WorldSocialRelation;
+    relation?: WorldSocialRelation;
+    failed?: boolean;
   }>();
   const [mutationFailed, setMutationFailed] = useState(false);
   const [pending, setPending] = useState(false);
@@ -135,6 +136,7 @@ export function useWorldSocial(
       if (polling || signal.aborted) return;
       polling = true;
       requested = false;
+      let delay = summaryInterval;
       try {
         const response = await read(url, signal);
         if (!response.ok) throw new Error("Relationship unavailable");
@@ -143,12 +145,18 @@ export function useWorldSocial(
         };
         if (!signal.aborted && peerId) setPeerRelation({ id: peerId, relation });
       } catch {
-        if (!signal.aborted && peerId)
-          setPeerRelation({ id: peerId, relation: "unavailable" });
+        if (!signal.aborted && peerId) {
+          setPeerRelation((current) => ({
+            id: peerId,
+            relation: current?.id === peerId ? current.relation : undefined,
+            failed: true,
+          }));
+          delay = 2_500;
+        }
       } finally {
         polling = false;
         if (!signal.aborted)
-          timer = window.setTimeout(() => void poll(), requested ? 0 : summaryInterval);
+          timer = window.setTimeout(() => void poll(), requested ? 0 : delay);
       }
     }
 
@@ -209,6 +217,7 @@ export function useWorldSocial(
     pending,
     mutationFailed,
     relation: peerRelation?.id === peerId ? peerRelation?.relation : undefined,
+    relationFailed: peerRelation?.id === peerId && Boolean(peerRelation?.failed),
     refresh,
     mutate,
   };

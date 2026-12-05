@@ -192,6 +192,10 @@ describe("venue reporting", () => {
       ).status,
     ).toBe(400);
     expect((await report(reporter, reporter)).status).toBe(403);
+    expect(
+      (await report(reporter, reporter, { targetId: reporter.publicId.toUpperCase() }))
+        .status,
+    ).toBe(403);
     const response = await report(reporter, target, { details: "Operator-only note" });
     expect(response.status).toBe(201);
     expect(response.headers.get("cache-control")).toBe("private, no-store");

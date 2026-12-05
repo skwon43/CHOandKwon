@@ -268,7 +268,8 @@ export default function WorldVenueExperience({
     return {
       relationship: peer.id === relatedPeer ? social.relation : undefined,
       pending: social.pending,
-      error: social.mutationFailed,
+      error:
+        social.mutationFailed || (peer.id === relatedPeer && social.relationFailed),
       onRequest: () => void changeRelationship("request", peer),
       onAccept: () => void changeRelationship("accept", peer),
       onCancel: () => void changeRelationship("cancel", peer),
