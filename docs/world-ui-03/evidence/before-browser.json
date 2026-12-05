@@ -1,0 +1,134 @@
+{
+  "status": "PASS",
+  "phase": "before",
+  "desktop": {
+    "width": 1440,
+    "height": 900
+  },
+  "mobile": {
+    "width": 390,
+    "height": 844
+  },
+  "checks": [],
+  "captures": {
+    "desktop": {
+      "file": "before-desktop.png",
+      "sha256": "6480c3f602407fbd8b7795e823271f5fe0b174b675d41e4d32ccfa97a6130c90"
+    },
+    "mobile": {
+      "file": "before-mobile.png",
+      "sha256": "0ac39e190e6bb21aa34144c4cfb01db4793ab15fd69d165013244e1b795a8868"
+    }
+  },
+  "browsers": {
+    "chrome": "158.0.8127.108"
+  },
+  "desktopLayout": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "scroll": {
+      "width": 1440,
+      "height": 900
+    },
+    "header": {
+      "x": 27.359375,
+      "y": 27.359375,
+      "width": 1385.28125,
+      "height": 81.59375,
+      "area": 113030.2919921875
+    },
+    "headerPaint": {
+      "background": "rgba(17, 18, 26, 0.933)",
+      "image": "none",
+      "filter": "none"
+    },
+    "stage": {
+      "x": 27.359375,
+      "y": 139.359375,
+      "width": 312,
+      "height": 84,
+      "area": 26208,
+      "title": "Waiting for the next set"
+    },
+    "groups": [],
+    "actors": 1,
+    "drawingBuffer": [
+      936,
+      585
+    ],
+    "camera": {
+      "position": [
+        0,
+        -15.82546631367434,
+        1.5546116347421117
+      ],
+      "target": [
+        0,
+        -12.85,
+        1.44
+      ],
+      "yaw": 0,
+      "pitch": 0.25,
+      "distance": 1.1099726761429805,
+      "requestedDistance": 4.7,
+      "lastCollision": "camera_boundary"
+    }
+  },
+  "mobileLayout": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "scroll": {
+      "width": 390,
+      "height": 844
+    },
+    "header": {
+      "x": 12,
+      "y": 12,
+      "width": 366,
+      "height": 93.484375,
+      "area": 34215.28125
+    },
+    "headerPaint": {
+      "background": "rgba(17, 18, 26, 0.933)",
+      "image": "none",
+      "filter": "none"
+    },
+    "stage": {
+      "x": 12,
+      "y": 122.390625,
+      "width": 309.1875,
+      "height": 66.875,
+      "area": 20676.9140625,
+      "title": "Waiting for the next set"
+    },
+    "groups": [],
+    "actors": 1,
+    "drawingBuffer": [
+      253,
+      548
+    ],
+    "camera": {
+      "position": [
+        0,
+        -15.82546631367434,
+        1.5546116347421117
+      ],
+      "target": [
+        0,
+        -12.85,
+        1.44
+      ],
+      "yaw": 0,
+      "pitch": 0.25,
+      "distance": 1.1099726761429805,
+      "requestedDistance": 4.7,
+      "lastCollision": "camera_boundary"
+    }
+  },
+  "pageErrors": [],
+  "offOrigin": []
+}

@@ -1,0 +1,41 @@
+{
+  "status": "FAIL",
+  "phase": "baseline",
+  "baseline": "1678c1f7ebb398d90cfe728eea3b09a07907c8e5",
+  "viewport": {
+    "width": 1440,
+    "height": 960
+  },
+  "drawingBuffer": [
+    936,
+    624
+  ],
+  "sampleMs": 22000,
+  "cadenceMs": [
+    2000,
+    6500,
+    11000,
+    15500
+  ],
+  "warmMs": 8000,
+  "route": "/venue?worldDiagnostics=1",
+  "scope": "Three actual Better Auth accounts in independent Chrome processes; one 3D BALANCED renderer and two Lite peers; one isolated production Next/PGlite server",
+  "activities": {
+    "idle": "No movement, open public chat panel, no sends, no active showcase.",
+    "active": "Four real public chat submits by one Lite peer and rendered delivery in measured Chrome.",
+    "counting": "Browser page request starts by client, path, method and status. Authentication, warmup and asset requests are excluded from timing windows."
+  },
+  "windows": {},
+  "buildId": "_eFWkLuvXEDCoAmlOuy6W",
+  "sources": {
+    "src/venue/preview-scene.ts": "b000111ad63eb2afc257f062cd50ac620cf99e5fa380832874870f1e8e66f636",
+    "src/app/venue/world-venue-experience.tsx": "e2a935a5936eb06bed867d2468618f833dd1e602eff9ece96c65770920193606"
+  },
+  "venueModel": {
+    "url": "/world/underground_club_baked.glb",
+    "bytes": 11894860,
+    "sha256": "86049b6cf8ea61aefef916d908fa79794f866842e530e3ec7aedb1286832bcd5"
+  },
+  "browser": "158.0.8127.108",
+  "failure": "apiRequestContext.post: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - → POST http://127.0.0.1:57532/api/auth/sign-up/email\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\u001b[2m    - Origin: http://127.0.0.1:57532\u001b[22m\n\u001b[2m    - content-type: application/json\u001b[22m\n\u001b[2m    - content-length: 162\u001b[22m\n"
+}

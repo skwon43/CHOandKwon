@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Two authenticated same-name accounts render the correct public artist and audience data, real artwork, one public recording and its upcoming appearance. Private fields and the hidden recording remain out of the profile.",
+    "Header dragging clamps to the screen and preserves camera angles. Keyboard movement and Escape, minimize/restore, reset, persisted position across reload, and resize clamping passed.",
+    "The profile stays within the native fullscreen element. The narrow layout fits 390px and closes with a trusted touch event.",
+    "Global Chat opens the same profile while WASD, the shared audio timeline and individual pause/resume remain functional.",
+    "A held real response for a same-nickname artist cannot overwrite the newer selected account's public content in the single detail window.",
+    "A guest departure updates the existing window's presence while keeping that account's public profile."
+  ],
+  "viewport": {
+    "width": 1450,
+    "height": 820
+  },
+  "mobile": {
+    "width": 390,
+    "height": 844
+  },
+  "browser": "158.0.8127.108",
+  "desktop": {
+    "x": 969.65625,
+    "y": 125.140625,
+    "right": 1353.65625,
+    "bottom": 612.328125,
+    "width": 384,
+    "height": 487.1875,
+    "viewportWidth": 1450,
+    "viewportHeight": 820
+  },
+  "profileRequests": [
+    "/api/discovery/artists/6768c098-f5cb-45b3-aaec-aa1cc35d9339",
+    "/api/media/artist-avatar/6768c098-f5cb-45b3-aaec-aa1cc35d9339",
+    "/api/media/artist-banner/6768c098-f5cb-45b3-aaec-aa1cc35d9339",
+    "/api/profiles/6768c098-f5cb-45b3-aaec-aa1cc35d9339?view=venue",
+    "/api/showcase/schedule?artist=6768c098-f5cb-45b3-aaec-aa1cc35d9339"
+  ],
+  "mobileWindow": {
+    "x": 12,
+    "y": 228.421875,
+    "right": 378,
+    "bottom": 715.609375,
+    "width": 366,
+    "height": 487.1875,
+    "viewportWidth": 390,
+    "viewportHeight": 844
+  },
+  "mobilePointer": {
+    "type": "touch",
+    "trusted": true
+  },
+  "audioSyncMs": 405,
+  "staleProfileRequest": "aborted",
+  "offOrigin": [],
+  "pageErrors": []
+}

@@ -1,0 +1,272 @@
+{
+  "status": "pass",
+  "engine": "isolated PGlite via pg.Pool adapter and applyPostgresMigrations",
+  "serverVersion": "19.0",
+  "candidateCommit": "47e37b818080908f6f9b0298a87dab271f7210c0",
+  "auditedRefs": [
+    {
+      "ref": "4f2917e64b7c50ee33754f72b0a0d86fe186b19d",
+      "sha": "4f2917e64b7c50ee33754f72b0a0d86fe186b19d",
+      "migrationTree": "66957154f23df317f8973b377508f2233eb3b0c6",
+      "newest": "0017_world_chat_messages.sql",
+      "legacyFilesByteIdentical": 17,
+      "candidateNumberConflicts": []
+    },
+    {
+      "ref": "origin/main",
+      "sha": "4f2917e64b7c50ee33754f72b0a0d86fe186b19d",
+      "migrationTree": "66957154f23df317f8973b377508f2233eb3b0c6",
+      "newest": "0017_world_chat_messages.sql",
+      "legacyFilesByteIdentical": 17,
+      "candidateNumberConflicts": []
+    },
+    {
+      "ref": "codex/world-art-03",
+      "sha": "4a15f1741b2e26bff897effeeba88e9f4483266d",
+      "migrationTree": "66957154f23df317f8973b377508f2233eb3b0c6",
+      "newest": "0017_world_chat_messages.sql",
+      "legacyFilesByteIdentical": 17,
+      "candidateNumberConflicts": []
+    },
+    {
+      "ref": "codex/world-polish-01",
+      "sha": "2e1448a406d7d1f25776419b1bbf69bb883ffe11",
+      "migrationTree": "66957154f23df317f8973b377508f2233eb3b0c6",
+      "newest": "0017_world_chat_messages.sql",
+      "legacyFilesByteIdentical": 17,
+      "candidateNumberConflicts": []
+    },
+    {
+      "ref": "codex/world-ui-03",
+      "sha": "883b077ba0ac8a933062caaae3b71c10fb66469b",
+      "migrationTree": "66957154f23df317f8973b377508f2233eb3b0c6",
+      "newest": "0017_world_chat_messages.sql",
+      "legacyFilesByteIdentical": 17,
+      "candidateNumberConflicts": []
+    },
+    {
+      "ref": "origin/codex/world-social-02-b",
+      "sha": "90c7cf255fd34b2164193fd0e358023f55f673ac",
+      "migrationTree": "66957154f23df317f8973b377508f2233eb3b0c6",
+      "newest": "0017_world_chat_messages.sql",
+      "legacyFilesByteIdentical": 17,
+      "candidateNumberConflicts": []
+    }
+  ],
+  "baseline": {
+    "migrationRows": 17,
+    "snapshotBytes": 4760572,
+    "snapshotSha256": "03fb9b971e0c20337c14b9dce4267901778d0c2157dba65f701a5d0a73322104",
+    "protectedUserData": "synthetic only",
+    "tables": {
+      "account": {
+        "rows": 1,
+        "canonicalBytes": 363,
+        "sha256": "b11c50036713a46e29b533f83d56ba7cacf95086e4e2ba102b5bee3d8a251b20"
+      },
+      "artist_follows": {
+        "rows": 1,
+        "canonicalBytes": 123,
+        "sha256": "8f5de50ac7269bf9d4ab23ef04f4aff49c6630f5b9f460d7b01b08e2d432c76c"
+      },
+      "artist_profiles": {
+        "rows": 1,
+        "canonicalBytes": 189,
+        "sha256": "76964534ab72b6a55c97e91badc0fa0a31b510b9684d3b72d5ea467878a1122e"
+      },
+      "audio_sessions": {
+        "rows": 2,
+        "canonicalBytes": 287,
+        "sha256": "750ccce89d40f02cc6da523fbb8fc4fb39ebcd69c29c74a6b1405ccb3cf00104"
+      },
+      "media_assets": {
+        "rows": 0,
+        "canonicalBytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "media_cleanup_jobs": {
+        "rows": 0,
+        "canonicalBytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "media_upload_intents": {
+        "rows": 0,
+        "canonicalBytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "performance_reservations": {
+        "rows": 1,
+        "canonicalBytes": 684,
+        "sha256": "3444c7ee119ae9b3f8624c70a018fbb582f431815cf5027ca03a21da476cf2c0"
+      },
+      "performance_slots": {
+        "rows": 1,
+        "canonicalBytes": 224,
+        "sha256": "6b7144cc3016f9422874cf611924dc9653b03481af00f2a17f96ff6c451c94cc"
+      },
+      "performances": {
+        "rows": 1,
+        "canonicalBytes": 494,
+        "sha256": "5fdd40759491fee7b92e35399f7726b97b64a38aec094e7b54e6ab774c4ca42e"
+      },
+      "profiles": {
+        "rows": 3,
+        "canonicalBytes": 852,
+        "sha256": "98d2ebec24509904d6f5f89bd0a0d811d5956c67e1d01ee1a76c569d5ea42688"
+      },
+      "saved_tracks": {
+        "rows": 1,
+        "canonicalBytes": 107,
+        "sha256": "859e3c29154d6731835dca8974a424e55739e9e141bc49c9608e48abb316f898"
+      },
+      "session": {
+        "rows": 1,
+        "canonicalBytes": 274,
+        "sha256": "12017c66dd2922d409c2f07c43eebc1700fcb7dbbc94e2a7db6653b73bcb0874"
+      },
+      "showcase_content_operators": {
+        "rows": 1,
+        "canonicalBytes": 78,
+        "sha256": "e541541b56f1a14bb239372ccb2e33a7c79b11150e36f77aae7fa5e91c84d88c"
+      },
+      "showcase_control_actions": {
+        "rows": 0,
+        "canonicalBytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "showcase_editions": {
+        "rows": 1,
+        "canonicalBytes": 429,
+        "sha256": "7c279c4d0e173942bb08888f10adcd2cedd3430933f5f01c9ca4198668bd188a"
+      },
+      "showcase_operation_audit": {
+        "rows": 1,
+        "canonicalBytes": 295,
+        "sha256": "7b74084aec8fcc6cd4e336d558fe4c375e5c2b4014a1b8fde013dbb13926fdda"
+      },
+      "showcase_operators": {
+        "rows": 1,
+        "canonicalBytes": 78,
+        "sha256": "e541541b56f1a14bb239372ccb2e33a7c79b11150e36f77aae7fa5e91c84d88c"
+      },
+      "showcases": {
+        "rows": 2,
+        "canonicalBytes": 306,
+        "sha256": "c0bb3473b32ab1d1f44b70158bd85e05b1699398b7744118d91c11a1128165c8"
+      },
+      "track_upload_intents": {
+        "rows": 0,
+        "canonicalBytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "tracks": {
+        "rows": 1,
+        "canonicalBytes": 562,
+        "sha256": "1061d982a97ec8c465dbc3e9ecbcdd32b4db61527d1a1ea697de478e115fcf3f"
+      },
+      "user": {
+        "rows": 3,
+        "canonicalBytes": 650,
+        "sha256": "57e2957f7a7c0377870b2b755c11482f27d26cb89ef02bda1029314a55ffbd8c"
+      },
+      "verification": {
+        "rows": 0,
+        "canonicalBytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "world_chat_messages": {
+        "rows": 2,
+        "canonicalBytes": 604,
+        "sha256": "b4323159a15c4114a6366b3cd2ac330721152f2ced9203fe9330e13d5388dad4"
+      },
+      "world_preview_rooms": {
+        "rows": 1,
+        "canonicalBytes": 342,
+        "sha256": "50a78d05c299ce46b5b57e392de53a1d1a61b69f7b1b5f9db1cc558beb45a2dc"
+      }
+    },
+    "catalogEntries": 594,
+    "catalogSha256": "bce5233006b49a5a57a28be0be94c0017e1804852299d3f01f462df2394d1641",
+    "sequenceStates": {
+      "beforeSnapshot": {
+        "world_chat_messages_id_seq": {
+          "last_value": "2",
+          "is_called": true
+        }
+      },
+      "afterSnapshotRestoreBeforeMigration": {
+        "world_chat_messages_id_seq": {
+          "last_value": "33",
+          "is_called": true
+        }
+      }
+    }
+  },
+  "upgraded": {
+    "applied": [
+      "0018_world_social.sql",
+      "0019_world_venue_reports.sql"
+    ],
+    "ledgerRows": 19,
+    "legacyRowsCatalogSequencesPreserved": true,
+    "legacyLedgerPreserved": true,
+    "newApplicationWrites": true,
+    "rerunApplied": [],
+    "privacy": {
+      "tables": [
+        {
+          "name": "world_social_messages",
+          "rls": true,
+          "policies": 0,
+          "anon": false,
+          "member": false
+        },
+        {
+          "name": "world_social_pairs",
+          "rls": true,
+          "policies": 0,
+          "anon": false,
+          "member": false
+        },
+        {
+          "name": "world_social_preferences",
+          "rls": true,
+          "policies": 0,
+          "anon": false,
+          "member": false
+        },
+        {
+          "name": "world_venue_report_events",
+          "rls": true,
+          "policies": 0,
+          "anon": false,
+          "member": false
+        },
+        {
+          "name": "world_venue_reports",
+          "rls": true,
+          "policies": 0,
+          "anon": false,
+          "member": false
+        }
+      ],
+      "sequences": [
+        {
+          "name": "world_social_messages_id_seq",
+          "anon": false,
+          "member": false
+        },
+        {
+          "name": "world_venue_reports_sequence_seq",
+          "anon": false,
+          "member": false
+        }
+      ],
+      "directSqlDenied": 8
+    }
+  },
+  "fresh": {
+    "migrationRows": 19,
+    "rerunApplied": []
+  }
+}

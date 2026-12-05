@@ -6,12 +6,14 @@ import { defaultLocale, messages } from "../../../i18n/messages";
 import { showcaseScheduleMessages } from "../../../i18n/showcase-schedule-messages";
 import { listManagedShowcaseEditions } from "../../../showcase/editions";
 import { getShowcaseControlPanel } from "../../../showcase/operations";
+import { listWorldReports } from "../../../venue/world-moderation";
 import DiscoveryShell from "../../discover/discovery-shell";
 import { signInFor } from "../../discover/engagement";
 import { ServiceLink, ServiceNotice } from "../../service-ui";
 import styles from "../schedule.module.css";
 import OperationsPanel from "./operations-panel";
 import ScheduleEditor from "./schedule-editor";
+import VenueReportsPanel from "./venue-reports-panel";
 
 const copy = showcaseScheduleMessages[defaultLocale];
 
@@ -24,9 +26,10 @@ export const metadata: Metadata = {
 export default async function ShowcaseManagementPage() {
   const session = await getSession(await headers());
   if (!session) redirect(signInFor("/showcases/manage"));
-  const [list, operations] = await Promise.allSettled([
+  const [list, operations, reports] = await Promise.allSettled([
     listManagedShowcaseEditions(session.user.id),
     getShowcaseControlPanel(session.user.id),
+    listWorldReports(session.user.id),
   ]);
 
   return (
@@ -39,6 +42,9 @@ export default async function ShowcaseManagementPage() {
           </div>
           <ServiceLink href="/showcases">{copy.viewSchedule}</ServiceLink>
         </header>
+        {reports.status === "fulfilled" && reports.value && (
+          <VenueReportsPanel initial={reports.value} />
+        )}
         {operations.status === "fulfilled" && operations.value && (
           <OperationsPanel initial={operations.value} />
         )}
@@ -52,13 +58,17 @@ export default async function ShowcaseManagementPage() {
             observedAt={Date.now()}
           />
         )}
-        {(list.status === "rejected" || operations.status === "rejected") && (
+        {(list.status === "rejected" ||
+          operations.status === "rejected" ||
+          reports.status === "rejected") && (
           <ServiceNotice tone="error">{copy.loadFailed}</ServiceNotice>
         )}
         {list.status === "fulfilled" &&
           operations.status === "fulfilled" &&
+          reports.status === "fulfilled" &&
           !list.value &&
-          !operations.value && (
+          !operations.value &&
+          !reports.value && (
             <ServiceNotice tone="error">{copy.permissionRequired}</ServiceNotice>
           )}
       </div>

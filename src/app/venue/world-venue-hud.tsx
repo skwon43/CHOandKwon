@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  type ReactNode,
   useCallback,
   useEffect,
   useId,
@@ -12,10 +13,12 @@ import {
 import { defaultLocale } from "../../i18n/messages";
 import { venueMessages } from "../../i18n/venue-messages";
 import { worldChatMessages } from "../../i18n/world-chat-messages";
+import { worldSocialMessages } from "../../i18n/world-social-messages";
 import { worldVenueHudMessages } from "../../i18n/world-venue-hud-messages";
 import type { WorldRenderResolution } from "../../venue/preview-scene";
 import type { useWorldChat } from "../../venue/use-world-chat";
 import type { useWorldPresence } from "../../venue/use-world-presence";
+import type { WorldChatMessage } from "../../venue/world-chat-contract";
 import type { WorldSnapshot } from "../../venue/world-contract";
 import type { WorldQuality } from "../../venue/world-render-quality";
 import AudioRoom from "../audio-poc/audio-room";
@@ -31,9 +34,12 @@ import styles from "./world-venue-hud.module.css";
 const copy = venueMessages[defaultLocale];
 const hudCopy = worldVenueHudMessages[defaultLocale];
 const chatCopy = worldChatMessages[defaultLocale];
+const socialCopy = worldSocialMessages[defaultLocale];
 const number = new Intl.NumberFormat(defaultLocale);
 const percent = new Intl.NumberFormat(defaultLocale, { style: "percent" });
 const tools = ["roster", "schedule", "chat", "settings"] as const;
+const socialTools = ["friends", "messages"] as const;
+export type WorldSocialPanel = (typeof socialTools)[number];
 type Panel = Exclude<(typeof tools)[number], "chat"> | "help";
 const narrowChatQuery = "(width <= 43rem)";
 
@@ -57,6 +63,10 @@ const icons = {
   close: "m6 6 12 12M18 6 6 18",
   network: "M3 8a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0m-9 4a5 5 0 0 1 6 0m-3 4h.01",
   look: "M12 3a7 7 0 0 0-7 7v4a7 7 0 0 0 14 0v-4a7 7 0 0 0-7-7zm0 3v4",
+  friends:
+    "M15 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2m10-12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm5 0v6m-3-3h6",
+  messages:
+    "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm-1 2 9 6 9-6",
   music:
     "M9 18V6l12-3v12M9 18c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2zm12-3c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2z",
 };
@@ -74,6 +84,17 @@ function Icon({ name }: { name: keyof typeof icons }) {
     >
       <path d={icons[name]} />
     </svg>
+  );
+}
+
+function HeaderTooltip({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <span className={styles.action}>
+      {children}
+      <span className={styles.actionTooltip} aria-hidden="true">
+        {label}
+      </span>
+    </span>
   );
 }
 
@@ -114,7 +135,14 @@ type HudProps = {
   onChatFocus: (active: boolean) => void;
   onExitChatInput: () => void;
   userMenuOpen: boolean;
+  onDismissUserMenu: () => void;
   onSelectGuest: WorldGuestTrigger;
+  socialPanel: WorldSocialPanel | null;
+  incomingCount: number;
+  messageCount: number;
+  onToggleSocial: (panel: WorldSocialPanel, trigger: HTMLButtonElement) => void;
+  onCloseSocial: () => void;
+  onReportMessage: (message: WorldChatMessage, trigger: HTMLButtonElement) => void;
 };
 
 export default function WorldVenueHud({
@@ -140,7 +168,14 @@ export default function WorldVenueHud({
   onChatFocus,
   onExitChatInput,
   userMenuOpen,
+  onDismissUserMenu,
   onSelectGuest,
+  socialPanel,
+  incomingCount,
+  messageCount,
+  onToggleSocial,
+  onCloseSocial,
+  onReportMessage,
 }: HudProps) {
   const { player, currentPerformance } = useShowcasePlayer();
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -155,6 +190,11 @@ export default function WorldVenueHud({
   const chatTool = useRef<HTMLButtonElement>(null);
   const openedBy = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const leaveDialog = useRef<HTMLDialogElement>(null);
+  const leaveTrigger = useRef<HTMLButtonElement>(null);
+  const stayButton = useRef<HTMLButtonElement>(null);
+  const leaveTitleId = useId();
+  const leaveDialogId = useId();
   const dockId = useId();
   const chatId = useId();
   const openChat = useCallback(() => {
@@ -189,7 +229,8 @@ export default function WorldVenueHud({
   useEffect(() => {
     if (!panel) return;
     function onEscape(event: KeyboardEvent) {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (event.key !== "Escape" || event.defaultPrevented || leaveDialog.current?.open)
+        return;
       event.preventDefault();
       setPanel(null);
       onPanelChange(false);
@@ -199,6 +240,24 @@ export default function WorldVenueHud({
     return () => window.removeEventListener("keydown", onEscape);
   }, [panel, onPanelChange]);
 
+  useEffect(() => {
+    if (!socialPanel) return;
+    if (panel) {
+      setPanel(null);
+      onPanelChange(false);
+    }
+    if (narrowChat) setChatPreference("hidden");
+  }, [narrowChat, onPanelChange, panel, socialPanel]);
+
+  function confirmDeparture() {
+    const dialog = leaveDialog.current;
+    if (!dialog || dialog.open) return;
+    onDismissUserMenu();
+    dialog.showModal();
+    stayButton.current?.focus({ preventScroll: true });
+    onPanelChange(true);
+  }
+
   function togglePanel(next: Panel, trigger: HTMLButtonElement) {
     if (panel === next) {
       setPanel(null);
@@ -206,6 +265,7 @@ export default function WorldVenueHud({
       trigger.focus();
       return;
     }
+    onCloseSocial();
     openedBy.current = trigger;
     if (narrowChat) setChatPreference("hidden");
     setPanel(next);
@@ -214,21 +274,27 @@ export default function WorldVenueHud({
 
   return (
     <div className={styles.hud} data-world-hud>
-      <header className={styles.header} data-world-user-menu-avoid>
-        <div className={styles.brand}>
+      <header className={styles.header}>
+        <div
+          className={styles.brand}
+          data-testid="world-hud-brand"
+          data-world-user-menu-avoid
+        >
           <span className={styles.brandMark} aria-hidden="true">
             <i />
             <i />
             <i />
           </span>
           <div className={styles.brandName}>
-            <span className={styles.eyebrow}>{hudCopy.brand}</span>
             <h1>{hudCopy.venue}</h1>
           </div>
         </div>
 
-        <div className={styles.statusBar}>
-          {track && <span className={styles.live}>{hudCopy.live}</span>}
+        <div
+          className={styles.statusBar}
+          data-testid="world-hud-status"
+          data-world-user-menu-avoid
+        >
           <span
             className={styles.connection}
             data-connected={isConnected}
@@ -240,7 +306,7 @@ export default function WorldVenueHud({
           <button
             type="button"
             className={styles.participantCount}
-            aria-label={hudCopy.roster}
+            aria-label={hudCopy.participantCount.replace("{count}", count)}
             aria-controls={dockId}
             aria-expanded={panel === "roster"}
             title={hudCopy.roster}
@@ -251,49 +317,83 @@ export default function WorldVenueHud({
           </button>
         </div>
 
-        <div className={styles.headerActions}>
-          <button
-            type="button"
-            className={styles.iconButton}
-            aria-label={hudCopy.settings}
-            aria-controls={dockId}
-            aria-expanded={panel === "settings"}
-            title={hudCopy.settings}
-            data-testid="world-header-settings"
-            onClick={(event) => togglePanel("settings", event.currentTarget)}
-          >
-            <Icon name="settings" />
-          </button>
-          <button
-            type="button"
-            className={styles.iconButton}
-            aria-label={fullscreenLabel}
-            aria-pressed={fullscreen}
-            data-testid="world-toggle-fullscreen"
-            title={
+        <div
+          className={styles.headerActions}
+          data-testid="world-hud-actions"
+          data-world-user-menu-avoid
+        >
+          <HeaderTooltip label={hudCopy.settings}>
+            <button
+              type="button"
+              className={`${styles.iconButton} ${styles.headerIcon}`}
+              aria-label={hudCopy.settings}
+              aria-controls={dockId}
+              aria-expanded={panel === "settings"}
+              data-testid="world-header-settings"
+              onClick={(event) => togglePanel("settings", event.currentTarget)}
+            >
+              <Icon name="settings" />
+            </button>
+          </HeaderTooltip>
+          <HeaderTooltip
+            label={
               fullscreenSupported ? fullscreenLabel : hudCopy.fullscreenUnavailable
             }
-            disabled={!fullscreenSupported}
-            onClick={onToggleFullscreen}
           >
-            <Icon name={fullscreen ? "exitFullscreen" : "fullscreen"} />
-          </button>
-          <Link
-            className={styles.leave}
-            href="/"
-            prefetch={false}
-            aria-label={copy.leave}
-            title={copy.leave}
-          >
-            <Icon name="leave" />
-            <span>{copy.leave}</span>
-          </Link>
+            <button
+              type="button"
+              className={`${styles.iconButton} ${styles.headerIcon}`}
+              aria-label={fullscreenLabel}
+              aria-pressed={fullscreen}
+              data-testid="world-toggle-fullscreen"
+              disabled={!fullscreenSupported}
+              onClick={onToggleFullscreen}
+            >
+              <Icon name={fullscreen ? "exitFullscreen" : "fullscreen"} />
+            </button>
+          </HeaderTooltip>
+          <HeaderTooltip label={copy.leave}>
+            <button
+              ref={leaveTrigger}
+              type="button"
+              className={`${styles.iconButton} ${styles.headerIcon}`}
+              aria-label={copy.leave}
+              aria-haspopup="dialog"
+              aria-controls={leaveDialogId}
+              data-testid="world-header-leave"
+              onClick={confirmDeparture}
+            >
+              <Icon name="leave" />
+            </button>
+          </HeaderTooltip>
         </div>
       </header>
+
+      <dialog
+        ref={leaveDialog}
+        id={leaveDialogId}
+        className={styles.leaveDialog}
+        aria-labelledby={leaveTitleId}
+        onClose={() => {
+          onPanelChange(panel !== null);
+          leaveTrigger.current?.focus({ preventScroll: true });
+        }}
+      >
+        <h2 id={leaveTitleId}>{hudCopy.leaveConfirmation}</h2>
+        <form method="dialog" className={styles.leaveActions}>
+          <button type="submit" className={styles.stayButton} ref={stayButton}>
+            {hudCopy.stayInVenue}
+          </button>
+          <Link className={styles.confirmLeave} href="/" prefetch={false}>
+            {copy.leave}
+          </Link>
+        </form>
+      </dialog>
 
       <section
         className={styles.stage}
         aria-label={hudCopy.nowOnStage}
+        data-testid="world-stage-card"
         data-world-user-menu-avoid
       >
         {onStage ? (
@@ -304,7 +404,10 @@ export default function WorldVenueHud({
           </span>
         )}
         <div className={styles.stageCopy}>
-          <span className={styles.eyebrow}>{hudCopy.nowOnStage}</span>
+          <div className={styles.stageMeta}>
+            <span className={styles.eyebrow}>{hudCopy.nowOnStage}</span>
+            {track && <span className={styles.live}>{hudCopy.live}</span>}
+          </div>
           <h2>
             {onStage ? (
               <Link href={publicPerformanceHref(onStage.id)} prefetch={false}>
@@ -349,9 +452,12 @@ export default function WorldVenueHud({
               onClick={() => {
                 if (chatOpen) setChatPreference("hidden");
                 else {
-                  if (narrowChat && panel) {
-                    setPanel(null);
-                    onPanelChange(false);
+                  if (narrowChat) {
+                    if (panel) {
+                      setPanel(null);
+                      onPanelChange(false);
+                    }
+                    if (socialPanel) onCloseSocial();
                   }
                   openChat();
                 }
@@ -378,6 +484,44 @@ export default function WorldVenueHud({
             </button>
           ),
         )}
+        {socialTools.map((tool) => {
+          const count = tool === "friends" ? incomingCount : messageCount;
+          return (
+            <button
+              key={tool}
+              type="button"
+              className={styles.iconButton}
+              aria-label={
+                count
+                  ? `${socialCopy[tool]} (${number.format(count)})`
+                  : socialCopy[tool]
+              }
+              aria-expanded={socialPanel === tool}
+              aria-haspopup="dialog"
+              title={socialCopy[tool]}
+              data-testid={`world-panel-${tool}`}
+              onClick={(event) => {
+                if (panel) {
+                  setPanel(null);
+                  onPanelChange(false);
+                }
+                if (narrowChat) setChatPreference("hidden");
+                onToggleSocial(tool, event.currentTarget);
+              }}
+            >
+              <Icon name={tool} />
+              {count > 0 && (
+                <span
+                  aria-hidden="true"
+                  className={styles.socialUnread}
+                  data-testid={`world-unread-${tool}`}
+                >
+                  {count > 99 ? "99+" : number.format(count)}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </nav>
 
       <aside
@@ -562,9 +706,10 @@ export default function WorldVenueHud({
         chat={chat}
         selfId={snapshot?.selfId}
         guestCount={guestCount}
-        panelOpen={panel !== null || userMenuOpen}
+        panelOpen={panel !== null || userMenuOpen || socialPanel !== null}
         selectableGuests={selectableGuests}
         onSelectGuest={onSelectGuest}
+        onReportMessage={onReportMessage}
         onOpen={openChat}
         onHide={() => {
           setChatPreference("hidden");

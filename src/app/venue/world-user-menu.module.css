@@ -7,7 +7,8 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   inline-size: min(15.75rem, calc(100vw - 1.5rem));
-  block-size: min(11.7rem, calc(100dvh - 1.5rem));
+  min-block-size: min(11.7rem, calc(100dvh - 1.5rem));
+  max-block-size: calc(100dvh - 1.5rem);
   overflow: hidden;
   border: 1px solid #e6d8ff29;
   border-radius: 0.85rem;
@@ -145,8 +146,10 @@
 .body {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   min-block-size: 0;
+  overflow: auto;
+  gap: 0.3rem;
   padding: 0.44rem 0.52rem;
 }
 

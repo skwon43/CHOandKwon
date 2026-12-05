@@ -29,6 +29,7 @@ vi.mock("../src/db/database", async () => {
     "0001_phase03_auth.sql",
     "0016_world_preview_rooms.sql",
     "0017_world_chat_messages.sql",
+    "0018_world_social.sql",
   ]) {
     await pglite.exec(await readFile(`src/db/migrations/${file}`, "utf8"));
   }

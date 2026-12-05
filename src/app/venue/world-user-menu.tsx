@@ -6,6 +6,10 @@ import { worldUserMenuMessages } from "../../i18n/world-user-menu-messages";
 import { worldVenueHudMessages } from "../../i18n/world-venue-hud-messages";
 import type { WorldGuest } from "../../venue/world-contract";
 import { ServiceArtwork } from "../service-ui";
+import {
+  type SocialProfileActions,
+  WorldSocialProfileActions,
+} from "./world-social-windows";
 import styles from "./world-user-menu.module.css";
 
 type Point = { x: number; y: number };
@@ -80,14 +84,18 @@ function placeMenu(menu: HTMLElement, anchor: Point): Point {
 
 export default function WorldUserMenu({
   guest,
+  online,
   anchor,
   onClose,
   onViewProfile,
+  social,
 }: {
   guest: Pick<WorldGuest, "id" | "displayName" | "role">;
+  online: boolean;
   anchor: Point;
   onClose: (restoreFocus: boolean) => void;
   onViewProfile: () => void;
+  social?: SocialProfileActions;
 }) {
   const menuRef = useRef<HTMLElement>(null);
   const nameId = useId();
@@ -101,10 +109,13 @@ export default function WorldUserMenu({
       menu.style.top = `${y}px`;
     };
     update();
+    const resize = new ResizeObserver(update);
+    resize.observe(menu);
     window.addEventListener("resize", update);
     window.visualViewport?.addEventListener("resize", update);
     document.addEventListener("fullscreenchange", update);
     return () => {
+      resize.disconnect();
       window.removeEventListener("resize", update);
       window.visualViewport?.removeEventListener("resize", update);
       document.removeEventListener("fullscreenchange", update);
@@ -159,7 +170,7 @@ export default function WorldUserMenu({
             </h2>
             <span className={styles.role}>{roles[guest.role]}</span>
           </div>
-          <span className={styles.online}>{copy.online}</span>
+          {online && <span className={styles.online}>{copy.online}</span>}
         </div>
         <button
           type="button"
@@ -187,6 +198,7 @@ export default function WorldUserMenu({
             <path d="m9 6 6 6-6 6" />
           </svg>
         </button>
+        {social && <WorldSocialProfileActions actions={social} />}
       </div>
     </section>
   );

@@ -1,0 +1,336 @@
+{
+  "status": "PASS",
+  "phase": "after",
+  "desktop": {
+    "width": 1440,
+    "height": 900
+  },
+  "mobile": {
+    "width": 390,
+    "height": 844
+  },
+  "checks": [
+    "Desktop settings, keyboard cancellation, fullscreen, and quick/detailed profiles.",
+    "Portrait and landscape sizing, 390px touch cancellation, confirmed departure and peer removal."
+  ],
+  "captures": {
+    "desktop": {
+      "file": "after-desktop.png",
+      "sha256": "1a922de6161bb5296ba63e16638742ffe3f2b1b05a2d43ea0aa6fd7f913a47b5"
+    },
+    "fullscreen-profile": {
+      "file": "after-fullscreen-profile.png",
+      "sha256": "923c119ed6151eafe41f52e0bf510006ab5b537eac02e7ec0544d2118ccb0f53"
+    },
+    "mobile": {
+      "file": "after-mobile.png",
+      "sha256": "9fa78d0df0cc1f9c4d31bed4a7c9f0b372d6918182832286f9f20712e00c63e5"
+    }
+  },
+  "browsers": {
+    "chrome": "158.0.8127.108",
+    "edge": "158.0.4370.45"
+  },
+  "desktopLayout": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "scroll": {
+      "width": 1440,
+      "height": 900
+    },
+    "header": {
+      "x": 27.359375,
+      "y": 27.359375,
+      "width": 1385.28125,
+      "height": 44,
+      "area": 60952.375
+    },
+    "headerPaint": {
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "filter": "none"
+    },
+    "stage": {
+      "x": 27.359375,
+      "y": 80.15625,
+      "width": 256,
+      "height": 53.59375,
+      "area": 13720,
+      "title": "Waiting for the next set"
+    },
+    "groups": [
+      {
+        "x": 27.359375,
+        "y": 27.359375,
+        "width": 161.9375,
+        "height": 44,
+        "area": 7125.25
+      },
+      {
+        "x": 642.71875,
+        "y": 27.359375,
+        "width": 154.546875,
+        "height": 44,
+        "area": 6800.0625
+      },
+      {
+        "x": 1277.453125,
+        "y": 27.359375,
+        "width": 135.1875,
+        "height": 44,
+        "area": 5948.25
+      }
+    ],
+    "actors": 1,
+    "drawingBuffer": [
+      936,
+      585
+    ],
+    "camera": {
+      "position": [
+        0,
+        -15.82546631367434,
+        1.5546116347421117
+      ],
+      "target": [
+        0,
+        -12.85,
+        1.44
+      ],
+      "yaw": 0,
+      "pitch": 0.25,
+      "distance": 1.1099726761429805,
+      "requestedDistance": 4.7,
+      "lastCollision": "camera_boundary"
+    }
+  },
+  "mobileLayout": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "scroll": {
+      "width": 390,
+      "height": 844
+    },
+    "header": {
+      "x": 12,
+      "y": 12,
+      "width": 366,
+      "height": 92,
+      "area": 33672
+    },
+    "headerPaint": {
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "filter": "none"
+    },
+    "stage": {
+      "x": 12,
+      "y": 112.796875,
+      "width": 256,
+      "height": 53.59375,
+      "area": 13720,
+      "title": "Waiting for the next set"
+    },
+    "groups": [
+      {
+        "x": 12,
+        "y": 12,
+        "width": 142.59375,
+        "height": 44,
+        "area": 6274.125
+      },
+      {
+        "x": 117.71875,
+        "y": 60,
+        "width": 154.546875,
+        "height": 44,
+        "area": 6800.0625
+      },
+      {
+        "x": 242.8125,
+        "y": 12,
+        "width": 135.1875,
+        "height": 44,
+        "area": 5948.25
+      }
+    ],
+    "actors": 1,
+    "drawingBuffer": [
+      253,
+      548
+    ],
+    "camera": {
+      "position": [
+        0,
+        -15.82546631367434,
+        1.5546116347421117
+      ],
+      "target": [
+        0,
+        -12.85,
+        1.44
+      ],
+      "yaw": 0,
+      "pitch": 0.25,
+      "distance": 1.1099726761429805,
+      "requestedDistance": 4.7,
+      "lastCollision": "camera_boundary"
+    }
+  },
+  "narrowLayout": {
+    "viewport": {
+      "width": 320,
+      "height": 720
+    },
+    "scroll": {
+      "width": 320,
+      "height": 720
+    },
+    "header": {
+      "x": 12,
+      "y": 12,
+      "width": 296,
+      "height": 92,
+      "area": 27232
+    },
+    "headerPaint": {
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "filter": "none"
+    },
+    "stage": {
+      "x": 12,
+      "y": 112.796875,
+      "width": 239.1875,
+      "height": 53.59375,
+      "area": 12818.955078125,
+      "title": "Waiting for the next set"
+    },
+    "groups": [
+      {
+        "x": 12,
+        "y": 12,
+        "width": 142.59375,
+        "height": 44,
+        "area": 6274.125
+      },
+      {
+        "x": 82.71875,
+        "y": 60,
+        "width": 154.546875,
+        "height": 44,
+        "area": 6800.0625
+      },
+      {
+        "x": 172.8125,
+        "y": 12,
+        "width": 135.1875,
+        "height": 44,
+        "area": 5948.25
+      }
+    ],
+    "actors": 2,
+    "drawingBuffer": [
+      240,
+      540
+    ],
+    "camera": {
+      "position": [
+        0,
+        -15.82546631367434,
+        1.5546116347421117
+      ],
+      "target": [
+        0,
+        -12.85,
+        1.44
+      ],
+      "yaw": 0,
+      "pitch": 0.25,
+      "distance": 1.1099726761429805,
+      "requestedDistance": 4.7,
+      "lastCollision": "camera_boundary"
+    }
+  },
+  "landscapeLayout": {
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "scroll": {
+      "width": 844,
+      "height": 390
+    },
+    "header": {
+      "x": 16.03125,
+      "y": 16.03125,
+      "width": 811.9375,
+      "height": 44,
+      "area": 35725.25
+    },
+    "headerPaint": {
+      "background": "rgba(0, 0, 0, 0)",
+      "image": "none",
+      "filter": "none"
+    },
+    "stage": {
+      "x": 16.03125,
+      "y": 68.828125,
+      "width": 256,
+      "height": 53.59375,
+      "area": 13720,
+      "title": "Waiting for the next set"
+    },
+    "groups": [
+      {
+        "x": 16.03125,
+        "y": 16.03125,
+        "width": 142.59375,
+        "height": 44,
+        "area": 6274.125
+      },
+      {
+        "x": 344.71875,
+        "y": 16.03125,
+        "width": 154.546875,
+        "height": 44,
+        "area": 6800.0625
+      },
+      {
+        "x": 692.78125,
+        "y": 16.03125,
+        "width": 135.1875,
+        "height": 44,
+        "area": 5948.25
+      }
+    ],
+    "actors": 2,
+    "drawingBuffer": [
+      633,
+      292
+    ],
+    "camera": {
+      "position": [
+        0,
+        -15.82546631367434,
+        1.5546116347421117
+      ],
+      "target": [
+        0,
+        -12.85,
+        1.44
+      ],
+      "yaw": 0,
+      "pitch": 0.25,
+      "distance": 1.1099726761429805,
+      "requestedDistance": 4.7,
+      "lastCollision": "camera_boundary"
+    }
+  },
+  "pageErrors": [],
+  "offOrigin": []
+}

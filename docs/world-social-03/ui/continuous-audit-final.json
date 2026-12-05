@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "checks": [
+    "The same roster quick menu stayed open through one controlled missing-peer viewer snapshot, then sent a real friend request; the receiver accepted from Friends in lightweight mode.",
+    "The detailed profile opened direct messages in the same venue, the existing HUD/player remained, both browsers exchanged private texts with Hangul composition, and an authorized direct-message report returned HTTP 201.",
+    "The actual block action removed a previously displayed public history row, and a newly posted public message stayed hidden through two successful viewer polls."
+  ],
+  "captures": {
+    "continuous-private-report": {
+      "file": "continuous-private-report.png",
+      "sha256": "5d26ef5a29da2aaee5ce0933ff7a10d197aa829e92c6b077d56e381b78a74c9e"
+    }
+  },
+  "requests": {
+    "GET /api/venue/world": 2,
+    "POST /api/venue/world": 86,
+    "GET /api/venue/world/social?summary=<value>": 6,
+    "GET /api/venue/world/chat": 6,
+    "GET /api/venue/world/chat?after=<value>": 40,
+    "GET /api/venue/world/social?peer=<value>": 5,
+    "POST /api/venue/world/social": 3,
+    "GET /api/venue/world/social": 6,
+    "POST /api/venue/world/chat": 2,
+    "GET /api/venue/world/social/messages?peer=<value>": 2,
+    "POST /api/venue/world/social/messages": 4,
+    "GET /api/venue/world/social/messages?peer=<value>&after=<value>": 5,
+    "POST /api/venue/world/reports": 1
+  },
+  "relationshipResponses": [
+    {
+      "status": 200,
+      "relation": "none"
+    },
+    {
+      "status": 200,
+      "relation": "outgoing"
+    },
+    {
+      "status": 200,
+      "relation": "friends"
+    },
+    {
+      "status": 200,
+      "relation": "friends"
+    },
+    {
+      "status": 200,
+      "relation": "blocked"
+    }
+  ],
+  "pageErrors": [],
+  "quickMenuContinuity": {
+    "rosterTemporarilyOmittedPeer": true,
+    "originalQuickMenuStayedMounted": true
+  },
+  "offOrigin": []
+}

@@ -4,6 +4,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -105,12 +106,14 @@ export default function WorldFloatingWindow({
   onClose,
   children,
   activation = 0,
+  onMinimizedChange,
 }: {
   title: string;
   storageKey: string;
   onClose: () => void;
   children: ReactNode;
   activation?: number;
+  onMinimizedChange?: (minimized: boolean) => void;
 }) {
   const windowRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLElement>(null);
@@ -121,6 +124,10 @@ export default function WorldFloatingWindow({
   const [dragging, setDragging] = useState(false);
   const titleId = useId();
   const contentId = useId();
+
+  useEffect(() => {
+    onMinimizedChange?.(minimized);
+  }, [minimized, onMinimizedChange]);
 
   useLayoutEffect(() => {
     const element = windowRef.current;

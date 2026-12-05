@@ -15,9 +15,14 @@ import { LocalPerformanceTime } from "../showcases/public-performance-view";
 import { publicPerformanceHref } from "../showcases/public-schedule-links";
 import { stageDuration } from "../showcases/schedule-view";
 import styles from "./world-music-profile.module.css";
+import {
+  type SocialProfileActions,
+  WorldSocialProfileActions,
+} from "./world-social-windows";
 
 type Props = {
-  guest: Pick<WorldGuest, "id" | "displayName" | "role">;
+  guest: Pick<WorldGuest, "id" | "displayName"> & Partial<Pick<WorldGuest, "role">>;
+  social?: SocialProfileActions;
   presence: "online" | "offline" | "unknown";
 };
 
@@ -30,7 +35,7 @@ export default function WorldMusicProfile(props: Props) {
   return <MusicProfileContent key={props.guest.id} {...props} />;
 }
 
-function MusicProfileContent({ guest, presence }: Props) {
+function MusicProfileContent({ guest, presence, social }: Props) {
   const id = guest.id;
   const [profile, setProfile] = useState<
     Read<Awaited<ReturnType<typeof readMusicProfile>>>
@@ -125,7 +130,7 @@ function MusicProfileContent({ guest, presence }: Props) {
 
       <div className={styles.summary}>
         <div className={styles.badges}>
-          {presence === "online" && (
+          {presence === "online" && guest.role && (
             <span className={styles.role}>{roles[guest.role]}</span>
           )}
           {publicArtist && <span className={styles.artist}>{copy.artist}</span>}
@@ -133,6 +138,7 @@ function MusicProfileContent({ guest, presence }: Props) {
             {copy[presence]}
           </span>
         </div>
+        {social && <WorldSocialProfileActions actions={social} />}
         {bio ? (
           <p className={styles.bio}>{bio}</p>
         ) : loading ? (

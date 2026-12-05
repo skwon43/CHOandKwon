@@ -35,7 +35,13 @@ function chatFetch(
   });
 }
 
-export function useWorldChat(connectionId: string | null, selfId: string | undefined) {
+export function useWorldChat(
+  connectionId: string | null,
+  selfId: string | undefined,
+  visibilityKey?: string,
+) {
+  const [appliedVisibility, setAppliedVisibility] = useState(visibilityKey);
+  const previousVisibility = useRef(visibilityKey);
   const [messages, setMessages] = useState<WorldChatMessage[]>([]);
   const [bubbles, setBubbles] = useState<WorldAvatarChatBubble[]>([]);
   const [status, setStatus] = useState<ChatStatus>("connecting");
@@ -100,6 +106,17 @@ export function useWorldChat(connectionId: string | null, selfId: string | undef
   }, []);
 
   useEffect(() => {
+    if (previousVisibility.current !== visibilityKey) {
+      previousVisibility.current = visibilityKey;
+      after.current = null;
+      newestBubbleBySender.current.clear();
+      setMessages([]);
+      setBubbles([]);
+      setUnread(0);
+      setHasOlder(false);
+      setHistoryFailed(false);
+      setAppliedVisibility(visibilityKey);
+    }
     if (!connectionId) return;
     const controller = new AbortController();
     const { signal } = controller;
@@ -192,7 +209,7 @@ export function useWorldChat(connectionId: string | null, selfId: string | undef
       window.removeEventListener("focus", wake);
       document.removeEventListener("visibilitychange", wake);
     };
-  }, [addMessages, connectionId, selfId, showBubbles]);
+  }, [addMessages, connectionId, selfId, showBubbles, visibilityKey]);
 
   async function loadOlder() {
     const signal = session.current?.signal;
@@ -248,9 +265,9 @@ export function useWorldChat(connectionId: string | null, selfId: string | undef
   }
 
   return {
-    messages,
-    bubbles,
-    unread,
+    messages: appliedVisibility === visibilityKey ? messages : [],
+    bubbles: appliedVisibility === visibilityKey ? bubbles : [],
+    unread: appliedVisibility === visibilityKey ? unread : 0,
     setFollowing,
     status: connectionId || status === "connecting" ? status : "reconnecting",
     canSend: Boolean(connectionId && status === "ready"),

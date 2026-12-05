@@ -33,6 +33,14 @@ export function requireIsolatedShowcaseOrigin(base) {
   );
 }
 
+export async function confirmWorldVenueDeparture(page) {
+  await page.getByTestId("world-header-leave").click();
+  await page
+    .getByRole("dialog", { name: "Leave the venue?" })
+    .getByRole("link", { name: "Leave venue", exact: true })
+    .click();
+}
+
 export async function verifyEmptyShowcase(page) {
   const player = page.locator('[data-mode="showcase"]');
   await player
