@@ -1,0 +1,85 @@
+{
+  "status": "PASS",
+  "browser": "158.0.8127.108",
+  "checks": [
+    "Authenticated world chat evidence submitted; target has no queue access",
+    "Stage-only operator has no moderation queue in the browser",
+    "Content operator reviews and resolves in the browser with protected audit history",
+    "Stored actor, role, event time and note match each operator transition"
+  ],
+  "denied": {
+    "target": {
+      "history": [
+        403,
+        403,
+        403
+      ],
+      "resolve": 403
+    },
+    "stageOnlyOperator": {
+      "history": [
+        403,
+        403,
+        403
+      ],
+      "resolve": 403
+    },
+    "targetAfterResolution": {
+      "history": [
+        403,
+        403,
+        403
+      ],
+      "resolve": 403
+    },
+    "stageOnlyAfterResolution": {
+      "history": [
+        403,
+        403,
+        403
+      ],
+      "resolve": 403
+    }
+  },
+  "shownStatuses": [
+    "received",
+    "reviewing",
+    "resolved"
+  ],
+  "transitions": [
+    {
+      "action": "review",
+      "http": 200
+    },
+    {
+      "action": "resolve",
+      "http": 200
+    }
+  ],
+  "audit": [
+    {
+      "status": "received",
+      "actorRole": "reporter",
+      "actorMatched": true,
+      "timestampMatched": true,
+      "noteMatched": true
+    },
+    {
+      "status": "reviewing",
+      "actorRole": "content-operator",
+      "actorMatched": true,
+      "timestampMatched": true,
+      "noteMatched": true
+    },
+    {
+      "status": "resolved",
+      "actorRole": "content-operator",
+      "actorMatched": true,
+      "timestampMatched": true,
+      "noteMatched": true
+    }
+  ],
+  "pageErrors": 0,
+  "offOrigin": 0,
+  "buildId": "zLFBmEzYaxGGtK3NFR38e"
+}

@@ -2,15 +2,17 @@ import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { createServer } from "node:net";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { PGlite } from "@electric-sql/pglite";
 import { chromium } from "playwright";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const port = Number(process.argv[2] ?? "4345");
+const port = Number(process.argv[2] ?? "4362");
 assert.ok(Number.isInteger(port) && port > 1023 && port < 65_536);
 const origin = `http://127.0.0.1:${port}`;
 const fixtureRoot = path.join(root, ".data", "service-03-d");
@@ -46,11 +48,35 @@ const evidence = {
   status: "FAIL",
   browser: null,
   checks: [],
-  pageErrors: [],
-  offOrigin: [],
+  denied: {},
+  shownStatuses: [],
+  transitions: [],
+  audit: [],
+  pageErrors: 0,
+  offOrigin: 0,
 };
 let browser;
 let server;
+let stage = "initializing local fixture";
+
+function begin(nextStage) {
+  stage = nextStage;
+  console.log(`[moderation] ${stage}`);
+}
+
+async function bounded(pending, timeout = 30_000) {
+  const controller = new AbortController();
+  try {
+    return await Promise.race([
+      pending,
+      delay(timeout, undefined, { signal: controller.signal, ref: false }).then(() => {
+        throw new Error(`Timed out while ${stage}`);
+      }),
+    ]);
+  } finally {
+    controller.abort();
+  }
+}
 
 function command(args) {
   return execute(process.execPath, args, {
@@ -62,6 +88,13 @@ function command(args) {
 }
 
 async function start() {
+  const probe = createServer();
+  const ready = once(probe, "listening");
+  probe.listen(port, "127.0.0.1");
+  await ready;
+  const closed = once(probe, "close");
+  probe.close();
+  await closed;
   server = spawn(
     process.execPath,
     [next, "start", "--hostname", "127.0.0.1", "--port", String(port)],
@@ -95,7 +128,7 @@ async function stop() {
   if (!server || server.exitCode !== null || server.signalCode !== null) return;
   const exited = once(server, "exit");
   server.kill();
-  await exited;
+  await bounded(exited, 15_000);
 }
 
 async function signup(name) {
@@ -109,7 +142,7 @@ async function signup(name) {
     ) {
       return route.continue();
     }
-    evidence.offOrigin.push(target.origin);
+    evidence.offOrigin++;
     return route.abort();
   });
   const signup = await context.request.post(`${origin}/api/auth/sign-up/email`, {
@@ -145,7 +178,7 @@ async function join(member) {
 async function openManage(member) {
   const page = await member.context.newPage();
   page.setDefaultTimeout(60_000);
-  page.on("pageerror", (error) => evidence.pageErrors.push(error.message));
+  page.on("pageerror", () => evidence.pageErrors++);
   const response = await page.goto(`${origin}/showcases/manage`, {
     waitUntil: "domcontentloaded",
   });
@@ -154,14 +187,108 @@ async function openManage(member) {
   return page;
 }
 
+async function listReport(reviewer, reportId, status) {
+  const response = await reviewer.context.request.get(
+    `${origin}${pathReview}?status=${status}`,
+  );
+  assert.equal(response.status(), 200);
+  const { reports } = await bounded(response.json());
+  assert.equal(reports.length, 1);
+  const [listed] = reports;
+  assert.equal(listed.id, reportId);
+  assert.equal(listed.status, status);
+  return listed;
+}
+
+async function deniedHistory(member, reportId) {
+  const statuses = ["received", "reviewing", "resolved"];
+  const history = [];
+  for (const status of statuses) {
+    const result = await member.context.request.get(
+      `${origin}${pathReview}?status=${status}`,
+    );
+    assert.equal(result.status(), 403);
+    assert.deepEqual(await result.json(), { error: "forbidden" });
+    history.push(result.status());
+  }
+  const attemptedReview = await member.context.request.post(origin + pathReview, {
+    headers,
+    data: { reportId, action: "resolve" },
+  });
+  assert.equal(attemptedReview.status(), 403);
+  return { history, resolve: attemptedReview.status() };
+}
+
+async function checkAudit(report, reporter, reviewer) {
+  const data = await readFile(snapshot);
+  const db = new PGlite({ loadDataDir: new Blob([data]) });
+  try {
+    const { rows: stored } = await db.query(
+      "SELECT status, reporter_user_id, evidence_kind FROM world_venue_reports WHERE id = $1",
+      [report.id],
+    );
+    assert.equal(stored.length, 1);
+    assert.deepEqual(stored[0], {
+      status: "resolved",
+      reporter_user_id: reporter.userId,
+      evidence_kind: "world-chat",
+    });
+    const { rows: events } = await db.query(
+      `SELECT event.status, event.actor_user_id, event.note, event.created_at,
+              EXISTS (SELECT 1 FROM showcase_content_operators
+                      WHERE user_id = event.actor_user_id) AS content_operator
+       FROM world_venue_report_events AS event
+       WHERE event.report_id = $1
+       ORDER BY event.created_at`,
+      [report.id],
+    );
+    const expected = ["received", "reviewing", "resolved"];
+    assert.deepEqual(
+      events.map(({ status }) => status),
+      expected,
+    );
+    assert.deepEqual(
+      report.events.map(({ status }) => status),
+      expected,
+    );
+    for (let index = 0; index < events.length; index++) {
+      const event = events[index];
+      const shown = report.events[index];
+      const isReviewAction = index > 0;
+      assert.equal(
+        event.actor_user_id,
+        isReviewAction ? reviewer.userId : reporter.userId,
+      );
+      assert.equal(event.content_operator, isReviewAction);
+      assert.equal(new Date(event.created_at).getTime(), shown.createdAt);
+      assert.equal(event.note, shown.note);
+      evidence.audit.push({
+        status: event.status,
+        actorRole: isReviewAction ? "content-operator" : "reporter",
+        actorMatched: true,
+        timestampMatched: true,
+        noteMatched: true,
+      });
+    }
+  } finally {
+    await db.close();
+  }
+}
+
 try {
+  begin("migrating the isolated database and starting the production server");
+  evidence.buildId = (
+    await readFile(path.join(root, ".next", "BUILD_ID"), "utf8")
+  ).trim();
   await command(["scripts/migrate-database.mjs"]);
   await start();
   browser = await chromium.launch({ channel: "chrome" });
   evidence.browser = browser.version();
+  begin("signing in three independent fixture accounts");
   const reporter = await signup("Local report witness");
   const target = await signup("Local reported account");
   const reviewer = await signup("Local content operator");
+  begin("filing an authenticated report with global chat evidence");
   const targetLease = await join(target);
   const text = "Operator fixture evidence";
   const chat = await target.context.request.post(`${origin}/api/venue/world/chat`, {
@@ -195,6 +322,7 @@ try {
     "Authenticated world chat evidence submitted; target has no queue access",
   );
 
+  begin("granting separate stage and content roles on the stopped fixture");
   await stop();
   for (const [member, role] of [
     [reporter, "stage"],
@@ -213,73 +341,103 @@ try {
     ]);
   }
   await start();
-  assert.equal((await reporter.context.request.get(origin + pathReview)).status(), 403);
+  begin("checking history and mutation denials for the target and stage-only operator");
+  evidence.denied.target = await deniedHistory(target, receipt.id);
+  evidence.denied.stageOnlyOperator = await deniedHistory(reporter, receipt.id);
   const stagePage = await openManage(reporter);
   assert.equal(await stagePage.getByTestId("venue-report-queue").count(), 0);
   await stagePage.close();
   evidence.checks.push("Stage-only operator has no moderation queue in the browser");
 
+  begin("opening the received queue as the content operator");
   const page = await openManage(reviewer);
   const queue = page.getByTestId("venue-report-queue");
   const entry = queue.getByTestId("venue-report");
   await queue.getByRole("heading", { name: "Venue reports" }).waitFor();
-  await entry.getByText(text, { exact: true }).waitFor();
-  assert.equal(
-    await entry.getByText("Local report witness", { exact: true }).count(),
-    0,
-  );
+  async function verifyQueue(label, status) {
+    await queue
+      .getByRole("button", { name: label, exact: true, pressed: true })
+      .waitFor();
+    await entry.getByText(text, { exact: true }).waitFor();
+    assert.equal(
+      await entry.getByText("Local report witness", { exact: true }).count(),
+      0,
+    );
+    const listed = await listReport(reviewer, receipt.id, status);
+    assert.equal(listed.evidence.text, text);
+    assert.ok(!JSON.stringify(listed).includes(reporter.userId));
+    assert.ok(!JSON.stringify(listed).includes(reviewer.userId));
+    assert.ok(!JSON.stringify(listed).includes("Local report witness"));
+    evidence.shownStatuses.push(status);
+    return listed;
+  }
   async function clickReview(button, expected) {
+    const action = expected === "reviewing" ? "review" : "resolve";
     const [response] = await Promise.all([
       page.waitForResponse(
         (response) =>
           new URL(response.url()).pathname === pathReview &&
-          response.request().method() === "POST",
+          response.request().method() === "POST" &&
+          response.request().postDataJSON()?.action === action &&
+          response.request().postDataJSON()?.reportId === receipt.id,
         { timeout: 30_000 },
       ),
       entry.getByRole("button", { name: button, exact: true }).click(),
     ]);
     assert.equal(response.status(), 200);
-    assert.equal((await response.json()).status, expected);
+    // Confirm the transition through the updated queue and its authenticated GET.
+    evidence.transitions.push({ action, http: response.status() });
     await entry.waitFor({ state: "detached" });
   }
 
+  await verifyQueue("Received", "received");
+  begin("starting review in the browser");
   await clickReview("Start review", "reviewing");
-  evidence.checks.push("Content operator records review from the browser");
-  await queue.getByRole("button", { name: "Under review" }).click();
-  await entry.getByRole("button", { name: "Mark resolved" }).waitFor();
+  begin("checking the reviewing queue and submitting a resolution in the browser");
+  await queue.getByRole("button", { name: "Under review", exact: true }).click();
+  await verifyQueue("Under review", "reviewing");
   await entry.getByLabel("Review note (optional)").fill("Verified without a sanction");
   await clickReview("Mark resolved", "resolved");
-  await queue.getByRole("button", { name: "Resolved" }).click();
-  await entry.getByText(text, { exact: true }).waitFor();
+  begin("reading the resolved queue and opening its audit history");
+  await queue.getByRole("button", { name: "Resolved", exact: true }).click();
+  const resolved = await verifyQueue("Resolved", "resolved");
   await entry.getByText("Report history", { exact: true }).click();
   await entry.getByText("Verified without a sanction", { exact: true }).waitFor();
-  const read = await reviewer.context.request.get(
-    `${origin + pathReview}?status=resolved`,
-  );
-  assert.equal(read.status(), 200);
-  const { reports } = await read.json();
-  const resolved = reports.find(({ id }) => id === receipt.id);
-  assert.deepEqual(
-    resolved.events.map(({ status }) => status),
-    ["received", "reviewing", "resolved"],
-  );
-  assert.ok(!JSON.stringify(resolved).includes(reporter.userId));
-  assert.ok(!JSON.stringify(resolved).includes("Local report witness"));
+  for (const label of ["Received", "Under review", "Resolved"]) {
+    await entry.getByText(label, { exact: true }).waitFor();
+  }
   evidence.checks.push(
     "Content operator reviews and resolves in the browser with protected audit history",
   );
-  assert.deepEqual(evidence.pageErrors, []);
-  assert.deepEqual(evidence.offOrigin, []);
+  begin("checking resolved history denials once more");
+  evidence.denied.targetAfterResolution = await deniedHistory(target, receipt.id);
+  evidence.denied.stageOnlyAfterResolution = await deniedHistory(reporter, receipt.id);
+  assert.equal(evidence.pageErrors, 0);
+  assert.equal(evidence.offOrigin, 0);
+  begin(
+    "matching the browser statuses and redacted history against the persisted audit",
+  );
+  await stop();
+  await checkAudit(resolved, reporter, reviewer);
+  evidence.checks.push(
+    "Stored actor, role, event time and note match each operator transition",
+  );
   evidence.status = "PASS";
 } catch (error) {
-  evidence.failure =
-    error instanceof Error
-      ? error.message.replaceAll(origin, "<loopback>")
-      : String(error);
+  evidence.failure = { stage, type: error instanceof Error ? error.name : "unknown" };
   throw error;
 } finally {
-  await stop();
-  await mkdir(path.dirname(evidenceFile), { recursive: true });
-  await writeFile(evidenceFile, `${JSON.stringify(evidence, null, 2)}\n`);
-  await browser?.close();
+  try {
+    await stop();
+  } finally {
+    await mkdir(path.dirname(evidenceFile), { recursive: true });
+    const json = `${JSON.stringify(evidence, null, 2)}\n`;
+    assert.doesNotMatch(
+      json,
+      /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b|session[_-]token|LocalReport!|Bearer\s/i,
+      "Evidence must not contain fixture credentials or identifiers",
+    );
+    await writeFile(evidenceFile, json);
+    if (browser) await bounded(browser.close(), 15_000);
+  }
 }

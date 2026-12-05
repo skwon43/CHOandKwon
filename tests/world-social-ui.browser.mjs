@@ -31,11 +31,16 @@ const mobile = { width: 390, height: 844 };
 const checkAvatar = process.argv.includes("--avatar");
 const mobileSafetyOnly = process.argv.includes("--mobile-safety");
 const desktopBubbleOnly = process.argv.includes("--desktop-bubble");
+const continuousAudit = process.argv.includes("--continuous-audit");
 const seedRequest =
   process.argv.includes("--seed-request") || mobileSafetyOnly || desktopBubbleOnly;
 assert.ok(
   !(checkAvatar && seedRequest),
   "Choose either avatar input or seeded API setup.",
+);
+assert.ok(
+  !(continuousAudit && (seedRequest || checkAvatar)),
+  "Continuous audit uses the actual roster quick menu without a seeded request.",
 );
 const url = (route) => new URL(route, base).href;
 const venueUrl = url("/venue?worldDiagnostics=1");
@@ -171,6 +176,117 @@ async function openQuickFromRoster(page, peer) {
   await expect(menu(page)).toHaveAttribute("data-user-id", peer.id);
 }
 
+async function openProfileFromRoster(page, peer) {
+  await openQuickFromRoster(page, peer);
+  await menu(page)
+    .getByRole("button", { name: "View profile", exact: true })
+    .press("Enter");
+  await expect(profile(page)).toHaveAttribute("data-user-id", peer.id);
+}
+
+async function checkQuickMenuDuringPresenceGap(page, peer) {
+  await page.evaluate((peerId) => {
+    const roster = document.querySelector('[data-testid="world-dock"]');
+    const opened = document.querySelector('[data-testid="world-user-menu"]');
+    const hasPeer = () =>
+      Array.from(roster?.querySelectorAll("[data-guest-id]") ?? []).some(
+        (row) => row.dataset.guestId === peerId,
+      );
+    if (!opened || opened.dataset.userId !== peerId || !hasPeer()) {
+      throw new Error(
+        "The selected actor and actual roster row must exist before the gap.",
+      );
+    }
+    const state = {
+      armed: false,
+      observation: null,
+      hasPeer,
+      stop: () => observer.disconnect(),
+    };
+    const observer = new MutationObserver(() => {
+      if (!state.armed || hasPeer()) return;
+      state.observation = {
+        rosterTemporarilyOmittedPeer: true,
+        originalQuickMenuStayedMounted:
+          document.querySelector('[data-testid="world-user-menu"]') === opened,
+      };
+      observer.disconnect();
+    });
+    window.worldSocialContinuityAudit = state;
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+    });
+  }, peer.id);
+
+  let injected = false;
+  const endpoint = url("/api/venue/world");
+  const omitPeerOnce = async (route) => {
+    const request = route.request();
+    if (
+      injected ||
+      request.method() !== "POST" ||
+      request.postDataJSON()?.type !== "sync"
+    ) {
+      await route.fallback();
+      return;
+    }
+    const response = await route.fetch();
+    const snapshot = response.ok() ? await response.json() : null;
+    const hasRealPeer =
+      snapshot?.active && snapshot.guests.some((guest) => guest.id === peer.id);
+    const armed =
+      hasRealPeer &&
+      (await page.evaluate(() => {
+        const state = window.worldSocialContinuityAudit;
+        if (!state.hasPeer()) return false;
+        state.armed = true;
+        return true;
+      }));
+    if (!armed) {
+      await route.fulfill({ response });
+      return;
+    }
+    injected = true;
+    await route.fulfill({
+      status: response.status(),
+      contentType: "application/json",
+      headers: { "Cache-Control": "no-store" },
+      json: {
+        ...snapshot,
+        guests: snapshot.guests.filter((guest) => guest.id !== peer.id),
+      },
+    });
+  };
+  await page.route(endpoint, omitPeerOnce);
+  try {
+    const observed = await page.waitForFunction(
+      () => window.worldSocialContinuityAudit.observation,
+      undefined,
+      { timeout: 15_000 },
+    );
+    evidence.quickMenuContinuity = await observed.jsonValue();
+    assert.equal(injected, true);
+    assert.deepEqual(evidence.quickMenuContinuity, {
+      rosterTemporarilyOmittedPeer: true,
+      originalQuickMenuStayedMounted: true,
+    });
+    await expect(
+      byId(page, "world-dock").locator(`[data-guest-id="${peer.id}"]`),
+    ).toHaveCount(1);
+    console.log(
+      "The selected quick menu stayed mounted through one omitted presence reply.",
+    );
+  } finally {
+    await page.unroute(endpoint, omitPeerOnce);
+    await page.evaluate(() => {
+      window.worldSocialContinuityAudit.stop();
+      delete window.worldSocialContinuityAudit;
+    });
+  }
+}
+
 async function moveForward(page, duration) {
   await canvas(page).focus();
   await page.keyboard.down("w");
@@ -278,22 +394,28 @@ async function checkWindowPosition(page, peer) {
   );
 }
 
-async function reportInFullscreen(page, remoteText) {
+async function reportDirectMessage(page, remoteText, fullscreen = false) {
   const toggle = byId(page, "world-toggle-fullscreen");
-  await toggle.click();
-  await page.waitForFunction(() =>
-    document.fullscreenElement?.querySelector('[data-testid="world-messages-window"]'),
-  );
+  if (fullscreen) {
+    await toggle.click();
+    await page.waitForFunction(() =>
+      document.fullscreenElement?.querySelector(
+        '[data-testid="world-messages-window"]',
+      ),
+    );
+  }
   const incoming = history(page)
     .locator("li[data-message-id]")
     .filter({ hasText: remoteText });
   await incoming.getByRole("button", { name: "Report message" }).click();
   const dialog = confirmation(page);
   await expect(dialog).toBeVisible();
-  assert.equal(
-    await dialog.evaluate((element) => document.fullscreenElement?.contains(element)),
-    true,
-  );
+  if (fullscreen) {
+    assert.equal(
+      await dialog.evaluate((element) => document.fullscreenElement?.contains(element)),
+      true,
+    );
+  }
   await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
   await dialog.getByLabel("Reason", { exact: true }).selectOption("spam");
   await dialog
@@ -310,8 +432,10 @@ async function reportInFullscreen(page, remoteText) {
   assert.equal(receipt.status(), 201);
   await expect(dialog).toHaveCount(0);
   await expect(page.getByText("Report submitted.", { exact: true })).toBeVisible();
-  await toggle.click();
-  await page.waitForFunction(() => !document.fullscreenElement);
+  if (fullscreen) {
+    await toggle.click();
+    await page.waitForFunction(() => !document.fullscreenElement);
+  }
 }
 
 async function sendGlobal(page, text) {
@@ -323,6 +447,89 @@ async function sendGlobal(page, text) {
   await expect(
     byId(page, "world-chat-history").getByText(text, { exact: true }),
   ).toBeVisible();
+}
+
+async function checkContinuousAudit(viewer, senderPage, viewerIdentity, peer) {
+  const publicLog = byId(viewer, "world-chat-history");
+  const previous = "Continuity audit public message before blocking";
+  const fresh = "Continuity audit public message after blocking";
+
+  await viewer.bringToFront();
+  await expect(byId(viewer, "world-hud-status")).toBeVisible();
+  await expect(viewer.locator(showcaseAudioSelector)).toHaveCount(1);
+  await senderPage.bringToFront();
+  await sendGlobal(senderPage, previous);
+  await viewer.bringToFront();
+  await expect(publicLog.getByText(previous, { exact: true })).toBeVisible();
+  console.log("The viewer received the peer's public message before blocking.");
+
+  if (await profile(viewer).isVisible()) {
+    await controls(viewer, "world-music-profile")
+      .getByTestId("world-window-close")
+      .click();
+  }
+  await viewer.keyboard.press("Escape");
+  await openProfileFromRoster(viewer, peer);
+  await expect(
+    profile(viewer).getByRole("heading", { name: peer.name, exact: true }),
+  ).toBeVisible();
+  await profile(viewer).getByTestId("world-social-open-message").click();
+  await expect(profile(viewer)).toHaveCount(0);
+  await expect(byId(viewer, "world-dock")).toBeHidden();
+  const outgoing = "연속 검증 개인 메시지 🎵";
+  await sendWithComposition(viewer, outgoing);
+  await senderPage.bringToFront();
+  await openConversation(senderPage, viewerIdentity);
+  await expect(history(senderPage).getByText(outgoing, { exact: true })).toBeVisible();
+  const incoming = "개인 메시지 응답 🙂";
+  await send(senderPage, incoming);
+  await viewer.bringToFront();
+  await expect(history(viewer).getByText(incoming, { exact: true })).toBeVisible();
+  await expect(publicLog.getByText(incoming, { exact: true })).toHaveCount(0);
+  await reportDirectMessage(viewer, incoming);
+  evidence.checks.push(
+    "The detailed profile opened direct messages in the same venue, the existing HUD/player remained, both browsers exchanged private texts with Hangul composition, and an authorized direct-message report returned HTTP 201.",
+  );
+  console.log("Detailed profile, private message exchange, and report receipt passed.");
+  await capture(viewer, "continuous-private-report");
+
+  await controls(viewer, "world-messages-window")
+    .getByTestId("world-window-close")
+    .click();
+  await openProfileFromRoster(viewer, peer);
+  await profile(viewer).getByTestId("world-social-block").click();
+  const [block] = await Promise.all([
+    viewer.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        new URL(response.url()).pathname === "/api/venue/world/social" &&
+        response.request().postDataJSON()?.action === "block",
+    ),
+    confirmation(viewer).getByRole("button", { name: "Block user" }).click(),
+  ]);
+  assert.equal(block.status(), 200);
+  await expect(confirmation(viewer)).toHaveCount(0);
+  await expect(publicLog.getByText(previous, { exact: true })).toHaveCount(0);
+  await senderPage.bringToFront();
+  await sendGlobal(senderPage, fresh);
+  await viewer.bringToFront();
+  for (let poll = 0; poll < 2; poll++) {
+    await viewer.waitForResponse(
+      (response) =>
+        response.request().method() === "GET" &&
+        new URL(response.url()).pathname === "/api/venue/world/chat" &&
+        response.ok(),
+    );
+    await expect(publicLog.getByText(previous, { exact: true })).toHaveCount(0);
+    await expect(publicLog.getByText(fresh, { exact: true })).toHaveCount(0);
+  }
+  await expect(viewer.locator(showcaseAudioSelector)).toHaveCount(1);
+  evidence.checks.push(
+    "The actual block action removed a previously displayed public history row, and a newly posted public message stayed hidden through two successful viewer polls.",
+  );
+  console.log(
+    "Public history and fresh peer messages were filtered after the UI block.",
+  );
 }
 
 async function checkDesktopBubble(viewer, sender, peer) {
@@ -469,14 +676,16 @@ try {
   };
   const chrome = await chromium.launch({ channel: "chrome", ...options });
   browsers.push(chrome);
-  const edge = await chromium.launch({ channel: "msedge", ...options });
-  browsers.push(edge);
+  const receiverBrowser = continuousAudit
+    ? chrome
+    : await chromium.launch({ channel: "msedge", ...options });
+  if (receiverBrowser !== chrome) browsers.push(receiverBrowser);
   const violetContext = await session(
     chrome,
     mobileSafetyOnly ? { viewport: mobile, hasTouch: true, isMobile: true } : {},
   );
   const amberContext = await session(
-    edge,
+    receiverBrowser,
     checkAvatar ? {} : { reducedMotion: "reduce" },
   );
   const [violet, amber] = await Promise.all([
@@ -502,7 +711,11 @@ try {
   primaryPage = a;
   console.log("Authenticated venue sessions ready.");
   if (!seedRequest) {
-    if (checkAvatar) {
+    if (continuousAudit) {
+      await a.bringToFront();
+      await openQuickFromRoster(a, amber);
+      await checkQuickMenuDuringPresenceGap(a, amber);
+    } else if (checkAvatar) {
       await Promise.all([moveForward(a, 1_160), moveForward(b, 1_760)]);
       await openQuickOnAvatar(a, amber);
       await switchToLightweightVenue(b);
@@ -512,6 +725,7 @@ try {
     console.log("The venue quick menu opened.");
     const add = menu(a).getByTestId("world-social-friend-request");
     await expect(add).toBeVisible({ timeout: 60_000 });
+    if (continuousAudit) await add.focus();
     const [acceptedRequest] = await Promise.all([
       a.waitForResponse(
         (response) =>
@@ -519,14 +733,15 @@ try {
           new URL(response.url()).pathname === "/api/venue/world/social" &&
           response.request().postDataJSON()?.action === "request",
       ),
-      add.click(),
+      continuousAudit ? add.press("Enter") : add.click(),
     ]);
     assert.equal(acceptedRequest.status(), 200);
     assert.equal((await acceptedRequest.json()).relation, "outgoing");
-    console.log("The quick-menu friend request was accepted by the server.");
+    console.log("The browser friend request was accepted by the server.");
   }
   const recipient = seedRequest ? a : b;
   const sender = seedRequest ? amber : violet;
+  if (continuousAudit) await recipient.bringToFront();
   await expect(byId(recipient, "world-unread-friends")).toHaveText("1");
   await openFriends(recipient);
   await row(friends(recipient), sender).getByTestId("world-social-accept").click();
@@ -535,14 +750,18 @@ try {
   ).toBeVisible();
   await expect(byId(recipient, "world-unread-friends")).toHaveCount(0);
   evidence.checks.push(
-    seedRequest
-      ? "A private authenticated API request seeds the scenario; the receiving browser shows the badge and accepts it in the Friends window."
-      : checkAvatar
-        ? "Avatar right-click request, incoming badge, and acceptance from the Friends window."
-        : "Roster opens the venue quick menu, which sends a friend request; the receiver accepts from the Friends window in lightweight mode.",
+    continuousAudit
+      ? "The same roster quick menu stayed open through one controlled missing-peer viewer snapshot, then sent a real friend request; the receiver accepted from Friends in lightweight mode."
+      : seedRequest
+        ? "A private authenticated API request seeds the scenario; the receiving browser shows the badge and accepts it in the Friends window."
+        : checkAvatar
+          ? "Avatar right-click request, incoming badge, and acceptance from the Friends window."
+          : "Roster opens the venue quick menu, which sends a friend request; the receiver accepts from the Friends window in lightweight mode.",
   );
   console.log("The receiving browser accepted the friend request.");
-  if (desktopBubbleOnly) {
+  if (continuousAudit) {
+    await checkContinuousAudit(a, b, violet, amber);
+  } else if (desktopBubbleOnly) {
     await checkDesktopBubble(a, b, amber);
   } else if (mobileSafetyOnly) {
     const publicText = "Mobile chat masking fixture";
@@ -581,7 +800,7 @@ try {
       "A minimized window retains unread counts, restoring marks them read, and a dragged position survives reopening.",
     );
 
-    await reportInFullscreen(a, reply);
+    await reportDirectMessage(a, reply, true);
     await capture(a, "desktop-private-messages");
     await capture(b, "desktop-private-received");
     evidence.checks.push(
@@ -627,7 +846,7 @@ try {
   assert.deepEqual([...otherOrigins], []);
   evidence.status = "PASS";
 } catch (error) {
-  evidence.failure = String(error?.stack ?? error);
+  evidence.failure = String(error?.message ?? error);
   if (primaryPage && !primaryPage.isClosed()) {
     await capture(primaryPage, "failure").catch(() => {});
     evidence.menuOnFailure = await menu(primaryPage)

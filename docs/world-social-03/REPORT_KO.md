@@ -1,5 +1,7 @@
 # WORLD-SOCIAL-03 · 공연장 관계와 안전한 소통
 
+최종 안정화 검증과 발행·DB·운영자 인수 절차는 [WORLD-SOCIAL-03-A 파트너 인수](HANDOFF_KO.md)에 있다.
+
 작업 기준 원격 `main`은 `4f2917e64b7c50ee33754f72b0a0d86fe186b19d`다. 이 커밋에 상세 음악 프로필과 채팅 IME 수정이 포함되어 있다. 원격에서 WORLD-UI-03 브랜치를 찾을 수 없어 로컬 HUD `883b077ba0ac8a933062caaae3b71c10fb66469b`를 `1678c1f7ebb398d90cfe728eea3b09a07907c8e5`로 가져왔다. 작업 브랜치는 `codex/world-social-03`이다.
 
 ## 관계와 메시지

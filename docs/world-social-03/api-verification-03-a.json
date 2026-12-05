@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "authenticatedAccounts": 3,
+  "checks": [
+    "Crossed and duplicate requests, friend presence and venue visibility",
+    "Private bidirectional text, dedup, unread, third-party denial, evidence visibility and reconnect",
+    "Atomic blocking, two-direction chat filtering, authorized reports and operator isolation",
+    "Authenticated-only state and conditional summary"
+  ],
+  "racingSendStatus": 403
+}

@@ -5,6 +5,7 @@ import {
   type MouseEvent,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -21,7 +22,7 @@ import {
   WORLD_CHAT_CONNECTION_HEADER,
   type WorldChatMessage,
 } from "../../venue/world-chat-contract";
-import type { WorldGuest } from "../../venue/world-contract";
+import type { WorldGuest, WorldSnapshot } from "../../venue/world-contract";
 import type { WorldReportInput } from "../../venue/world-moderation-contract";
 import type { WorldQuality } from "../../venue/world-render-quality";
 import type {
@@ -49,6 +50,7 @@ const copy = venueMessages[defaultLocale];
 const profileTitle = worldUserMenuMessages[defaultLocale].profileTitle;
 const socialCopy = worldSocialMessages[defaultLocale];
 const emptyPeople: SocialPeer[] = [];
+const selectionPresenceGraceMs = 1200;
 
 function socialPeer({ publicId, ...person }: WorldSocialPerson): SocialPeer {
   return { id: publicId, ...person };
@@ -79,6 +81,7 @@ export default function WorldVenueExperience({
   const shell = useRef<HTMLElement>(null);
   const dockTarget = useRef<HTMLDivElement | null>(null);
   const renderer: WorldRendererRef = useRef(null);
+  const latestSnapshot = useRef<WorldSnapshot | null>(null);
   const reducedMotion = useSyncExternalStore(
     subscribeToMotion,
     () => window.matchMedia(motionQuery).matches,
@@ -97,7 +100,7 @@ export default function WorldVenueExperience({
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
   const [fullscreenFailed, setFullscreenFailed] = useState(false);
   const [selection, setSelection] = useState<{
-    guestId: string;
+    guest: Pick<WorldGuest, "id" | "displayName" | "role">;
     anchor: { x: number; y: number };
   } | null>(null);
   const selectionTrigger = useRef<HTMLElement | null>(null);
@@ -117,10 +120,14 @@ export default function WorldVenueExperience({
   const [reportReceived, setReportReceived] = useState(false);
   const socialTrigger = useRef<HTMLElement | null>(null);
   const confirmationTrigger = useRef<HTMLElement | null>(null);
-  const selectedGuest =
-    connection === "connected" && selection && selection.guestId !== snapshot?.selfId
-      ? snapshot?.guests.find((guest) => guest.id === selection.guestId)
+  const liveSelectedGuest =
+    connection === "connected" && selection && selection.guest.id !== snapshot?.selfId
+      ? snapshot?.guests.find((guest) => guest.id === selection.guest.id)
       : undefined;
+  const selectedGuest =
+    connection === "replaced" || selection?.guest.id === snapshot?.selfId
+      ? undefined
+      : (liveSelectedGuest ?? selection?.guest);
   const liveProfileGuest =
     connection === "connected" && profile
       ? snapshot?.guests.find((guest) => guest.id === profile.guest.id)
@@ -159,13 +166,22 @@ export default function WorldVenueExperience({
       : shell.current
     )?.focus({ preventScroll: true });
   }, []);
+  useLayoutEffect(() => {
+    latestSnapshot.current = snapshot;
+  }, [snapshot]);
   const selectGuest = useCallback(
     (guestId: string, anchor: { x: number; y: number }, trigger?: HTMLElement) => {
+      const current = latestSnapshot.current;
+      const guest = current?.guests.find(
+        ({ id }) => id === guestId && id !== current.selfId,
+      );
+      if (!guest) return;
       selectionTrigger.current =
         trigger ??
         (document.activeElement instanceof HTMLElement ? document.activeElement : null);
       setSocialPanel(null);
-      setSelection({ guestId, anchor });
+      const { id, displayName, role } = guest;
+      setSelection({ guest: { id, displayName, role }, anchor });
     },
     [],
   );
@@ -348,8 +364,19 @@ export default function WorldVenueExperience({
   }, [reportReceived]);
 
   useEffect(() => {
-    if (selection && !selectedGuest) closeSelection(false);
-  }, [selection, selectedGuest, closeSelection]);
+    if (!selection) return;
+    if (!selectedGuest) {
+      closeSelection(false);
+      return;
+    }
+    if (connection !== "connected" || liveSelectedGuest) return;
+    // Leave the selected identity available while presence catches up to the room.
+    const timeout = window.setTimeout(
+      () => closeSelection(false),
+      selectionPresenceGraceMs,
+    );
+    return () => window.clearTimeout(timeout);
+  }, [selection, selectedGuest, liveSelectedGuest, connection, closeSelection]);
 
   useEffect(() => {
     try {
@@ -439,7 +466,7 @@ export default function WorldVenueExperience({
               diagnosticsAllowed={diagnosticsAllowed}
               inputBlocked={panelOpen || chatFocused || confirmation !== null}
               chatBubbles={showBubbles ? chat.bubbles : undefined}
-              selectedGuestId={selectedGuest?.id ?? liveProfileGuest?.id ?? null}
+              selectedGuestId={liveSelectedGuest?.id ?? liveProfileGuest?.id ?? null}
               onSelectGuest={selectGuest}
               onUnavailable={onUnavailable}
               onReady={onReady}
@@ -594,6 +621,7 @@ export default function WorldVenueExperience({
         <WorldUserMenu
           key={`${selectedGuest.id}:${selection.anchor.x}:${selection.anchor.y}`}
           guest={selectedGuest}
+          online={Boolean(liveSelectedGuest)}
           anchor={selection.anchor}
           onClose={closeSelection}
           onViewProfile={openProfile}

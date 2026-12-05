@@ -84,12 +84,14 @@ function placeMenu(menu: HTMLElement, anchor: Point): Point {
 
 export default function WorldUserMenu({
   guest,
+  online,
   anchor,
   onClose,
   onViewProfile,
   social,
 }: {
   guest: Pick<WorldGuest, "id" | "displayName" | "role">;
+  online: boolean;
   anchor: Point;
   onClose: (restoreFocus: boolean) => void;
   onViewProfile: () => void;
@@ -168,7 +170,7 @@ export default function WorldUserMenu({
             </h2>
             <span className={styles.role}>{roles[guest.role]}</span>
           </div>
-          <span className={styles.online}>{copy.online}</span>
+          {online && <span className={styles.online}>{copy.online}</span>}
         </div>
         <button
           type="button"

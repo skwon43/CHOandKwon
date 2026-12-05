@@ -373,3 +373,7 @@ Chrome 158과 Edge 158을 동일한 Windows·격리 로컬 서버에서 순차 �
 ## WORLD-SOCIAL-03 · 공연장 관계와 안전한 소통
 
 - 기존 공연장에서 친구 요청과 목록, 개인 대화, 차단, 신고와 운영 검토를 제공한다. [구현과 로컬 실행](docs/world-social-03/REPORT_KO.md)
+
+## WORLD-SOCIAL-03-A · 발행 검증
+
+기존 공연장의 연속 브라우저 흐름, 신고 처리 이력, 호환 마이그레이션을 검증하고 전용 GitHub 브랜치로 인수한다. [파트너 인수](docs/world-social-03/HANDOFF_KO.md)
