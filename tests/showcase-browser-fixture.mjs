@@ -72,7 +72,7 @@ function fixtureWav() {
 export async function seedActiveShowcase(
   browser,
   base,
-  { navigationTimeoutMs = 12_000 } = {},
+  { navigationTimeoutMs = 12_000, register } = {},
 ) {
   requireIsolatedShowcaseOrigin(base);
   const context = await browser.newContext();
@@ -98,16 +98,20 @@ export async function seedActiveShowcase(
 
     const runId = randomUUID();
     const title = `Showcase Test ${runId.slice(0, 8)}`;
-    const page = await context.newPage();
-    await page.goto(new URL("/auth", base).href);
-    assert.equal(new URL(page.url()).origin, base.origin);
-    await page.getByLabel("Display name").fill("Showcase Test Artist");
-    await page.getByLabel("Email").fill(`showcase-${runId}@example.test`);
-    await page.getByLabel("Password").fill(`LocalShowcase!${randomUUID()}`);
-    await page.locator('form button[type="submit"]').click();
-    await page.waitForURL(new URL("/profile", base).href, {
-      timeout: navigationTimeoutMs,
-    });
+    if (register) {
+      await register(context, base.origin);
+    } else {
+      const page = await context.newPage();
+      await page.goto(new URL("/auth", base).href);
+      assert.equal(new URL(page.url()).origin, base.origin);
+      await page.getByLabel("Display name").fill("Showcase Test Artist");
+      await page.getByLabel("Email").fill(`showcase-${runId}@example.test`);
+      await page.getByLabel("Password").fill(`LocalShowcase!${randomUUID()}`);
+      await page.locator('form button[type="submit"]').click();
+      await page.waitForURL(new URL("/profile", base).href, {
+        timeout: navigationTimeoutMs,
+      });
+    }
 
     const upload = await context.request.post(new URL("/api/tracks", base).href, {
       ...requestOptions,

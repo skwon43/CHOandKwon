@@ -369,3 +369,8 @@ Chrome 158과 Edge 158을 동일한 Windows·격리 로컬 서버에서 순차 �
 ## WORLD-INTERACT-01 · SUBLEVEL 01 착석
 
 - 기존 로컬 `/venue`의 ART-03 좌석 31개에 착석, 기립, E키와 터치 안내를 연결한다. 서버 점유와 만료를 기존 방 상태에 기록한다. [착석 검수 보고서](docs/world-interact-01/REPORT_KO.md)
+
+## WORLD-POLISH-01 · SUBLEVEL 01 로컬 시각 완성도
+
+- 기존 로컬 `/venue`에서 양측 라운지 보행, 가구와 재질, 간접광, 무대 조명과 LED를 개선했다. 인증 멀티플레이, 채팅, 공동 재생 및 31개 좌석을 검수 범위에 포함한다.
+- 사용자 플레이 검수에서 장치별 프레임과 저자극 모드를 확인한다. [로컬 실행과 검증 결과](docs/world-polish-01/REPORT_KO.md)

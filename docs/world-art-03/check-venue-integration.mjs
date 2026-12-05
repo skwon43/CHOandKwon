@@ -16,9 +16,15 @@ const root = resolve(here, "../..");
 const { values } = parseArgs({ options: {
   dependencies: { type: "string" }, only: { type: "string", default: "all" },
   output: { type: "string" }, quick: { type: "boolean" }, headed: { type: "boolean" }, review: { type: "boolean" },
+  "keep-build": { type: "boolean" }, "reuse-build": { type: "string" }, turbopack: { type: "boolean" },
+  "entry-only": { type: "boolean" }, "warm-50-only": { type: "boolean" }, "functional-only": { type: "boolean" }, "skip-chat": { type: "boolean" },
 } });
 assert.ok(["reference", "final", "all", "polish-baseline", "polish-candidate", "polish"].includes(values.only));
 const polish = values.only.startsWith("polish");
+assert.ok(!(values["entry-only"] || values["warm-50-only"] || values["functional-only"]) || polish);
+assert.ok(!values["functional-only"] || values.only === "polish-candidate");
+assert.ok(!(values["entry-only"] && values["warm-50-only"]));
+const profile = polish && !values["warm-50-only"] && !values["functional-only"];
 const review = polish ? await import("../world-polish-01/browser-review.mjs") : null;
 const output = resolve(values.output ?? join(here, "venue-integration-" + values.only + ".json"));
 const dependencies = resolve(values.dependencies ?? root);
@@ -27,7 +33,11 @@ const { chromium } = require("playwright");
 const next = require.resolve("next/dist/bin/next");
 const execute = promisify(execFile);
 const tmpParent = await realpath(tmpdir());
-const scratch = await mkdtemp(join(tmpParent, "kc-world-venue-ab-"));
+const scratch = values["reuse-build"]
+  ? await realpath(values["reuse-build"])
+  : await mkdtemp(join(tmpParent, "kc-world-venue-ab-"));
+assert.ok(scratch.startsWith(join(tmpParent, "kc-world-venue-ab-")));
+if (values["keep-build"] || values["reuse-build"]) console.log("Reusable benchmark directory", scratch);
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const baselineCommit = "e955a883f2b1a17b72a15a5c43cf50447e55bf6f";
 const art03Commit = "54416fbafa57c8a7d549c2ae56b937e995716313";
@@ -41,8 +51,8 @@ const sizes = [
   { viewport: { width: 1440, height: 960 }, buffer: [936, 624] },
 ];
 const counts = [0, 2, 10, 30, 50];
-const frameIntervals = values.quick ? 30 : 90;
-const repeats = values.quick ? 1 : 3;
+const frameIntervals = values.quick || values["entry-only"] ? 30 : 90;
+const repeats = values.quick || values["entry-only"] ? 1 : 3;
 const warmFrames = values.quick ? 12 : 45;
 const browserFlags = ["--enable-unsafe-swiftshader", "--disable-background-networking"];
 const evidence = {
@@ -52,6 +62,8 @@ const evidence = {
   referenceSources: polish ? { polishBaseline } : { baselineCommit, art03Commit },
   method: {
     preset: "balanced", dpr: 1, frameIntervals, warmFrames,
+    profiled: profile,
+    warmFiftyOnly: Boolean(values["warm-50-only"]),
     syntheticRepeats: repeats, realRepeats: repeats,
     real: "Two simultaneous Better Auth clients in separate browsers, local HTTP polling and real local world and chat endpoints",
     synthetic: "One authenticated Chrome page through the same /venue UI and renderer, browser-intercepted world and empty chat transport, deterministic 0/2/10/30/50 B-03 positions",
@@ -138,7 +150,8 @@ async function prepareBuilds() {
   if (polish) {
     for (const variant of variants) {
       const app = join(scratch, variant);
-      if (variant === "polish-baseline") await archive(polishBaseline, runtimeInputs, app);
+      if (values["reuse-build"]) await readFile(join(app, ".next", "BUILD_ID"));
+      else if (variant === "polish-baseline") await archive(polishBaseline, runtimeInputs, app);
       else {
         await mkdir(app);
         for (const item of runtimeInputs) await cp(join(root, item), join(app, item), { recursive: true });
@@ -150,20 +163,28 @@ async function prepareBuilds() {
   }
   for (const [label, build] of builds) {
     const { app } = build;
-    await symlink(join(dependencies, "node_modules"), join(app, "node_modules"), "junction");
+    const nodeModules = join(app, "node_modules");
+    if (!values["reuse-build"]) {
+      if (values.turbopack) await cp(join(dependencies, "node_modules"), nodeModules, { recursive: true, dereference: true });
+      else await symlink(join(dependencies, "node_modules"), nodeModules, "junction");
+    }
+    const buildNext = values.turbopack ? join(nodeModules, "next/dist/bin/next") : next;
     const origin = "http://127.0.0.1:" + await localPort();
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
       !/^(SUPABASE_|NEXT_PUBLIC_SUPABASE_|VERCEL(?:_|$)|DATABASE_URL$|POSTGRES_URL$|WEBRTC_|KC_|WORLD_|BETTER_AUTH_|npm_|NODE_ENV$)/i.test(key)));
     Object.assign(env, {
       NEXT_TELEMETRY_DISABLED: "1", NODE_ENV: "production", WORLD_LOCAL_PREVIEW: "1",
       BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
-      KC_DATABASE_FILE: join(scratch, label + "-database.tar.gz"),
+      KC_DATABASE_FILE: join(scratch, label + "-" + randomUUID() + "-database.tar.gz"),
       KC_TRACK_STORAGE_DIR: join(scratch, label + "-tracks"),
       KC_MEDIA_STORAGE_DIR: join(scratch, label + "-artwork"),
     });
     assert.equal(await launchNode(app, ["scripts/migrate-database.mjs"], env).completed, 0);
-    assert.equal(await launchNode(app, [next, "build", "--webpack"], { ...env, npm_lifecycle_event: "build" }).completed, 0);
-    Object.assign(build, { origin, env });
+    if (!values["reuse-build"]) {
+      assert.equal(await launchNode(app, [buildNext, "build", values.turbopack ? "--turbopack" : "--webpack"],
+        { ...env, npm_lifecycle_event: "build" }).completed, 0);
+    }
+    Object.assign(build, { origin, env, buildNext });
   }
   return builds;
 }
@@ -213,7 +234,7 @@ async function measure(page, count, buffer, quality = "balanced") {
   const current = await snapshot(page);
   assert.equal(current.quality, quality);
   assert.deepEqual(current.drawingBuffer, buffer);
-  if (polish) await page.evaluate(() => window.worldProfile.capture());
+  if (profile) await page.evaluate(() => window.worldProfile.capture());
   const points = await page.evaluate(({ count, intervals }) => new Promise((done, fail) => {
     const samples = [];
     let frame;
@@ -232,7 +253,7 @@ async function measure(page, count, buffer, quality = "balanced") {
     };
     requestAnimationFrame(sample);
   }), { count, intervals: frameIntervals });
-  const telemetry = polish ? await page.evaluate(() => window.worldProfile.finish()) : null;
+  const telemetry = profile ? await page.evaluate(() => window.worldProfile.finish()) : null;
   const readout = await snapshot(page);
   const frameMs = points.slice(1).map(([time], index) => time - points[index][0]);
   const fps = Number((1000 * frameMs.length / (points.at(-1)[0] - points[0][0])).toFixed(3));
@@ -254,13 +275,13 @@ async function measure(page, count, buffer, quality = "balanced") {
       return counts;
     }, {}),
     frames: frameMs.map((value) => Number(value.toFixed(3))),
-    ...(polish ? { telemetry } : {}),
+    ...(profile ? { telemetry } : {}),
   };
 }
 
 async function browserContext(browser, origin, viewport, { manifest, synthetic, errors, external }) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1, serviceWorkers: "block" });
-  if (polish) await context.addInitScript(review.installVenueProfiler);
+  if (profile) await context.addInitScript(review.installVenueProfiler, { traceCold: values["entry-only"] });
   await context.route("**/*", (route) => {
     const target = new URL(route.request().url());
     if (target.origin !== origin && !["blob:", "data:"].includes(target.protocol)) {
@@ -319,17 +340,20 @@ async function visit(page, origin, manifest, variant) {
 
 async function remoteMovement(sender, receiver) {
   const before = (await snapshot(receiver.page)).actors.find(({ id }) => id === sender.id);
-  await canvas(sender.page).click();
+  const initialY = (await snapshot(sender.page)).player.y;
+  await sender.page.bringToFront();
+  await canvas(sender.page).focus();
   await sender.page.keyboard.down("w");
   try {
-    await pause(580);
+    await sender.page.waitForFunction((y) =>
+      window.venueRenderSnapshot()?.player?.y >= y + 0.75, initialY, { timeout: 6_000 });
   } finally {
     await sender.page.keyboard.up("w");
   }
   const changed = await receiver.page.waitForFunction(({ id, y }) => {
     const actor = window.venueRenderSnapshot().actors.find((entry) => entry.id === id);
     return actor?.clip === "Idle" && actor.y > y + 0.45 && actor.y;
-  }, { id: sender.id, y: before.y });
+  }, { id: sender.id, y: before.y }, { timeout: 14_000 });
   return Number(((await changed.jsonValue()) - before.y).toFixed(3));
 }
 
@@ -338,11 +362,14 @@ async function chatAndBubble(sender, receiver, variant) {
   await Promise.all([sender.page, receiver.page].map(async (page) => {
     if (!(await page.getByTestId("world-chat").isVisible())) await page.getByTestId("world-panel-chat").click();
   }));
-  await sender.page.getByTestId("world-chat-input").fill(text);
+  await sender.page.bringToFront();
+  const input = sender.page.getByTestId("world-chat-input");
+  await input.fill(text);
+  await sender.page.waitForFunction(() => document.querySelector('[data-testid="world-chat-send"]')?.disabled === false, undefined, { timeout: 12_000 });
   const [posted] = await Promise.all([
     sender.page.waitForResponse((response) =>
       new URL(response.url()).pathname === "/api/venue/world/chat" && response.request().method() === "POST"),
-    sender.page.getByTestId("world-chat-send").click(),
+    values["functional-only"] ? input.evaluate((field) => field.form.requestSubmit()) : input.press("Enter"),
   ]);
   assert.equal(posted.status(), 200);
   const peerRow = receiver.page.locator("[data-world-chat-message]").filter({ hasText: text });
@@ -354,10 +381,12 @@ async function chatAndBubble(sender, receiver, variant) {
   return { postStatus: 200, receivedRow: true, receivedAvatarBubble: true };
 }
 
-async function sharedMusic(browser, origin, options, clients) {
+async function sharedMusic(browser, origin, options, clients, verifyStage = false) {
   process.env.KC_SHOWCASE_TEST_ORIGIN = origin;
   const track = await seedActiveShowcase({ newContext: () =>
-    browserContext(browser, origin, sizes[1].viewport, options) }, browserTestBase(origin));
+    browserContext(browser, origin, sizes[1].viewport, options) }, browserTestBase(origin), verifyStage ? {
+    register: (context, origin) => signup(context, origin, "Showcase Test Artist"),
+  } : undefined);
   const waitPlaying = (page) => page.waitForFunction(({ source, selector }) => {
     const audio = document.querySelector(selector);
     return audio instanceof HTMLAudioElement && audio.currentSrc === source
@@ -387,7 +416,29 @@ async function sharedMusic(browser, origin, options, clients) {
     await pause(300);
   }
   assert.ok(aligned, "Both authenticated browsers must play the same recorded audio and align after late entry.");
-  return { sameTrack: true, ...aligned, fixture: "Original generated 220 Hz test WAV" };
+  let stage;
+  if (verifyStage) {
+    const readStage = async (page) => page.evaluate(() => ({
+      ...window.venueRenderSnapshot().stage, sampledAt: performance.timeOrigin + performance.now(),
+    }));
+    const [before, peerBefore] = await Promise.all([readStage(left), readStage(right)]);
+    assert.equal(before.preset, "LIVE");
+    assert.equal(peerBefore.preset, "LIVE");
+    const clockDifference = Math.abs((before.elapsedSeconds - peerBefore.elapsedSeconds) * 1000 - (before.sampledAt - peerBefore.sampledAt));
+    assert.ok(clockDifference <= 650, "The two clients need a common stage time.");
+    await left.getByRole("button", { name: "Mute", exact: true }).click();
+    await left.getByRole("button", { name: "Pause listening", exact: true }).click();
+    await left.waitForFunction((selector) => document.querySelector(selector)?.paused, showcaseAudioSelector);
+    await waitPlaying(right);
+    await pause(500);
+    const [after, peerAfter] = await Promise.all([readStage(left), readStage(right)]);
+    assert.equal(after.preset, "LIVE");
+    assert.equal(peerAfter.preset, "LIVE");
+    assert.ok(after.elapsedSeconds > before.elapsedSeconds + 0.45);
+    assert.ok(peerAfter.elapsedSeconds > peerBefore.elapsedSeconds + 0.45);
+    stage = { preset: after.preset, clockDifferenceMs: Number(clockDifference.toFixed(3)), advancesThroughLocalMuteAndPause: true };
+  }
+  return { sameTrack: true, ...aligned, fixture: "Original generated 220 Hz test WAV", ...(stage ? { stage } : {}) };
 }
 
 async function authenticatedTrial(browsers, build, variant, expected, config, sharedOptions) {
@@ -399,6 +450,7 @@ async function authenticatedTrial(browsers, build, variant, expected, config, sh
       const roomRequests = { get: 0, post: 0 };
       const id = await signup(context, build.origin, "Local Audience " + (index + 1));
       const page = await context.newPage();
+      page.setDefaultTimeout(18_000);
       clients.push({ context, page, id, channel: index === 0 ? "Chrome" : "Edge", browser: browser.version(), roomRequests });
       page.on("response", (response) => {
         if (new URL(response.url()).pathname !== "/api/venue/world" || !response.ok()) return;
@@ -416,15 +468,21 @@ async function authenticatedTrial(browsers, build, variant, expected, config, sh
     }
     await Promise.all(clients.map(({ page }) => waitReady(page, 2)));
     const timings = [];
-    for (let repeat = 0; repeat < repeats; repeat += 1) {
+    for (let repeat = 0; !values["functional-only"] && repeat < repeats; repeat += 1) {
       timings.push(await Promise.all(clients.map(({ page }) => measure(page, 2, buffer))));
     }
     const filename = ["venue", variant, buffer.join("x"), "authenticated.png"].join("-");
-    const image = await clients[0].page.screenshot({ path: join(dirname(output), filename) });
+    const image = values["entry-only"] || values["functional-only"] ? null : await clients[0].page.screenshot({ path: join(dirname(output), filename) });
     const regressions = {};
-    if (buffer[0] === 936) {
+    if (buffer[0] === 936 && !values["functional-only"]) {
       const [left, right] = clients;
-      regressions.remoteMovementYMetres = [await remoteMovement(right, left)];
+      if (values["functional-only"]) console.log("Authenticated clients ready, verifying live movement and chat.");
+      regressions.remoteMovementYMetres = [];
+      try {
+        regressions.remoteMovementYMetres.push(await remoteMovement(right, left));
+      } catch (error) {
+        regressions.remoteMovementError = error.message;
+      }
       if (variant === "final" || variant === "polish-candidate") {
         try {
           regressions.chat = await chatAndBubble(right, left, variant);
@@ -436,22 +494,53 @@ async function authenticatedTrial(browsers, build, variant, expected, config, sh
           }));
         }
       }
-      regressions.remoteMovementYMetres.push(await remoteMovement(left, right));
+      try {
+        regressions.remoteMovementYMetres.push(await remoteMovement(left, right));
+      } catch (error) {
+        regressions.remoteMovementError = error.message;
+      }
+      if (values["functional-only"]) console.log("Remote movement and chat", regressions);
       if (variant === "final" || variant === "polish-candidate") {
         try {
-          regressions.music = await sharedMusic(browsers[0], build.origin, sharedOptions, clients);
+          regressions.music = await sharedMusic(browsers[0], build.origin, sharedOptions, clients, polish);
         } catch (error) {
           regressions.music = { error: error.message };
         }
+      }
+    }
+    if (values["functional-only"] && !values["skip-chat"]) {
+      const [left, right] = clients;
+      console.log("Checking chat before changing arena positions.");
+      try {
+        regressions.chat = await chatAndBubble(right, left, variant);
+      } catch (error) {
+        regressions.chat = { error: error.message };
+      } finally {
+        await Promise.all(clients.map(async ({ page }) => {
+          if (await page.getByTestId("world-chat-input").isVisible()) {
+            await page.getByTestId("world-chat-input").press("Escape");
+          }
+          if (await page.getByTestId("world-chat").isVisible()) await page.getByTestId("world-chat-hide").click();
+        }));
+      }
+      console.log("Chat result", regressions.chat);
+    }
+    if (variant === "polish-candidate" && buffer[0] === 936) {
+      try {
+        if (values["functional-only"]) console.log("Checking both lounge crossings and a seat.");
+        const { verifyTraversal } = await import("../world-polish-01/verify-traversal.mjs");
+        regressions.traversal = await verifyTraversal(clients, { screenshots: dirname(output) });
+      } catch (error) {
+        regressions.traversal = { error: error.message };
       }
     }
     for (const { roomRequests } of clients) {
       assert.ok(roomRequests.get > 0 && roomRequests.post > 0);
     }
     return {
-      ...(polish ? { entry: await Promise.all(clients.map(({ page }) => page.evaluate(() => window.worldProfile.entry()))) } : {}),
+      ...(profile ? { entry: await Promise.all(clients.map(({ page }) => page.evaluate(() => ({ ...window.worldProfile.entry(), shaderWarmupMs: window.venueRenderSnapshot()?.shaderWarmupMs })))) } : {}),
       viewport, buffer, clients: clients.map(({ channel, browser, roomRequests }) => ({ channel, browser, roomRequests })),
-      timings, capture: { filename, sha256: sha(image) }, regressions,
+      timings, capture: image ? { filename, sha256: sha(image) } : undefined, regressions,
     };
   } finally {
     await Promise.all(clients.map(({ context }) => context.close()));
@@ -491,6 +580,7 @@ async function syntheticTrial(browser, build, variant, expected, config, sharedO
         synthetic.guests = crowdGuests(synthetic.id, count);
         // Return to zero before measuring zero so the local camera resets to the same spawn.
         await waitReady(page, count);
+        if (values["warm-50-only"] && count !== 50) continue;
         const result = await measure(page, count, buffer);
         conditions.push({ count, repeat: repeat + 1, ...result });
         console.log(variant, "synthetic", buffer.join("x"), count, repeat + 1, result.fps);
@@ -498,13 +588,29 @@ async function syntheticTrial(browser, build, variant, expected, config, sharedO
     }
     const qualityComparisons = [];
     let captures;
-    if (polish && buffer[0] === 936) {
+    let effects;
+    if (profile && buffer[0] === 936) {
       synthetic.guests = crowdGuests(synthetic.id, 30);
       await waitReady(page, 30);
       for (const quality of ["low", "balanced", "high", "auto"]) {
         await selectQuality(page, quality);
         const state = await snapshot(page);
         qualityComparisons.push({ quality, ...await measure(page, 30, state.drawingBuffer, quality) });
+      }
+      if (variant === "polish-candidate") {
+        await selectQuality(page, "balanced", buffer);
+        await page.evaluate(() => window.setVenueStagePreview("LIVE", "Geometric Tunnel"));
+        effects = [];
+        for (const [effect, configuration] of [
+          ["off", false], ["beams", { beams: true, spotlights: false, display: false }],
+          ["spotlights", { beams: false, spotlights: true, display: false }],
+          ["display", { beams: false, spotlights: false, display: true }], ["all", true],
+        ]) {
+          await page.evaluate((configuration) => window.setVenueStageEffects(configuration), configuration);
+          await waitReady(page, 30);
+          effects.push({ effect, stage: (await snapshot(page)).stage, ...await measure(page, 30, buffer) });
+        }
+        await page.evaluate(() => window.setVenueStagePreview(null));
       }
       if (values.review) {
         synthetic.guests = crowdGuests(synthetic.id, 2);
@@ -513,8 +619,8 @@ async function syntheticTrial(browser, build, variant, expected, config, sharedO
         captures = await review.capturePolishReview(page, dirname(output), variant);
       }
     }
-    return { viewport, buffer, conditions, ...(polish ? {
-      entry: await page.evaluate(() => window.worldProfile.entry()), qualityComparisons, captures,
+    return { viewport, buffer, conditions, ...(profile ? {
+      entry: await page.evaluate(() => window.worldProfile.entry()), qualityComparisons, captures, effects,
     } : {}) };
   } finally {
     await context.close();
@@ -526,24 +632,14 @@ let server;
 const browsers = [];
 try {
   const builds = await prepareBuilds();
-  for (const channel of ["chrome", "msedge"]) {
-    browsers.push(await chromium.launch({ channel, headless: !values.headed, args: browserFlags }));
-  }
-  if (polish) {
-    for (const variant of variants) {
-      const app = join(scratch, variant);
-      if (variant === "polish-baseline") await archive(polishBaseline, runtimeInputs, app);
-      else {
-        await mkdir(app);
-        for (const item of runtimeInputs) await cp(join(root, item), join(app, item), { recursive: true });
-      }
-      const manifest = JSON.parse(await readFile(join(app, "public/world/art-03/manifest.json"), "utf8"));
-      const native = JSON.parse(await readFile(join(app, "public/world/manifest.json"), "utf8"));
-      builds.set(variant, { app, manifest, native });
+  async function launchBrowsers() {
+    for (const channel of values["warm-50-only"] ? ["chrome"] : ["chrome", "msedge"]) {
+      browsers.push(await chromium.launch({ channel, headless: !values.headed, args: browserFlags }));
     }
   }
+  await launchBrowsers();
   for (const [label, build] of builds) {
-    server = launchNode(build.app, [next, "start", "--hostname", "127.0.0.1", "--port", new URL(build.origin).port], build.env);
+    server = launchNode(build.app, [build.buildNext, "start", "--hostname", "127.0.0.1", "--port", new URL(build.origin).port], build.env);
     const deadline = Date.now() + 30_000;
     const identityUrl = build.origin + "/api/venue/identity";
     let online = false;
@@ -567,9 +663,13 @@ try {
       const assets = await validateAssets(build.origin, manifest);
       const sceneSource = await readFile(join(build.app, "src/venue/preview-scene.ts"));
       const result = evidence.results[variant] = { manifest, assets, sceneSourceSha256: sha(sceneSource), real: [], synthetic: [] };
-      for (const config of sizes) {
+      for (const config of values["entry-only"] ? sizes.slice(0, 1) : values["warm-50-only"] || values["functional-only"] ? sizes.slice(1) : sizes) {
+        if (values["warm-50-only"]) {
+          result.synthetic.push(await syntheticTrial(browsers[0], build, variant, manifest, config, options));
+          continue;
+        }
         // Finish crowd timing before the audio regression creates a live showcase.
-        const syntheticFirst = (variant === "final" || polish) && config.buffer[0] === 936;
+        const syntheticFirst = !values["functional-only"] && (variant === "final" || polish) && config.buffer[0] === 936;
         if (syntheticFirst) {
           result.synthetic.push(await syntheticTrial(browsers[0], build, variant, manifest, config, options));
         }
@@ -577,7 +677,7 @@ try {
         result.real.push(authenticated);
         console.log(variant, "authenticated", config.buffer.join("x"),
           authenticated.timings.map((rows) => rows.map(({ fps }) => fps)));
-        if (!syntheticFirst) {
+        if (!syntheticFirst && !values["entry-only"] && !values["functional-only"]) {
           result.synthetic.push(await syntheticTrial(browsers[0], build, variant, manifest, config, options));
         }
         await writeFile(output, JSON.stringify(evidence, null, 2) + "\n");
@@ -587,6 +687,10 @@ try {
     }
     await stop(server);
     server = undefined;
+    if ((values["entry-only"] || values["warm-50-only"]) && label !== Array.from(builds.keys()).at(-1)) {
+      await Promise.all(browsers.splice(0).map((browser) => browser.close()));
+      await launchBrowsers();
+    }
   }
 
   function fixtureCameras(result) {
@@ -599,10 +703,12 @@ try {
   for (const variant of polish ? [] : variants.slice(1)) {
     assert.deepEqual(fixtureCameras(evidence.results[variant]), fixtureCameras(first), "A/B camera fixtures must match.");
   }
-  const finalRegressions = (evidence.results["polish-candidate"] ?? evidence.results.final)?.real.at(-1).regressions;
+  const finalRegressions = (evidence.results["polish-candidate"] ?? evidence.results.final)?.real.at(-1)?.regressions;
   if (finalRegressions) {
+    assert.equal(finalRegressions.remoteMovementError, undefined, finalRegressions.remoteMovementError);
     assert.equal(finalRegressions.chat?.error, undefined, finalRegressions.chat?.error);
     assert.equal(finalRegressions.music?.error, undefined, finalRegressions.music?.error);
+    assert.equal(finalRegressions.traversal?.error, undefined, finalRegressions.traversal?.error);
   }
   evidence.status = "PASS";
 } catch (error) {
@@ -613,6 +719,6 @@ try {
   if (server) await stop(server);
   await writeFile(output, JSON.stringify(evidence, null, 2) + "\n");
   assert.ok((await realpath(scratch)).startsWith(join(tmpParent, "kc-world-venue-ab-")));
-  await rm(scratch, { recursive: true, force: true });
+  if (!values["keep-build"] && !values["reuse-build"]) await rm(scratch, { recursive: true, force: true });
 }
 if (failure) throw failure;

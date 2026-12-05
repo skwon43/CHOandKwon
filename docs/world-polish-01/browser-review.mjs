@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-export function installVenueProfiler() {
+export function installVenueProfiler(options = {}) {
   const proto = WebGL2RenderingContext.prototype;
   const schedule = window.requestAnimationFrame.bind(window);
   const first = [];
@@ -17,7 +17,7 @@ export function installVenueProfiler() {
   let disjoints = 0;
   const originalClear = proto.clear;
   proto.clear = function (...args) {
-    if (withinFrame && this.canvas.dataset.testid === "world-play-canvas" && !current) {
+    if (withinFrame && this.canvas.dataset?.testid === "world-play-canvas" && !current) {
       if (!context) {
         context = this;
         timer = context.getExtension("EXT_disjoint_timer_query_webgl2");
@@ -33,7 +33,7 @@ export function installVenueProfiler() {
 
   const storage = proto.texStorage2D;
   proto.texStorage2D = function (target, levels, format, width, height) {
-    if (this.canvas.dataset.testid === "world-play-canvas") {
+    if (this.canvas.dataset?.testid === "world-play-canvas") {
       const cube = target === this.TEXTURE_CUBE_MAP;
       const texture = this.getParameter(cube ? this.TEXTURE_BINDING_CUBE_MAP : this.TEXTURE_BINDING_2D);
       const bytesPerPixel = new Map([
@@ -56,6 +56,32 @@ export function installVenueProfiler() {
     uploads.delete(texture);
     return deleteTexture.call(this, texture);
   };
+
+  const coldGl = {};
+  if (options.traceCold) {
+    for (const name of [
+      "compileShader", "linkProgram", "getProgramInfoLog", "getShaderInfoLog", "getProgramParameter", "getShaderParameter",
+      "getUniformLocation", "getActiveUniform", "getActiveAttrib", "texStorage2D",
+      "texImage2D", "texSubImage2D", "compressedTexSubImage2D", "generateMipmap", "bufferData", "drawElements",
+    ]) {
+      const original = proto[name];
+      proto[name] = function (...args) {
+        if (!withinFrame || first.length > 2 || this.canvas.dataset?.testid !== "world-play-canvas") {
+          return original.apply(this, args);
+        }
+        const start = performance.now();
+        try {
+          return original.apply(this, args);
+        } finally {
+          const elapsed = performance.now() - start;
+          const operation = coldGl[name] ??= { calls: 0, totalMs: 0, maxMs: 0 };
+          operation.calls += 1;
+          operation.totalMs += elapsed;
+          operation.maxMs = Math.max(operation.maxMs, elapsed);
+        }
+      };
+    }
+  }
 
   function collectQueries() {
     if (!timer || !pending.length) return;
@@ -129,25 +155,29 @@ export function installVenueProfiler() {
       const intervals = first.slice(1).map((frame, index) => round(frame.stamp - first[index].stamp));
       return { navigationToFirstSceneFrameMs: firstFrameMs === undefined ? null : round(firstFrameMs),
         firstBuffer: first[0]?.buffer, firstIntervalsMs: intervals, frameIntervalMs: summary(intervals),
-        cpuRenderCallbackMs: summary(first.map(({ cpuMs }) => cpuMs)), resources };
+        cpuRenderCallbackMs: summary(first.map(({ cpuMs }) => cpuMs)), resources,
+        ...(options.traceCold ? { coldGl } : {}) };
     },
   };
 }
 
 const shots = [
   ["overview", [0, 2.65, 15.9], [0, 1.65, -8]],
-  ["entrance", [-1.6, 1.75, 16.1], [0, 1.65, 4]],
+  ["entrance", [-1.6, 1.75, 15.7], [0, 1.65, 4]],
   ["hall", [4.6, 2.1, 3.2], [-1.3, 1.35, -7]],
   ["stage", [0.3, 1.65, -4.5], [0, 2.14, -10.8]],
-  ["lounge", [-6.6, 1.95, 4.5], [-10.6, 1.15, -1.5]],
-  ["bar", [7.8, 1.8, 4], [12, 1.55, -1.6]],
+  ["lounge", [-8.97, 1.83, 4.05], [-10.35, 1.13, -4.2]],
+  ["bar", [7.1, 1.85, 14.8], [11, 1.55, 12.7]],
 ];
 
 export async function capturePolishReview(page, folder, variant) {
   const names = [];
   const shot = async (label) => {
     const name = `${variant}-${label}.png`;
-    await page.getByTestId("world-play-canvas").screenshot({ path: join(folder, name) });
+    await page.getByTestId("world-play-canvas").screenshot({
+      path: join(folder, name),
+      style: "body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; }",
+    });
     names.push(name);
   };
   const cameraAvailable = await page.evaluate(() => typeof window.setVenueCameraPreview === "function");
@@ -161,7 +191,8 @@ export async function capturePolishReview(page, folder, variant) {
     await shot(name);
   }
   if (variant === "polish-candidate") {
-    const [, position, target] = shots.find(([name]) => name === "stage");
+    const position = [0.35, 2.05, -0.6];
+    const target = [0, 2.15, -10.6];
     await page.evaluate(({ position, target }) => window.setVenueCameraPreview(position, target), { position, target });
     for (const preset of ["STANDBY", "LIVE", "PEAK"]) {
       await page.evaluate((preset) => window.setVenueStagePreview(preset), preset);
@@ -197,6 +228,18 @@ export async function capturePolishReview(page, folder, variant) {
     const name = `${variant}-stage-motion.webm`;
     await writeFile(join(folder, name), Buffer.from(video, "base64"));
     names.push(name);
+    await page.getByTestId("world-panel-settings").click();
+    const stageMotion = page.getByTestId("world-stage-motion");
+    await stageMotion.check();
+    await page.waitForFunction(() => {
+      const stage = window.venueRenderSnapshot()?.stage;
+      return stage?.reduced && stage.beams === 0;
+    });
+    await page.getByTestId("world-dock-close").click();
+    await shot("reduced-motion");
+    await page.getByTestId("world-panel-settings").click();
+    await stageMotion.uncheck();
+    await page.getByTestId("world-dock-close").click();
     await page.evaluate(() => window.setVenueStagePreview(null));
   }
   await page.evaluate(() => window.setVenueCameraPreview(null));
