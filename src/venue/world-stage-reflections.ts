@@ -37,7 +37,7 @@ void main() {
                      cos(floorPoint.x * 9.1 - floorPoint.z * 14.3));
   uv += ripple * 0.025;
   float betweenPanels = 1.0 - smoothstep(0.40, 0.67, abs(uv.x));
-  float verticalMask = 1.0 - smoothstep(0.15, 0.66, abs(uv.y));
+  float verticalMask = 1.0 - smoothstep(0.18, 0.78, abs(uv.y));
   float plasma = 0.63 + 0.37 * sin(uv.x * 12.0 - uv.y * 4.3 + elapsed * 0.37);
   float barDistance = (abs(uv.x) - 0.63) * 8.0;
   float bars = exp(-barDistance * barDistance) * verticalMask;

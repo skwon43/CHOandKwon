@@ -172,7 +172,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
       const settings = budget[tier];
       if (tier !== quality) {
         quality = tier;
-        scene.environmentIntensity = settings.reflection;
+        scene.environmentIntensity = settings.reflection * 0.8;
         effectsScene.environmentIntensity = settings.reflection;
         shafts.material.uniforms.edgeGlow.value = settings.glow;
         lastFixtureUpdateMs = -Infinity;
@@ -259,7 +259,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
           const { light, targetSpace, intensity } = source;
           light.target.position.copy(aim).applyMatrix4(targetSpace);
           light.color.copy(color);
-          light.intensity = intensity * gain;
+          light.intensity = intensity * gain * 0.34;
           spotlights += 1;
         }
         if (beamVisible) {
@@ -268,7 +268,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
           matrix.compose(position, rotation, scale.set(beamWidth, length, beamWidth));
           shafts.setMatrixAt(beams, matrix);
           shafts.setColorAt(beams, color);
-          opacity.setX(beams, Math.min(0.86, fixture.opacity * current.haze));
+          opacity.setX(beams, Math.min(0.43, fixture.opacity * current.haze * 0.6));
           beams += 1;
         }
         if (showPool) {

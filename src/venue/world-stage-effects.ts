@@ -49,12 +49,12 @@ varying float opacity;
 
 void main() {
   float face = max(0.0, dot(normalize(worldNormal), normalize(cameraPosition - worldPoint)));
-  float core = face * face;
+  float core = face * face * face;
   float lengthFalloff = smoothstep(0.0, 0.026, axial)
     * (1.0 - smoothstep(0.68, 1.0, axial)) * (1.0 - 0.45 * axial);
   float shoulder = edgeGlow * face * (1.0 - core);
   float falloff = lengthFalloff * (core * 0.84 + face * 0.16 + shoulder);
-  gl_FragColor = vec4(mix(beamColor, vec3(0.8, 0.84, 1.0), 0.19 * core), opacity * falloff);
+  gl_FragColor = vec4(mix(beamColor, vec3(0.8, 0.84, 1.0), 0.08 * core), opacity * falloff);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
@@ -112,7 +112,7 @@ function makeFloorBase() {
 }
 
 export function createWorldStageEffects(fixtures: number, floorFixtures: number) {
-  const shaftGeometry = new ConeGeometry(1, 1, 14, 1, true);
+  const shaftGeometry = new ConeGeometry(1, 1, 20, 1, true);
   const opacity = new InstancedBufferAttribute(new Float32Array(fixtures), 1).setUsage(
     DynamicDrawUsage,
   );
