@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createStudioCamera } from "../docs/world-02-a/studio/camera";
 import plan from "../public/world/art-03/club_plan.json";
 import seating from "../public/world/art-03/seat-anchors.json";
 import {
@@ -80,6 +81,37 @@ describe("SUBLEVEL 01 lounge transitions", () => {
       expect(intoRamp.hit).toMatch(/^floor:(West|East)StageHallRamp$/);
       expect(intoRamp.position[2]).toBeCloseTo(0.32, 2);
     }
+  });
+
+  it.each([
+    [-1, -1.075, 1 / 60],
+    [1, 3, 1 / 60],
+    [-1, -1.075, 0.075],
+    [1, 3, 0.075],
+  ])("keeps the follow boom clear and moves its height gradually at side %d, depth %d, dt %f", (side, depth, dt) => {
+    const camera = createStudioCamera(plan, { reuseSettledFollow: true });
+    const travel = { right: 0, ahead: 0, lift: 0 };
+    let pose = { x: side * 4.75, y: depth, floor: 0, surface: "Main" };
+    camera.tick(pose, travel, dt);
+    let prior = camera.read(pose).position!;
+    let maxHeightChange = 0;
+    let collisions = 0;
+    const steps = Math.ceil(4.25 / (3.6 * dt));
+    for (const direction of [side, -side]) {
+      for (let step = 0; step < steps; step += 1) {
+        pose = moveStudioPlayer(plan, pose, [direction * 4.25 / steps, 0], "audience").pose;
+        camera.tick(pose, travel, dt);
+        const state = camera.read(pose);
+        const current = state.position!;
+        if (state.lastCollision) collisions += 1;
+        const anchor = [pose.x, pose.y, pose.floor + 1.28] as const;
+        expect(resolveStudioCamera(plan, anchor, current).hit).toBeNull();
+        maxHeightChange = Math.max(maxHeightChange, Math.abs(current[2] - prior[2]));
+        prior = current;
+      }
+    }
+    expect(collisions).toBeGreaterThan(0);
+    expect(maxHeightChange).toBeLessThanOrEqual(2.05 * dt);
   });
 
   it("keeps all 31 seat approaches and exits grounded and unblocked", () => {

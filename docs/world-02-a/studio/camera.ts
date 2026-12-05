@@ -9,6 +9,8 @@ function limit(value: number, minimum: number, maximum: number) {
   return Math.max(minimum, Math.min(maximum, value));
 }
 
+const followHeightSpeed = 2;
+
 function interpolate(a: StudioPoint, b: StudioPoint, factor: number): StudioPoint {
   return [a[0] + (b[0] - a[0]) * factor, a[1] + (b[1] - a[1]) * factor, a[2] + (b[2] - a[2]) * factor];
 }
@@ -25,6 +27,9 @@ export function setAspect(camera: Camera, aspect: number) {
 
 export function createStudioCamera(plan: StudioPlan, { reuseSettledFollow = false } = {}) {
   const live = new PerspectiveCamera(57, 16 / 9, 0.07, 90);
+  const easeFollowHeight = plan.walk_surfaces.some(
+    (surface) => surface.public && surface.axis === "x" && surface.z0 !== surface.z1,
+  );
   let yaw = 0;
   let pitch = 0.25;
   let requestedDistance = 4.7;
@@ -93,10 +98,26 @@ export function createStudioCamera(plan: StudioPlan, { reuseSettledFollow = fals
         const back = Math.cos(pitch) * distance;
         const ideal: StudioPoint = [anchor[0] - sin * back, anchor[1] - cos * back, anchor[2] + Math.sin(pitch) * distance];
         const boom = resolveStudioCamera(plan, anchor, ideal);
-        const smoothed = position ? interpolate(position, boom.position, blend) : boom.position;
-        const blocked = resolveStudioCamera(plan, anchor, smoothed, position);
+        const previous = position;
+        const smoothed = previous ? interpolate(previous, boom.position, blend) : boom.position;
+        const heightStep = followHeightSpeed * dt;
+        const desired: StudioPoint = easeFollowHeight && previous
+          ? [smoothed[0], smoothed[1], limit(smoothed[2], previous[2] - heightStep, previous[2] + heightStep)]
+          : smoothed;
+        const blocked = resolveStudioCamera(plan, anchor, desired, previous);
         position = blocked.position;
         lastCollision = boom.hit ?? blocked.hit;
+        const heightError = Math.abs(position[2] - desired[2]);
+        if (easeFollowHeight && previous && blocked.hit && heightError > 0.002) {
+          // A column can shorten the boom immediately. Recheck the shortened horizontal
+          // position at the eased height before allowing a vertical collision correction.
+          const adjusted = resolveStudioCamera(
+            plan, anchor, [position[0], position[1], desired[2]], previous,
+          );
+          if (Math.abs(adjusted.position[2] - desired[2]) < heightError) {
+            position = adjusted.position;
+          }
+        }
         const lookAhead: StudioPoint = [anchor[0] + sin * 1.9, anchor[1] + cos * 1.9, anchor[2] + 0.16];
         target = target ? interpolate(target, lookAhead, blend) : lookAhead;
         // Identical follow inputs need no new camera traces once both easing paths have settled.
