@@ -154,7 +154,10 @@ def assemble(base, delta, adjustments, changed_bounds, additional_bounds):
         if "controlId" in change:
             node.setdefault("extras", {})["objectId"] = change["controlId"]
 
-    for before, after in [*changed_bounds, additional_bounds]:
+    bounds_changes = list(changed_bounds)
+    if additional_bounds is not None:
+        bounds_changes.append(additional_bounds)
+    for before, after in bounds_changes:
         node = names["Collider_" + before["id"]]
         if before["id"] != after["id"]:
             node = copy.deepcopy(node)
