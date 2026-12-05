@@ -59,9 +59,15 @@ it("animates the main and side screens and batches moving fixtures by quality", 
       (object) => object instanceof InstancedMesh && object.material.name.includes("shafts"),
     );
     expect(shafts).toBeInstanceOf(InstancedMesh);
-    expect(cue("balanced")).toMatchObject({ beams: 6, pools: 3, ledBars: 2 });
-    expect(cue("high")).toMatchObject({ beams: 11, pools: 5, ledBars: 2 });
-    expect(cue("high", true)).toMatchObject({ beams: 0, pools: 0, reduced: true });
+    expect(cue("balanced")).toMatchObject({
+      beams: 6, pools: 3, ledBars: 2, spotlights: 0, shaftGlow: false,
+    });
+    expect(cue("high")).toMatchObject({
+      beams: 11, pools: 5, ledBars: 2, spotlights: 2, shaftGlow: true,
+    });
+    expect(cue("high", true)).toMatchObject({
+      beams: 0, pools: 0, reduced: true, spotlights: 0, shaftGlow: false,
+    });
     const reducedDisplay = displays[0].material;
     if (!(reducedDisplay instanceof ShaderMaterial)) throw new Error("Missing LED shader.");
     expect(reducedDisplay.uniforms.time.value).toBe(0);

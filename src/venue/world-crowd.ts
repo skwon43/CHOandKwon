@@ -19,15 +19,16 @@ import {
 } from "../../docs/world-02-a/studio/optimized-crowd";
 
 type SharedTier = Exclude<CrowdTier, "near">;
+type Motion = "idle" | "walk";
 type Batch = { meshes: InstancedMesh[]; capacity: number; count: number };
 
-const samples = { mid: 6, far: 4 } as const;
+const samples = { idle: { mid: 6, far: 4 }, walk: { mid: 8, far: 5 } } as const;
 
 export function createWorldCrowd(asset: AvatarAsset) {
   const root = new Group();
   const cache = createCrowdPoseCache(asset);
   const batches = new Map<string, Batch>();
-  const active = new Map<SharedTier, Batch>();
+  const active = new Map<string, Batch>();
   const bounds = new Box3().setFromObject(asset.root, true);
   const modelSphere = bounds.getBoundingSphere(new Sphere());
   const modelHeight = bounds.max.y - bounds.min.y;
@@ -38,7 +39,7 @@ export function createWorldCrowd(asset: AvatarAsset) {
   let view: Camera;
   let projectionScale = 0;
   let capacity = 0;
-  let idlePhase = 0;
+  let time = 0;
   let simplifyMid = true;
 
   function clear() {
@@ -72,7 +73,7 @@ export function createWorldCrowd(asset: AvatarAsset) {
       );
       projectionScale = viewportHeight * Math.abs(camera.projectionMatrix.elements[5]);
       capacity = 2 ** Math.ceil(Math.log2(participants));
-      idlePhase = (elapsed / asset.idle.duration) % 1;
+      time = elapsed;
       simplifyMid = quality !== "high";
     },
     classify(
@@ -89,17 +90,20 @@ export function createWorldCrowd(asset: AvatarAsset) {
       const pixels = (projectionScale * modelHeight) / (2 * Math.max(0.01, -point.z));
       return chooseCrowdTier(previous, point.length(), pixels, quality);
     },
-    place(tier: SharedTier, actor: Object3D) {
-      let batch = active.get(tier);
+    place(tier: SharedTier, actor: Object3D, motion: Motion = "idle") {
+      const activeKey = `${tier}/${motion}`;
+      let batch = active.get(activeKey);
       if (!batch) {
-        const step = Math.floor(idlePhase * samples[tier]);
+        const count = samples[motion][tier];
+        const phase = (time / asset[motion].duration) % 1;
+        const step = Math.floor(phase * count);
         const simplified = tier === "far" || simplifyMid;
-        const key = `${tier}/${simplified ? "simplified" : "full"}/${step}`;
+        const key = `${activeKey}/${simplified ? "simplified" : "full"}/${step}`;
         batch = batches.get(key);
         if (!batch || batch.capacity < capacity) {
           if (batch) disposeBatch(batch);
           const meshes = cache
-            .sample(key, step / samples[tier], simplified)
+            .sample(key, step / count, simplified, motion)
             .map(({ geometry, material }) => {
               const mesh = new InstancedMesh(geometry, material, capacity);
               mesh.frustumCulled = false;
@@ -111,7 +115,7 @@ export function createWorldCrowd(asset: AvatarAsset) {
           batches.set(key, batch);
         }
         batch.count = 0;
-        active.set(tier, batch);
+        active.set(activeKey, batch);
       }
       actor.updateMatrix();
       for (const mesh of batch.meshes) mesh.setMatrixAt(batch.count, actor.matrix);

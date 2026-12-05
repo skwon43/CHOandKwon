@@ -62,6 +62,7 @@ import {
 import { blocksReservedSeatWalk, type WorldSeatAnchor } from "./world-seats";
 import { mergeWorldStaticSurfaces } from "./world-static-surfaces";
 import { createWorldStageLighting, readStageEffectSelection } from "./world-stage-lighting";
+import { createWorldStageReflection } from "./world-stage-reflections";
 import {
   readWorldStageCue,
   WORLD_STAGE_PATTERNS,
@@ -360,6 +361,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let interior = { batches: 0, sourceMeshes: 0 };
   let camera: ReturnType<typeof createStudioCamera> | undefined;
   let stage: ReturnType<typeof createWorldStageLighting> | undefined;
+  let reflection: ReturnType<typeof createWorldStageReflection>;
+  let floorReflectionsEnabled = true;
   let contactShadows: ReturnType<typeof createWorldContactShadows> | undefined;
   let cameraPreview: PerspectiveCamera | undefined;
   let stagePreview: WorldStagePreview | undefined;
@@ -753,13 +756,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   function updateStage(now: number, dt: number) {
-    stage?.update(
-      readWorldStageCue(now, presentedTime || Date.now(), options.getSharedClock?.() ?? null, stagePreview),
-      now,
-      dt,
-      worldStageQuality(quality, autoResolution.scale),
-      stageMotionReduced || reducedMotion.matches,
-    );
+    if (!stage) return;
+    const cue = readWorldStageCue(now, presentedTime || Date.now(), options.getSharedClock?.() ?? null, stagePreview);
+    const stageQuality = worldStageQuality(quality, autoResolution.scale);
+    const reduced = stageMotionReduced || reducedMotion.matches;
+    stage.update(cue, now, dt, stageQuality, reduced);
+    reflection?.update(cue.preset, cue.elapsedSeconds, dt, floorReflectionsEnabled && stageQuality === "high", reduced);
   }
 
   function draw(now: number) {
@@ -887,7 +889,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
               crowdQuality,
             );
       actor.tier =
-        tier !== "outside" && (seat || guest.clip !== "Idle") ? "near" : tier;
+        tier !== "outside" && (seat || (guest.clip === "Walk" && crowdQuality === "high")) ? "near" : tier;
       if (actor.tier !== "outside") {
         const position = avatar.root.position;
         const surface = seat?.phase === "seated"
@@ -907,7 +909,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           seat,
         );
       } else if (actor.tier !== "outside") {
-        crowdFrame?.place(actor.tier, avatar.root);
+        crowdFrame?.place(actor.tier, avatar.root, guest.clip === "Walk" ? "walk" : "idle");
       }
     }
     crowdFrame?.end();
@@ -1169,6 +1171,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       const effects = readStageEffectSelection(value);
       if (effects) stage?.setEffects(effects);
     },
+    setVenueFloorReflections(value: unknown) {
+      if (typeof value === "boolean") floorReflectionsEnabled = value;
+    },
   };
   if (options.diagnostics) {
     for (const [key, value] of Object.entries(diagnosticsMethods)) {
@@ -1204,6 +1209,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       art.setBeamScene(avatarScene);
       if (art03) {
         stage = createWorldStageLighting(loaded.model.root, scene, avatarScene);
+        reflection = createWorldStageReflection(loaded.model.root, loaded.plan);
+        if (reflection) scene.add(reflection.mesh);
         contactShadows = createWorldContactShadows(avatarScene);
       }
       applyQuality();
@@ -1254,6 +1261,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       crowd?.dispose();
       building?.dispose();
       stage?.dispose();
+      reflection?.dispose();
       contactShadows?.dispose();
       for (const { avatar } of guests.values()) avatar.dispose();
       guests.clear();

@@ -53,14 +53,16 @@ function materialSignature(material: MeshStandardMaterial) {
   return JSON.stringify(lighting);
 }
 
-function clusterGeometry(geometry: BufferGeometry) {
+function clusterGeometry(geometry: BufferGeometry, preserveUV = false) {
   const position = geometry.attributes.position;
+  const uv = preserveUV ? geometry.attributes.uv : undefined;
   const mapping = new Uint32Array(position.count);
   const keys = new Map<string, number>();
   const sizes: number[] = [];
   for (let i = 0; i < position.count; i += 1) {
-    const key = [position.getX(i), position.getY(i), position.getZ(i)]
+    const spatialCell = [position.getX(i), position.getY(i), position.getZ(i)]
       .map((coordinate) => Math.round(coordinate / farCellMeters)).join("/");
+    const key = uv ? `${spatialCell}/${Math.round(uv.getX(i) * 24)}/${Math.round(uv.getY(i) * 24)}` : spatialCell;
     let cell = keys.get(key);
     if (cell === undefined) {
       cell = sizes.length;
@@ -96,6 +98,8 @@ function bakeGeometry(source: Source, far: boolean) {
   const positions = new Float32Array(count * 3);
   const normals = normal && new Float32Array(count * 3);
   const colors = merged && new Float32Array(count * 3);
+  const uv = cluster && !merged ? sourceGeometry.attributes.uv : undefined;
+  const uvs = uv && new Float32Array(count * 2);
   const v = new Vector3();
   const n = new Vector3();
   for (let i = 0; i < position.count; i += 1) {
@@ -123,6 +127,10 @@ function bakeGeometry(source: Source, far: boolean) {
       normals[offset + 1] += n.y;
       normals[offset + 2] += n.z;
     }
+    if (uvs && uv) {
+      uvs[2 * cell] += uv.getX(i) * average;
+      uvs[2 * cell + 1] += uv.getY(i) * average;
+    }
   }
   if (normals && cluster) {
     for (let i = 0; i < normals.length; i += 3) n.fromArray(normals, i).normalize().toArray(normals, i);
@@ -130,13 +138,14 @@ function bakeGeometry(source: Source, far: boolean) {
   if (colors && !Array.isArray(mesh.material) && mesh.material instanceof MeshStandardMaterial) {
     for (let i = 0; i < colors.length; i += 3) mesh.material.color.toArray(colors, i);
   }
-  const geometry = merged ? new BufferGeometry() : sourceGeometry.clone();
+  const geometry = merged || cluster ? new BufferGeometry() : sourceGeometry.clone();
   geometry.deleteAttribute("skinIndex");
   geometry.deleteAttribute("skinWeight");
-  if (merged) geometry.setIndex(cluster?.triangles ?? sourceGeometry.index?.clone() ?? null);
+  if (merged || cluster) geometry.setIndex(cluster?.triangles ?? sourceGeometry.index?.clone() ?? null);
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
   if (normals) geometry.setAttribute("normal", new Float32BufferAttribute(normals, 3));
   if (colors) geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
+  if (uvs) geometry.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
   geometry.applyMatrix4(mesh.matrixWorld);
   geometry.computeBoundingSphere();
   return geometry;
@@ -145,7 +154,7 @@ function bakeGeometry(source: Source, far: boolean) {
 export function createCrowdPoseCache(asset: AvatarAsset) {
   const sampleRig = clone(asset.root);
   const mixer = new AnimationMixer(sampleRig);
-  mixer.clipAction(asset.idle).play();
+  let activeAction = mixer.clipAction(asset.idle).play();
   const sourceMeshes: Mesh[] = [];
   sampleRig.traverseVisible((object) => { if (object instanceof Mesh) sourceMeshes.push(object); });
   // Keep arbitrary materials in the independent path if a pose cannot be represented faithfully.
@@ -157,9 +166,14 @@ export function createCrowdPoseCache(asset: AvatarAsset) {
   const mergedMaterials = new Map<string, MeshStandardMaterial>();
   const sources = supported ? sourceMeshes.map((mesh): Source => {
     const material = mesh.material as Material;
+    const textures = Object.values(material).filter((entry): entry is Texture => entry instanceof Texture);
     if (!(material instanceof MeshStandardMaterial) || material.vertexColors ||
-        !mesh.geometry.attributes.normal || Object.values(material).some((entry) => entry instanceof Texture)) {
-      return { mesh, material, merged: false };
+        !mesh.geometry.attributes.normal || textures.length) {
+      const attributes = Object.keys(mesh.geometry.attributes);
+      const compatibleUV = textures.length > 0 && textures.every((texture) => texture.channel === 0) &&
+        mesh.geometry.attributes.uv && attributes.every((name) =>
+          ["position", "normal", "uv", "skinIndex", "skinWeight"].includes(name));
+      return { mesh, material, merged: false, cluster: compatibleUV ? clusterGeometry(mesh.geometry, true) : undefined };
     }
     const key = materialSignature(material);
     let merged = mergedMaterials.get(key);
@@ -173,10 +187,15 @@ export function createCrowdPoseCache(asset: AvatarAsset) {
   }) : [];
   const samples = new Map<string, BakedPart[]>();
 
-  function sample(key: string, phase: number, far: boolean) {
+  function sample(key: string, phase: number, far: boolean, motion: "idle" | "walk" = "idle") {
     let parts = samples.get(key);
     if (parts) return parts;
-    mixer.setTime(phase * asset.idle.duration);
+    const clip = asset[motion];
+    if (activeAction.getClip() !== clip) {
+      activeAction.stop();
+      activeAction = mixer.clipAction(clip).reset().play();
+    }
+    mixer.setTime(phase * clip.duration);
     // SkinnedMesh updates its bind inverse in updateMatrixWorld, not updateWorldMatrix.
     sampleRig.updateMatrixWorld(true);
     const groups = new Map<string, { material: Material; geometries: BufferGeometry[] }>();

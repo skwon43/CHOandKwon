@@ -6,7 +6,9 @@ import {
   Matrix4,
   Mesh,
   MeshStandardMaterial,
+  NumberKeyframeTrack,
   PerspectiveCamera,
+  Texture,
   Vector3,
 } from "three";
 import { expect, it } from "vitest";
@@ -59,6 +61,49 @@ it("updates shared idle instances in place and removes them when the crowd shrin
     material.dispose();
   }
   expect(crowd.root.children).toEqual([]);
+});
+
+it("batches remote walks separately and retains UVs and pose changes in simplified geometry", () => {
+  const root = new Group();
+  const geometry = new BoxGeometry(0.45, 1.75, 0.3, 42, 80, 36);
+  const texture = new Texture();
+  const material = new MeshStandardMaterial({ map: texture });
+  const model = new Mesh(geometry, material);
+  model.name = "Body";
+  root.add(model);
+  const crowd = createWorldCrowd({
+    root,
+    idle: new AnimationClip("Idle", 1, []),
+    walk: new AnimationClip("Walk", 1, [new NumberKeyframeTrack("Body.position[y]", [0, 0.5, 1], [0, 0.2, 0])]),
+  });
+  const camera = new PerspectiveCamera(55, 1.6, 0.05, 100);
+  const actor = new Group();
+  actor.position.z = -12;
+
+  try {
+    crowd.begin(camera, 724, 16, 0.5, "balanced");
+    crowd.place("mid", actor, "idle");
+    crowd.place("mid", actor, "walk");
+    crowd.place("mid", actor, "walk");
+    crowd.end();
+    const [idle, walking] = crowd.root.children.filter((child): child is InstancedMesh => child instanceof InstancedMesh);
+    expect(idle.count).toBe(1);
+    expect(walking.count).toBe(2);
+    expect(walking.geometry.attributes.uv.count).toBe(walking.geometry.attributes.position.count);
+    expect(walking.geometry.index!.count).toBeLessThan(geometry.index!.count);
+    expect(walking.geometry.boundingSphere!.center.y - idle.geometry.boundingSphere!.center.y).toBeCloseTo(0.2);
+
+    crowd.begin(camera, 724, 16, 0.5, "balanced");
+    crowd.place("mid", actor, "walk");
+    crowd.end();
+    expect(idle.visible).toBe(false);
+    expect(walking.count).toBe(1);
+  } finally {
+    crowd.dispose();
+    geometry.dispose();
+    texture.dispose();
+    material.dispose();
+  }
 });
 
 it("reuses simplified middle tier batches in low and balanced and keeps a detailed high tier", () => {

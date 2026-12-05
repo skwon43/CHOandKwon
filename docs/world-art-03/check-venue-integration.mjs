@@ -18,6 +18,8 @@ const { values } = parseArgs({ options: {
   output: { type: "string" }, quick: { type: "boolean" }, headed: { type: "boolean" }, review: { type: "boolean" },
   "keep-build": { type: "boolean" }, "reuse-build": { type: "string" }, turbopack: { type: "boolean" },
   "entry-only": { type: "boolean" }, "warm-50-only": { type: "boolean" }, "functional-only": { type: "boolean" }, "skip-chat": { type: "boolean" },
+  "polish-baseline-ref": { type: "string" },
+  "skip-regressions": { type: "boolean" },
 } });
 assert.ok(["reference", "final", "all", "polish-baseline", "polish-candidate", "polish"].includes(values.only));
 const polish = values.only.startsWith("polish");
@@ -42,7 +44,8 @@ const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const baselineCommit = "e955a883f2b1a17b72a15a5c43cf50447e55bf6f";
 const art03Commit = "54416fbafa57c8a7d549c2ae56b937e995716313";
 const runtimeInputs = ["src", "public", "scripts", "package.json", "package-lock.json", "tsconfig.json", "next.config.ts", "postcss.config.mjs", "docs/world-02-a/studio"];
-const polishBaseline = "4a15f1741b2e26bff897effeeba88e9f4483266d";
+const polishBaseline = values["polish-baseline-ref"] ?? "4a15f1741b2e26bff897effeeba88e9f4483266d";
+assert.match(polishBaseline, /^[a-f0-9]{40}$/);
 const variants = values.only === "polish" ? ["polish-baseline", "polish-candidate"]
   : polish ? [values.only] : values.only === "final" ? ["final"]
   : values.only === "reference" ? ["baseline", "art03"] : ["baseline", "art03", "final"];
@@ -474,7 +477,7 @@ async function authenticatedTrial(browsers, build, variant, expected, config, sh
     const filename = ["venue", variant, buffer.join("x"), "authenticated.png"].join("-");
     const image = values["entry-only"] || values["functional-only"] ? null : await clients[0].page.screenshot({ path: join(dirname(output), filename) });
     const regressions = {};
-    if (buffer[0] === 936 && !values["functional-only"]) {
+    if (buffer[0] === 936 && !values["functional-only"] && !values["skip-regressions"]) {
       const [left, right] = clients;
       if (values["functional-only"]) console.log("Authenticated clients ready, verifying live movement and chat.");
       regressions.remoteMovementYMetres = [];
@@ -525,7 +528,7 @@ async function authenticatedTrial(browsers, build, variant, expected, config, sh
       }
       console.log("Chat result", regressions.chat);
     }
-    if (variant === "polish-candidate" && buffer[0] === 936) {
+    if (variant === "polish-candidate" && buffer[0] === 936 && !values["skip-regressions"]) {
       try {
         if (values["functional-only"]) console.log("Checking both lounge crossings and a seat.");
         const { verifyTraversal } = await import("../world-polish-01/verify-traversal.mjs");
@@ -589,6 +592,7 @@ async function syntheticTrial(browser, build, variant, expected, config, sharedO
     const qualityComparisons = [];
     let captures;
     let effects;
+    let highReflectionComparison;
     if (profile && buffer[0] === 936) {
       synthetic.guests = crowdGuests(synthetic.id, 30);
       await waitReady(page, 30);
@@ -598,6 +602,17 @@ async function syntheticTrial(browser, build, variant, expected, config, sharedO
         qualityComparisons.push({ quality, ...await measure(page, 30, state.drawingBuffer, quality) });
       }
       if (variant === "polish-candidate") {
+        if (await page.evaluate(() => typeof window.setVenueFloorReflections === "function")) {
+          await selectQuality(page, "high");
+          await page.evaluate(() => window.setVenueStagePreview("LIVE", "Energy Flow"));
+          const highBuffer = (await snapshot(page)).drawingBuffer;
+          highReflectionComparison = [];
+          for (const enabled of [false, true]) {
+            await page.evaluate((value) => window.setVenueFloorReflections(value), enabled);
+            await waitReady(page, 30);
+            highReflectionComparison.push({ enabled, ...await measure(page, 30, highBuffer, "high") });
+          }
+        }
         await selectQuality(page, "balanced", buffer);
         await page.evaluate(() => window.setVenueStagePreview("LIVE", "Geometric Tunnel"));
         effects = [];
@@ -621,6 +636,7 @@ async function syntheticTrial(browser, build, variant, expected, config, sharedO
     }
     return { viewport, buffer, conditions, ...(profile ? {
       entry: await page.evaluate(() => window.worldProfile.entry()), qualityComparisons, captures, effects,
+      highReflectionComparison,
     } : {}) };
   } finally {
     await context.close();

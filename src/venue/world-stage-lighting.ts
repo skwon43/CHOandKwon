@@ -31,10 +31,11 @@ const floorLights = [
   { index: 10, x: -4.58, to: [-3.38, 4.45, -10.91], violet: true },
   { index: 11, x: 4.58, to: [3.38, 4.45, -10.91], violet: false },
 ] as const;
+// Projected pools retain moving floor color without adding a spot to every room material.
 const budget = {
   low: { beams: 2, lights: 0, pools: 1, glow: 0, detail: 0.22, reflection: 0.11, motionIntervalMs: 1000 / 24 },
-  balanced: { beams: 6, lights: 2, pools: 3, glow: 0, detail: 0.55, reflection: 0.17, motionIntervalMs: 1000 / 36 },
-  high: { beams: 11, lights: 4, pools: 6, glow: 0.24, detail: 1, reflection: 0.28, motionIntervalMs: 0 },
+  balanced: { beams: 6, lights: 0, pools: 3, glow: 0, detail: 0.55, reflection: 0.17, motionIntervalMs: 1000 / 30 },
+  high: { beams: 11, lights: 2, pools: 5, glow: 0.24, detail: 1, reflection: 0.28, motionIntervalMs: 0 },
 } as const satisfies Record<StudioQuality, object>;
 const presets = {
   STANDBY: { movement: 0.22, power: 0.32, haze: 2.15, display: 0.44 },
@@ -233,7 +234,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
       let floorHeads = 0;
       for (const fixture of fixtures) {
         const { source, origin, rank, index, violet } = fixture;
-        const lightVisible = effects.spotlights && rank < settings.lights && (!reduced || rank < 2);
+        const lightVisible = effects.spotlights && !reduced && rank < settings.lights;
         const beamVisible = effects.beams && rank < settings.beams && !reduced;
         const showPool =
           effects.spotlights && !reduced && beamsToHall.has(index) && poolCount < settings.pools;
@@ -318,6 +319,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
         spotlights,
         pools: poolCount,
         ledBars: displayMeshes.filter(({ animated }) => animated !== display.material).length,
+        shaftGlow: quality === "high" && beams > 0,
         effects: { ...effects },
       };
     },
