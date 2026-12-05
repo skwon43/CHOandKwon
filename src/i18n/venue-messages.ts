@@ -28,6 +28,15 @@ const english = {
     "Focus the 3D view to use WASD. Drag to look around and scroll to adjust camera distance.",
   worldReplaced: "Your other venue tab is active. Reopen this tab to take control.",
   worldConsent: "Allow the private two-person test effect",
+  sitOnSofa: "Sit on sofa",
+  sitOnStool: "Sit on bar stool",
+  standFromSeat: "Stand up",
+  seatOccupied: "Seat occupied",
+  sittingDown: "Sitting down…",
+  standingUp: "Standing up…",
+  seatUnavailable: "This seat is unavailable.",
+  seatTooFar: "Move closer to the seat.",
+  seatBlocked: "The space beside the seat is blocked.",
 };
 
 type VenueCopy = { [Key in keyof typeof english]: string };
@@ -63,6 +72,15 @@ export const venueMessages = {
       "3D画面を選び、WASDで移動、ドラッグで視点変更、スクロールで距離を調整できます。",
     worldReplaced: "別のタブで操作中です。このタブを開き直すと操作を切り替えられます。",
     worldConsent: "2人限定のテスト演出を許可する",
+    sitOnSofa: "ソファに座る",
+    sitOnStool: "バースツールに座る",
+    standFromSeat: "立ち上がる",
+    seatOccupied: "使用中の席",
+    sittingDown: "着席中…",
+    standingUp: "立ち上がり中…",
+    seatUnavailable: "この席は利用できません。",
+    seatTooFar: "席に近づいてください。",
+    seatBlocked: "席の横に空きがありません。",
   },
   ko: {
     enter: "공연장 들어가기",
@@ -96,5 +114,14 @@ export const venueMessages = {
     worldReplaced:
       "다른 공연장 탭에서 조작 중입니다. 이 탭을 다시 열면 조작을 가져올 수 있습니다.",
     worldConsent: "두 사람의 비공개 테스트 연출 허용",
+    sitOnSofa: "소파에 앉기",
+    sitOnStool: "바 의자에 앉기",
+    standFromSeat: "일어서기",
+    seatOccupied: "사용 중인 좌석",
+    sittingDown: "앉는 중…",
+    standingUp: "일어서는 중…",
+    seatUnavailable: "이 좌석을 사용할 수 없습니다.",
+    seatTooFar: "좌석에 더 가까이 이동하세요.",
+    seatBlocked: "좌석 옆 공간이 막혀 있습니다.",
   },
 } satisfies Record<"en" | "ja" | "ko", VenueCopy>;

@@ -6,11 +6,31 @@ export type WorldPose = {
   clip: "Idle" | "Walk";
 };
 
+export type WorldSeatState = {
+  seatId: string;
+  phase: "sitting" | "seated" | "standing";
+  /** Authoritative epoch milliseconds for the start of this phase. */
+  startedAt: number;
+};
+
+export type WorldSeatCommand = { type: "sit"; seatId: string } | { type: "stand" };
+
+export type WorldSeatRejection =
+  | "unavailable"
+  | "invalid-seat"
+  | "too-far"
+  | "blocked"
+  | "occupied"
+  | "already-seated"
+  | "not-seated"
+  | "transition";
+
 export type WorldGuest = WorldPose & {
   id: string;
   displayName: string;
   role: "audience" | "performer";
   sequence: number;
+  seat?: WorldSeatState;
 };
 
 export type WorldGesture = {
@@ -25,6 +45,9 @@ export type WorldSnapshot = {
   active: boolean;
   guests: WorldGuest[];
   awaitingPose?: boolean;
+  seatsEnabled?: boolean;
+  serverTime?: number;
+  seatRejection?: WorldSeatRejection;
   gesture?: WorldGesture | null;
   gestureAvailable?: boolean;
   gestureConsent?: boolean | null;

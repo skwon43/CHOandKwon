@@ -1,28 +1,15 @@
 import { type Object3D, Vector3 } from "three";
 import type { WorldPlan } from "../../docs/world-02-a/studio/assets";
+import type { WorldSeatAnchor } from "./world-seats";
 
 type Point = readonly [number, number, number];
-
-type SeatAnchor = {
-  seatId: string;
-  seatType: "sofa" | "bar-stool";
-  collisionId: string;
-  position: Point;
-  rotation: number;
-  approachPosition: Point;
-  exitPosition: Point;
-  animationType: "seated-sofa" | "seated-bar-high";
-  seatHeight: number;
-  supportHeight: number;
-  footrestPosition?: Point;
-};
 
 type SeatAnchors = {
   schemaVersion: 1;
   space: string;
   positionMeaning: string;
   rotationMeaning: string;
-  seats: SeatAnchor[];
+  seats: WorldSeatAnchor[];
 };
 
 type StageControl = {

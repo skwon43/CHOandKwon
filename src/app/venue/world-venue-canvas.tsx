@@ -7,8 +7,13 @@ import {
   type WorldRenderResolution,
 } from "../../venue/preview-scene";
 import type { WorldArtManifestUrl } from "../../venue/world-art-release";
-import type { WorldPose, WorldSnapshot } from "../../venue/world-contract";
+import type {
+  WorldPose,
+  WorldSeatCommand,
+  WorldSnapshot,
+} from "../../venue/world-contract";
 import type { WorldQuality } from "../../venue/world-render-quality";
+import type { WorldSeatPrompt } from "../../venue/world-seat-render";
 import styles from "./venue.module.css";
 import bubbleStyles from "./world-venue-bubble.module.css";
 
@@ -29,6 +34,8 @@ export default function WorldVenueCanvas({
   onRenderResolution,
   onPose,
   onGesture,
+  onSeatAction,
+  onSeatPrompt,
 }: {
   assetManifest: WorldArtManifestUrl;
   snapshot: WorldSnapshot | null;
@@ -42,6 +49,8 @@ export default function WorldVenueCanvas({
   onRenderResolution: (resolution: WorldRenderResolution) => void;
   onPose: (pose: WorldPose) => void;
   onGesture: () => void;
+  onSeatAction: (command: WorldSeatCommand) => void;
+  onSeatPrompt: (prompt: WorldSeatPrompt | null) => void;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -58,6 +67,8 @@ export default function WorldVenueCanvas({
         onRenderResolution,
         onPose,
         onGesture,
+        onSeatAction,
+        onSeatPrompt,
         chatBubbleClassName: bubbleStyles.bubble,
         chatLabelClassName: bubbleStyles.nameplate,
         diagnostics,
@@ -79,6 +90,8 @@ export default function WorldVenueCanvas({
     onRenderResolution,
     onPose,
     onGesture,
+    onSeatAction,
+    onSeatPrompt,
   ]);
   useEffect(() => {
     renderer.current?.setQuality(quality);

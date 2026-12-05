@@ -1,0 +1,123 @@
+{
+  "status": "PASS",
+  "phase": "mobile",
+  "baselineCommit": "06769a2efb9096ca2e5350cc7ef442b765e48e23",
+  "repeats": 3,
+  "warmFrames": 45,
+  "frameIntervals": 90,
+  "settleMs": 0,
+  "route": "/venue?worldDiagnostics=1",
+  "preset": "balanced",
+  "real": [],
+  "scope": "Two real Better Auth accounts, local-only ART-03, isolated production Next and PGlite, Chrome/Edge Iris Xe",
+  "assets": [
+    {
+      "url": "/world/underground_club_art_03.glb",
+      "bytes": 11018948,
+      "sha256": "aa14970300aeb259ead096c008e34e2c0f6077f06e1bf6cb3e812f8e3d1780c2"
+    },
+    {
+      "url": "/world/art-03/club_plan.json",
+      "bytes": 26151,
+      "sha256": "d33ead937700656103304eca80f7fe31cba1492a6c5d66a80957ec6cc04709cc"
+    },
+    {
+      "url": "/world/house-lightmap.png",
+      "bytes": 610241,
+      "sha256": "0954cca008bd7d34d6d60128fae93aabd66c448f5f9eb87e14f8fd2927923978"
+    },
+    {
+      "url": "/world/art-03/house-bake.json",
+      "bytes": 5629,
+      "sha256": "48cd6be1381614feb2380edea3aa42abdc6fee2ca0379c1da76efebd4d580822"
+    },
+    {
+      "url": "/world/art-03/seat-anchors.json",
+      "bytes": 14647,
+      "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+    },
+    {
+      "url": "/world/art-03/stage-controls.json",
+      "bytes": 4453,
+      "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+    },
+    {
+      "url": "/world/b03.glb",
+      "bytes": 5095008,
+      "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+    }
+  ],
+  "sceneSourceSha256": "e3e5ce95cd73218489298276589dc53adef4b8e1a8788d3a40dbb1a1e37b1bd1",
+  "shellStylesSha256": "7502af47004f0168568c02d139698ec0a435f90be74c59f4925d74281a0a3bcb",
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "touchMove": true,
+    "approachSetup": "bounded-room-sync",
+    "touchSitAndStand": true,
+    "pose": {
+      "seatId": "BarStool2-01",
+      "phase": "seated",
+      "animation": "Bar Stool Sit Idle",
+      "progress": 1,
+      "renderPosition": [
+        10.106,
+        0.75,
+        13.65
+      ]
+    },
+    "stood": {
+      "exit": [
+        9.47,
+        0,
+        13.57
+      ],
+      "released": true,
+      "transition": {
+        "animation": "Stand Up",
+        "progress": 0.1678182705965909
+      }
+    },
+    "leaveReleased": true,
+    "availableClearance": {
+      "action": {
+        "x": 134.5078125,
+        "y": 607,
+        "width": 120.984375,
+        "height": 44
+      },
+      "movement": {
+        "x": 12,
+        "y": 656.0625,
+        "width": 251.28125,
+        "height": 88.546875
+      },
+      "verticalGap": 5.063
+    },
+    "seatedClearance": {
+      "action": {
+        "x": 153.171875,
+        "y": 607,
+        "width": 83.65625,
+        "height": 44
+      },
+      "movement": {
+        "x": 12,
+        "y": 656.0625,
+        "width": 251.28125,
+        "height": 88.546875
+      },
+      "verticalGap": 5.063
+    },
+    "setup": {
+      "name": "interaction-mobile-spawn.png",
+      "sha256": "22cbaf9d851c1f67267d43e92290cbe8ebb0333fcd5210b851408c2bbc8ff0bc"
+    },
+    "capture": {
+      "name": "interaction-mobile-bar-seated.png",
+      "sha256": "5034d51d4dc99e51b6208944f4e2bfc2eebfc3fabe7933b1d824ea0bc91409a0"
+    }
+  }
+}

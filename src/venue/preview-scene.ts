@@ -35,6 +35,7 @@ import type {
   WorldGesture,
   WorldGuest,
   WorldPose,
+  WorldSeatCommand,
   WorldSnapshot,
 } from "./world-contract";
 import { createWorldCrowd } from "./world-crowd";
@@ -46,6 +47,14 @@ import {
   worldRenderScale,
   worldScenePixelRatio,
 } from "./world-render-quality";
+import { createWorldSeatAnimation } from "./world-seat-animation";
+import {
+  activeSeatPrompt,
+  nearbySeatPrompt,
+  renderWorldSeat,
+  type WorldSeatPrompt,
+} from "./world-seat-render";
+import { blocksReservedSeatWalk, type WorldSeatAnchor } from "./world-seats";
 import { mergeWorldStaticSurfaces } from "./world-static-surfaces";
 
 export type { WorldAvatarChatBubble } from "./world-avatar-chat";
@@ -67,6 +76,8 @@ type SceneOptions = {
   onRenderResolution(resolution: WorldRenderResolution): void;
   onPose(pose: WorldPose): void;
   onGesture(): void;
+  onSeatAction?(command: WorldSeatCommand): void;
+  onSeatPrompt?(prompt: WorldSeatPrompt | null): void;
   chatBubbleClassName: string;
   chatLabelClassName: string;
   diagnostics?: boolean;
@@ -99,6 +110,7 @@ function createGuestAvatar(
   guest: WorldGuest,
   layer: HTMLElement,
   labelClassName: string,
+  seatsEnabled: boolean,
 ) {
   const root = new Group();
   root.name = "B-03 participant";
@@ -109,6 +121,7 @@ function createGuestAvatar(
   effectRoot.add(rig);
   root.position.set(guest.x, guest.floor, -guest.y);
   root.rotation.y = guest.heading;
+  const seating = seatsEnabled ? createWorldSeatAnimation(rig) : undefined;
 
   const mixer = new AnimationMixer(rig);
   const actions = {
@@ -129,6 +142,8 @@ function createGuestAvatar(
   const up = new Vector3(0, 1, 0);
   let armPosed = false;
   let effect: "gesture" | "stagger" | "recover" | null = null;
+  let seatAnimation: string | null = null;
+  let seatProgress: number | null = null;
 
   const label = document.createElement("span");
   label.className = labelClassName;
@@ -172,25 +187,42 @@ function createGuestAvatar(
   return {
     root,
     label,
-    tick(clip: WorldPose["clip"], dt: number, event: WorldGesture | null, age: number) {
+    tick(
+      clip: WorldPose["clip"],
+      dt: number,
+      event: WorldGesture | null,
+      age: number,
+      seat?: ReturnType<typeof renderWorldSeat>,
+    ) {
       if (armPosed && arm) {
         arm.quaternion.copy(previousArmPose);
         armPosed = false;
       }
-      const next = actions[clip];
+      if (seatAnimation) seating?.reset();
+      const next = actions[seat ? "Idle" : clip];
       if (next !== current) {
         next.reset().setEffectiveWeight(1).play();
         current.crossFadeTo(next, fadeSeconds, false);
         current = next;
       }
       mixer.update(dt);
-      animateGesture(event, age);
+      animateGesture(seat ? null : event, age);
+      if (seat)
+        seating?.apply(seat.anchor, seat.phase, seat.progress, seat.standingOrigin);
+      seatAnimation = seat && seating ? seat.animation : null;
+      seatProgress = seat && seating ? seat.progress : null;
     },
     setName(displayName: string) {
       label.textContent = displayName;
     },
     appearance() {
-      return { clip: current.getClip().name, clipTime: current.time, effect };
+      return {
+        clip: current.getClip().name,
+        clipTime: current.time,
+        effect,
+        seatAnimation,
+        seatProgress,
+      };
     },
     labelAnchor(target: Vector3, independent: boolean) {
       // B-03's head joint starts at the base of the neck. The local offset clears the crown.
@@ -273,6 +305,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       setQuality(_quality: WorldQuality) {},
       setInputBlocked(_blocked: boolean) {},
       nudge(_right: number, _ahead: number) {},
+      interactSeat() {},
       dispose() {},
     };
   }
@@ -296,6 +329,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   const controller = new AbortController();
   const { signal } = controller;
   const guests = new Map<string, GuestActor>();
+  const anchors = new Map<string, WorldSeatAnchor>();
+  const anchorFor = (id: string) => anchors.get(id);
+  const occupiedSeats = new Set<string>();
   const keys = new Set<string>();
   const labelAnchor = new Vector3();
   const projected = new Vector3();
@@ -331,6 +367,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let pointer: { id: number; x: number; y: number } | null = null;
   let inputBlocked = false;
   let disposed = false;
+  let seatPrompt: WorldSeatPrompt | null = null;
+  let checkedSeatPose: StudioPose | undefined;
+  let checkedSeatSnapshot: WorldSnapshot | null | undefined;
+  let serverTimeOffset: number | undefined;
+  let presentedTime = 0;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const localGuest = () => snapshot?.guests.find(({ id }) => id === snapshot?.selfId);
   const localPose = (): WorldPose | undefined =>
@@ -359,6 +401,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           guest,
           labels,
           options.chatLabelClassName,
+          anchors.size > 0,
         );
         actors.add(avatar.root);
         guests.set(guest.id, { guest, avatar });
@@ -384,15 +427,84 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   function update(next: WorldSnapshot | null) {
+    const previousSeat = localGuest()?.seat;
     snapshot = next;
+    occupiedSeats.clear();
+    for (const guest of next?.guests ?? []) {
+      if (guest.seat) occupiedSeats.add(guest.seat.seatId);
+    }
+    if (typeof next?.serverTime === "number" && Number.isFinite(next.serverTime)) {
+      if (serverTimeOffset === undefined) presentedTime = next.serverTime;
+      serverTimeOffset = next.serverTime - performance.now();
+    }
     if (
       next?.gesture &&
       (!latestGesture || next.gesture.startedAt >= latestGesture.startedAt)
     ) {
       latestGesture = next.gesture;
     }
-    if (!next?.active) latestGesture = null;
+    if (!next?.active || next.gesture === null) latestGesture = null;
     syncGuests();
+    const self = localGuest();
+    if (next?.active && self && localId === self.id && previousSeat !== self.seat) {
+      if (previousSeat?.seatId !== self.seat?.seatId) keys.clear();
+      if (previousSeat && !self.seat) {
+        pose = {
+          x: self.x,
+          y: self.y,
+          floor: self.floor,
+          surface: pose?.surface ?? "Main",
+        };
+        heading = desiredHeading = self.heading;
+        clip = "Idle";
+        lastPublished = localPose();
+        nudgeUntil = 0;
+        settleAfter = 0;
+      }
+    }
+    refreshSeatPrompt();
+  }
+
+  function refreshSeatPrompt() {
+    if (checkedSeatPose === pose && checkedSeatSnapshot === snapshot) return;
+    checkedSeatPose = pose;
+    checkedSeatSnapshot = snapshot;
+    const self = localGuest();
+    const next =
+      !snapshot?.active || !snapshot.seatsEnabled || !pose || !self
+        ? null
+        : self.seat
+          ? activeSeatPrompt(self.seat)
+          : nearbySeatPrompt(
+              room?.artContracts?.seatAnchors.seats ?? [],
+              pose,
+              occupiedSeats,
+            );
+    if (next?.seatId === seatPrompt?.seatId && next?.state === seatPrompt?.state)
+      return;
+    seatPrompt = next;
+    options.onSeatPrompt?.(next);
+  }
+
+  function interactSeat() {
+    if (inputBlocked || !snapshot?.active || !seatPrompt || !options.onSeatAction)
+      return;
+    const { seatId, state } = seatPrompt;
+    if (state !== "available" && state !== "seated") return;
+    releaseInput();
+    canvas.focus({ preventScroll: true });
+    options.onSeatAction(
+      state === "seated" ? { type: "stand" } : { type: "sit", seatId },
+    );
+  }
+
+  function seatVisual(guest: WorldGuest | undefined) {
+    if (!guest?.seat) return undefined;
+    const anchor = anchors.get(guest.seat.seatId);
+    return (
+      anchor &&
+      renderWorldSeat(anchor, guest.seat, guest, presentedTime, reducedMotion.matches)
+    );
   }
 
   function applyRenderResolution() {
@@ -472,11 +584,18 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   function requestGesture() {
-    if (!snapshot?.active || !snapshot.gestureAvailable || !pose || !localId) return;
+    if (
+      !snapshot?.active ||
+      !snapshot.gestureAvailable ||
+      !pose ||
+      !localId ||
+      localGuest()?.seat
+    )
+      return;
     const forwardX = -Math.sin(heading);
     const forwardY = Math.cos(heading);
     const facing = snapshot.guests.some((guest) => {
-      if (!pose || guest.id === localId) return false;
+      if (!pose || guest.id === localId || guest.seat) return false;
       const dx = guest.x - pose.x;
       const dy = guest.y - pose.y;
       const distance = Math.hypot(dx, dy, guest.floor - pose.floor);
@@ -493,7 +612,15 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   function advance(right: number, ahead: number, distance: number) {
-    if (!pose || !room || !camera || !localId || !snapshot?.active) return false;
+    if (
+      !pose ||
+      !room ||
+      !camera ||
+      !localId ||
+      !snapshot?.active ||
+      localGuest()?.seat
+    )
+      return false;
     const prior = pose;
     const travel = { right, ahead, lift: 0 };
     const result = moveStudioPlayer(
@@ -502,6 +629,20 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       camera.heading(travel, distance),
       localGuest()?.role ?? "audience",
     );
+    if (
+      occupiedSeats.size &&
+      blocksReservedSeatWalk(
+        prior,
+        result.pose,
+        snapshot.guests,
+        anchorFor,
+        room.plan.avatar.radius,
+        localId,
+      )
+    ) {
+      lastCollision = "occupied-seat";
+      return false;
+    }
     pose = result.pose;
     lastCollision = result.hit;
     const x = pose.x - prior.x;
@@ -522,7 +663,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   function publishPose(now: number) {
-    if (!localId || !snapshot?.active) return;
+    if (!localId || !snapshot?.active || localGuest()?.seat) return;
     const current = localPose();
     if (!current) return;
     const previous = lastPublished;
@@ -553,6 +694,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       !snapshot?.active ||
       snapshot.awaitingPose ||
       !self ||
+      self.seat ||
       clip !== "Idle" ||
       self.clip !== "Idle" ||
       now < settleAfter
@@ -603,26 +745,44 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       const scale = autoResolution.scale;
       if (autoResolution.frame(now) !== scale) applyRenderResolution();
     }
-    const right =
-      Number(keys.has("d") || keys.has("arrowright")) -
-      Number(keys.has("a") || keys.has("arrowleft"));
-    const ahead =
-      Number(keys.has("w") || keys.has("arrowup")) -
-      Number(keys.has("s") || keys.has("arrowdown"));
+    presentedTime = Math.max(
+      presentedTime,
+      serverTimeOffset === undefined ? Date.now() : now + serverTimeOffset,
+    );
+    const self = localGuest();
+    const ownSeat = seatVisual(self);
+    const right = self?.seat
+      ? 0
+      : Number(keys.has("d") || keys.has("arrowright")) -
+        Number(keys.has("a") || keys.has("arrowleft"));
+    const ahead = self?.seat
+      ? 0
+      : Number(keys.has("w") || keys.has("arrowup")) -
+        Number(keys.has("s") || keys.has("arrowdown"));
     if (right || ahead) settleAfter = now + 390;
     const moved = !!(right || ahead) && advance(right, ahead, speed * dt);
     heading += turnTo(heading, desiredHeading) * (1 - Math.exp(-15 * dt));
     heading = Math.atan2(Math.sin(heading), Math.cos(heading));
-    clip = moved || now < nudgeUntil ? "Walk" : "Idle";
+    clip = !self?.seat && (moved || now < nudgeUntil) ? "Walk" : "Idle";
     publishPose(now);
     settlePrediction(now, dt);
-    camera.tick(pose, { right, ahead, lift: 0 }, dt);
+    const viewingPose = ownSeat
+      ? {
+          ...pose,
+          x: ownSeat.x,
+          y: -ownSeat.z,
+          floor: ownSeat.y - ownSeat.cameraLowering,
+        }
+      : pose;
+    camera.tick(viewingPose, { right, ahead, lift: 0 }, dt);
+    refreshSeatPrompt();
 
     const event = latestGesture;
     const gestureAge = event ? (Date.now() - event.startedAt) / 1000 : -1;
     if (
       event &&
       audio &&
+      !self?.seat &&
       event.id !== heardGesture &&
       gestureAge >= 0.2 &&
       gestureAge < 0.8 &&
@@ -650,7 +810,11 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     const interpolation = 1 - Math.exp(-11 * dt);
     for (const actor of guests.values()) {
       const { guest, avatar } = actor;
-      if (guest.id === localId) {
+      const seat = guest.id === localId ? ownSeat : seatVisual(guest);
+      if (seat) {
+        avatar.root.position.set(seat.x, seat.y, seat.z);
+        avatar.root.rotation.y = seat.heading;
+      } else if (guest.id === localId) {
         avatar.root.position.set(pose.x, pose.floor, -pose.y);
         avatar.root.rotation.y = heading;
       } else {
@@ -677,10 +841,17 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
               prior,
               quality === "auto" ? "balanced" : quality,
             );
-      actor.tier = tier !== "outside" && guest.clip !== "Idle" ? "near" : tier;
+      actor.tier =
+        tier !== "outside" && (seat || guest.clip !== "Idle") ? "near" : tier;
       avatar.root.visible = actor.tier === "near";
       if (actor.tier === "near") {
-        avatar.tick(guest.id === localId ? clip : guest.clip, dt, event, gestureAge);
+        avatar.tick(
+          guest.id === localId ? clip : guest.clip,
+          dt,
+          event,
+          gestureAge,
+          seat,
+        );
       } else if (actor.tier !== "outside") {
         crowdFrame?.place(actor.tier, avatar.root);
       }
@@ -716,9 +887,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         const message = chatFrame && chat.messageFor(guest.id);
         if (message) {
           const distanceSquared =
-            (position.x - pose.x) ** 2 +
-            (position.y - pose.floor) ** 2 +
-            (position.z + pose.y) ** 2;
+            (position.x - viewingPose.x) ** 2 +
+            (position.y - viewingPose.floor) ** 2 +
+            (position.z + viewingPose.y) ** 2;
           if (
             distanceSquared <= WORLD_CHAT_BUBBLE_RANGE_SQUARED &&
             hasStudioLineOfSight(
@@ -781,12 +952,15 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       )
         return;
       const key = event.key.toLowerCase();
-      if (key === "f" && !event.repeat && snapshot.gestureAvailable) {
+      if (key === "e" && !event.repeat && seatPrompt) {
+        event.preventDefault();
+        interactSeat();
+      } else if (key === "f" && !event.repeat && snapshot.gestureAvailable) {
         event.preventDefault();
         requestGesture();
       } else if (movementKeys.has(key)) {
         event.preventDefault();
-        keys.add(key);
+        if (!localGuest()?.seat) keys.add(key);
       }
     },
     { signal },
@@ -855,10 +1029,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     triangles,
     frameMs,
     renderResolution,
+    seatPrompt,
     player: pose && {
       id: localId,
       ...localPose(),
       lastCollision,
+      seat: localGuest()?.seat ?? null,
       ...guests.get(localId ?? "")?.avatar.appearance(),
     },
     interior,
@@ -873,6 +1049,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       y: -avatar.root.position.z,
       floor: avatar.root.position.y,
       heading: avatar.root.rotation.y,
+      seat: guest.seat ?? null,
       ...avatar.appearance(),
       tier,
       target: {
@@ -914,6 +1091,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         return;
       }
       room = loaded;
+      for (const seat of loaded.artContracts?.seatAnchors.seats ?? []) {
+        anchors.set(seat.seatId, seat);
+      }
       camera = createStudioCamera(loaded.plan, { reuseSettledFollow: art03 });
       pose = getStudioSpawn(loaded.plan);
       if (screenWidth && screenHeight)
@@ -930,6 +1110,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       art.setBeamScene(avatarScene);
       applyQuality();
       syncGuests();
+      refreshSeatPrompt();
       options.onReady();
       frameRequest = requestAnimationFrame(draw);
     })
@@ -951,6 +1132,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       applyQuality();
     },
     nudge,
+    interactSeat,
     dispose() {
       if (disposed) return;
       disposed = true;

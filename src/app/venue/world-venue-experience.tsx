@@ -8,8 +8,11 @@ import type { WorldRenderResolution } from "../../venue/preview-scene";
 import { useWorldChat } from "../../venue/use-world-chat";
 import { useWorldPresence } from "../../venue/use-world-presence";
 import type { WorldArtManifestUrl } from "../../venue/world-art-release";
+import type { WorldSeatCommand, WorldSeatRejection } from "../../venue/world-contract";
 import type { WorldQuality } from "../../venue/world-render-quality";
+import { activeSeatPrompt, type WorldSeatPrompt } from "../../venue/world-seat-render";
 import { useShowcasePlayer } from "../playback/showcase-player";
+import WorldSeatControl from "./world-seat-control";
 import styles from "./world-venue.module.css";
 import type { WorldRendererRef } from "./world-venue-canvas";
 import WorldVenueHud from "./world-venue-hud";
@@ -39,12 +42,15 @@ export default function WorldVenueExperience({
     publishPose,
     publishConsent,
     publishGesture,
+    publishSeat,
+    seatPending,
   } = useWorldPresence();
   const chat = useWorldChat(activeConnectionId, snapshot?.selfId);
   const { setVenueDockTarget } = useShowcasePlayer();
   const shell = useRef<HTMLElement>(null);
   const dockTarget = useRef<HTMLDivElement | null>(null);
   const renderer: WorldRendererRef = useRef(null);
+  const seatFeedbackTimer = useRef<number | undefined>(undefined);
   const reducedMotion = useSyncExternalStore(
     subscribeToMotion,
     () => window.matchMedia(motionQuery).matches,
@@ -58,14 +64,30 @@ export default function WorldVenueExperience({
     useState<WorldRenderResolution | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [chatFocused, setChatFocused] = useState(false);
+  const [seatPrompt, setSeatPrompt] = useState<WorldSeatPrompt | null>(null);
+  const [seatFeedback, setSeatFeedback] = useState<WorldSeatRejection>();
   const [showBubbles, setShowBubbles] = useState(true);
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
   const [fullscreenFailed, setFullscreenFailed] = useState(false);
   const lite = unavailable || (preference ? preference === "lite" : reducedMotion);
   const readyForPlay = ready && connection === "connected";
+  const localSeat = snapshot?.guests.find(({ id }) => id === snapshot.selfId)?.seat;
+  const currentSeatPrompt = localSeat
+    ? activeSeatPrompt(localSeat)
+    : lite
+      ? null
+      : seatPrompt;
   const onUnavailable = useCallback(() => setUnavailable(true), []);
   const onReady = useCallback(() => setReady(true), []);
+  const requestSeat = useCallback(
+    (command: WorldSeatCommand) => {
+      window.clearTimeout(seatFeedbackTimer.current);
+      setSeatFeedback(undefined);
+      publishSeat(command);
+    },
+    [publishSeat],
+  );
   const exitChatInput = useCallback(
     () => shell.current?.focus({ preventScroll: true }),
     [],
@@ -78,6 +100,18 @@ export default function WorldVenueExperience({
       // The in-memory preference still works if storage access is denied.
     }
   }, []);
+
+  const seatRejection = snapshot?.seatRejection;
+  useEffect(() => {
+    if (!seatRejection) return;
+    setSeatFeedback(seatRejection);
+    window.clearTimeout(seatFeedbackTimer.current);
+    seatFeedbackTimer.current = window.setTimeout(
+      () => setSeatFeedback(undefined),
+      2200,
+    );
+  }, [seatRejection]);
+  useEffect(() => () => window.clearTimeout(seatFeedbackTimer.current), []);
 
   function toggleBubbles(enabled: boolean) {
     setShowBubbles(enabled);
@@ -165,6 +199,8 @@ export default function WorldVenueExperience({
               onRenderResolution={setRenderResolution}
               onPose={publishPose}
               onGesture={publishGesture}
+              onSeatAction={requestSeat}
+              onSeatPrompt={setSeatPrompt}
             />
             {!ready && (
               <p className={styles.loading} role="status">
@@ -179,7 +215,7 @@ export default function WorldVenueExperience({
         connection={connection}
         lite={lite}
         unavailable={unavailable}
-        readyForPlay={readyForPlay && !chatFocused}
+        readyForPlay={readyForPlay && !chatFocused && !localSeat}
         quality={quality}
         renderResolution={renderResolution}
         fullscreen={fullscreen}
@@ -201,6 +237,18 @@ export default function WorldVenueExperience({
         onChatFocus={setChatFocused}
         onExitChatInput={exitChatInput}
       />
+      {snapshot?.active && snapshot.seatsEnabled && !panelOpen && !chatFocused && (
+        <WorldSeatControl
+          prompt={currentSeatPrompt}
+          rejection={seatFeedback}
+          pending={seatPending || connection !== "connected"}
+          keyboard={!lite}
+          onInteract={() => {
+            if (lite) requestSeat({ type: "stand" });
+            else renderer.current?.interactSeat();
+          }}
+        />
+      )}
       <div className={styles.player} ref={placePlayer} />
     </main>
   );
