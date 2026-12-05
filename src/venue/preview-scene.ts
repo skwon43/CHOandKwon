@@ -61,7 +61,7 @@ import {
 } from "./world-seat-render";
 import { blocksReservedSeatWalk, type WorldSeatAnchor } from "./world-seats";
 import { mergeWorldStaticSurfaces } from "./world-static-surfaces";
-import { createWorldStageLighting } from "./world-stage-lighting";
+import { createWorldStageLighting, readStageEffectSelection } from "./world-stage-lighting";
 import {
   readWorldStageCue,
   WORLD_STAGE_PATTERNS,
@@ -821,6 +821,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     const view = cameraPreview ?? camera.live;
     stage?.update(
       readWorldStageCue(now, presentedTime, options.getSharedClock?.() ?? null, stagePreview),
+      now,
       dt,
       worldStageQuality(quality, autoResolution.scale),
       stageMotionReduced || reducedMotion.matches,
@@ -1162,8 +1163,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     setVenueRenderScale,
     setVenueStagePreview,
     setVenueCameraPreview,
-    setVenueStageEffects(enabled: unknown) {
-      if (typeof enabled === "boolean") stage?.setEffectsEnabled(enabled);
+    setVenueStageEffects(value: unknown) {
+      const effects = readStageEffectSelection(value);
+      if (effects) stage?.setEffects(effects);
     },
   };
   if (options.diagnostics) {

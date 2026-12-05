@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sampleClock, type PlaybackSession } from "../src/audio/timeline";
 import { worldStageQuality } from "../src/venue/world-render-quality";
+import { readStageEffectSelection } from "../src/venue/world-stage-lighting";
 import { readWorldStageCue } from "../src/venue/world-stage-timeline";
 
 const session: PlaybackSession = {
@@ -57,5 +58,17 @@ describe("the shared stage timeline", () => {
     }
     expect(worldStageQuality("high", 0.5)).toBe("high");
     expect(worldStageQuality("low", 1)).toBe("low");
+  });
+
+  it("lets diagnostics measure stage effect groups separately", () => {
+    expect(readStageEffectSelection(false)).toEqual({
+      beams: false,
+      spotlights: false,
+      display: false,
+    });
+    expect(readStageEffectSelection({ beams: false, display: "off", invalid: true })).toEqual({
+      beams: false,
+    });
+    expect(readStageEffectSelection(null)).toBeNull();
   });
 });

@@ -22,9 +22,9 @@ import type { readWorldStageCue } from "./world-stage-timeline";
 const maxLights = 7;
 const order = [1, 2, 3, 4, 5, 6, 7];
 const budget = {
-  low: { beams: 2, lights: 0, detail: 0, reflection: 0.11 },
-  balanced: { beams: 4, lights: 2, detail: 0.48, reflection: 0.17 },
-  high: { beams: 7, lights: 4, detail: 1, reflection: 0.28 },
+  low: { beams: 2, lights: 0, detail: 0, reflection: 0.11, motionIntervalMs: 1000 / 24 },
+  balanced: { beams: 4, lights: 2, detail: 0.48, reflection: 0.17, motionIntervalMs: 1000 / 36 },
+  high: { beams: 7, lights: 4, detail: 1, reflection: 0.28, motionIntervalMs: 0 },
 } as const satisfies Record<StudioQuality, object>;
 const presets = {
   STANDBY: { movement: 0.27, power: 0.45, haze: 0.48, display: 0.30 },
@@ -39,6 +39,19 @@ const colors = {
 };
 const up = new Vector3(0, 1, 0);
 const one = new Vector3(1, 1, 1);
+const defaultEffects = { beams: true, spotlights: true, display: true };
+type StageEffects = typeof defaultEffects;
+
+export function readStageEffectSelection(value: unknown): Partial<StageEffects> | null {
+  if (typeof value === "boolean") return { beams: value, spotlights: value, display: value };
+  if (!value || typeof value !== "object") return null;
+  const options = value as Partial<StageEffects>;
+  const result: Partial<StageEffects> = {};
+  for (const key of ["beams", "spotlights", "display"] as const) {
+    if (typeof options[key] === "boolean") result[key] = options[key];
+  }
+  return result;
+}
 
 export function createWorldStageLighting(root: Object3D, scene: Scene, effectsScene: Scene) {
   const group = new Group();
@@ -51,6 +64,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
     shaft: ReturnType<typeof createArtLightShaft>;
     origin: Vector3;
     restAim: Vector3;
+    targetSpace: Matrix4;
     opacity: number;
     length: number;
     intensity: number;
@@ -73,6 +87,8 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
     const origin = object.getWorldPosition(new Vector3());
     const axis = object.target.getWorldPosition(new Vector3()).sub(origin).normalize();
     const restAim = origin.clone().addScaledVector(axis, length);
+    const targetSpace = new Matrix4();
+    if (object.target.parent) targetSpace.copy(object.target.parent.matrixWorld).invert();
     const shaft = createArtLightShaft(object, length, 12);
     shaft.name = objectId;
     shaft.visible = false;
@@ -82,6 +98,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
       shaft,
       origin,
       restAim,
+      targetSpace,
       opacity: typeof opacity === "number" ? opacity : 0.11,
       length,
       intensity: object.intensity,
@@ -115,7 +132,8 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
   const color = new Color();
   let initialized = false;
   let quality: StudioQuality | undefined;
-  let effectsEnabled = true;
+  let effects = { ...defaultEffects };
+  let lastFixtureUpdateMs = -Infinity;
   let beams = 0;
   let spotlights = 0;
   let lastCue: ReturnType<typeof readWorldStageCue> | undefined;
@@ -123,15 +141,26 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
   let lastReduced = false;
 
   return {
-    setEffectsEnabled(enabled: boolean) {
-      effectsEnabled = enabled;
+    setEffects(next: Partial<StageEffects>) {
+      effects = { ...effects, ...next };
+      lastFixtureUpdateMs = -Infinity;
+      for (const { mesh, material } of displayMeshes) {
+        mesh.material = effects.display ? display.material : material;
+      }
     },
-    update(cue: ReturnType<typeof readWorldStageCue>, dt: number, tier: StudioQuality, reduced: boolean) {
+    update(
+      cue: ReturnType<typeof readWorldStageCue>,
+      nowMs: number,
+      dt: number,
+      tier: StudioQuality,
+      reduced: boolean,
+    ) {
       const settings = budget[tier];
       if (tier !== quality) {
         quality = tier;
         scene.environmentIntensity = settings.reflection;
         effectsScene.environmentIntensity = settings.reflection;
+        lastFixtureUpdateMs = -Infinity;
       }
       if (lastCue && (cue.preset === "STANDBY") !== (lastCue.preset === "STANDBY")) {
         displayTransition = {
@@ -141,6 +170,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
         };
       }
       lastCue = cue;
+      if (lastReduced !== reduced) lastFixtureUpdateMs = -Infinity;
       lastReduced = reduced;
       const target = presets[cue.preset];
       const mix = initialized ? 1 - Math.exp(-1.55 * dt) : 1;
@@ -151,16 +181,16 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
       current.display += (target.display - current.display) * mix;
       const time = cue.elapsedSeconds;
       const displayUniforms = display.uniforms;
-      displayUniforms.time.value = reduced || !effectsEnabled ? 0 : time;
+      displayUniforms.time.value = reduced ? 0 : time;
       displayUniforms.detail.value = reduced ? 0 : settings.detail;
-      displayUniforms.pattern.value = reduced || !effectsEnabled ? 0 : cue.patternIndex;
+      displayUniforms.pattern.value = reduced ? 0 : cue.patternIndex;
       displayUniforms.previousTime.value = time;
       displayUniforms.previousPattern.value = cue.previousPatternIndex;
-      displayUniforms.patternMix.value = reduced || !effectsEnabled ? 1 : cue.patternMix;
-      displayUniforms.level.value = reduced || !effectsEnabled ? 0.24 : current.display;
+      displayUniforms.patternMix.value = reduced ? 1 : cue.patternMix;
+      displayUniforms.level.value = reduced ? 0.24 : current.display;
       if (displayTransition) {
         displayTransition.elapsed += dt;
-        if (displayTransition.elapsed >= 1.8 || reduced || !effectsEnabled) {
+        if (displayTransition.elapsed >= 1.8 || reduced || !effects.display) {
           displayTransition = undefined;
         } else {
           const { pattern, time, elapsed } = displayTransition;
@@ -171,12 +201,23 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
         }
       }
 
+      const motionInterval = reduced ? Infinity : settings.motionIntervalMs;
+      if (
+        lastFixtureUpdateMs !== -Infinity &&
+        nowMs - lastFixtureUpdateMs < motionInterval
+      ) return;
+      // Maintain the target rate even when frames fall between its intervals.
+      const overrun = nowMs - lastFixtureUpdateMs;
+      lastFixtureUpdateMs =
+        Number.isFinite(overrun) && motionInterval > 0 && motionInterval < Infinity
+          ? nowMs - (overrun % motionInterval)
+          : nowMs;
       beams = 0;
       spotlights = 0;
       for (const fixture of fixtures) {
         const { light, shaft, length, origin, rank, index } = fixture;
-        const lightVisible = effectsEnabled && rank < settings.lights && (!reduced || rank < 2);
-        const beamVisible = effectsEnabled && rank < settings.beams && !reduced;
+        const lightVisible = effects.spotlights && rank < settings.lights && (!reduced || rank < 2);
+        const beamVisible = effects.beams && rank < settings.beams && !reduced;
         light.visible = lightVisible;
         shaft.visible = beamVisible;
         if (!lightVisible && !beamVisible) continue;
@@ -194,7 +235,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
         const gain = reduced ? 0.53 : current.power * (0.91 + 0.09 * Math.sin(phase * 0.7));
 
         if (lightVisible) {
-          light.target.position.copy(light.worldToLocal(aim));
+          light.target.position.copy(aim).applyMatrix4(fixture.targetSpace);
           light.color.copy(color);
           light.intensity = fixture.intensity * gain;
           spotlights += 1;
@@ -228,7 +269,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
         reduced: lastReduced,
         beams,
         spotlights,
-        effectsEnabled,
+        effects: { ...effects },
       };
     },
     dispose() {
