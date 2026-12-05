@@ -3,14 +3,17 @@
 import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { defaultLocale } from "../../i18n/messages";
 import { worldChatMessages } from "../../i18n/world-chat-messages";
+import { worldSocialMessages } from "../../i18n/world-social-messages";
 import type { ChatSendResult, useWorldChat } from "../../venue/use-world-chat";
 import {
   WORLD_CHAT_MAX_LENGTH,
+  type WorldChatMessage,
   worldChatTextLength,
 } from "../../venue/world-chat-contract";
 import styles from "./world-venue-chat.module.css";
 
 const copy = worldChatMessages[defaultLocale];
+const reportMessage = worldSocialMessages[defaultLocale].reportMessage;
 const number = new Intl.NumberFormat(defaultLocale);
 const clock = new Intl.DateTimeFormat(defaultLocale, {
   hour: "numeric",
@@ -65,6 +68,7 @@ export default function WorldVenueChat({
   panelOpen,
   selectableGuests,
   onSelectGuest,
+  onReportMessage,
   onOpen,
   onHide,
   onResize,
@@ -79,6 +83,7 @@ export default function WorldVenueChat({
   panelOpen: boolean;
   selectableGuests: ReadonlySet<string>;
   onSelectGuest: WorldGuestTrigger;
+  onReportMessage: (message: WorldChatMessage, trigger: HTMLButtonElement) => void;
   onOpen: () => void;
   onHide: () => void;
   onResize: () => void;
@@ -332,6 +337,30 @@ export default function WorldVenueChat({
                         <time dateTime={sentAt.toISOString()}>
                           {clock.format(sentAt)}
                         </time>
+                        {message.senderId !== selfId && (
+                          <button
+                            type="button"
+                            className={styles.reportMessage}
+                            aria-label={reportMessage}
+                            title={reportMessage}
+                            data-testid="world-chat-report"
+                            onClick={(event) =>
+                              onReportMessage(message, event.currentTarget)
+                            }
+                          >
+                            <svg
+                              aria-hidden="true"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.7"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="M5 21V4m0 1c5-4 9 3 14-1v11c-5 4-9-3-14 1" />
+                            </svg>
+                          </button>
+                        )}
                       </div>
                       <p>{message.text}</p>
                     </div>

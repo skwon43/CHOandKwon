@@ -13,10 +13,12 @@ import {
 import { defaultLocale } from "../../i18n/messages";
 import { venueMessages } from "../../i18n/venue-messages";
 import { worldChatMessages } from "../../i18n/world-chat-messages";
+import { worldSocialMessages } from "../../i18n/world-social-messages";
 import { worldVenueHudMessages } from "../../i18n/world-venue-hud-messages";
 import type { WorldRenderResolution } from "../../venue/preview-scene";
 import type { useWorldChat } from "../../venue/use-world-chat";
 import type { useWorldPresence } from "../../venue/use-world-presence";
+import type { WorldChatMessage } from "../../venue/world-chat-contract";
 import type { WorldSnapshot } from "../../venue/world-contract";
 import type { WorldQuality } from "../../venue/world-render-quality";
 import AudioRoom from "../audio-poc/audio-room";
@@ -32,9 +34,12 @@ import styles from "./world-venue-hud.module.css";
 const copy = venueMessages[defaultLocale];
 const hudCopy = worldVenueHudMessages[defaultLocale];
 const chatCopy = worldChatMessages[defaultLocale];
+const socialCopy = worldSocialMessages[defaultLocale];
 const number = new Intl.NumberFormat(defaultLocale);
 const percent = new Intl.NumberFormat(defaultLocale, { style: "percent" });
 const tools = ["roster", "schedule", "chat", "settings"] as const;
+const socialTools = ["friends", "messages"] as const;
+export type WorldSocialPanel = (typeof socialTools)[number];
 type Panel = Exclude<(typeof tools)[number], "chat"> | "help";
 const narrowChatQuery = "(width <= 43rem)";
 
@@ -58,6 +63,10 @@ const icons = {
   close: "m6 6 12 12M18 6 6 18",
   network: "M3 8a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0m-9 4a5 5 0 0 1 6 0m-3 4h.01",
   look: "M12 3a7 7 0 0 0-7 7v4a7 7 0 0 0 14 0v-4a7 7 0 0 0-7-7zm0 3v4",
+  friends:
+    "M15 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2m10-12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm5 0v6m-3-3h6",
+  messages:
+    "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm-1 2 9 6 9-6",
   music:
     "M9 18V6l12-3v12M9 18c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2zm12-3c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2z",
 };
@@ -128,6 +137,12 @@ type HudProps = {
   userMenuOpen: boolean;
   onDismissUserMenu: () => void;
   onSelectGuest: WorldGuestTrigger;
+  socialPanel: WorldSocialPanel | null;
+  incomingCount: number;
+  messageCount: number;
+  onToggleSocial: (panel: WorldSocialPanel, trigger: HTMLButtonElement) => void;
+  onCloseSocial: () => void;
+  onReportMessage: (message: WorldChatMessage, trigger: HTMLButtonElement) => void;
 };
 
 export default function WorldVenueHud({
@@ -155,6 +170,12 @@ export default function WorldVenueHud({
   userMenuOpen,
   onDismissUserMenu,
   onSelectGuest,
+  socialPanel,
+  incomingCount,
+  messageCount,
+  onToggleSocial,
+  onCloseSocial,
+  onReportMessage,
 }: HudProps) {
   const { player, currentPerformance } = useShowcasePlayer();
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -235,6 +256,7 @@ export default function WorldVenueHud({
       trigger.focus();
       return;
     }
+    onCloseSocial();
     openedBy.current = trigger;
     if (narrowChat) setChatPreference("hidden");
     setPanel(next);
@@ -450,6 +472,44 @@ export default function WorldVenueHud({
             </button>
           ),
         )}
+        {socialTools.map((tool) => {
+          const count = tool === "friends" ? incomingCount : messageCount;
+          return (
+            <button
+              key={tool}
+              type="button"
+              className={styles.iconButton}
+              aria-label={
+                count
+                  ? `${socialCopy[tool]} (${number.format(count)})`
+                  : socialCopy[tool]
+              }
+              aria-expanded={socialPanel === tool}
+              aria-haspopup="dialog"
+              title={socialCopy[tool]}
+              data-testid={`world-panel-${tool}`}
+              onClick={(event) => {
+                if (panel) {
+                  setPanel(null);
+                  onPanelChange(false);
+                }
+                if (narrowChat) setChatPreference("hidden");
+                onToggleSocial(tool, event.currentTarget);
+              }}
+            >
+              <Icon name={tool} />
+              {count > 0 && (
+                <span
+                  aria-hidden="true"
+                  className={styles.socialUnread}
+                  data-testid={`world-unread-${tool}`}
+                >
+                  {count > 99 ? "99+" : number.format(count)}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </nav>
 
       <aside
@@ -634,9 +694,10 @@ export default function WorldVenueHud({
         chat={chat}
         selfId={snapshot?.selfId}
         guestCount={guestCount}
-        panelOpen={panel !== null || userMenuOpen}
+        panelOpen={panel !== null || userMenuOpen || socialPanel !== null}
         selectableGuests={selectableGuests}
         onSelectGuest={onSelectGuest}
+        onReportMessage={onReportMessage}
         onOpen={openChat}
         onHide={() => {
           setChatPreference("hidden");

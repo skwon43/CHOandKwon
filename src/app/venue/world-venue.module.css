@@ -116,3 +116,20 @@
     --world-hud-header-height: calc(var(--world-hud-target) * 2 + 0.25rem);
   }
 }
+
+.socialNotice {
+  position: absolute;
+  z-index: 5;
+  inset: auto 50% calc(var(--showcase-dock-size, var(--world-bottom-space)) + 0.8rem)
+    auto;
+  width: max-content;
+  max-width: calc(100% - var(--world-edge) * 2);
+  padding: 0.5rem 0.8rem;
+  transform: translateX(50%);
+  border: 1px solid #a0eee252;
+  border-radius: 0.6rem;
+  background: #141923;
+  color: #c5f4ec;
+  font-size: 0.82rem;
+  pointer-events: none;
+}

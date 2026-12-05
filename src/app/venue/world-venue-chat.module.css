@@ -400,3 +400,33 @@
     padding-block: 0.35rem;
   }
 }
+
+.reportMessage {
+  display: grid;
+  place-items: center;
+  flex: none;
+  align-self: center;
+  margin-inline-start: auto;
+  inline-size: 1.65rem;
+  block-size: 1.65rem;
+  border-radius: 0.35rem;
+  color: #bdb5cd;
+  cursor: pointer;
+}
+
+.reportMessage svg {
+  inline-size: 0.85rem;
+  block-size: 0.85rem;
+}
+
+.reportMessage:is(:hover, :focus-visible) {
+  background: #a680ff22;
+  color: #f5f2fb;
+}
+
+@media (pointer: coarse) {
+  .reportMessage {
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+  }
+}

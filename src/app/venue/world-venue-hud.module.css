@@ -947,3 +947,27 @@ button.guestRow:focus-visible {
     transition: none;
   }
 }
+
+.socialUnread {
+  position: absolute;
+  inset: 0.1rem 0.1rem auto auto;
+  min-inline-size: 1rem;
+  border: 1px solid #d4bfff80;
+  border-radius: 1rem;
+  padding-inline: 0.13rem;
+  background: #53366b;
+  color: #fff;
+  font-size: 0.58rem;
+  font-weight: 730;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9rem;
+  pointer-events: none;
+}
+
+@media (height <= 31rem) {
+  .rail {
+    max-block-size: calc(100% - var(--hud-top) - var(--hud-bottom));
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
