@@ -6,6 +6,7 @@ import { setTimeout as pause } from "node:timers/promises";
 import { chromium } from "playwright";
 import {
   browserTestBase,
+  confirmWorldVenueDeparture,
   requireIsolatedShowcaseOrigin,
   showcaseAudioSelector,
 } from "./showcase-browser-fixture.mjs";
@@ -260,7 +261,7 @@ async function verifyRemoteMove(sender, receiver, id) {
 
 async function verifyLeaveRejoin(leaver, observer) {
   const rosterEntry = (page) => page.locator(`li[data-guest-id="${leaver.id}"]`);
-  await leaver.page.getByRole("link", { name: "Leave venue", exact: true }).click();
+  await confirmWorldVenueDeparture(leaver.page);
   await leaver.page.waitForURL(url("/"));
   await observer.page.waitForFunction((leaverId) => {
     const world = window.venueRenderSnapshot?.();

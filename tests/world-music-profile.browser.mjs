@@ -8,6 +8,7 @@ import sharp from "sharp";
 import {
   assertIdleAudio,
   browserTestBase,
+  confirmWorldVenueDeparture,
   requireIsolatedShowcaseOrigin,
   showcaseAudioSelector,
 } from "./showcase-browser-fixture.mjs";
@@ -751,7 +752,7 @@ async function verifyStaleResponse(audience, artist, stage, artistSender) {
     evidence.checks.push(
       "A held real response for a same-nickname artist cannot overwrite the newer selected account's public content in the single detail window.",
     );
-    await stage.page.getByRole("link", { name: "Leave venue", exact: true }).click();
+    await confirmWorldVenueDeparture(stage.page);
     await expect(profile(page)).toHaveAttribute("data-presence", "offline", {
       timeout: 25_000,
     });

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  type ReactNode,
   useCallback,
   useEffect,
   useId,
@@ -77,6 +78,17 @@ function Icon({ name }: { name: keyof typeof icons }) {
   );
 }
 
+function HeaderTooltip({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <span className={styles.action}>
+      {children}
+      <span className={styles.actionTooltip} aria-hidden="true">
+        {label}
+      </span>
+    </span>
+  );
+}
+
 const moves = [
   ["W", copy.forward, 0, 0.48],
   ["A", copy.left, -0.48, 0],
@@ -114,6 +126,7 @@ type HudProps = {
   onChatFocus: (active: boolean) => void;
   onExitChatInput: () => void;
   userMenuOpen: boolean;
+  onDismissUserMenu: () => void;
   onSelectGuest: WorldGuestTrigger;
 };
 
@@ -140,6 +153,7 @@ export default function WorldVenueHud({
   onChatFocus,
   onExitChatInput,
   userMenuOpen,
+  onDismissUserMenu,
   onSelectGuest,
 }: HudProps) {
   const { player, currentPerformance } = useShowcasePlayer();
@@ -155,6 +169,11 @@ export default function WorldVenueHud({
   const chatTool = useRef<HTMLButtonElement>(null);
   const openedBy = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const leaveDialog = useRef<HTMLDialogElement>(null);
+  const leaveTrigger = useRef<HTMLButtonElement>(null);
+  const stayButton = useRef<HTMLButtonElement>(null);
+  const leaveTitleId = useId();
+  const leaveDialogId = useId();
   const dockId = useId();
   const chatId = useId();
   const openChat = useCallback(() => {
@@ -189,7 +208,8 @@ export default function WorldVenueHud({
   useEffect(() => {
     if (!panel) return;
     function onEscape(event: KeyboardEvent) {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (event.key !== "Escape" || event.defaultPrevented || leaveDialog.current?.open)
+        return;
       event.preventDefault();
       setPanel(null);
       onPanelChange(false);
@@ -198,6 +218,15 @@ export default function WorldVenueHud({
     window.addEventListener("keydown", onEscape);
     return () => window.removeEventListener("keydown", onEscape);
   }, [panel, onPanelChange]);
+
+  function confirmDeparture() {
+    const dialog = leaveDialog.current;
+    if (!dialog || dialog.open) return;
+    onDismissUserMenu();
+    dialog.showModal();
+    stayButton.current?.focus({ preventScroll: true });
+    onPanelChange(true);
+  }
 
   function togglePanel(next: Panel, trigger: HTMLButtonElement) {
     if (panel === next) {
@@ -214,21 +243,27 @@ export default function WorldVenueHud({
 
   return (
     <div className={styles.hud} data-world-hud>
-      <header className={styles.header} data-world-user-menu-avoid>
-        <div className={styles.brand}>
+      <header className={styles.header}>
+        <div
+          className={styles.brand}
+          data-testid="world-hud-brand"
+          data-world-user-menu-avoid
+        >
           <span className={styles.brandMark} aria-hidden="true">
             <i />
             <i />
             <i />
           </span>
           <div className={styles.brandName}>
-            <span className={styles.eyebrow}>{hudCopy.brand}</span>
             <h1>{hudCopy.venue}</h1>
           </div>
         </div>
 
-        <div className={styles.statusBar}>
-          {track && <span className={styles.live}>{hudCopy.live}</span>}
+        <div
+          className={styles.statusBar}
+          data-testid="world-hud-status"
+          data-world-user-menu-avoid
+        >
           <span
             className={styles.connection}
             data-connected={isConnected}
@@ -240,7 +275,7 @@ export default function WorldVenueHud({
           <button
             type="button"
             className={styles.participantCount}
-            aria-label={hudCopy.roster}
+            aria-label={hudCopy.participantCount.replace("{count}", count)}
             aria-controls={dockId}
             aria-expanded={panel === "roster"}
             title={hudCopy.roster}
@@ -251,49 +286,83 @@ export default function WorldVenueHud({
           </button>
         </div>
 
-        <div className={styles.headerActions}>
-          <button
-            type="button"
-            className={styles.iconButton}
-            aria-label={hudCopy.settings}
-            aria-controls={dockId}
-            aria-expanded={panel === "settings"}
-            title={hudCopy.settings}
-            data-testid="world-header-settings"
-            onClick={(event) => togglePanel("settings", event.currentTarget)}
-          >
-            <Icon name="settings" />
-          </button>
-          <button
-            type="button"
-            className={styles.iconButton}
-            aria-label={fullscreenLabel}
-            aria-pressed={fullscreen}
-            data-testid="world-toggle-fullscreen"
-            title={
+        <div
+          className={styles.headerActions}
+          data-testid="world-hud-actions"
+          data-world-user-menu-avoid
+        >
+          <HeaderTooltip label={hudCopy.settings}>
+            <button
+              type="button"
+              className={`${styles.iconButton} ${styles.headerIcon}`}
+              aria-label={hudCopy.settings}
+              aria-controls={dockId}
+              aria-expanded={panel === "settings"}
+              data-testid="world-header-settings"
+              onClick={(event) => togglePanel("settings", event.currentTarget)}
+            >
+              <Icon name="settings" />
+            </button>
+          </HeaderTooltip>
+          <HeaderTooltip
+            label={
               fullscreenSupported ? fullscreenLabel : hudCopy.fullscreenUnavailable
             }
-            disabled={!fullscreenSupported}
-            onClick={onToggleFullscreen}
           >
-            <Icon name={fullscreen ? "exitFullscreen" : "fullscreen"} />
-          </button>
-          <Link
-            className={styles.leave}
-            href="/"
-            prefetch={false}
-            aria-label={copy.leave}
-            title={copy.leave}
-          >
-            <Icon name="leave" />
-            <span>{copy.leave}</span>
-          </Link>
+            <button
+              type="button"
+              className={`${styles.iconButton} ${styles.headerIcon}`}
+              aria-label={fullscreenLabel}
+              aria-pressed={fullscreen}
+              data-testid="world-toggle-fullscreen"
+              disabled={!fullscreenSupported}
+              onClick={onToggleFullscreen}
+            >
+              <Icon name={fullscreen ? "exitFullscreen" : "fullscreen"} />
+            </button>
+          </HeaderTooltip>
+          <HeaderTooltip label={copy.leave}>
+            <button
+              ref={leaveTrigger}
+              type="button"
+              className={`${styles.iconButton} ${styles.headerIcon}`}
+              aria-label={copy.leave}
+              aria-haspopup="dialog"
+              aria-controls={leaveDialogId}
+              data-testid="world-header-leave"
+              onClick={confirmDeparture}
+            >
+              <Icon name="leave" />
+            </button>
+          </HeaderTooltip>
         </div>
       </header>
+
+      <dialog
+        ref={leaveDialog}
+        id={leaveDialogId}
+        className={styles.leaveDialog}
+        aria-labelledby={leaveTitleId}
+        onClose={() => {
+          onPanelChange(panel !== null);
+          leaveTrigger.current?.focus({ preventScroll: true });
+        }}
+      >
+        <h2 id={leaveTitleId}>{hudCopy.leaveConfirmation}</h2>
+        <form method="dialog" className={styles.leaveActions}>
+          <button type="submit" className={styles.stayButton} ref={stayButton}>
+            {hudCopy.stayInVenue}
+          </button>
+          <Link className={styles.confirmLeave} href="/" prefetch={false}>
+            {copy.leave}
+          </Link>
+        </form>
+      </dialog>
 
       <section
         className={styles.stage}
         aria-label={hudCopy.nowOnStage}
+        data-testid="world-stage-card"
         data-world-user-menu-avoid
       >
         {onStage ? (
@@ -304,7 +373,10 @@ export default function WorldVenueHud({
           </span>
         )}
         <div className={styles.stageCopy}>
-          <span className={styles.eyebrow}>{hudCopy.nowOnStage}</span>
+          <div className={styles.stageMeta}>
+            <span className={styles.eyebrow}>{hudCopy.nowOnStage}</span>
+            {track && <span className={styles.live}>{hudCopy.live}</span>}
+          </div>
           <h2>
             {onStage ? (
               <Link href={publicPerformanceHref(onStage.id)} prefetch={false}>

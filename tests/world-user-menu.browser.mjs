@@ -7,6 +7,7 @@ import { chromium, expect } from "playwright/test";
 import sharp from "sharp";
 import {
   browserTestBase,
+  confirmWorldVenueDeparture,
   requireIsolatedShowcaseOrigin,
   seedActiveShowcase,
   showcaseAudioSelector,
@@ -664,7 +665,7 @@ async function verifyLeave(first, second) {
   await page.getByTestId("world-panel-roster").click();
   await guest(page, second.id).getByTestId("world-roster-user").click();
   await expectSelection(page, second.id);
-  await second.page.getByRole("link", { name: "Leave venue", exact: true }).click();
+  await confirmWorldVenueDeparture(second.page);
   await ready(page, 1);
   await noSelection(page);
   evidence.checks.push("Remote departure clears both the open menu and selected ring.");

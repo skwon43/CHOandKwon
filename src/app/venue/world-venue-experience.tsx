@@ -292,6 +292,7 @@ export default function WorldVenueExperience({
         onChatFocus={setChatFocused}
         onExitChatInput={exitChatInput}
         userMenuOpen={Boolean(selectedGuest)}
+        onDismissUserMenu={() => closeSelection(false)}
         onSelectGuest={selectFromControl}
       />
       <div className={styles.player} ref={placePlayer} data-world-user-menu-avoid />

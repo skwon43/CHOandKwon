@@ -1,7 +1,14 @@
 .shell {
   --world-edge: clamp(0.75rem, 1.9vw, 1.75rem);
   --world-bottom-space: 6rem;
-  --world-label-safe-top: calc(var(--world-edge) + 6.8rem);
+  --world-hud-target: max(44px, 2.75rem);
+  --world-hud-header-top: max(var(--world-edge), env(safe-area-inset-top));
+  --world-hud-header-height: var(--world-hud-target);
+  --world-hud-header-bottom: calc(
+    var(--world-hud-header-top) +
+    var(--world-hud-header-height)
+  );
+  --world-label-safe-top: calc(var(--world-hud-header-bottom) + 1.65rem);
   position: fixed;
   z-index: 31;
   inset: 0;
@@ -104,8 +111,8 @@
   }
 }
 
-@media (width <= 43rem) {
+@media (width <= 40rem) {
   .shell {
-    --world-label-safe-top: calc(var(--world-edge) + 7.3rem);
+    --world-hud-header-height: calc(var(--world-hud-target) * 2 + 0.25rem);
   }
 }
