@@ -14,6 +14,14 @@ export function worldRenderScale(
   return quality === "auto" ? autoScale : presetScale[quality];
 }
 
+export function worldStageQuality(
+  quality: WorldQuality,
+  scale: WorldRenderScale,
+): StudioQuality {
+  if (quality !== "auto") return quality;
+  return scale === WORLD_RENDER_SCALES[0] ? "low" : "balanced";
+}
+
 export function worldScenePixelRatio(
   quality: WorldQuality,
   nativeDpr: number,

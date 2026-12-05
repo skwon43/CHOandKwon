@@ -7,7 +7,7 @@ import { venueMessages } from "../../i18n/venue-messages";
 import type { WorldRenderResolution } from "../../venue/preview-scene";
 import { useWorldChat } from "../../venue/use-world-chat";
 import { useWorldPresence } from "../../venue/use-world-presence";
-import type { WorldArtManifestUrl } from "../../venue/world-art-release";
+import { WORLD_ART_03_MANIFEST, type WorldArtManifestUrl } from "../../venue/world-art-release";
 import type { WorldSeatCommand, WorldSeatRejection } from "../../venue/world-contract";
 import type { WorldQuality } from "../../venue/world-render-quality";
 import { activeSeatPrompt, type WorldSeatPrompt } from "../../venue/world-seat-render";
@@ -21,6 +21,7 @@ const Canvas = dynamic(() => import("./world-venue-canvas"), { ssr: false });
 const copy = venueMessages[defaultLocale];
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const bubblePreferenceKey = "world-venue-chat-bubbles";
+const stagePreferenceKey = "world-venue-reduced-stage-motion";
 
 function subscribeToMotion(notify: () => void) {
   const media = window.matchMedia(motionQuery);
@@ -46,7 +47,7 @@ export default function WorldVenueExperience({
     seatPending,
   } = useWorldPresence();
   const chat = useWorldChat(activeConnectionId, snapshot?.selfId);
-  const { setVenueDockTarget } = useShowcasePlayer();
+  const { player, setVenueDockTarget } = useShowcasePlayer();
   const shell = useRef<HTMLElement>(null);
   const dockTarget = useRef<HTMLDivElement | null>(null);
   const renderer: WorldRendererRef = useRef(null);
@@ -67,10 +68,12 @@ export default function WorldVenueExperience({
   const [seatPrompt, setSeatPrompt] = useState<WorldSeatPrompt | null>(null);
   const [seatFeedback, setSeatFeedback] = useState<WorldSeatRejection>();
   const [showBubbles, setShowBubbles] = useState(true);
+  const [requestedStageReduction, setStageReduction] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
   const [fullscreenFailed, setFullscreenFailed] = useState(false);
   const lite = unavailable || (preference ? preference === "lite" : reducedMotion);
+  const reducedStageMotion = requestedStageReduction || reducedMotion;
   const readyForPlay = ready && connection === "connected";
   const localSeat = snapshot?.guests.find(({ id }) => id === snapshot.selfId)?.seat;
   const currentSeatPrompt = localSeat
@@ -96,6 +99,7 @@ export default function WorldVenueExperience({
   useEffect(() => {
     try {
       setShowBubbles(localStorage.getItem(bubblePreferenceKey) !== "off");
+      setStageReduction(localStorage.getItem(stagePreferenceKey) === "on");
     } catch {
       // The in-memory preference still works if storage access is denied.
     }
@@ -117,6 +121,15 @@ export default function WorldVenueExperience({
     setShowBubbles(enabled);
     try {
       localStorage.setItem(bubblePreferenceKey, enabled ? "on" : "off");
+    } catch {
+      // Keep the current setting for this visit.
+    }
+  }
+
+  function toggleStageReduction(enabled: boolean) {
+    setStageReduction(enabled);
+    try {
+      localStorage.setItem(stagePreferenceKey, enabled ? "on" : "off");
     } catch {
       // Keep the current setting for this visit.
     }
@@ -191,6 +204,8 @@ export default function WorldVenueExperience({
               snapshot={snapshot}
               renderer={renderer}
               quality={quality}
+              reducedStageMotion={reducedStageMotion}
+              getSharedClock={player.getSharedClock}
               diagnosticsAllowed={diagnosticsAllowed}
               inputBlocked={panelOpen || chatFocused}
               chatBubbles={showBubbles ? chat.bubbles : undefined}
@@ -223,6 +238,15 @@ export default function WorldVenueExperience({
         fullscreenFailed={fullscreenFailed}
         onToggleFullscreen={() => void toggleFullscreen()}
         onSetQuality={setQuality}
+        stageMotion={
+          assetManifest === WORLD_ART_03_MANIFEST
+            ? {
+                reduced: reducedStageMotion,
+                systemReduced: reducedMotion,
+                onChange: toggleStageReduction,
+              }
+            : undefined
+        }
         onToggleLite={() => {
           setReady(false);
           setRenderResolution(null);

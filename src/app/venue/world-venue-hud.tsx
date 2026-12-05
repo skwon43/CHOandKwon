@@ -101,6 +101,7 @@ type HudProps = {
   fullscreenFailed: boolean;
   onToggleFullscreen: () => void;
   onSetQuality: (quality: WorldQuality) => void;
+  stageMotion?: { reduced: boolean; systemReduced: boolean; onChange: (value: boolean) => void };
   onToggleLite: () => void;
   onConsent: (value: boolean) => void;
   onNudge: (dx: number, dy: number) => void;
@@ -125,6 +126,7 @@ export default function WorldVenueHud({
   fullscreenFailed,
   onToggleFullscreen,
   onSetQuality,
+  stageMotion,
   onToggleLite,
   onConsent,
   onNudge,
@@ -475,6 +477,18 @@ export default function WorldVenueHud({
                     {number.format(renderResolution.height)} px
                   </output>
                 </p>
+              )}
+              {stageMotion && (
+                <label className={styles.consent}>
+                  <input
+                    type="checkbox"
+                    data-testid="world-stage-motion"
+                    checked={stageMotion.reduced}
+                    disabled={lite || stageMotion.systemReduced}
+                    onChange={(event) => stageMotion.onChange(event.currentTarget.checked)}
+                  />
+                  <span>{copy.stageReducedMotion}</span>
+                </label>
               )}
               <label className={styles.consent}>
                 <input

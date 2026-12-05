@@ -47,6 +47,23 @@ const shaftFragment = `
   }
 `;
 
+export function createArtLightShaft(light: SpotLight, length: number, segments = 24) {
+  const geometry = new ConeGeometry(Math.tan(light.angle) * length, length, segments, 1, true);
+  const material = new ShaderMaterial({
+    uniforms: {
+      color: { value: light.color.clone().multiplyScalar(1.45) },
+      opacity: { value: light.userData.art_beam_opacity ?? 0.11 },
+      beamLength: { value: length },
+    },
+    vertexShader: shaftVertex,
+    fragmentShader: shaftFragment,
+    blending: AdditiveBlending,
+    transparent: true,
+    depthWrite: false,
+  });
+  return new Mesh(geometry, material);
+}
+
 export function createArtLighting(scene: Scene, renderer: WebGLRenderer) {
   const beams = new Group();
   beams.name = "Art light haze";
@@ -75,7 +92,7 @@ export function createArtLighting(scene: Scene, renderer: WebGLRenderer) {
 
   return {
     setBeamScene(target: Scene) { target.add(beams); },
-    apply(model: StudioModel, art: boolean) {
+    apply(model: StudioModel, art: boolean, generateShafts = true) {
       clearBeams();
       renderer.toneMapping = art ? ACESFilmicToneMapping : NoToneMapping;
       renderer.toneMappingExposure = art ? 1.05 : 1;
@@ -88,6 +105,7 @@ export function createArtLighting(scene: Scene, renderer: WebGLRenderer) {
       environment ??= setupEnvironment();
       scene.environment = environment.texture;
       scene.environmentIntensity = 0.16;
+      if (!generateShafts) return;
       model.root.updateMatrixWorld(true);
       const up = new Vector3(0, 1, 0);
       model.root.traverse((object) => {
@@ -95,20 +113,7 @@ export function createArtLighting(scene: Scene, renderer: WebGLRenderer) {
         if (!(object instanceof SpotLight) || typeof length !== "number" || length <= 0) return;
         const origin = object.getWorldPosition(new Vector3());
         const axis = object.target.getWorldPosition(new Vector3()).sub(origin).normalize();
-        const geometry = new ConeGeometry(Math.tan(object.angle) * length, length, 24, 1, true);
-        const material = new ShaderMaterial({
-          uniforms: {
-            color: { value: object.color.clone().multiplyScalar(1.45) },
-            opacity: { value: object.userData.art_beam_opacity ?? 0.11 },
-            beamLength: { value: length },
-          },
-          vertexShader: shaftVertex,
-          fragmentShader: shaftFragment,
-          blending: AdditiveBlending,
-          transparent: true,
-          depthWrite: false,
-        });
-        const beam = new Mesh(geometry, material);
+        const beam = createArtLightShaft(object, length);
         beam.position.copy(origin).addScaledVector(axis, length / 2);
         beam.quaternion.setFromUnitVectors(up, axis.clone().negate());
         beams.add(beam);

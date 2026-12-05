@@ -1,6 +1,7 @@
 "use client";
 
 import { type RefObject, useEffect, useRef } from "react";
+import type { ClockSample } from "../../audio/timeline";
 import {
   createWorldVenueScene,
   type WorldAvatarChatBubble,
@@ -26,6 +27,8 @@ export default function WorldVenueCanvas({
   snapshot,
   renderer,
   quality,
+  reducedStageMotion,
+  getSharedClock,
   diagnosticsAllowed,
   inputBlocked,
   chatBubbles,
@@ -41,6 +44,8 @@ export default function WorldVenueCanvas({
   snapshot: WorldSnapshot | null;
   renderer: WorldRendererRef;
   quality: WorldQuality;
+  reducedStageMotion: boolean;
+  getSharedClock: () => ClockSample | null;
   diagnosticsAllowed: boolean;
   inputBlocked: boolean;
   chatBubbles?: readonly WorldAvatarChatBubble[];
@@ -72,6 +77,7 @@ export default function WorldVenueCanvas({
         chatBubbleClassName: bubbleStyles.bubble,
         chatLabelClassName: bubbleStyles.nameplate,
         diagnostics,
+        getSharedClock,
       });
       if (!renderer.current) onUnavailable();
     } catch {
@@ -85,6 +91,7 @@ export default function WorldVenueCanvas({
     assetManifest,
     renderer,
     diagnosticsAllowed,
+    getSharedClock,
     onUnavailable,
     onReady,
     onRenderResolution,
@@ -96,6 +103,9 @@ export default function WorldVenueCanvas({
   useEffect(() => {
     renderer.current?.setQuality(quality);
   }, [quality, renderer]);
+  useEffect(() => {
+    renderer.current?.setStageMotionReduced(reducedStageMotion);
+  }, [reducedStageMotion, renderer]);
   useEffect(() => {
     renderer.current?.setInputBlocked(inputBlocked);
   }, [inputBlocked, renderer]);

@@ -4,6 +4,7 @@ import {
   DirectionalLight,
   Group,
   HemisphereLight,
+  PerspectiveCamera,
   PointLight,
   Quaternion,
   Scene,
@@ -17,6 +18,7 @@ import { type AvatarAsset, disposeAsset } from "../../docs/world-02-a/studio/ass
 import { createStudioCamera, setAspect } from "../../docs/world-02-a/studio/camera";
 import { instanceInterior } from "../../docs/world-02-a/studio/interior-instances";
 import type { CrowdTier } from "../../docs/world-02-a/studio/optimized-crowd";
+import type { ClockSample } from "../audio/timeline";
 import { loadWorldPreviewAssets } from "./preview-assets";
 import { createVenueRenderSurface } from "./render-surface";
 import {
@@ -40,6 +42,7 @@ import type {
   WorldSnapshot,
 } from "./world-contract";
 import { createWorldCrowd } from "./world-crowd";
+import { createWorldContactShadows } from "./world-contact-shadows";
 import {
   createAutoWorldResolution,
   WORLD_RENDER_SCALES,
@@ -47,6 +50,7 @@ import {
   type WorldRenderScale,
   worldRenderScale,
   worldScenePixelRatio,
+  worldStageQuality,
 } from "./world-render-quality";
 import { createWorldSeatAnimation } from "./world-seat-animation";
 import {
@@ -57,6 +61,13 @@ import {
 } from "./world-seat-render";
 import { blocksReservedSeatWalk, type WorldSeatAnchor } from "./world-seats";
 import { mergeWorldStaticSurfaces } from "./world-static-surfaces";
+import { createWorldStageLighting } from "./world-stage-lighting";
+import {
+  readWorldStageCue,
+  WORLD_STAGE_PATTERNS,
+  WORLD_STAGE_PRESETS,
+  type WorldStagePreview,
+} from "./world-stage-timeline";
 
 export type { WorldAvatarChatBubble } from "./world-avatar-chat";
 
@@ -81,6 +92,7 @@ type SceneOptions = {
   onSeatPrompt?(prompt: WorldSeatPrompt | null): void;
   chatBubbleClassName: string;
   chatLabelClassName: string;
+  getSharedClock?(): ClockSample | null;
   diagnostics?: boolean;
 };
 
@@ -249,15 +261,22 @@ type GuestActor = {
   tier?: CrowdTier | "outside";
 };
 
-function addAvatarLighting(scene: Scene) {
-  const sky = new HemisphereLight("#c3d4f4", "#514650", 0.68);
-  const key = new DirectionalLight("#fff4e9", 0.46);
-  const rim = new DirectionalLight("#98a7fb", 0.26);
+function addAvatarLighting(scene: Scene, art03: boolean) {
+  const sky = new HemisphereLight("#c3d4f4", art03 ? "#615062" : "#514650", 0.68);
+  const key = new DirectionalLight("#fff4e9", art03 ? 0.54 : 0.46);
+  const rim = new DirectionalLight("#98a7fb", art03 ? 0.41 : 0.26);
   const amber = new PointLight("#ffb777", 28, 17);
   key.position.set(-4.5, 10, 5.8);
   rim.position.set(3, 4, -8);
   amber.position.set(0, 3.4, 11);
   scene.add(sky, key, rim, amber);
+  if (art03) {
+    for (const side of [-1, 1]) {
+      const lounge = new PointLight("#ffc894", 18, 9);
+      lounge.position.set(side * 9.42, 3.32, 0.5);
+      scene.add(lounge);
+    }
+  }
 }
 
 function playGestureSound(context: AudioContext) {
@@ -304,6 +323,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       update(_snapshot: WorldSnapshot | null) {},
       setChatBubbles(_messages: readonly WorldAvatarChatBubble[]) {},
       setQuality(_quality: WorldQuality) {},
+      setStageMotionReduced(_reduced: boolean) {},
       setInputBlocked(_blocked: boolean) {},
       nudge(_right: number, _ahead: number) {},
       interactSeat() {},
@@ -314,7 +334,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   const avatarScene = new Scene();
   const actors = new Group();
   avatarScene.add(actors);
-  addAvatarLighting(avatarScene);
+  addAvatarLighting(avatarScene, art03);
   const art = createArtLighting(scene, renderer);
   renderer.info.autoReset = false;
   canvas.tabIndex = 0;
@@ -345,6 +365,11 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let building: ReturnType<typeof mergeWorldStaticSurfaces> | undefined;
   let interior = { batches: 0, sourceMeshes: 0 };
   let camera: ReturnType<typeof createStudioCamera> | undefined;
+  let stage: ReturnType<typeof createWorldStageLighting> | undefined;
+  let contactShadows: ReturnType<typeof createWorldContactShadows> | undefined;
+  let cameraPreview: PerspectiveCamera | undefined;
+  let stagePreview: WorldStagePreview | undefined;
+  let stageMotionReduced = false;
   let screenWidth = 0;
   let screenHeight = 0;
   let renderResolution: WorldRenderResolution | null = null;
@@ -539,7 +564,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
 
   function applyQuality() {
     const haze = avatarScene.getObjectByName("Art light haze");
-    if (haze) haze.visible = quality !== "low";
+    if (haze) haze.visible = !art03 && quality !== "low";
     applyRenderResolution();
   }
 
@@ -547,6 +572,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     screenWidth = width;
     screenHeight = height;
     if (camera) setAspect(camera.live, width / height);
+    if (cameraPreview) setAspect(cameraPreview, width / height);
     autoResolution.reset();
     applyRenderResolution();
   });
@@ -792,7 +818,14 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       heardGesture = event.id;
       playGestureSound(audio);
     }
-    const view = camera.live;
+    const view = cameraPreview ?? camera.live;
+    stage?.update(
+      readWorldStageCue(now, presentedTime, options.getSharedClock?.() ?? null, stagePreview),
+      dt,
+      worldStageQuality(quality, autoResolution.scale),
+      stageMotionReduced || reducedMotion.matches,
+    );
+    contactShadows?.begin(guests.size);
     const chatFrame = chat.beginFrame();
     const optimized = art03 && guests.size >= 8;
     if (optimized && !crowd) {
@@ -853,6 +886,15 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
             );
       actor.tier =
         tier !== "outside" && (seat || guest.clip !== "Idle") ? "near" : tier;
+      if (actor.tier !== "outside") {
+        const position = avatar.root.position;
+        const surface = seat?.phase === "seated"
+          ? seat.anchor.seatType === "sofa"
+            ? seat.anchor.position[1]
+            : seat.anchor.supportHeight
+          : position.y;
+        contactShadows?.place(position, surface, seat?.phase === "seated");
+      }
       avatar.root.visible = actor.tier === "near";
       if (actor.tier === "near") {
         avatar.tick(
@@ -867,6 +909,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       }
     }
     crowdFrame?.end();
+    contactShadows?.end();
     renderer.info.reset();
     surface?.render(view);
     renderer.autoClear = false;
@@ -1037,6 +1080,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     frames,
     drawCalls,
     triangles,
+    textures: renderer.info.memory.textures,
     frameMs,
     renderResolution,
     seatPrompt,
@@ -1072,6 +1116,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     })),
     camera: pose && camera?.read(pose),
     gesture: latestGesture,
+    stage: stage?.read(),
     lightmap: room && {
       receivers: room.lightmap.receivers,
       size: room.lightmap.size,
@@ -1085,7 +1130,42 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     autoResolution.reset();
     applyRenderResolution();
   }
-  const diagnosticsMethods = { venueRenderSnapshot: diagnostics, setVenueRenderScale };
+  function setVenueStagePreview(preset: unknown, pattern?: unknown) {
+    if (preset === null) {
+      stagePreview = undefined;
+      return;
+    }
+    const next = WORLD_STAGE_PRESETS.find((value) => value === preset);
+    if (!next) return;
+    const nextPattern = WORLD_STAGE_PATTERNS.find((value) => value === pattern);
+    stagePreview = { preset: next, pattern: nextPattern, startedAtMs: performance.now() };
+  }
+
+  function setVenueCameraPreview(position: unknown, target: unknown, fov: unknown = 57) {
+    if (position === null) {
+      cameraPreview = undefined;
+      return;
+    }
+    const isPoint = (value: unknown): value is [number, number, number] =>
+      Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
+    if (!isPoint(position) || !isPoint(target) || typeof fov !== "number" || !Number.isFinite(fov))
+      return;
+    cameraPreview ??= new PerspectiveCamera(57, 16 / 9, 0.07, 90);
+    cameraPreview.position.set(...position);
+    cameraPreview.lookAt(...target);
+    cameraPreview.fov = clamp(fov, 25, 100);
+    setAspect(cameraPreview, screenHeight ? screenWidth / screenHeight : 16 / 9);
+  }
+
+  const diagnosticsMethods = {
+    venueRenderSnapshot: diagnostics,
+    setVenueRenderScale,
+    setVenueStagePreview,
+    setVenueCameraPreview,
+    setVenueStageEffects(enabled: unknown) {
+      if (typeof enabled === "boolean") stage?.setEffectsEnabled(enabled);
+    },
+  };
   if (options.diagnostics) {
     for (const [key, value] of Object.entries(diagnosticsMethods)) {
       Object.defineProperty(window, key, { value, configurable: true });
@@ -1113,11 +1193,15 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         interior = instanceInterior(loaded.model.root);
         building = mergeWorldStaticSurfaces(loaded.model.root);
       }
-      art.apply(loaded.model, true);
+      art.apply(loaded.model, true, !art03);
       avatarScene.fog = scene.fog;
       avatarScene.environment = scene.environment;
       avatarScene.environmentIntensity = scene.environmentIntensity;
       art.setBeamScene(avatarScene);
+      if (art03) {
+        stage = createWorldStageLighting(loaded.model.root, scene, avatarScene);
+        contactShadows = createWorldContactShadows(avatarScene);
+      }
       applyQuality();
       syncGuests();
       refreshSeatPrompt();
@@ -1141,6 +1225,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       if (next === "auto") autoResolution = createAutoWorldResolution();
       applyQuality();
     },
+    setStageMotionReduced(reduced: boolean) {
+      stageMotionReduced = reduced;
+    },
     nudge,
     interactSeat,
     dispose() {
@@ -1151,6 +1238,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       chat.dispose();
       crowd?.dispose();
       building?.dispose();
+      stage?.dispose();
+      contactShadows?.dispose();
       for (const { avatar } of guests.values()) avatar.dispose();
       guests.clear();
       if (room) {

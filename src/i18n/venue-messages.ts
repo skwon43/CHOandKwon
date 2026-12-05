@@ -23,6 +23,7 @@ const english = {
   joining: "Joining the venue…",
   reconnecting: "Reconnecting to the venue…",
   worldQuality: "Graphics quality",
+  stageReducedMotion: "Reduce stage motion and intensity",
   worldLoading: "Loading the 3D club…",
   worldControls:
     "Focus the 3D view to use WASD. Drag to look around and scroll to adjust camera distance.",
@@ -67,6 +68,7 @@ export const venueMessages = {
     joining: "会場に接続中…",
     reconnecting: "会場に再接続中…",
     worldQuality: "画質",
+    stageReducedMotion: "ステージ演出の動きと明るさを抑える",
     worldLoading: "3D会場を読み込み中…",
     worldControls:
       "3D画面を選び、WASDで移動、ドラッグで視点変更、スクロールで距離を調整できます。",
@@ -108,6 +110,7 @@ export const venueMessages = {
     joining: "공연장에 입장하는 중…",
     reconnecting: "공연장에 다시 연결하는 중…",
     worldQuality: "그래픽 품질",
+    stageReducedMotion: "무대 움직임과 조명 밝기 줄이기",
     worldLoading: "3D 공연장을 불러오는 중…",
     worldControls:
       "3D 화면을 선택한 뒤 WASD로 이동하고 드래그로 시점을 돌리세요. 휠로 카메라 거리를 조절합니다.",
