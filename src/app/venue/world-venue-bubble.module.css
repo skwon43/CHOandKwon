@@ -27,6 +27,20 @@
   white-space: nowrap;
 }
 
+button.nameplate {
+  appearance: none;
+}
+
+button.nameplate:is(:hover, :focus-visible, [data-hovered], [data-selected]) {
+  border-color: #b99aff;
+  box-shadow: 0 0 0.65rem #a77cf943;
+}
+
+button.nameplate:focus-visible {
+  outline: 1px solid #d8c7ff;
+  outline-offset: 2px;
+}
+
 .bubble,
 .nameplate[data-chat-tone="self"] {
   --chat-line: rgb(188 151 251 / 82%);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { defaultLocale } from "../../i18n/messages";
 import { worldChatMessages } from "../../i18n/world-chat-messages";
 import type { ChatSendResult, useWorldChat } from "../../venue/use-world-chat";
@@ -41,6 +41,10 @@ function Icon({ name }: { name: keyof typeof icons }) {
 }
 
 export type ChatView = "hidden" | "compact" | "expanded";
+export type WorldGuestTrigger = (
+  guestId: string,
+  event: MouseEvent<HTMLButtonElement>,
+) => void;
 
 function messageOffset(element: HTMLElement, id: number) {
   const row = element.querySelector(`[data-message-id="${id}"]`);
@@ -59,6 +63,8 @@ export default function WorldVenueChat({
   selfId,
   guestCount,
   panelOpen,
+  selectableGuests,
+  onSelectGuest,
   onOpen,
   onHide,
   onResize,
@@ -71,6 +77,8 @@ export default function WorldVenueChat({
   selfId?: string;
   guestCount: number | null;
   panelOpen: boolean;
+  selectableGuests: ReadonlySet<string>;
+  onSelectGuest: WorldGuestTrigger;
   onOpen: () => void;
   onHide: () => void;
   onResize: () => void;
@@ -204,6 +212,7 @@ export default function WorldVenueChat({
       hidden={!open}
       data-testid="world-chat"
       data-chat-view={view}
+      data-world-user-menu-avoid
     >
       <div className={styles.heading}>
         <span className={styles.mark}>
@@ -296,7 +305,19 @@ export default function WorldVenueChat({
                     </span>
                     <div className={styles.messageBody}>
                       <div className={styles.messageMeta}>
-                        <strong>{message.displayName}</strong>
+                        {selectableGuests.has(message.senderId) ? (
+                          <button
+                            type="button"
+                            className={styles.sender}
+                            aria-haspopup="dialog"
+                            data-testid="world-chat-sender"
+                            onClick={(event) => onSelectGuest(message.senderId, event)}
+                          >
+                            {message.displayName}
+                          </button>
+                        ) : (
+                          <strong>{message.displayName}</strong>
+                        )}
                         <time dateTime={sentAt.toISOString()}>
                           {clock.format(sentAt)}
                         </time>

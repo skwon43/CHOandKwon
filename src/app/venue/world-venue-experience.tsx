@@ -1,7 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { defaultLocale } from "../../i18n/messages";
 import { venueMessages } from "../../i18n/venue-messages";
 import type { WorldRenderResolution } from "../../venue/preview-scene";
@@ -9,6 +16,7 @@ import { useWorldChat } from "../../venue/use-world-chat";
 import { useWorldPresence } from "../../venue/use-world-presence";
 import type { WorldQuality } from "../../venue/world-render-quality";
 import { useShowcasePlayer } from "../playback/showcase-player";
+import WorldUserMenu from "./world-user-menu";
 import styles from "./world-venue.module.css";
 import type { WorldRendererRef } from "./world-venue-canvas";
 import WorldVenueHud from "./world-venue-hud";
@@ -59,6 +67,15 @@ export default function WorldVenueExperience({
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
   const [fullscreenFailed, setFullscreenFailed] = useState(false);
+  const [selection, setSelection] = useState<{
+    guestId: string;
+    anchor: { x: number; y: number };
+  } | null>(null);
+  const selectionTrigger = useRef<HTMLElement | null>(null);
+  const selectedGuest =
+    connection === "connected" && selection && selection.guestId !== snapshot?.selfId
+      ? snapshot?.guests.find((guest) => guest.id === selection.guestId)
+      : undefined;
   const lite = unavailable || (preference ? preference === "lite" : reducedMotion);
   const readyForPlay = ready && connection === "connected";
   const onUnavailable = useCallback(() => setUnavailable(true), []);
@@ -67,6 +84,40 @@ export default function WorldVenueExperience({
     () => shell.current?.focus({ preventScroll: true }),
     [],
   );
+  const selectGuest = useCallback(
+    (guestId: string, anchor: { x: number; y: number }, trigger?: HTMLElement) => {
+      selectionTrigger.current =
+        trigger ??
+        (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+      setSelection({ guestId, anchor });
+    },
+    [],
+  );
+  const closeSelection = useCallback((restoreFocus: boolean) => {
+    setSelection(null);
+    const trigger = selectionTrigger.current;
+    selectionTrigger.current = null;
+    if (restoreFocus) {
+      (trigger?.isConnected && trigger.getClientRects().length
+        ? trigger
+        : shell.current
+      )?.focus({ preventScroll: true });
+    }
+  }, []);
+
+  function selectFromControl(guestId: string, event: MouseEvent<HTMLButtonElement>) {
+    const trigger = event.currentTarget;
+    const rect = trigger.getBoundingClientRect();
+    const anchor =
+      event.detail === 0
+        ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+        : { x: event.clientX, y: event.clientY };
+    selectGuest(guestId, anchor, trigger);
+  }
+
+  useEffect(() => {
+    if (selection && !selectedGuest) closeSelection(false);
+  }, [selection, selectedGuest, closeSelection]);
 
   useEffect(() => {
     try {
@@ -156,6 +207,8 @@ export default function WorldVenueExperience({
               diagnosticsAllowed={diagnosticsAllowed}
               inputBlocked={panelOpen || chatFocused}
               chatBubbles={showBubbles ? chat.bubbles : undefined}
+              selectedGuestId={selectedGuest?.id ?? null}
+              onSelectGuest={selectGuest}
               onUnavailable={onUnavailable}
               onReady={onReady}
               onRenderResolution={setRenderResolution}
@@ -196,8 +249,18 @@ export default function WorldVenueExperience({
         onToggleBubbles={toggleBubbles}
         onChatFocus={setChatFocused}
         onExitChatInput={exitChatInput}
+        userMenuOpen={Boolean(selectedGuest)}
+        onSelectGuest={selectFromControl}
       />
-      <div className={styles.player} ref={placePlayer} />
+      <div className={styles.player} ref={placePlayer} data-world-user-menu-avoid />
+      {selection && selectedGuest && (
+        <WorldUserMenu
+          key={`${selectedGuest.id}:${selection.anchor.x}:${selection.anchor.y}`}
+          guest={selectedGuest}
+          anchor={selection.anchor}
+          onClose={closeSelection}
+        />
+      )}
     </main>
   );
 }

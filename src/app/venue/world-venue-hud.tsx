@@ -22,7 +22,10 @@ import AudioRoom from "../audio-poc/audio-room";
 import { useShowcasePlayer } from "../playback/showcase-player";
 import { PerformanceArtwork } from "../service-ui";
 import { publicPerformanceHref } from "../showcases/public-schedule-links";
-import WorldVenueChat, { type ChatView } from "./world-venue-chat";
+import WorldVenueChat, {
+  type ChatView,
+  type WorldGuestTrigger,
+} from "./world-venue-chat";
 import styles from "./world-venue-hud.module.css";
 
 const copy = venueMessages[defaultLocale];
@@ -110,6 +113,8 @@ type HudProps = {
   onToggleBubbles: (visible: boolean) => void;
   onChatFocus: (active: boolean) => void;
   onExitChatInput: () => void;
+  userMenuOpen: boolean;
+  onSelectGuest: WorldGuestTrigger;
 };
 
 export default function WorldVenueHud({
@@ -134,6 +139,8 @@ export default function WorldVenueHud({
   onToggleBubbles,
   onChatFocus,
   onExitChatInput,
+  userMenuOpen,
+  onSelectGuest,
 }: HudProps) {
   const { player, currentPerformance } = useShowcasePlayer();
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -157,6 +164,13 @@ export default function WorldVenueHud({
   const newMessages = chatCopy.unread.replace("{count}", number.format(chat.unread));
   const isConnected = connection === "connected";
   const guestCount = isConnected && snapshot ? snapshot.guests.length : null;
+  const selectableGuests = new Set(
+    isConnected
+      ? snapshot?.guests
+          .filter((guest) => guest.id !== snapshot.selfId)
+          .map((guest) => guest.id)
+      : [],
+  );
   const count = guestCount === null ? "—" : number.format(guestCount);
   const onStage = player.connection === "connected" ? currentPerformance : null;
   const track = player.connection === "connected" ? player.track : null;
@@ -200,7 +214,7 @@ export default function WorldVenueHud({
 
   return (
     <div className={styles.hud} data-world-hud>
-      <header className={styles.header}>
+      <header className={styles.header} data-world-user-menu-avoid>
         <div className={styles.brand}>
           <span className={styles.brandMark} aria-hidden="true">
             <i />
@@ -277,7 +291,11 @@ export default function WorldVenueHud({
         </div>
       </header>
 
-      <section className={styles.stage} aria-label={hudCopy.nowOnStage}>
+      <section
+        className={styles.stage}
+        aria-label={hudCopy.nowOnStage}
+        data-world-user-menu-avoid
+      >
         {onStage ? (
           <PerformanceArtwork performance={onStage} className={styles.stageArt} />
         ) : (
@@ -313,7 +331,7 @@ export default function WorldVenueHud({
         )}
       </section>
 
-      <nav className={styles.rail} aria-label={hudCopy.dock}>
+      <nav className={styles.rail} aria-label={hudCopy.dock} data-world-user-menu-avoid>
         {tools.map((tool) =>
           tool === "chat" ? (
             <button
@@ -368,6 +386,7 @@ export default function WorldVenueHud({
         aria-labelledby={`${dockId}-title`}
         hidden={!panel}
         data-testid="world-dock"
+        data-world-user-menu-avoid
       >
         <div className={styles.dockHeading}>
           <div>
@@ -403,36 +422,54 @@ export default function WorldVenueHud({
             )}
             {snapshot ? (
               <ul className={styles.guests} aria-label={hudCopy.roster}>
-                {snapshot.guests.map((guest) => (
-                  <li
-                    key={guest.id}
-                    data-guest-id={guest.id}
-                    data-local={guest.id === snapshot.selfId}
-                    data-x={guest.x}
-                    data-y={guest.floor}
-                    data-z={-guest.y}
-                    data-heading={guest.heading}
-                    data-clip={guest.clip}
-                    data-role={guest.role}
-                  >
-                    <span className={styles.avatarLetter} aria-hidden="true">
-                      {Array.from(guest.displayName.trim())[0]?.toLocaleUpperCase(
-                        defaultLocale,
-                      )}
-                    </span>
-                    <span className={styles.guestIdentity}>
-                      <strong>{guest.displayName}</strong>
-                      <span>
-                        {guest.role === "performer"
-                          ? hudCopy.performer
-                          : hudCopy.audience}
+                {snapshot.guests.map((guest) => {
+                  const self = guest.id === snapshot.selfId;
+                  const identity = (
+                    <>
+                      <span className={styles.avatarLetter} aria-hidden="true">
+                        {Array.from(guest.displayName.trim())[0]?.toLocaleUpperCase(
+                          defaultLocale,
+                        )}
                       </span>
-                    </span>
-                    {guest.id === snapshot.selfId && (
-                      <span className={styles.self}>{copy.you}</span>
-                    )}
-                  </li>
-                ))}
+                      <span className={styles.guestIdentity}>
+                        <strong>{guest.displayName}</strong>
+                        <span>
+                          {guest.role === "performer"
+                            ? hudCopy.performer
+                            : hudCopy.audience}
+                        </span>
+                      </span>
+                      {self && <span className={styles.self}>{copy.you}</span>}
+                    </>
+                  );
+                  return (
+                    <li
+                      key={guest.id}
+                      data-guest-id={guest.id}
+                      data-local={self}
+                      data-x={guest.x}
+                      data-y={guest.floor}
+                      data-z={-guest.y}
+                      data-heading={guest.heading}
+                      data-clip={guest.clip}
+                      data-role={guest.role}
+                    >
+                      {selectableGuests.has(guest.id) ? (
+                        <button
+                          type="button"
+                          className={styles.guestRow}
+                          aria-haspopup="dialog"
+                          data-testid="world-roster-user"
+                          onClick={(event) => onSelectGuest(guest.id, event)}
+                        >
+                          {identity}
+                        </button>
+                      ) : (
+                        <div className={styles.guestRow}>{identity}</div>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <p className={styles.notice}>{hudCopy.waitingForParticipants}</p>
@@ -525,7 +562,9 @@ export default function WorldVenueHud({
         chat={chat}
         selfId={snapshot?.selfId}
         guestCount={guestCount}
-        panelOpen={panel !== null}
+        panelOpen={panel !== null || userMenuOpen}
+        selectableGuests={selectableGuests}
+        onSelectGuest={onSelectGuest}
         onOpen={openChat}
         onHide={() => {
           setChatPreference("hidden");
@@ -539,7 +578,11 @@ export default function WorldVenueHud({
       />
 
       {!lite && (
-        <fieldset className={styles.movement} disabled={!readyForPlay}>
+        <fieldset
+          className={styles.movement}
+          disabled={!readyForPlay}
+          data-world-user-menu-avoid
+        >
           <legend className="sr-only">{copy.movement}</legend>
           <div className={styles.movementGroup}>
             <div className={styles.directionKeys}>
@@ -578,6 +621,7 @@ export default function WorldVenueHud({
         aria-expanded={panel === "help"}
         aria-controls={dockId}
         data-testid="world-panel-help"
+        data-world-user-menu-avoid
         onClick={(event) => togglePanel("help", event.currentTarget)}
       >
         ?

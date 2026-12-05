@@ -456,13 +456,32 @@
 }
 
 .guests li {
+  border-block-end: 1px solid #f0e7ff13;
+}
+
+.guestRow {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.78rem;
   min-block-size: 3.6rem;
   padding: 0.34rem 0.23rem;
-  border-block-end: 1px solid #f0e7ff13;
+  inline-size: 100%;
+  color: inherit;
+  text-align: start;
+}
+
+button.guestRow {
+  border: 0;
+  border-radius: 0.45rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+button.guestRow:hover,
+button.guestRow:focus-visible {
+  background: #ae90fb16;
+  color: #e6d8ff;
 }
 
 .avatarLetter {

@@ -4,8 +4,11 @@ import {
   DirectionalLight,
   Group,
   HemisphereLight,
+  Mesh,
+  MeshBasicMaterial,
   PointLight,
   Quaternion,
+  RingGeometry,
   Scene,
   type Skeleton,
   SkinnedMesh,
@@ -28,6 +31,7 @@ import {
   WORLD_CHAT_BUBBLE_RANGE_SQUARED,
   type WorldAvatarChatBubble,
 } from "./world-avatar-chat";
+import { createWorldAvatarPicker } from "./world-avatar-picking";
 import type {
   WorldGesture,
   WorldGuest,
@@ -61,6 +65,7 @@ type SceneOptions = {
   onRenderResolution(resolution: WorldRenderResolution): void;
   onPose(pose: WorldPose): void;
   onGesture(): void;
+  onSelectGuest?(id: string, anchor: { x: number; y: number }): void;
   chatBubbleClassName: string;
   chatLabelClassName: string;
   diagnostics?: boolean;
@@ -79,6 +84,7 @@ const movementKeys = new Set([
   "arrowright",
 ]);
 const effectSeconds = 1.65;
+const selectDragThreshold = 8;
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 const smoothstep = (value: number) => {
@@ -93,6 +99,7 @@ function createGuestAvatar(
   guest: WorldGuest,
   layer: HTMLElement,
   labelClassName: string,
+  selectLabel?: (label: HTMLElement) => void,
 ) {
   const root = new Group();
   root.name = "B-03 participant";
@@ -111,8 +118,12 @@ function createGuestAvatar(
   };
   let current: AnimationAction = actions[guest.clip].play();
   const skeletons = new Set<Skeleton>();
+  const hitMeshes: Mesh[] = [];
   rig.traverse((object) => {
     if (object instanceof SkinnedMesh) skeletons.add(object.skeleton);
+  });
+  rig.traverseVisible((object) => {
+    if (object instanceof Mesh) hitMeshes.push(object);
   });
   const arm = rig.getObjectByName("upperarm_r");
   const head = rig.getObjectByName("head");
@@ -124,10 +135,21 @@ function createGuestAvatar(
   let armPosed = false;
   let effect: "gesture" | "stagger" | "recover" | null = null;
 
-  const label = document.createElement("span");
+  const label = selectLabel
+    ? document.createElement("button")
+    : document.createElement("span");
   label.className = labelClassName;
   label.dataset.testid = "world-avatar-label";
+  label.dataset.guestId = guest.id;
   label.textContent = guest.displayName;
+  if (label instanceof HTMLButtonElement && selectLabel) {
+    label.type = "button";
+    label.setAttribute("aria-haspopup", "dialog");
+    label.setAttribute("aria-expanded", "false");
+    label.style.pointerEvents = "auto";
+    label.style.cursor = "pointer";
+    label.addEventListener("click", () => selectLabel(label));
+  }
   layer.append(label);
 
   function animateGesture(event: WorldGesture | null, age: number) {
@@ -166,6 +188,7 @@ function createGuestAvatar(
   return {
     root,
     label,
+    hitMeshes,
     tick(clip: WorldPose["clip"], dt: number, event: WorldGesture | null, age: number) {
       if (armPosed && arm) {
         arm.quaternion.copy(previousArmPose);
@@ -192,6 +215,9 @@ function createGuestAvatar(
       target.copy(root.position);
       target.y += 0.16 + 1.76 * Math.cos(effectRoot.rotation.x);
       return target;
+    },
+    bodyAnchor(target: Vector3) {
+      return target.set(0, 1.12, 0).applyMatrix4(effectRoot.matrixWorld);
     },
     dispose() {
       mixer.stopAllAction();
@@ -260,6 +286,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       setChatBubbles(_messages: readonly WorldAvatarChatBubble[]) {},
       setQuality(_quality: WorldQuality) {},
       setInputBlocked(_blocked: boolean) {},
+      setSelectedGuest(_id: string | null) {},
       nudge(_right: number, _ahead: number) {},
       dispose() {},
     };
@@ -268,6 +295,20 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   const avatarScene = new Scene();
   const actors = new Group();
   avatarScene.add(actors);
+  const selectionRing = new Mesh(
+    new RingGeometry(0.348, 0.365, 48),
+    new MeshBasicMaterial({
+      color: "#ab85ff",
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+  );
+  selectionRing.rotation.x = -Math.PI / 2;
+  selectionRing.visible = false;
+  avatarScene.add(selectionRing);
+  const picker = createWorldAvatarPicker();
   addAvatarLighting(avatarScene);
   const art = createArtLighting(scene, renderer);
   renderer.info.autoReset = false;
@@ -287,6 +328,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   const keys = new Set<string>();
   const labelAnchor = new Vector3();
   const projected = new Vector3();
+  const selectionAnchor = new Vector3();
+  const hoverCameraPosition = new Vector3();
+  const hoverCameraOrientation = new Quaternion();
   let snapshot: WorldSnapshot | null = null;
   let latestGesture: WorldGesture | null = null;
   let heardGesture: string | null = null;
@@ -313,7 +357,20 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let drawCalls = 0;
   let triangles = 0;
   let frameMs = 0;
-  let pointer: { id: number; x: number; y: number } | null = null;
+  let pointer: {
+    id: number;
+    x: number;
+    y: number;
+    startX: number;
+    startY: number;
+    select: boolean;
+    dragged: boolean;
+  } | null = null;
+  let hoverPosition: { x: number; y: number } | null = null;
+  let hoveredId: string | null = null;
+  let selectedId: string | null = null;
+  let nextHoverCheck = 0;
+  let hoverDirty = false;
   let inputBlocked = false;
   let disposed = false;
 
@@ -321,10 +378,65 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   const localPose = (): WorldPose | undefined =>
     pose && { x: pose.x, y: pose.y, floor: pose.floor, heading, clip };
 
+  function setHoveredGuest(id: string | null) {
+    if (hoveredId === id) return;
+    guests.get(hoveredId ?? "")?.avatar.label.removeAttribute("data-hovered");
+    hoveredId = id;
+    if (id) guests.get(id)?.avatar.label.setAttribute("data-hovered", "");
+    canvas.style.cursor = id ? "pointer" : "";
+  }
+
+  function setSelectedGuest(id: string | null) {
+    const next = id === snapshot?.selfId ? null : id;
+    if (selectedId === next) return;
+    const prior = guests.get(selectedId ?? "")?.avatar.label;
+    prior?.removeAttribute("data-selected");
+    prior?.setAttribute("aria-expanded", "false");
+    selectedId = next;
+    const label = guests.get(next ?? "")?.avatar.label;
+    label?.setAttribute("data-selected", "");
+    label?.setAttribute("aria-expanded", "true");
+  }
+
+  function selectGuestLabel(id: string, label: HTMLElement) {
+    const avatar = guests.get(id)?.avatar;
+    if (!avatar || !room || !camera || !localId || id === localId || label.hidden)
+      return;
+    avatar.labelAnchor(selectionAnchor).y -= 0.12;
+    if (picker.blocked(room.plan, camera.live.position, selectionAnchor)) return;
+    const bounds = label.getBoundingClientRect();
+    options.onSelectGuest?.(id, {
+      x: bounds.left + bounds.width / 2,
+      y: bounds.bottom,
+    });
+  }
+
+  function* avatarPickTargets() {
+    for (const { guest, avatar } of guests.values()) {
+      yield { id: guest.id, position: avatar.root.position, meshes: avatar.hitMeshes };
+    }
+  }
+
+  function guestAt(x: number, y: number) {
+    if (!room || !camera || !localId || !snapshot?.active || !options.onSelectGuest)
+      return null;
+    return picker.pick(
+      camera.live,
+      canvas.getBoundingClientRect(),
+      x,
+      y,
+      avatarPickTargets(),
+      room.plan,
+      localId,
+    );
+  }
+
   function syncGuests() {
     if (!room || !camera) return;
     const active = snapshot?.active ? snapshot.guests : [];
     const activeIds = new Set(active.map(({ id }) => id));
+    if (hoveredId && !activeIds.has(hoveredId)) setHoveredGuest(null);
+    if (selectedId && !activeIds.has(selectedId)) setSelectedGuest(null);
     for (const [id, entry] of guests) {
       if (activeIds.has(id)) continue;
       entry.avatar.dispose();
@@ -344,7 +456,15 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           guest,
           labels,
           options.chatLabelClassName,
+          options.onSelectGuest && guest.id !== snapshot?.selfId
+            ? (label) => selectGuestLabel(guest.id, label)
+            : undefined,
         );
+        if (guest.id === selectedId) {
+          avatar.label.setAttribute("data-selected", "");
+          avatar.label.setAttribute("aria-expanded", "true");
+        }
+        hoverDirty = true;
         actors.add(avatar.root);
         guests.set(guest.id, { guest, avatar });
       }
@@ -623,6 +743,16 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         avatar.root.rotation.y = heading;
       } else {
         const position = avatar.root.position;
+        if (
+          hoverPosition &&
+          (Math.hypot(
+            guest.x - position.x,
+            guest.floor - position.y,
+            guest.y + position.z,
+          ) > 0.012 ||
+            Math.abs(turnTo(avatar.root.rotation.y, guest.heading)) > 0.015)
+        )
+          hoverDirty = true;
         position.x += (guest.x - position.x) * interpolation;
         position.y += (guest.floor - position.y) * interpolation;
         position.z += (-guest.y - position.z) * interpolation;
@@ -632,6 +762,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       avatar.tick(guest.id === localId ? clip : guest.clip, dt, event, gestureAge);
     }
     const view = camera.live;
+    const selected = selectedId && guests.get(selectedId);
+    selectionRing.visible = !!selected && selectedId !== localId && !!snapshot?.active;
+    if (selectionRing.visible && selected) {
+      selectionRing.position.copy(selected.avatar.root.position);
+      selectionRing.position.y += 0.035;
+    }
     renderer.info.reset();
     surface?.render(view);
     renderer.autoClear = false;
@@ -640,16 +776,45 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     } finally {
       renderer.autoClear = true;
     }
+    if (
+      hoverPosition &&
+      !pointer &&
+      !inputBlocked &&
+      now >= nextHoverCheck &&
+      (hoverDirty ||
+        hoverCameraPosition.distanceToSquared(view.position) > 0.0004 ||
+        hoverCameraOrientation.angleTo(view.quaternion) > 0.008)
+    ) {
+      setHoveredGuest(guestAt(hoverPosition.x, hoverPosition.y));
+      hoverCameraPosition.copy(view.position);
+      hoverCameraOrientation.copy(view.quaternion);
+      hoverDirty = false;
+      nextHoverCheck = now + 90;
+    }
     const chatFrame = chat.beginFrame();
+    const lineOrigin: [number, number, number] = [
+      view.position.x,
+      -view.position.z,
+      view.position.y,
+    ];
     for (const { guest, avatar } of guests.values()) {
       const position = avatar.root.position;
       avatar.labelAnchor(labelAnchor);
       projected.copy(labelAnchor).project(view);
-      const visible =
+      const inFrame =
         projected.z >= -1 &&
         projected.z <= 1 &&
         Math.abs(projected.x) < 1 &&
         Math.abs(projected.y) < 1;
+      const checksPeerSight = guest.id !== localId && !!options.onSelectGuest;
+      const target: [number, number, number] = [
+        labelAnchor.x,
+        -labelAnchor.z,
+        labelAnchor.y - 0.12,
+      ];
+      const visible =
+        inFrame &&
+        (!checksPeerSight || hasStudioLineOfSight(room.plan, lineOrigin, target));
       avatar.label.hidden = !visible;
       if (visible) {
         const x = ((projected.x + 1) * screenWidth) / 2;
@@ -664,11 +829,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
             (position.z + pose.y) ** 2;
           if (
             distanceSquared <= WORLD_CHAT_BUBBLE_RANGE_SQUARED &&
-            hasStudioLineOfSight(
-              room.plan,
-              [view.position.x, -view.position.z, view.position.y],
-              [labelAnchor.x, -labelAnchor.z, labelAnchor.y - 0.12],
-            )
+            (checksPeerSight || hasStudioLineOfSight(room.plan, lineOrigin, target))
           ) {
             chat.place({
               message,
@@ -694,7 +855,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       target instanceof Element &&
       Boolean(
         target.closest(
-          "input, select, textarea, button, a[href], summary, [contenteditable]:not([contenteditable='false']), [role='textbox'], [role='log']",
+          "input, select, textarea, button, a[href], summary, [contenteditable]:not([contenteditable='false']), [role='textbox'], [role='log'], [role='dialog']",
         ),
       )
     );
@@ -702,6 +863,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
 
   function releaseInput() {
     keys.clear();
+    hoverPosition = null;
+    setHoveredGuest(null);
     const pointerId = pointer?.id;
     pointer = null;
     if (pointerId !== undefined && canvas.hasPointerCapture(pointerId))
@@ -748,9 +911,27 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   canvas.addEventListener(
     "pointerdown",
     (event) => {
-      if (inputBlocked || (event.button !== 0 && event.button !== 2)) return;
+      if (
+        inputBlocked ||
+        pointer ||
+        !event.isPrimary ||
+        (event.button !== 0 && event.button !== 2)
+      )
+        return;
       canvas.focus({ preventScroll: true });
-      pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      hoverPosition = null;
+      setHoveredGuest(null);
+      pointer = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        startX: event.clientX,
+        startY: event.clientY,
+        select:
+          !!options.onSelectGuest &&
+          (event.button === 2 || event.pointerType === "touch"),
+        dragged: false,
+      };
       if (event.isTrusted) canvas.setPointerCapture(event.pointerId);
       unlockAudio();
     },
@@ -759,22 +940,74 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   canvas.addEventListener(
     "pointermove",
     (event) => {
-      if (!pointer || pointer.id !== event.pointerId) return;
+      if (!pointer) {
+        if (
+          !inputBlocked &&
+          options.onSelectGuest &&
+          event.pointerType === "mouse" &&
+          !event.buttons
+        ) {
+          hoverPosition = { x: event.clientX, y: event.clientY };
+          hoverDirty = true;
+        }
+        return;
+      }
+      if (pointer.id !== event.pointerId) return;
+      if (pointer.select && !pointer.dragged) {
+        if (
+          Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) <
+          selectDragThreshold
+        )
+          return;
+        pointer.dragged = true;
+      }
       camera?.rotate(event.clientX - pointer.x, event.clientY - pointer.y);
       pointer.x = event.clientX;
       pointer.y = event.clientY;
     },
     { signal },
   );
-  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  canvas.addEventListener(
+    "pointerup",
+    (event) => {
+      const active = pointer;
+      if (!active || active.id !== event.pointerId) return;
+      pointer = null;
+      if (
+        !inputBlocked &&
+        active.select &&
+        !active.dragged &&
+        Math.hypot(event.clientX - active.startX, event.clientY - active.startY) <
+          selectDragThreshold
+      ) {
+        const id = guestAt(event.clientX, event.clientY);
+        if (id) options.onSelectGuest?.(id, { x: event.clientX, y: event.clientY });
+      }
+      if (event.pointerType === "mouse" && !inputBlocked && options.onSelectGuest) {
+        hoverPosition = { x: event.clientX, y: event.clientY };
+        hoverDirty = true;
+      }
+    },
+    { signal },
+  );
+  for (const type of ["pointercancel", "lostpointercapture"]) {
     canvas.addEventListener(
       type,
-      () => {
-        pointer = null;
+      (event) => {
+        if (event instanceof PointerEvent && event.pointerId === pointer?.id)
+          pointer = null;
       },
       { signal },
     );
   }
+  canvas.addEventListener(
+    "pointerleave",
+    () => {
+      hoverPosition = null;
+      setHoveredGuest(null);
+    },
+    { signal },
+  );
   canvas.addEventListener("contextmenu", (event) => event.preventDefault(), { signal });
   canvas.addEventListener(
     "wheel",
@@ -789,46 +1022,67 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     { passive: false, signal },
   );
 
-  const diagnostics = () => ({
-    ready: Boolean(room && !unavailable),
-    error: loadError,
-    quality,
-    frames,
-    drawCalls,
-    triangles,
-    frameMs,
-    renderResolution,
-    player: pose && {
-      id: localId,
-      ...localPose(),
-      lastCollision,
-      ...guests.get(localId ?? "")?.avatar.appearance(),
-    },
-    actors: [...guests.values()].map(({ guest, avatar }) => ({
-      id: guest.id,
-      displayName: guest.displayName,
-      x: avatar.root.position.x,
-      y: -avatar.root.position.z,
-      floor: avatar.root.position.y,
-      heading: avatar.root.rotation.y,
-      ...avatar.appearance(),
-      target: {
-        x: guest.x,
-        y: guest.y,
-        floor: guest.floor,
-        heading: guest.heading,
-        clip: guest.clip,
+  function diagnosticPickAnchor(avatar: GuestActor["avatar"], rect: DOMRect) {
+    if (!camera) return null;
+    avatar.bodyAnchor(selectionAnchor).project(camera.live);
+    if (
+      Math.abs(selectionAnchor.x) >= 1 ||
+      Math.abs(selectionAnchor.y) >= 1 ||
+      Math.abs(selectionAnchor.z) > 1
+    )
+      return null;
+    return {
+      x: rect.left + ((selectionAnchor.x + 1) * rect.width) / 2,
+      y: rect.top + ((1 - selectionAnchor.y) * rect.height) / 2,
+    };
+  }
+
+  const diagnostics = (includePickAnchors = false) => {
+    // Frame sampling should not force layout after the nameplates move.
+    const rect = includePickAnchors ? canvas.getBoundingClientRect() : null;
+    return {
+      ready: Boolean(room && !unavailable),
+      error: loadError,
+      quality,
+      frames,
+      drawCalls,
+      triangles,
+      frameMs,
+      renderResolution,
+      player: pose && {
+        id: localId,
+        ...localPose(),
+        lastCollision,
+        ...guests.get(localId ?? "")?.avatar.appearance(),
       },
-    })),
-    camera: pose && camera?.read(pose),
-    gesture: latestGesture,
-    lightmap: room && {
-      receivers: room.lightmap.receivers,
-      size: room.lightmap.size,
-      replacedLights: room.lightmap.replacedLights,
-    },
-    drawingBuffer: [canvas.width, canvas.height],
-  });
+      actors: [...guests.values()].map(({ guest, avatar }) => ({
+        id: guest.id,
+        displayName: guest.displayName,
+        x: avatar.root.position.x,
+        y: -avatar.root.position.z,
+        floor: avatar.root.position.y,
+        heading: avatar.root.rotation.y,
+        ...(rect && { pickAnchor: diagnosticPickAnchor(avatar, rect) }),
+        ...avatar.appearance(),
+        target: {
+          x: guest.x,
+          y: guest.y,
+          floor: guest.floor,
+          heading: guest.heading,
+          clip: guest.clip,
+        },
+      })),
+      camera: pose && camera?.read(pose),
+      gesture: latestGesture,
+      lightmap: room && {
+        receivers: room.lightmap.receivers,
+        size: room.lightmap.size,
+        replacedLights: room.lightmap.replacedLights,
+      },
+      drawingBuffer: [canvas.width, canvas.height],
+      selection: { selectedId, hoveredId, ringVisible: selectionRing.visible },
+    };
+  };
   function setVenueRenderScale(value: unknown) {
     if (value !== null && !WORLD_RENDER_SCALES.some((scale) => scale === value)) return;
     resolutionOverride = value as WorldRenderScale | null;
@@ -857,6 +1111,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         setAspect(camera.live, screenWidth / screenHeight);
       scene.add(loaded.model.root);
       art.apply(loaded.model, true);
+      picker.setVenue(loaded.model.root);
       avatarScene.fog = scene.fog;
       avatarScene.environment = scene.environment;
       avatarScene.environmentIntensity = scene.environmentIntensity;
@@ -873,6 +1128,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   return {
     update,
     setChatBubbles: chat.setMessages,
+    setSelectedGuest,
     setInputBlocked(blocked: boolean) {
       inputBlocked = blocked;
       if (blocked) releaseInput();
@@ -890,6 +1146,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       controller.abort();
       cancelAnimationFrame(frameRequest);
       chat.dispose();
+      selectionRing.removeFromParent();
+      selectionRing.geometry.dispose();
+      selectionRing.material.dispose();
       for (const { avatar } of guests.values()) avatar.dispose();
       guests.clear();
       if (room) {
