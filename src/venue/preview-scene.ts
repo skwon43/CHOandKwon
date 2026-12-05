@@ -364,6 +364,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let cameraPreview: PerspectiveCamera | undefined;
   let stagePreview: WorldStagePreview | undefined;
   let stageMotionReduced = false;
+  let shaderWarmupMs: number | null = null;
   let screenWidth = 0;
   let screenHeight = 0;
   let renderResolution: WorldRenderResolution | null = null;
@@ -751,6 +752,16 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     lastPublished = localPose();
   }
 
+  function updateStage(now: number, dt: number) {
+    stage?.update(
+      readWorldStageCue(now, presentedTime || Date.now(), options.getSharedClock?.() ?? null, stagePreview),
+      now,
+      dt,
+      worldStageQuality(quality, autoResolution.scale),
+      stageMotionReduced || reducedMotion.matches,
+    );
+  }
+
   function draw(now: number) {
     if (disposed || unavailable || !pose || !camera || !room) return;
     const elapsed = previousFrame ? Math.max(0, now - previousFrame) : 0;
@@ -813,13 +824,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       playGestureSound(audio);
     }
     const view = cameraPreview ?? camera.live;
-    stage?.update(
-      readWorldStageCue(now, presentedTime, options.getSharedClock?.() ?? null, stagePreview),
-      now,
-      dt,
-      worldStageQuality(quality, autoResolution.scale),
-      stageMotionReduced || reducedMotion.matches,
-    );
+    updateStage(now, dt);
     contactShadows?.begin(guests.size);
     const chatFrame = chat.beginFrame();
     const optimized = art03 && guests.size >= 8;
@@ -1078,6 +1083,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     drawCalls,
     triangles,
     textures: renderer.info.memory.textures,
+    shaderWarmupMs,
     frameMs,
     renderResolution,
     seatPrompt,
@@ -1171,7 +1177,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   void loadWorldPreviewAssets(signal, options.assetManifest)
-    .then((loaded) => {
+    .then(async (loaded) => {
       if (disposed || unavailable) {
         loaded.lightmap.dispose();
         disposeAsset(loaded.model.root);
@@ -1203,6 +1209,17 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       applyQuality();
       syncGuests();
       refreshSeatPrompt();
+      if (art03 && renderer.extensions.has("KHR_parallel_shader_compile")) {
+        const start = performance.now();
+        updateStage(start, 0);
+        // Start both passes before presenting a frame, so a cold driver can link programs in parallel.
+        await Promise.all([
+          renderer.compileAsync(scene, camera.live),
+          renderer.compileAsync(avatarScene, camera.live),
+        ]);
+        if (disposed || unavailable) return;
+        shaderWarmupMs = performance.now() - start;
+      }
       options.onReady();
       frameRequest = requestAnimationFrame(draw);
     })
