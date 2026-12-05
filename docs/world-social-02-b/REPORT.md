@@ -56,3 +56,25 @@ node tests/world-chat.browser.mjs $env:KC_SHOWCASE_TEST_ORIGIN
 $env:KC_WORLD_USER_MENU_EVIDENCE = ".data/world-social-02-b/quick-menu-regression"
 node tests/world-user-menu.browser.mjs $env:KC_SHOWCASE_TEST_ORIGIN
 ```
+
+## GitHub 발행 및 파트너 인수
+
+발행 대상은 `codex/world-social-02-b`다. 아래 두 구현 커밋을 포함하므로 파트너는 이 브랜치에서 간편 프로필과 상세 음악 프로필을 함께 인수할 수 있다.
+
+| 구현 | 기준 커밋 | 확인할 내용 |
+| --- | --- | --- |
+| WORLD-SOCIAL-02-A | `0f71eb966551af1e958613c3c3d4f60377b3c5a1` | 우클릭·이름표·채팅·참가자 목록·모바일 탭, 공개 사용자 ID 및 선택 링 |
+| WORLD-SOCIAL-02-B | `4cc59c521f5b1d16f26627e26296ea11d7107b00` | 상세 음악 프로필, 계정별 위치를 저장하는 공통 창, 공개 데이터 선별 및 빠른 대상 변경 대응 |
+
+Push 전 마지막으로 조회한 원격 `main`은 `b22465b568a5d66143b79e57d916adaf557494b9`이고, 공통 조상은 WORLD-AUDIO-FIX-01 발행 커밋 `e955a883f2b1a17b72a15a5c43cf50447e55bf6f`다. `main`에는 UI·채팅·오디오 병합 기록 3개와 채팅의 한글 IME 전송 수정 1개가 있다. 이 `main`과 발행 브랜치의 Git 병합을 시뮬레이션한 결과 충돌은 없었으며, 합쳐진 트리에는 `main`의 IME 수정도 보존된다. WORLD-ART-03은 이 인수 범위 밖이다.
+
+두 구현 커밋에 새로 포함된 Git 파일 객체 34개를 검사했다. 자격증명 패턴, 로컬 데이터베이스, 빌드 캐시·검증 산출물과 불필요한 대용량 파일은 발견되지 않았다. 두 구현 커밋의 가장 큰 신규 파일 객체는 39,899바이트였다.
+
+`vercel.json`의 `git.deploymentEnabled["codex/world-social-02-b"]`를 `false`로 설정했다. 이는 저장소의 대상 브랜치 Git 자동 배포 규칙이다. 연결된 Vercel 프로젝트의 대시보드 설정과 배포 훅은 직접 확인할 수 없었다. [Vercel Git 설정](https://vercel.com/docs/project-configuration/git-configuration#gitdeploymentenabled)
+
+### 파트너 확인 순서
+
+1. GitHub에서 `codex/world-social-02-b`의 발행 SHA를 확인하고, 인수 시점의 `main`과 다시 비교한다. 보호된 3D 검수는 기존 Preview 계약을 사용하는 승인된 환경에서 진행한다. [기존 Preview 절차](../release-world-01/PREVIEW_SETUP_KO.md)
+2. 프로필 작업은 현재 DB와 환경 설정을 사용한다. 채팅이 활성화된 대상에서는 기존 `0017_world_chat_messages.sql`의 적용 상태를 원장에서 확인한다. 프로필 두 커밋에는 신규 마이그레이션이 없다. [기존 0017 적용 및 권한 확인](../world-audio-fix-01/REPORT.md#0017-마이그레이션-및-승인-후-배포-순서)
+3. 승인된 환경의 `/venue`에서 두 인증 계정으로 간편 메뉴와 상세 창을 열어 공개 프로필·아티스트 음원·예정 공연, 위치 복원, 빠른 사용자 전환, 퇴장 상태를 확인한다. 두 브라우저에서 `main`의 한글 IME 수정과 함께 채팅·말풍선, 공동 재생, 개인 일시정지·음소거도 확인한다. 이 보고서의 브라우저 수치는 병합 전 발행 소스의 격리 로컬 PGlite 실행에서 측정했다.
+4. 운영 반영은 파트너가 승인된 절차에 따라 병합과 Vercel 배포를 진행한다. 이 발행 단계는 지정 브랜치의 GitHub Push와 원격 SHA 확인까지다.
