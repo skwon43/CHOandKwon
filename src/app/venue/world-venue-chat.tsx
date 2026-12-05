@@ -6,6 +6,7 @@ import { worldChatMessages } from "../../i18n/world-chat-messages";
 import { worldSocialMessages } from "../../i18n/world-social-messages";
 import type { ChatSendResult, useWorldChat } from "../../venue/use-world-chat";
 import {
+  shouldSubmitWorldChatKey,
   WORLD_CHAT_MAX_LENGTH,
   type WorldChatMessage,
   worldChatTextLength,
@@ -448,10 +449,16 @@ export default function WorldVenueChat({
             }, 0);
           }}
           onKeyDown={(event) => {
-            if (event.nativeEvent.isComposing || composing.current) return;
-            if (event.key === "Enter" && !event.shiftKey) {
+            if (
+              shouldSubmitWorldChatKey({
+                key: event.key,
+                shiftKey: event.shiftKey,
+                repeat: event.repeat,
+                isComposing: event.nativeEvent.isComposing || composing.current,
+              })
+            ) {
               event.preventDefault();
-              if (!event.repeat) event.currentTarget.form?.requestSubmit();
+              event.currentTarget.form?.requestSubmit();
             }
           }}
         />
