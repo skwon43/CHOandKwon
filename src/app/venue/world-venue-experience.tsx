@@ -1,20 +1,33 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { defaultLocale } from "../../i18n/messages";
 import { venueMessages } from "../../i18n/venue-messages";
+import { worldUserMenuMessages } from "../../i18n/world-user-menu-messages";
 import type { WorldRenderResolution } from "../../venue/preview-scene";
 import { useWorldChat } from "../../venue/use-world-chat";
 import { useWorldPresence } from "../../venue/use-world-presence";
+import type { WorldGuest } from "../../venue/world-contract";
 import type { WorldQuality } from "../../venue/world-render-quality";
 import { useShowcasePlayer } from "../playback/showcase-player";
+import WorldFloatingWindow from "./world-floating-window";
+import WorldMusicProfile from "./world-music-profile";
+import WorldUserMenu from "./world-user-menu";
 import styles from "./world-venue.module.css";
 import type { WorldRendererRef } from "./world-venue-canvas";
 import WorldVenueHud from "./world-venue-hud";
 
 const Canvas = dynamic(() => import("./world-venue-canvas"), { ssr: false });
 const copy = venueMessages[defaultLocale];
+const profileTitle = worldUserMenuMessages[defaultLocale].profileTitle;
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const bubblePreferenceKey = "world-venue-chat-bubbles";
 
@@ -59,6 +72,30 @@ export default function WorldVenueExperience({
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
   const [fullscreenFailed, setFullscreenFailed] = useState(false);
+  const [selection, setSelection] = useState<{
+    guestId: string;
+    anchor: { x: number; y: number };
+  } | null>(null);
+  const selectionTrigger = useRef<HTMLElement | null>(null);
+  const profileTrigger = useRef<HTMLElement | null>(null);
+  const [profile, setProfile] = useState<{
+    guest: Pick<WorldGuest, "id" | "displayName" | "role">;
+    viewerId: string;
+    activation: number;
+  } | null>(null);
+  const selectedGuest =
+    connection === "connected" && selection && selection.guestId !== snapshot?.selfId
+      ? snapshot?.guests.find((guest) => guest.id === selection.guestId)
+      : undefined;
+  const liveProfileGuest =
+    connection === "connected" && profile
+      ? snapshot?.guests.find((guest) => guest.id === profile.guest.id)
+      : undefined;
+  const profilePresence = liveProfileGuest
+    ? "online"
+    : connection === "connected" && snapshot
+      ? "offline"
+      : "unknown";
   const lite = unavailable || (preference ? preference === "lite" : reducedMotion);
   const readyForPlay = ready && connection === "connected";
   const onUnavailable = useCallback(() => setUnavailable(true), []);
@@ -67,6 +104,62 @@ export default function WorldVenueExperience({
     () => shell.current?.focus({ preventScroll: true }),
     [],
   );
+  const restoreFocus = useCallback((trigger: HTMLElement | null) => {
+    (trigger?.isConnected && trigger.getClientRects().length
+      ? trigger
+      : shell.current
+    )?.focus({ preventScroll: true });
+  }, []);
+  const selectGuest = useCallback(
+    (guestId: string, anchor: { x: number; y: number }, trigger?: HTMLElement) => {
+      selectionTrigger.current =
+        trigger ??
+        (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+      setSelection({ guestId, anchor });
+    },
+    [],
+  );
+  const closeSelection = useCallback(
+    (returnFocus: boolean) => {
+      setSelection(null);
+      const trigger = selectionTrigger.current;
+      selectionTrigger.current = null;
+      if (returnFocus) restoreFocus(trigger);
+    },
+    [restoreFocus],
+  );
+  const closeProfile = useCallback(() => {
+    setProfile(null);
+    restoreFocus(profileTrigger.current);
+    profileTrigger.current = null;
+  }, [restoreFocus]);
+
+  function openProfile() {
+    if (!selectedGuest || !snapshot?.selfId) return;
+    const { id, displayName, role } = selectedGuest;
+    const viewerId = snapshot.selfId;
+    profileTrigger.current = selectionTrigger.current;
+    setProfile((previous) => ({
+      guest: { id, displayName, role },
+      viewerId,
+      activation: (previous?.activation ?? 0) + 1,
+    }));
+    closeSelection(false);
+  }
+
+  function selectFromControl(guestId: string, event: MouseEvent<HTMLButtonElement>) {
+    const trigger = event.currentTarget;
+    const rect = trigger.getBoundingClientRect();
+    const anchor =
+      event.detail === 0
+        ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+        : { x: event.clientX, y: event.clientY };
+    selectGuest(guestId, anchor, trigger);
+  }
+
+  useEffect(() => {
+    if (selection && !selectedGuest) closeSelection(false);
+  }, [selection, selectedGuest, closeSelection]);
 
   useEffect(() => {
     try {
@@ -156,6 +249,8 @@ export default function WorldVenueExperience({
               diagnosticsAllowed={diagnosticsAllowed}
               inputBlocked={panelOpen || chatFocused}
               chatBubbles={showBubbles ? chat.bubbles : undefined}
+              selectedGuestId={selectedGuest?.id ?? liveProfileGuest?.id ?? null}
+              onSelectGuest={selectGuest}
               onUnavailable={onUnavailable}
               onReady={onReady}
               onRenderResolution={setRenderResolution}
@@ -196,8 +291,32 @@ export default function WorldVenueExperience({
         onToggleBubbles={toggleBubbles}
         onChatFocus={setChatFocused}
         onExitChatInput={exitChatInput}
+        userMenuOpen={Boolean(selectedGuest)}
+        onSelectGuest={selectFromControl}
       />
-      <div className={styles.player} ref={placePlayer} />
+      <div className={styles.player} ref={placePlayer} data-world-user-menu-avoid />
+      {profile && (
+        <WorldFloatingWindow
+          title={profileTitle}
+          storageKey={`world-music-profile-position:${profile.viewerId}`}
+          activation={profile.activation}
+          onClose={closeProfile}
+        >
+          <WorldMusicProfile
+            guest={liveProfileGuest ?? profile.guest}
+            presence={profilePresence}
+          />
+        </WorldFloatingWindow>
+      )}
+      {selection && selectedGuest && (
+        <WorldUserMenu
+          key={`${selectedGuest.id}:${selection.anchor.x}:${selection.anchor.y}`}
+          guest={selectedGuest}
+          anchor={selection.anchor}
+          onClose={closeSelection}
+          onViewProfile={openProfile}
+        />
+      )}
     </main>
   );
 }

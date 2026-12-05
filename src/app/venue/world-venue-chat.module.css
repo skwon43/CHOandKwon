@@ -202,11 +202,30 @@
   gap: 0.46rem;
 }
 
-.messageMeta strong {
+.messageMeta strong,
+.sender {
   overflow: hidden;
   font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.sender {
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.18rem;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sender:hover,
+.sender:focus-visible {
+  color: #decfff;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
 }
 
 .messageMeta time,
