@@ -85,6 +85,8 @@ export default function WorldVenueChat({
   const [focusRequested, setFocusRequested] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const composing = useRef(false);
+  const compositionTimer = useRef<number | null>(null);
   const wasOpen = useRef(false);
   const following = useRef(true);
   const sentDraft = useRef<string | null>(null);
@@ -128,6 +130,15 @@ export default function WorldVenueChat({
     observer.observe(element);
     return () => observer.disconnect();
   }, [open]);
+
+  useEffect(
+    () => () => {
+      if (compositionTimer.current !== null) {
+        window.clearTimeout(compositionTimer.current);
+      }
+    },
+    [],
+  );
 
   useLayoutEffect(() => {
     if (open && focusRequested) {
@@ -373,11 +384,24 @@ export default function WorldVenueChat({
             setText(event.currentTarget.value);
             setSendError(null);
           }}
+          onCompositionStart={() => {
+            if (compositionTimer.current !== null) {
+              window.clearTimeout(compositionTimer.current);
+              compositionTimer.current = null;
+            }
+            composing.current = true;
+          }}
+          onCompositionEnd={() => {
+            compositionTimer.current = window.setTimeout(() => {
+              composing.current = false;
+              compositionTimer.current = null;
+            }, 0);
+          }}
           onKeyDown={(event) => {
-            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+            if (event.nativeEvent.isComposing || composing.current) return;
             if (event.key === "Enter" && !event.shiftKey) {
               event.preventDefault();
-              if (!event.repeat) void submit();
+              if (!event.repeat) event.currentTarget.form?.requestSubmit();
             }
           }}
         />
