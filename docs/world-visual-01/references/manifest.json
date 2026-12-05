@@ -1,0 +1,90 @@
+{
+  "baselineBranch": "codex/world-polish-01",
+  "baselineCommit": "2e1448a406d7d1f25776419b1bbf69bb883ffe11",
+  "primary": [
+    "REF-01",
+    "REF-02"
+  ],
+  "references": [
+    {
+      "id": "REF-01",
+      "file": "REF-01.png",
+      "attachment": "00ef53db-fccf-47e6-bccb-3cf6d176dcbf.png",
+      "subject": "전체 공연장",
+      "width": 1536,
+      "height": 864,
+      "bytes": 2048233,
+      "sha256": "2d338fc0b4dace39f15b511bd4ddc33c21951e7b78cadf6aec8a77e72619680b"
+    },
+    {
+      "id": "REF-02",
+      "file": "REF-02.png",
+      "attachment": "ae022c9d-286b-4fc7-9669-f3a66e6bb466.png",
+      "subject": "중앙 댄스홀",
+      "width": 1536,
+      "height": 864,
+      "bytes": 2079933,
+      "sha256": "188357b61a3aa5da78fe275c90ea8486d4a600a43c980059ae4a1e6d62193e4b"
+    },
+    {
+      "id": "REF-03",
+      "file": "REF-03.png",
+      "attachment": "9a3c8780-80d9-40cc-84c9-9b6cc7ffdae3.png",
+      "subject": "무대 상세",
+      "width": 1536,
+      "height": 864,
+      "bytes": 2232902,
+      "sha256": "8b0f71e4ec3b8e24b91844c0242d47c2b0083d2914cdbb30259d6e4797ac5a3b"
+    },
+    {
+      "id": "REF-04",
+      "file": "REF-04.png",
+      "attachment": "62d06604-bc62-45d9-904f-e9cd4d12eabd.png",
+      "subject": "측면 라운지",
+      "width": 1536,
+      "height": 864,
+      "bytes": 2155917,
+      "sha256": "0066437934b19f094058d307b9c858fef8322fddb27836b20c2b23573991ea64"
+    },
+    {
+      "id": "REF-05",
+      "file": "REF-05.png",
+      "attachment": "b6732b64-0bd0-4ad6-a388-0ff39c59c7b9.png",
+      "subject": "바",
+      "width": 1536,
+      "height": 864,
+      "bytes": 2130019,
+      "sha256": "1c38245933a79e99df837e5c3e6658361af73bc14663080ac9fdd2ec2f6600d5"
+    },
+    {
+      "id": "REF-06",
+      "file": "REF-06.png",
+      "attachment": "b708d035-4211-41aa-a16c-b9802ed91367.png",
+      "subject": "착석 시점",
+      "width": 1536,
+      "height": 864,
+      "bytes": 2074991,
+      "sha256": "6ae07919f1f41c1bef07edd123d6cbf60a36d7bb96db60c57ecc5f2b655c7cd4"
+    },
+    {
+      "id": "REF-07",
+      "file": "REF-07.png",
+      "attachment": "391eb147-d0d5-4620-a4aa-d1054f2b45aa.png",
+      "subject": "DJ 시점",
+      "width": 1536,
+      "height": 864,
+      "bytes": 1965339,
+      "sha256": "f7d7ce3921849289c8bb597c05b7cc2ef1de8e1f2344c8e465445759ea6a22be"
+    },
+    {
+      "id": "REF-08",
+      "file": "REF-08.png",
+      "attachment": "e2ffc1f3-09ca-43a3-9965-5ee7924009f8.png",
+      "subject": "천장 및 조명",
+      "width": 1536,
+      "height": 864,
+      "bytes": 2044360,
+      "sha256": "48fd0b02b8f333706284df791446fdd1f3216166f0cff73e5bf93362a2d6d128"
+    }
+  ]
+}
