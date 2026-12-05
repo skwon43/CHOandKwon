@@ -365,3 +365,10 @@ Chrome 158과 Edge 158을 동일한 Windows·격리 로컬 서버에서 순차 �
 ## WORLD-SOCIAL-02-B 상세 음악 프로필 · 2026-12-04
 
 - 간편 프로필에서 공연장 안의 상세 창을 연다. 기존 공개 음원과 예정 공연을 표시하고 향후 다른 공연장 패널에 사용할 수 있는 공통 창 동작을 제공한다. [구현과 검증](docs/world-social-02-b/REPORT.md)
+
+## MAIN 안정화 및 채팅 운영 확인 · 2026-12-05
+
+- `b22465b`에서 한글 IME 종료 뒤 일부 브라우저가 유지하는 `keyCode 229` 때문에 Enter 전송이 계속 차단될 수 있는 조건을 제거하고, 실제 조합 상태를 추적해 폼 제출로 통일했다. 이후 WORLD-SOCIAL-02-B까지 통합된 `main` 위에 회귀 검사를 유지한다.
+- `.env.local` 대상 Supabase에 누락됐던 `0017_world_chat_messages.sql`을 적용했다. `kc_migrations` 기록, `world_chat_messages` 테이블과 RLS 활성화를 읽기 전용 조회로 확인했다. 적용 전 채팅 GET 실패가 `Reconnecting to chat...`의 원인이었고, 적용 후 재시도에서 연결을 회복했다.
+- 채팅 관련 Vitest 16건, 변경 파일 Biome 검사와 전체 타입 검사가 통과했다. 최신 UI의 전체 브라우저 시나리오는 기존 검사가 `world-play-canvas`를 기다리는 동안 레거시·경량 공연장 화면이 열려 채팅 단계 전에 중단됐다. Production·Preview·로컬의 3D 활성화 조건을 명시한 뒤 이 회귀 검사를 갱신해야 한다.
+- 다음 우선순위는 Vercel Source SHA와 환경별 Supabase 대상 대조, 두 운영 계정의 채팅·공동 음악 스모크 테스트, Service 03-F 통합 검증과 RELEASE-SEC-01 Realtime 발신 권한 강화다. Stage Credits는 계속 별도 승인 대기다.
