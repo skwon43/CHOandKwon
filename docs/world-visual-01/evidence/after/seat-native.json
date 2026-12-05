@@ -1,0 +1,30 @@
+{
+  "seatId": "FrontLoungeRear-05",
+  "inputs": [
+    "WASD",
+    "E",
+    "E"
+  ],
+  "serverPhases": [
+    "sitting",
+    "seated",
+    "standing",
+    "released"
+  ],
+  "animation": "Sofa Sit Idle",
+  "renderedSeated": [
+    -6.48,
+    0.45,
+    14.59982
+  ],
+  "expectedExit": [
+    -6.425,
+    0,
+    13.9
+  ],
+  "renderedExit": [
+    -6.425,
+    0,
+    13.9
+  ]
+}

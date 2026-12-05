@@ -6,6 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
+import { recordStage } from "./record-stage.mjs";
 import { verifySeatedView } from "./verify-seated-view.mjs";
 
 const directory = dirname(fileURLToPath(import.meta.url));
@@ -19,6 +20,7 @@ const { values } = parseArgs({
     "expected-commit": { type: "string" },
     channel: { type: "string", default: "chrome" },
     "verify-seat": { type: "boolean" },
+    "record-stage": { type: "boolean" },
   },
 });
 assert.ok(["low", "balanced", "high", "auto"].includes(values.quality));
@@ -162,6 +164,11 @@ try {
     screenshots,
   };
   await writeFile(join(output, "capture.json"), JSON.stringify(evidence, null, 2) + "\n");
+  if (values["record-stage"]) {
+    const stageVideo = await recordStage(page, config.cameras.find(({ id }) => id === "REF-02"), output);
+    await writeFile(join(output, "stage-motion.json"), JSON.stringify(stageVideo, null, 2) + "\n");
+    console.log(stageVideo.image + " " + stageVideo.seconds + " seconds");
+  }
   if (values["verify-seat"]) {
     const anchors = JSON.parse(await asset(manifest.venue.seatAnchors.url));
     const seat = await verifySeatedView(page, identity.identity.publicId, anchors);

@@ -15,10 +15,24 @@
 
 촬영 시점은 레퍼런스의 구도를 실제 공간에 맞춰 옮겼다. 캡처에는 로컬 인증 계정 한 명이 등장할 수 있다. REF-06은 좌석 앵커를 기준으로 배치한 진단 카메라다. 착석과 기립 동작의 검증은 별도 실행에서 수행한다.
 
+## 최종 화면에서 확인한 변화
+
+- **REF-01·02·08**에서 검은 판형 가드가 개방형 난간으로 바뀌어 측면 경사로와 객석이 보인다. 천장 기구에서 시작한 청록과 바이올렛 광선, 무대 쪽으로 이어지는 바닥 반사를 확인했다. 레퍼런스의 넓게 이어지는 앰버 바닥 띠와 반사 범위는 실제 화면에서 더 약하다.
+- **REF-03·07**에서 LED의 밝은 필라멘트와 수직 측면 조명, 무대 계단의 노징을 확인했다. DJ 시점은 광량 조정 후 입구와 바닥의 줄눈이 드러난다. 바닥에서 광선이 만나는 지점에는 밝은 하이라이트가 남아 있다.
+- **REF-04·05·06**에서 소파와 기둥 사이의 경계, 난간 너머의 무대, 바 펜던트 조명과 선반의 층을 읽을 수 있다. 실제 구도에는 구조 기둥이 남아 있고, 레퍼런스처럼 전경 소파와 바의 조명이 넓은 면적을 차지하지 않는다.
+
+[레퍼런스·전·후 8행 비교](evidence/reference-before-after.jpg) · [기준 캡처 원자료](evidence/before/capture.json) · [개선 캡처 원자료](evidence/after/capture.json)
+
+실제 로컬 `/venue`의 REF-02 캔버스를 녹화했다. STANDBY Energy Flow에서 LIVE Energy Flow와 Geometric Tunnel을 거쳐 PEAK Particle Flow로 이어진다. [무대 영상](evidence/after/stage-motion.webm) · [렌더러에서 확인한 큐](evidence/after/stage-motion.json)
+
+조명 강도 조정 전 동일 모델을 불러온 후보에서 WASD로 `FrontLoungeRear-05`에 접근했다. 두 번의 E 입력으로 서버의 착석과 기립을 확인했고 화면의 아바타가 지정 기립 위치로 돌아왔다. [입력과 위치 기록](evidence/after/seat-native.json)
+
+## 재현
+
 PowerShell에서 로컬 공연장 서버를 실행한 뒤 저장소 루트에서 촬영한다.
 
 ```powershell
 node docs/world-visual-01/capture-cameras.mjs --origin http://127.0.0.1:3101 --expected-commit 2e1448a --output docs/world-visual-01/evidence/before
-node docs/world-visual-01/capture-cameras.mjs --origin http://127.0.0.1:3102 --output docs/world-visual-01/evidence/after --verify-seat
+node docs/world-visual-01/capture-cameras.mjs --origin http://127.0.0.1:3102 --output docs/world-visual-01/evidence/after --record-stage --verify-seat
 node docs/world-visual-01/compare-cameras.mjs
 ```

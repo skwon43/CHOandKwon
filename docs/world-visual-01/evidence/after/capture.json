@@ -1,0 +1,258 @@
+{
+  "route": "/venue?worldDiagnostics=1",
+  "authentication": "One real local Better Auth account",
+  "expectedCommit": null,
+  "verifiedManifestSha256": "ad4541c6cd3556c7811e5b89caeb08497296b10c6a0dcb73c73fe8cd1150aa5d",
+  "verifiedAssets": [
+    {
+      "url": "/world/underground_club_art_03.glb",
+      "bytes": 11499772,
+      "sha256": "9c9441d8d4dca386af8f3cf9f5ee6fa708c50d2434e221a12071b853daffac11"
+    },
+    {
+      "url": "/world/art-03/club_plan.json",
+      "bytes": 33834,
+      "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+    },
+    {
+      "url": "/world/art-03/house-lightmap.png",
+      "bytes": 745430,
+      "sha256": "8d2cbbcc8f9e4dc8f9a3c470fde461fcc85a5c9b1c18ac29511119d3b0a1f1b4"
+    },
+    {
+      "url": "/world/art-03/house-bake.json",
+      "bytes": 24667,
+      "sha256": "6769367caf7d39aa8373a83e8e463042b101b9701f2eaf87698207075b6da2a7"
+    },
+    {
+      "url": "/world/art-03/seat-anchors.json",
+      "bytes": 14647,
+      "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+    },
+    {
+      "url": "/world/art-03/stage-controls.json",
+      "bytes": 4453,
+      "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+    },
+    {
+      "url": "/world/b03.glb",
+      "bytes": 5095008,
+      "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+    }
+  ],
+  "cameraConfigSha256": "8409bb5a3e463fd2a1c05f595e09abab1b94d201a648b3df6f491cbc3a827e9f",
+  "viewport": {
+    "width": 1536,
+    "height": 864
+  },
+  "quality": "high",
+  "browser": "chrome 158.0.8127.108",
+  "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "stage": {
+    "preset": "LIVE",
+    "pattern": "Energy Flow",
+    "sampleSeconds": 3.2
+  },
+  "screenshots": [
+    {
+      "id": "REF-01",
+      "position": [
+        0,
+        1.73,
+        14.22
+      ],
+      "target": [
+        0,
+        1.8,
+        -10.55
+      ],
+      "fov": 50,
+      "view": "Centered from the entrance",
+      "image": "REF-01.png",
+      "sha256": "593830eb58d3deddba8e50ef2b57f8faa62b324d0af95fb1aa0b2478c9d7ba59",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.22189999999702,
+        3.70509999999702
+      ]
+    },
+    {
+      "id": "REF-02",
+      "position": [
+        0,
+        1.55,
+        6.7
+      ],
+      "target": [
+        0,
+        1.65,
+        -10.55
+      ],
+      "fov": 55,
+      "view": "Centered from the dance floor",
+      "image": "REF-02.png",
+      "sha256": "61cbda5ae28d4ff350af18a7f79d8e650588151697c927330ad908ef9b397fe1",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        0.0015999999940395355,
+        0.4850999999940395
+      ]
+    },
+    {
+      "id": "REF-03",
+      "position": [
+        -4.05,
+        1.64,
+        -2.15
+      ],
+      "target": [
+        0.35,
+        2.2,
+        -10.18
+      ],
+      "fov": 56,
+      "view": "Front-left three-quarter stage",
+      "image": "REF-03.png",
+      "sha256": "1d36f7b82f0d8e4c9a3f48175fb16969da03b75d903e317960f01abc6e440c27",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2030999999940395,
+        3.7031999999940397
+      ]
+    },
+    {
+      "id": "REF-04",
+      "position": [
+        -10.85,
+        2.05,
+        7.65
+      ],
+      "target": [
+        -1.1,
+        1.92,
+        -9.7
+      ],
+      "fov": 59,
+      "view": "Standing at the west lounge",
+      "image": "REF-04.png",
+      "sha256": "8652f295a9df955cb8b915aa433f00092a433fa397f11ea2208f8c90d5cdc86c",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.7031999999940397,
+        0.5568999999985099
+      ]
+    },
+    {
+      "id": "REF-05",
+      "position": [
+        8.47,
+        1.75,
+        15.62
+      ],
+      "target": [
+        8.25,
+        1.8,
+        -4.2
+      ],
+      "fov": 59,
+      "view": "Bar counter and stage",
+      "image": "REF-05.png",
+      "sha256": "6ae253b6b1e9eb7ea3eab9b69f59ac6f939e78865544bc2eb3e18b3121eff13b",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.200999999994039,
+        3.9009999999940392
+      ]
+    },
+    {
+      "id": "REF-06",
+      "position": [
+        -11.06,
+        1.59,
+        0.06
+      ],
+      "target": [
+        -0.95,
+        1.85,
+        -10.96
+      ],
+      "fov": 61,
+      "view": "Seated eye level at WestSofa3-01",
+      "image": "REF-06.png",
+      "sha256": "deaf796956468a8bfca779cc6accff9fde2eb0dfb08b97b56b4b5de2b631b048",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.91769999999404,
+        0.5543999999999997
+      ]
+    },
+    {
+      "id": "REF-07",
+      "position": [
+        0,
+        2.29,
+        -11.075
+      ],
+      "target": [
+        0,
+        1.7,
+        12.7
+      ],
+      "fov": 61,
+      "view": "Behind the DJ console",
+      "image": "REF-07.png",
+      "sha256": "de828cb9f09f5a976ff84f9c739c6b77d82ef5a46129fd999096cf380f1d6d5e",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2035999999985108,
+        3.7867999999985114
+      ]
+    },
+    {
+      "id": "REF-08",
+      "position": [
+        0,
+        1.48,
+        3.8
+      ],
+      "target": [
+        0,
+        6.78,
+        -8.3
+      ],
+      "fov": 64,
+      "view": "Center hall, pitched up toward trusses",
+      "image": "REF-08.png",
+      "sha256": "f6aa810ccff3b48fbed6c2fee0dd7bfc75d580f0b794cd4d18a019707e3469b9",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        0.0005999999970190402,
+        0.617099999997019
+      ]
+    }
+  ]
+}

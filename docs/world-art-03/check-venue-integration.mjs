@@ -20,6 +20,7 @@ const { values } = parseArgs({ options: {
   "entry-only": { type: "boolean" }, "warm-50-only": { type: "boolean" }, "functional-only": { type: "boolean" }, "skip-chat": { type: "boolean" },
   "polish-baseline-ref": { type: "string" },
   "skip-regressions": { type: "boolean" },
+  "skip-traversal": { type: "boolean" },
 } });
 assert.ok(["reference", "final", "all", "polish-baseline", "polish-candidate", "polish"].includes(values.only));
 const polish = values.only.startsWith("polish");
@@ -528,7 +529,7 @@ async function authenticatedTrial(browsers, build, variant, expected, config, sh
       }
       console.log("Chat result", regressions.chat);
     }
-    if (variant === "polish-candidate" && buffer[0] === 936 && !values["skip-regressions"]) {
+    if (variant === "polish-candidate" && buffer[0] === 936 && !values["skip-regressions"] && !values["skip-traversal"]) {
       try {
         if (values["functional-only"]) console.log("Checking both lounge crossings and a seat.");
         const { verifyTraversal } = await import("../world-polish-01/verify-traversal.mjs");
