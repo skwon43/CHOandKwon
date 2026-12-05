@@ -1,7 +1,7 @@
 {
   "atlas": "art-03/house-lightmap.png",
   "optimizedGlb": "underground_club_art_03.glb",
-  "atlasIntensity": 2.746486147086449,
+  "atlasIntensity": 6.143254164072092,
   "receiverNodes": [
     "AR2 Bar | Counter cabinet and stone worktop",
     "AR2 Bar | Framed back-bar cabinets and shelves",
@@ -34,6 +34,7 @@
     "Solid_WestColumn2",
     "Solid_WestColumn3",
     "Solid_WestColumn4",
+    "Visual | Recessed DJ fascia",
     "Walk_EastDeck",
     "Walk_EastHallRamp",
     "Walk_EastRamp",
@@ -83,7 +84,7 @@
   "receiverZones": {
     "bar": 2,
     "lounge": 12,
-    "stage": 14,
+    "stage": 15,
     "entry": 8,
     "ceiling": 2,
     "floor": 2,
@@ -965,24 +966,309 @@
         9.0,
         2.0
       ]
+    },
+    {
+      "name": "Bake | Brass pendant 1",
+      "type": "area",
+      "powerWatts": 27,
+      "position": [
+        10.720000267028809,
+        -14.539999961853027,
+        2.7750000953674316
+      ],
+      "color": [
+        1.0,
+        0.58,
+        0.26
+      ],
+      "size": [
+        0.29,
+        0.29
+      ]
+    },
+    {
+      "name": "Bake | Brass pendant 2",
+      "type": "area",
+      "powerWatts": 27,
+      "position": [
+        10.720000267028809,
+        -13.055000305175781,
+        2.7750000953674316
+      ],
+      "color": [
+        1.0,
+        0.58,
+        0.26
+      ],
+      "size": [
+        0.29,
+        0.29
+      ]
+    },
+    {
+      "name": "Bake | Brass pendant 3",
+      "type": "area",
+      "powerWatts": 27,
+      "position": [
+        10.720000267028809,
+        -11.579999923706055,
+        2.7750000953674316
+      ],
+      "color": [
+        1.0,
+        0.58,
+        0.26
+      ],
+      "size": [
+        0.29,
+        0.29
+      ]
+    },
+    {
+      "name": "Bake | Counter apron reveal",
+      "type": "area",
+      "powerWatts": 14,
+      "position": [
+        10.40999984741211,
+        -13.050000190734863,
+        0.9549999833106995
+      ],
+      "color": [
+        1.0,
+        0.58,
+        0.26
+      ],
+      "size": [
+        4.22,
+        0.036
+      ]
+    },
+    {
+      "name": "Bake | WestTerraceEdge1 reveal",
+      "type": "area",
+      "powerWatts": 27.200000000000003,
+      "position": [
+        -8.166000366210938,
+        -7.224999904632568,
+        0.24799999594688416
+      ],
+      "color": [
+        1.0,
+        0.58,
+        0.26
+      ],
+      "size": [
+        4.17,
+        0.024
+      ]
+    },
+    {
+      "name": "Bake | WestTerraceEdge2 reveal",
+      "type": "area",
+      "powerWatts": 12.159999999999997,
+      "position": [
+        -8.166000366210938,
+        -4.150000095367432,
+        0.367000013589859
+      ],
+      "color": [
+        1.0,
+        0.58,
+        0.26
+      ],
+      "size": [
+        1.8199999999999994,
+        0.024
+      ]
+    },
+    {
+      "name": "Bake | WestTerraceEdge3 reveal",
+      "type": "area",
+      "powerWatts": 7.167999999999999,
+      "position": [
+        -8.166000366210938,
+        1.6100000143051147,
+        0.367000013589859
+      ],
+      "color": [
+        1.0,
+        0.58,
+        0.26
+      ],
+      "size": [
+        1.0399999999999998,
+        0.024
+      ]
+    },
+    {
+      "name": "Bake | WestTerraceEdge4 reveal",
+      "type": "area",
+      "powerWatts": 15.359999999999998,
+      "position": [
+        -8.166000366210938,
+        6.900000095367432,
+        0.367000013589859
+      ],
+      "color": [
+        1.0,
+        0.58,
+        0.26
+      ],
+      "size": [
+        2.3199999999999994,
+        0.024
+      ]
+    },
+    {
+      "name": "Bake | EastTerraceEdge1 reveal",
+      "type": "area",
+      "powerWatts": 27.200000000000003,
+      "position": [
+        8.166000366210938,
+        -7.224999904632568,
+        0.24799999594688416
+      ],
+      "color": [
+        1.0,
+        0.58,
+        0.26
+      ],
+      "size": [
+        4.17,
+        0.024
+      ]
+    },
+    {
+      "name": "Bake | EastTerraceEdge2 reveal",
+      "type": "area",
+      "powerWatts": 12.159999999999997,
+      "position": [
+        8.166000366210938,
+        -4.150000095367432,
+        0.367000013589859
+      ],
+      "color": [
+        1.0,
+        0.58,
+        0.26
+      ],
+      "size": [
+        1.8199999999999994,
+        0.024
+      ]
+    },
+    {
+      "name": "Bake | EastTerraceEdge3 reveal",
+      "type": "area",
+      "powerWatts": 7.167999999999999,
+      "position": [
+        8.166000366210938,
+        1.6100000143051147,
+        0.367000013589859
+      ],
+      "color": [
+        1.0,
+        0.58,
+        0.26
+      ],
+      "size": [
+        1.0399999999999998,
+        0.024
+      ]
+    },
+    {
+      "name": "Bake | EastTerraceEdge4 reveal",
+      "type": "area",
+      "powerWatts": 15.359999999999998,
+      "position": [
+        8.166000366210938,
+        6.900000095367432,
+        0.367000013589859
+      ],
+      "color": [
+        1.0,
+        0.58,
+        0.26
+      ],
+      "size": [
+        2.3199999999999994,
+        0.024
+      ]
+    },
+    {
+      "name": "Bake | Stage stair cascade -1",
+      "type": "area",
+      "powerWatts": 7.8,
+      "position": [
+        -5.699999809265137,
+        6.559999942779541,
+        0.42100000381469727
+      ],
+      "color": [
+        1.0,
+        0.58,
+        0.26
+      ],
+      "size": [
+        1.54,
+        0.028
+      ]
+    },
+    {
+      "name": "Bake | Stage stair cascade 1",
+      "type": "area",
+      "powerWatts": 7.8,
+      "position": [
+        5.699999809265137,
+        6.559999942779541,
+        0.42100000381469727
+      ],
+      "color": [
+        1.0,
+        0.58,
+        0.26
+      ],
+      "size": [
+        1.54,
+        0.028
+      ]
+    },
+    {
+      "name": "Bake | Booth violet facade inset",
+      "type": "area",
+      "powerWatts": 9.6,
+      "position": [
+        0.0,
+        9.449999809265137,
+        1.5290000438690186
+      ],
+      "color": [
+        0.51,
+        0.2,
+        1.0
+      ],
+      "size": [
+        3.34,
+        0.03
+      ]
     }
   ],
-  "sourceSha256": "5b2c6c9ac04052d7b450893c4b9f7caaa0efa85644afd2fde44e014351c760f2",
+  "sourceSha256": "2fce8a6a44445a3f7063874df26bad782628bf32f2f178d606d59710f21c2cc0",
   "atlasSize": [
     1024,
     1024
   ],
   "samples": 24,
-  "primitiveCount": 108,
-  "receiverTriangles": 12330,
-  "duplicatedSeamVertices": 46,
-  "linearRadianceScale": 0.8742336928844453,
+  "primitiveCount": 111,
+  "receiverTriangles": 12642,
+  "duplicatedSeamVertices": 0,
+  "linearRadianceScale": 1.9554585337638857,
   "staticOnlyDiffuse": "Cycles direct and indirect, material color excluded",
-  "coveredPixels": 728009,
-  "coveredFraction": 0.6942834854125977,
-  "linearLumaMedian": 3.7354334975589157e-06,
-  "linearLumaP95": 0.04699526465535164,
-  "linearLumaMax": 9.774237263965606,
-  "clippedChannelFraction": 0.0006217871848653886,
-  "isolatedPeakPixelsFiltered": 499
+  "coveredPixels": 730963,
+  "coveredFraction": 0.6971006393432617,
+  "linearLumaMedian": 9.107831559822445e-06,
+  "linearLumaP95": 0.0858444487980011,
+  "linearLumaMax": 9.831782166528702,
+  "clippedChannelFraction": 0.0005640960395168201,
+  "isolatedPeakPixelsFiltered": 338
 }

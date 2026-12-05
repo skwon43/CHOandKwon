@@ -63,7 +63,7 @@ def set_up_import(model_path):
     return scene
 
 
-def add_practicals(scene, model, plan):
+def add_practicals(scene, model, plan, supplemental=None):
     warm = (1.0, 0.47, 0.16)
     honey = (1.0, 0.61, 0.30)
     entries = []
@@ -117,10 +117,12 @@ def add_practicals(scene, model, plan):
              (0.64, 0.45, 0.29), 49, 9.3, 0.19)
     area("Bake | DJ console teal line", (0, 9.46, 1.48), (0, -0.28, -1), (0.11, 0.62, 0.65), 9.2, 3.33, 0.043)
     area("Bake | Stage ceiling edge", (0, 8.3, 3.81), (0, 0, 1), (0.42, 0.22, 0.69), 48, 9.0, 2.0)
+    if supplemental is not None:
+        supplemental(area, plan)
     return entries
 
 
-def run(args):
+def run(args, *, supplemental=None, zone_for=polish_receiver):
     if args.resolution < 512 or args.samples < 4:
         raise ValueError("Use at least a 512px atlas and four Cycles samples")
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -128,11 +130,11 @@ def run(args):
     source_hash = digest(args.model)
     plan = json.loads(args.plan.read_bytes())
     scene = set_up_import(args.model)
-    practicals = add_practicals(scene, model.model, plan)
+    practicals = add_practicals(scene, model.model, plan, supplemental)
     old_lights = source_light_nodes(model.model)
     replaced = [light for light in old_lights if light["name"] not in POINT_NAMES]
     retained = [light for light in old_lights if light["name"] in POINT_NAMES]
-    receiver, primitives, zones = assemble_receivers(model, scene, zone_for=polish_receiver)
+    receiver, primitives, zones = assemble_receivers(model, scene, zone_for=zone_for)
     for primitive, *_ in primitives:
         primitive["attributes"].pop("TEXCOORD_1", None)
     duplicates = add_uv_attributes(model, receiver, primitives)

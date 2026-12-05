@@ -3,8 +3,8 @@
   "venue": {
     "model": {
       "url": "/world/underground_club_art_03.glb",
-      "bytes": 11494708,
-      "sha256": "2fce8a6a44445a3f7063874df26bad782628bf32f2f178d606d59710f21c2cc0"
+      "bytes": 11499772,
+      "sha256": "9c9441d8d4dca386af8f3cf9f5ee6fa708c50d2434e221a12071b853daffac11"
     },
     "plan": {
       "url": "/world/art-03/club_plan.json",
@@ -13,13 +13,13 @@
     },
     "lightmap": {
       "url": "/world/art-03/house-lightmap.png",
-      "bytes": 786679,
-      "sha256": "25e3427c69c918b2aa0c66478e04359aefc9a2cb0b7d234f165d535d92f9a50c"
+      "bytes": 745430,
+      "sha256": "8d2cbbcc8f9e4dc8f9a3c470fde461fcc85a5c9b1c18ac29511119d3b0a1f1b4"
     },
     "lightmapManifest": {
       "url": "/world/art-03/house-bake.json",
-      "bytes": 19424,
-      "sha256": "7ea42d0c96f75eced011589d50b42a0119f76e36ecc9a1ad9074fd5a21cd90d2"
+      "bytes": 24667,
+      "sha256": "6769367caf7d39aa8373a83e8e463042b101b9701f2eaf87698207075b6da2a7"
     },
     "seatAnchors": {
       "url": "/world/art-03/seat-anchors.json",
