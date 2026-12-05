@@ -17,7 +17,17 @@ import { type AvatarAsset, disposeAsset } from "../../docs/world-02-a/studio/ass
 import { createStudioCamera, setAspect } from "../../docs/world-02-a/studio/camera";
 import { loadWorldPreviewAssets } from "./preview-assets";
 import { createVenueRenderSurface } from "./render-surface";
-import { getStudioSpawn, moveStudioPlayer, type StudioPose } from "./studio-motion";
+import {
+  getStudioSpawn,
+  hasStudioLineOfSight,
+  moveStudioPlayer,
+  type StudioPose,
+} from "./studio-motion";
+import {
+  createWorldAvatarChat,
+  WORLD_CHAT_BUBBLE_RANGE_SQUARED,
+  type WorldAvatarChatBubble,
+} from "./world-avatar-chat";
 import type {
   WorldGesture,
   WorldGuest,
@@ -32,6 +42,8 @@ import {
   worldRenderScale,
   worldScenePixelRatio,
 } from "./world-render-quality";
+
+export type { WorldAvatarChatBubble } from "./world-avatar-chat";
 
 export type WorldRenderResolution = {
   scale: WorldRenderScale;
@@ -49,6 +61,8 @@ type SceneOptions = {
   onRenderResolution(resolution: WorldRenderResolution): void;
   onPose(pose: WorldPose): void;
   onGesture(): void;
+  chatBubbleClassName: string;
+  chatLabelClassName: string;
   diagnostics?: boolean;
 };
 
@@ -74,7 +88,12 @@ const smoothstep = (value: number) => {
 const turnTo = (current: number, target: number) =>
   Math.atan2(Math.sin(target - current), Math.cos(target - current));
 
-function createGuestAvatar(asset: AvatarAsset, guest: WorldGuest, layer: HTMLElement) {
+function createGuestAvatar(
+  asset: AvatarAsset,
+  guest: WorldGuest,
+  layer: HTMLElement,
+  labelClassName: string,
+) {
   const root = new Group();
   root.name = "B-03 participant";
   root.userData.avatarId = "B-03";
@@ -96,6 +115,7 @@ function createGuestAvatar(asset: AvatarAsset, guest: WorldGuest, layer: HTMLEle
     if (object instanceof SkinnedMesh) skeletons.add(object.skeleton);
   });
   const arm = rig.getObjectByName("upperarm_r");
+  const head = rig.getObjectByName("head");
   const previousArmPose = new Quaternion();
   const boneWorld = new Quaternion();
   const reach = new Quaternion();
@@ -105,23 +125,9 @@ function createGuestAvatar(asset: AvatarAsset, guest: WorldGuest, layer: HTMLEle
   let effect: "gesture" | "stagger" | "recover" | null = null;
 
   const label = document.createElement("span");
+  label.className = labelClassName;
   label.dataset.testid = "world-avatar-label";
   label.textContent = guest.displayName;
-  label.style.cssText = [
-    "position:absolute",
-    "top:max(var(--world-label-safe-top,0px),var(--world-actor-y,0px))",
-    "transform:translate(-50%,-100%)",
-    "max-width:14rem",
-    "overflow:hidden",
-    "text-overflow:ellipsis",
-    "white-space:nowrap",
-    "padding:0.24rem 0.46rem",
-    "background:#120f1ad9",
-    "border:1px solid #6c587c",
-    "border-radius:0.28rem",
-    "font:600 0.72rem/1.3 system-ui,sans-serif",
-    "color:#fff4fa",
-  ].join(";");
   layer.append(label);
 
   function animateGesture(event: WorldGesture | null, age: number) {
@@ -180,8 +186,12 @@ function createGuestAvatar(asset: AvatarAsset, guest: WorldGuest, layer: HTMLEle
     appearance() {
       return { clip: current.getClip().name, clipTime: current.time, effect };
     },
-    labelHeight() {
-      return 0.16 + 1.76 * Math.cos(effectRoot.rotation.x);
+    labelAnchor(target: Vector3) {
+      // B-03's head joint starts at the base of the neck. The local offset clears the crown.
+      if (head) return target.set(0, 0.22, 0).applyMatrix4(head.matrixWorld);
+      target.copy(root.position);
+      target.y += 0.16 + 1.76 * Math.cos(effectRoot.rotation.x);
+      return target;
     },
     dispose() {
       mixer.stopAllAction();
@@ -247,6 +257,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     fail("WebGL2 is unavailable.");
     return {
       update(_snapshot: WorldSnapshot | null) {},
+      setChatBubbles(_messages: readonly WorldAvatarChatBubble[]) {},
       setQuality(_quality: WorldQuality) {},
       setInputBlocked(_blocked: boolean) {},
       nudge(_right: number, _ahead: number) {},
@@ -268,11 +279,13 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   labels.style.cssText =
     "position:absolute;inset:0;pointer-events:none;overflow:hidden";
   host.append(labels);
+  const chat = createWorldAvatarChat(labels, options.chatBubbleClassName);
 
   const controller = new AbortController();
   const { signal } = controller;
   const guests = new Map<string, GuestActor>();
   const keys = new Set<string>();
+  const labelAnchor = new Vector3();
   const projected = new Vector3();
   let snapshot: WorldSnapshot | null = null;
   let latestGesture: WorldGesture | null = null;
@@ -326,7 +339,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           existing.guest = guest;
         }
       } else {
-        const avatar = createGuestAvatar(room.avatar, guest, labels);
+        const avatar = createGuestAvatar(
+          room.avatar,
+          guest,
+          labels,
+          options.chatLabelClassName,
+        );
         actors.add(avatar.root);
         guests.set(guest.id, { guest, avatar });
       }
@@ -622,10 +640,11 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     } finally {
       renderer.autoClear = true;
     }
-    for (const { avatar } of guests.values()) {
-      projected.copy(avatar.root.position);
-      projected.y += avatar.labelHeight();
-      projected.project(view);
+    const chatFrame = chat.beginFrame();
+    for (const { guest, avatar } of guests.values()) {
+      const position = avatar.root.position;
+      avatar.labelAnchor(labelAnchor);
+      projected.copy(labelAnchor).project(view);
       const visible =
         projected.z >= -1 &&
         projected.z <= 1 &&
@@ -633,13 +652,37 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         Math.abs(projected.y) < 1;
       avatar.label.hidden = !visible;
       if (visible) {
-        avatar.label.style.left = `${((projected.x + 1) * screenWidth) / 2}px`;
-        avatar.label.style.setProperty(
-          "--world-actor-y",
-          `${((1 - projected.y) * screenHeight) / 2}px`,
-        );
+        const x = ((projected.x + 1) * screenWidth) / 2;
+        const y = ((1 - projected.y) * screenHeight) / 2;
+        avatar.label.style.left = `${x}px`;
+        avatar.label.style.setProperty("--world-actor-y", `${y}px`);
+        const message = chatFrame && chat.messageFor(guest.id);
+        if (message) {
+          const distanceSquared =
+            (position.x - pose.x) ** 2 +
+            (position.y - pose.floor) ** 2 +
+            (position.z + pose.y) ** 2;
+          if (
+            distanceSquared <= WORLD_CHAT_BUBBLE_RANGE_SQUARED &&
+            hasStudioLineOfSight(
+              room.plan,
+              [view.position.x, -view.position.z, view.position.y],
+              [labelAnchor.x, -labelAnchor.z, labelAnchor.y - 0.12],
+            )
+          ) {
+            chat.place({
+              message,
+              label: avatar.label,
+              x,
+              y,
+              distanceSquared,
+              self: guest.id === localId,
+            });
+          }
+        }
       }
     }
+    if (chatFrame) chat.endFrame(screenWidth, screenHeight);
     drawCalls = renderer.info.render.calls;
     triangles = renderer.info.render.triangles;
     frames += 1;
@@ -651,7 +694,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       target instanceof Element &&
       Boolean(
         target.closest(
-          "input, select, textarea, button, a[href], summary, [contenteditable]:not([contenteditable='false']), [role='textbox']",
+          "input, select, textarea, button, a[href], summary, [contenteditable]:not([contenteditable='false']), [role='textbox'], [role='log']",
         ),
       )
     );
@@ -829,6 +872,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
 
   return {
     update,
+    setChatBubbles: chat.setMessages,
     setInputBlocked(blocked: boolean) {
       inputBlocked = blocked;
       if (blocked) releaseInput();
@@ -845,6 +889,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       disposed = true;
       controller.abort();
       cancelAnimationFrame(frameRequest);
+      chat.dispose();
       for (const { avatar } of guests.values()) avatar.dispose();
       guests.clear();
       if (room) {

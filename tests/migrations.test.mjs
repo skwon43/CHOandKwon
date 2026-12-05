@@ -4,6 +4,7 @@ import pg from "pg";
 import { describe, expect, test, vi } from "vitest";
 import {
   applyPostgresMigrations,
+  loadMigrations,
   migrationChecksum,
   verifyMigrationChecksum,
 } from "../scripts/migration-utils.mjs";
@@ -33,6 +34,118 @@ describe("migration checksum compatibility", () => {
     ).toThrow(`Applied migration changed: ${name}`);
   });
 });
+
+test("0017 adds private chat storage to a populated 0016 snapshot", async () => {
+  const chatMigration = "0017_world_chat_messages.sql";
+  const migrations = (await loadMigrations("src/db/migrations")).filter(
+    ({ name }) => name <= chatMigration,
+  );
+  expect(migrations.at(-1)?.name).toBe(chatMigration);
+  const baseline = migrations.slice(0, -1);
+  const apply = async (database, files) => {
+    const pool = new pg.Pool({ ...createPgConfig(database), max: 1, ssl: false });
+    const applied = [];
+    try {
+      await applyPostgresMigrations(pool, files, (name) => applied.push(name));
+      return applied;
+    } finally {
+      await pool.end();
+    }
+  };
+  const readLegacy = async (database) =>
+    (
+      await database.query(`
+        SELECT
+          (SELECT to_jsonb(u) FROM "user" u WHERE id = 'legacy-listener') AS account,
+          (SELECT to_jsonb(p) FROM profiles p WHERE user_id = 'legacy-listener') AS profile,
+          (SELECT to_jsonb(t) FROM tracks t WHERE id = 'legacy-track') AS track,
+          (SELECT state FROM world_preview_rooms WHERE room_key = 'production:main') AS room
+      `)
+    ).rows[0];
+  const readLedger = async (database) =>
+    (await database.query("SELECT * FROM kc_migrations ORDER BY name")).rows;
+
+  const source = new PGlite();
+  let snapshot;
+  let legacy;
+  let originalLedger;
+  try {
+    await source.exec(`
+      CREATE ROLE anon;
+      CREATE ROLE authenticated;
+      ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated;
+      ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated;
+    `);
+    expect(await apply(source, baseline)).toEqual(baseline.map(({ name }) => name));
+    await source.exec(`
+      INSERT INTO "user" (id, name, email)
+      VALUES ('legacy-listener', 'Legacy listener', 'legacy@example.test');
+      INSERT INTO profiles (user_id, public_id, display_name)
+      VALUES ('legacy-listener', 'fdce8838-ad38-44fd-a7f5-867f3bfd21c6', 'Legacy listener');
+      INSERT INTO tracks (
+        id, public_id, user_id, title, original_filename, storage_key,
+        mime_type, file_size, duration_seconds, content_type, rights_confirmed
+      )
+      VALUES ('legacy-track', 'c18d1f2c-79eb-4d99-90ad-64efa13338db', 'legacy-listener',
+        'Legacy track', 'legacy.wav', 'legacy.wav', 'audio/wav', 1024, 50, 'human', true);
+      INSERT INTO world_preview_rooms (room_key, state)
+      VALUES ('production:main', '{"members":{},"sequence":17,"gesture":null}');
+    `);
+    legacy = await readLegacy(source);
+    expect(Object.values(legacy).every(Boolean)).toBe(true);
+    originalLedger = await readLedger(source);
+    snapshot = await source.dumpDataDir("gzip");
+  } finally {
+    await source.close();
+  }
+
+  const upgraded = new PGlite({ loadDataDir: snapshot });
+  try {
+    expect(await apply(upgraded, migrations)).toEqual([chatMigration]);
+    expect(await readLegacy(upgraded)).toEqual(legacy);
+    const ledger = await readLedger(upgraded);
+    expect(ledger.slice(0, -1)).toEqual(originalLedger);
+    expect(ledger.at(-1)).toMatchObject({
+      name: chatMigration,
+      checksum: migrationChecksum(migrations.at(-1).sql),
+    });
+    expect(await apply(upgraded, migrations)).toEqual([]);
+    expect(await readLedger(upgraded)).toEqual(ledger);
+
+    const { rows } = await upgraded.query(`
+      SELECT relrowsecurity AS rls,
+        has_table_privilege('anon', 'world_chat_messages', 'SELECT') AS anon_read,
+        has_table_privilege('authenticated', 'world_chat_messages', 'INSERT') AS member_write,
+        has_sequence_privilege('anon', 'world_chat_messages_id_seq', 'USAGE') AS anon_id,
+        has_sequence_privilege('authenticated', 'world_chat_messages_id_seq', 'USAGE') AS member_id
+      FROM pg_class
+      WHERE oid = 'world_chat_messages'::regclass
+    `);
+    expect(rows).toEqual([
+      {
+        rls: true,
+        anon_read: false,
+        member_write: false,
+        anon_id: false,
+        member_id: false,
+      },
+    ]);
+    expect(
+      (
+        await upgraded.query(`
+          INSERT INTO world_chat_messages
+            (room_key, sender_user_id, sender_public_id, sender_display_name, client_id, body, sent_at)
+          SELECT 'production:main', user_id, public_id, display_name,
+            '36d1aa4e-9120-4fd9-9387-00331e2fb104', 'After the migration', CURRENT_TIMESTAMP
+          FROM profiles WHERE user_id = 'legacy-listener'
+          RETURNING id, body
+        `)
+      ).rows,
+    ).toEqual([{ id: 1, body: "After the migration" }]);
+  } finally {
+    await upgraded.close();
+  }
+}, 35_000);
 
 function bindPool(database) {
   const pool = new pg.Pool({ ...createPgConfig(database), max: 1, ssl: false });

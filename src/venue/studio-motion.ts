@@ -272,6 +272,16 @@ function clipAxes(start: StudioPoint, target: StudioPoint, box: StudioBox, expan
   return { entry, exit };
 }
 
+export function hasStudioLineOfSight(
+  plan: StudioPlan,
+  origin: StudioPoint,
+  target: StudioPoint,
+) {
+  return !plan.collision_boxes.some(
+    (box) => box.kind === "architecture" && clipAxes(origin, target, box),
+  );
+}
+
 function mix(start: StudioPoint, target: StudioPoint, t: number): StudioPoint {
   return [
     start[0] + (target[0] - start[0]) * t,

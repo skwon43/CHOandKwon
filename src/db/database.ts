@@ -3,7 +3,7 @@ import "server-only";
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
-import { Kysely, PostgresDialect, PGliteDialect } from "kysely";
+import { Kysely, PGliteDialect, PostgresDialect } from "kysely";
 import pg from "pg";
 import { assertWorldPreviewStorage } from "../venue/world-environment";
 import type { Database } from "./types";
@@ -95,11 +95,19 @@ export const database: Kysely<Database> =
         dialect: new PGliteDialect({ pglite: () => pglitePromise as Promise<PGlite> }),
       }));
 
-async function writeSnapshot() {
+type SnapshotTiming = (
+  stage: "snapshot_queue" | "snapshot_export" | "snapshot_file",
+  duration: number,
+) => void;
+
+async function writeSnapshot(record?: SnapshotTiming) {
   if (isProductionBuild || !pglitePromise) return;
+  const exportStart = record ? performance.now() : 0;
   const pglite = await pglitePromise;
   const dump = await pglite.dumpDataDir("gzip");
   const bytes = Buffer.from(await dump.arrayBuffer());
+  record?.("snapshot_export", performance.now() - exportStart);
+  const fileStart = record ? performance.now() : 0;
   await mkdir(path.dirname(snapshotPath), { recursive: true });
   const temporary = `${snapshotPath}.tmp`;
   const backup = `${snapshotPath}.bak`;
@@ -112,12 +120,18 @@ async function writeSnapshot() {
   await rm(snapshotPath, { force: true });
   await rename(temporary, snapshotPath);
   await rm(backup, { force: true });
+  record?.("snapshot_file", performance.now() - fileStart);
 }
 
-export function persistDatabase() {
+export function persistDatabase(record?: SnapshotTiming) {
   if (connectionString) return Promise.resolve();
+  const queueStart = record ? performance.now() : 0;
+  const persist = () => {
+    record?.("snapshot_queue", performance.now() - queueStart);
+    return writeSnapshot(record);
+  };
   const previous = globals.kcPersistChain ?? Promise.resolve();
-  const current = previous.then(writeSnapshot, writeSnapshot);
+  const current = previous.then(persist, persist);
   globals.kcPersistChain = current;
   return current;
 }

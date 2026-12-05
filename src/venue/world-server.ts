@@ -8,6 +8,11 @@ import { getSupabaseBrowserConfiguration } from "../tracks/storage";
 import { WORLD_PREVIEW_TOPIC } from "./world-contract";
 import { worldMode, worldPreviewAccounts } from "./world-environment";
 
+export function worldRoomKey(mode: NonNullable<ReturnType<typeof worldMode>>) {
+  if (mode === "preview") return WORLD_PREVIEW_TOPIC;
+  return mode === "production" ? "production:community" : "local:release-world-01";
+}
+
 export async function worldMember(headers: Headers) {
   const mode = worldMode();
   if (!mode) return { error: 404 } as const;

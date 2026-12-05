@@ -1,0 +1,109 @@
+.nameplate,
+.bubble {
+  position: absolute;
+  box-sizing: border-box;
+  inline-size: max-content;
+  border: 1px solid var(--chat-line, #756881);
+  background: #171420fa;
+  color: #fbf8ff;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+}
+
+.nameplate {
+  top: var(
+    --world-chat-label-y,
+    max(var(--world-label-safe-top, 0px), var(--world-actor-y, 0px))
+  );
+  max-inline-size: min(14rem, 76vw);
+  transform: translate(calc(-50% + var(--world-chat-shift-x, 0px)), -100%);
+  overflow: hidden;
+  padding: 0.19rem 0.48rem;
+  border-radius: 0.48rem;
+  font-size: 0.69rem;
+  font-weight: 650;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bubble,
+.nameplate[data-chat-tone="self"] {
+  --chat-line: rgb(188 151 251 / 82%);
+  --chat-glow: rgb(155 96 255 / 21%);
+}
+
+.bubble[data-self="false"],
+.nameplate[data-chat-tone="peer"] {
+  --chat-line: rgb(119 220 218 / 81%);
+  --chat-glow: rgb(74 205 201 / 20%);
+}
+
+.bubble {
+  z-index: 1;
+  max-inline-size: min(14rem, 50vw);
+  transform: translateX(calc(-50% + var(--world-chat-shift-x, 0px)));
+  padding: 0.39rem 0.62rem;
+  border-radius: 0.72rem;
+  box-shadow:
+    0 0.25rem 0.7rem #08071172,
+    0 0 0.8rem var(--chat-glow);
+  font-size: 0.77rem;
+  font-weight: 550;
+  line-height: 1.4;
+  transition: opacity 220ms ease-in;
+  visibility: hidden;
+}
+
+.bubble[data-placed] {
+  visibility: visible;
+  animation: bubble-in 180ms ease-out;
+}
+
+.bubble > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+
+.bubble::after {
+  position: absolute;
+  bottom: -0.28rem;
+  left: clamp(
+    0.3rem,
+    calc(50% - 0.25rem - var(--world-chat-shift-x, 0px)),
+    calc(100% - 0.8rem)
+  );
+  width: 0.5rem;
+  height: 0.5rem;
+  transform: rotate(45deg);
+  border-right: 1px solid var(--chat-line);
+  border-bottom: 1px solid var(--chat-line);
+  background: #171420;
+  content: "";
+}
+
+.bubble[data-expiring] {
+  opacity: 0;
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--world-chat-shift-x, 0px)), 0.18rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble,
+  .bubble[data-placed] {
+    animation: none;
+    transition: none;
+  }
+
+  .bubble[data-expiring] {
+    opacity: 1;
+  }
+}
