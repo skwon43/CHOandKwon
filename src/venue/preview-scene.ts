@@ -15,10 +15,6 @@ import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { createArtLighting } from "../../docs/world-02-a/studio/art-light";
 import { type AvatarAsset, disposeAsset } from "../../docs/world-02-a/studio/assets";
 import { createStudioCamera, setAspect } from "../../docs/world-02-a/studio/camera";
-import {
-  type StudioQuality,
-  studioQuality,
-} from "../../docs/world-02-a/studio/quality";
 import { loadWorldPreviewAssets } from "./preview-assets";
 import { createVenueRenderSurface } from "./render-surface";
 import { getStudioSpawn, moveStudioPlayer, type StudioPose } from "./studio-motion";
@@ -28,10 +24,29 @@ import type {
   WorldPose,
   WorldSnapshot,
 } from "./world-contract";
+import {
+  createAutoWorldResolution,
+  WORLD_RENDER_SCALES,
+  type WorldQuality,
+  type WorldRenderScale,
+  worldRenderScale,
+  worldScenePixelRatio,
+} from "./world-render-quality";
+
+export type WorldRenderResolution = {
+  scale: WorldRenderScale;
+  nativeDpr: number;
+  pixelRatio: number;
+  width: number;
+  height: number;
+  cssWidth: number;
+  cssHeight: number;
+};
 
 type SceneOptions = {
   onUnavailable(): void;
   onReady(): void;
+  onRenderResolution(resolution: WorldRenderResolution): void;
   onPose(pose: WorldPose): void;
   onGesture(): void;
   diagnostics?: boolean;
@@ -94,6 +109,7 @@ function createGuestAvatar(asset: AvatarAsset, guest: WorldGuest, layer: HTMLEle
   label.textContent = guest.displayName;
   label.style.cssText = [
     "position:absolute",
+    "top:max(var(--world-label-safe-top,0px),var(--world-actor-y,0px))",
     "transform:translate(-50%,-100%)",
     "max-width:14rem",
     "overflow:hidden",
@@ -218,14 +234,21 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     loadError = error;
     options.onUnavailable();
   };
-  const surface = createVenueRenderSurface(host, "#111019", () =>
-    fail("WebGL context lost."),
+  let quality: WorldQuality = "auto";
+  let autoResolution = createAutoWorldResolution();
+  let nativeDpr = window.devicePixelRatio;
+  const surface = createVenueRenderSurface(
+    host,
+    "#111019",
+    () => fail("WebGL context lost."),
+    worldScenePixelRatio(quality, nativeDpr, autoResolution.scale),
   );
   if (!surface) {
     fail("WebGL2 is unavailable.");
     return {
       update(_snapshot: WorldSnapshot | null) {},
-      setQuality(_quality: StudioQuality) {},
+      setQuality(_quality: WorldQuality) {},
+      setInputBlocked(_blocked: boolean) {},
       nudge(_right: number, _ahead: number) {},
       dispose() {},
     };
@@ -257,9 +280,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let audio: AudioContext | undefined;
   let room: Awaited<ReturnType<typeof loadWorldPreviewAssets>> | undefined;
   let camera: ReturnType<typeof createStudioCamera> | undefined;
-  let quality: StudioQuality = "high";
   let screenWidth = 0;
   let screenHeight = 0;
+  let renderResolution: WorldRenderResolution | null = null;
+  let resolutionOverride: WorldRenderScale | null = null;
   let localId: string | null = null;
   let pose: StudioPose | undefined;
   let heading = 0;
@@ -277,6 +301,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let triangles = 0;
   let frameMs = 0;
   let pointer: { id: number; x: number; y: number } | null = null;
+  let inputBlocked = false;
   let disposed = false;
 
   const localGuest = () => snapshot?.guests.find(({ id }) => id === snapshot?.selfId);
@@ -337,18 +362,70 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     syncGuests();
   }
 
-  function resizeQuality() {
-    renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, 1.5) * studioQuality[quality].resolution,
-    );
+  function applyRenderResolution() {
+    const scale = resolutionOverride ?? worldRenderScale(quality, autoResolution.scale);
+    const pixelRatio = worldScenePixelRatio(quality, nativeDpr, scale);
+    surface?.setBufferPixelRatio(pixelRatio);
+    if (!screenWidth || !screenHeight) return;
+    const context = renderer.getContext();
+    const next = {
+      scale,
+      nativeDpr,
+      pixelRatio,
+      width: context.drawingBufferWidth,
+      height: context.drawingBufferHeight,
+      cssWidth: screenWidth,
+      cssHeight: screenHeight,
+    };
+    if (
+      renderResolution?.scale === scale &&
+      renderResolution.nativeDpr === next.nativeDpr &&
+      renderResolution.pixelRatio === next.pixelRatio &&
+      renderResolution.width === next.width &&
+      renderResolution.height === next.height &&
+      renderResolution.cssWidth === next.cssWidth &&
+      renderResolution.cssHeight === next.cssHeight
+    )
+      return;
+    renderResolution = next;
+    options.onRenderResolution(next);
+  }
+
+  function applyQuality() {
     const haze = avatarScene.getObjectByName("Art light haze");
     if (haze) haze.visible = quality !== "low";
+    applyRenderResolution();
   }
 
   surface.observeSize((width, height) => {
     screenWidth = width;
     screenHeight = height;
     if (camera) setAspect(camera.live, width / height);
+    autoResolution.reset();
+    applyRenderResolution();
+  });
+
+  let dprQuery: MediaQueryList | undefined;
+  function watchDevicePixelRatio() {
+    dprQuery?.removeEventListener("change", watchDevicePixelRatio);
+    const next = window.devicePixelRatio;
+    dprQuery = window.matchMedia(`(resolution: ${next}dppx)`);
+    dprQuery.addEventListener("change", watchDevicePixelRatio, { signal });
+    if (next === nativeDpr) return;
+    nativeDpr = next;
+    autoResolution.reset();
+    applyRenderResolution();
+  }
+  watchDevicePixelRatio();
+  window.addEventListener(
+    "resize",
+    () => {
+      if (window.devicePixelRatio !== nativeDpr) watchDevicePixelRatio();
+    },
+    { signal },
+  );
+  document.addEventListener("visibilitychange", () => autoResolution.reset(), {
+    signal,
   });
 
   function unlockAudio() {
@@ -402,7 +479,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   function nudge(right: number, ahead: number) {
-    if (!Number.isFinite(right) || !Number.isFinite(ahead)) return;
+    if (inputBlocked || !Number.isFinite(right) || !Number.isFinite(ahead)) return;
     const amount = Math.max(1, Math.hypot(right, ahead));
     if (advance(right / amount, ahead / amount, Math.min(amount, 1))) {
       heading = desiredHeading;
@@ -484,6 +561,15 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     const dt = Math.min(elapsed / 1000, 0.075);
     previousFrame = now;
     frameMs = elapsed;
+    if (
+      quality === "auto" &&
+      resolutionOverride === null &&
+      snapshot?.active &&
+      !document.hidden
+    ) {
+      const scale = autoResolution.scale;
+      if (autoResolution.frame(now) !== scale) applyRenderResolution();
+    }
     const right =
       Number(keys.has("d") || keys.has("arrowright")) -
       Number(keys.has("a") || keys.has("arrowleft"));
@@ -548,7 +634,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       avatar.label.hidden = !visible;
       if (visible) {
         avatar.label.style.left = `${((projected.x + 1) * screenWidth) / 2}px`;
-        avatar.label.style.top = `${((1 - projected.y) * screenHeight) / 2}px`;
+        avatar.label.style.setProperty(
+          "--world-actor-y",
+          `${((1 - projected.y) * screenHeight) / 2}px`,
+        );
       }
     }
     drawCalls = renderer.info.render.calls;
@@ -557,17 +646,38 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     frameRequest = requestAnimationFrame(draw);
   }
 
+  function isInterface(target: EventTarget | null) {
+    return (
+      target instanceof Element &&
+      Boolean(
+        target.closest(
+          "input, select, textarea, button, a[href], summary, [contenteditable]:not([contenteditable='false']), [role='textbox']",
+        ),
+      )
+    );
+  }
+
+  function releaseInput() {
+    keys.clear();
+    const pointerId = pointer?.id;
+    pointer = null;
+    if (pointerId !== undefined && canvas.hasPointerCapture(pointerId))
+      canvas.releasePointerCapture(pointerId);
+  }
+
   window.addEventListener(
     "keydown",
     (event) => {
       if (
+        inputBlocked ||
+        event.defaultPrevented ||
+        event.isComposing ||
         !localId ||
         !snapshot?.active ||
         event.ctrlKey ||
         event.metaKey ||
         event.altKey ||
-        (event.target instanceof HTMLElement &&
-          event.target.matches("input,select,textarea,button,[contenteditable]"))
+        isInterface(event.target)
       )
         return;
       const key = event.key.toLowerCase();
@@ -584,18 +694,18 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()), {
     signal,
   });
+  window.addEventListener("blur", releaseInput, { signal });
   window.addEventListener(
-    "blur",
-    () => {
-      keys.clear();
-      pointer = null;
+    "focusin",
+    (event) => {
+      if (isInterface(event.target)) releaseInput();
     },
     { signal },
   );
   canvas.addEventListener(
     "pointerdown",
     (event) => {
-      if (event.button !== 0 && event.button !== 2) return;
+      if (inputBlocked || (event.button !== 0 && event.button !== 2)) return;
       canvas.focus({ preventScroll: true });
       pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
       if (event.isTrusted) canvas.setPointerCapture(event.pointerId);
@@ -626,7 +736,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   canvas.addEventListener(
     "wheel",
     (event) => {
-      if (!camera) return;
+      if (inputBlocked || !camera) return;
       event.preventDefault();
       camera.zoom(
         event.deltaY *
@@ -644,6 +754,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     drawCalls,
     triangles,
     frameMs,
+    renderResolution,
     player: pose && {
       id: localId,
       ...localPose(),
@@ -675,11 +786,18 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     },
     drawingBuffer: [canvas.width, canvas.height],
   });
-  if (options.diagnostics)
-    Object.defineProperty(window, "venueRenderSnapshot", {
-      value: diagnostics,
-      configurable: true,
-    });
+  function setVenueRenderScale(value: unknown) {
+    if (value !== null && !WORLD_RENDER_SCALES.some((scale) => scale === value)) return;
+    resolutionOverride = value as WorldRenderScale | null;
+    autoResolution.reset();
+    applyRenderResolution();
+  }
+  const diagnosticsMethods = { venueRenderSnapshot: diagnostics, setVenueRenderScale };
+  if (options.diagnostics) {
+    for (const [key, value] of Object.entries(diagnosticsMethods)) {
+      Object.defineProperty(window, key, { value, configurable: true });
+    }
+  }
 
   void loadWorldPreviewAssets(signal)
     .then((loaded) => {
@@ -700,7 +818,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       avatarScene.environment = scene.environment;
       avatarScene.environmentIntensity = scene.environmentIntensity;
       art.setBeamScene(avatarScene);
-      resizeQuality();
+      applyQuality();
       syncGuests();
       options.onReady();
       frameRequest = requestAnimationFrame(draw);
@@ -711,9 +829,15 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
 
   return {
     update,
-    setQuality(next: StudioQuality) {
+    setInputBlocked(blocked: boolean) {
+      inputBlocked = blocked;
+      if (blocked) releaseInput();
+    },
+    setQuality(next: WorldQuality) {
+      if (next === quality) return;
       quality = next;
-      resizeQuality();
+      if (next === "auto") autoResolution = createAutoWorldResolution();
+      applyQuality();
     },
     nudge,
     dispose() {
@@ -732,12 +856,11 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       art.dispose();
       labels.remove();
       if (audio) void audio.close().catch(() => {});
-      if (
-        options.diagnostics &&
-        Object.getOwnPropertyDescriptor(window, "venueRenderSnapshot")?.value ===
-          diagnostics
-      ) {
-        Reflect.deleteProperty(window, "venueRenderSnapshot");
+      if (options.diagnostics) {
+        for (const [key, value] of Object.entries(diagnosticsMethods)) {
+          if (Object.getOwnPropertyDescriptor(window, key)?.value === value)
+            Reflect.deleteProperty(window, key);
+        }
       }
       surface.dispose();
     },

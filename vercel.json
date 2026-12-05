@@ -4,7 +4,8 @@
   "git": {
     "deploymentEnabled": {
       "release-02": false,
-      "world-multiplayer-preview": false
+      "world-multiplayer-preview": false,
+      "codex/world-ui-01-a": false
     }
   }
 }

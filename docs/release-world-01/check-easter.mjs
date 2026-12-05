@@ -214,7 +214,9 @@ async function browserTest(accounts) {
       await page.goto(venue);
       await page.locator('[data-world-connection="connected"]').waitFor({ timeout: 25_000 });
       await page.waitForFunction(() => (window.venueRenderSnapshot?.()?.frames ?? 0) > 0, null, { timeout: 40_000 });
+      await page.getByTestId("world-panel-settings").click();
       await page.getByTestId("world-quality").selectOption("low");
+      await page.getByTestId("world-dock-close").click();
       return { page, recent: () => latest, requests: () => gestureRequests };
     }
 
@@ -223,14 +225,17 @@ async function browserTest(accounts) {
     await waitFor(first.recent, (snapshot) => snapshot && csv(snapshot).length === 2, "developer seeing both accounts");
     await waitFor(second.recent, (snapshot) => snapshot && csv(snapshot).length === 2, "partner seeing both accounts");
     const consent = second.page.getByRole("checkbox", { name: "Allow the private two-person test effect" });
-    assert.equal(await consent.isChecked(), false);
-    assert.equal(await first.page.getByRole("checkbox", { name: "Allow the private two-person test effect" }).count(), 0);
     const lowerX = (client, target) => waitFor(client.recent, (snapshot) =>
       snapshot?.guests.some(({ id, x }) => id === snapshot.selfId && x < target), "the server-acknowledged step");
     await second.page.getByRole("button", { name: "Move left" }).click();
     await lowerX(second, -1.04);
     await first.page.getByRole("button", { name: "Move left" }).click();
     await lowerX(first, -0.32);
+    await first.page.getByTestId("world-panel-settings").click();
+    assert.equal(await first.page.getByRole("checkbox", { name: "Allow the private two-person test effect" }).count(), 0);
+    await first.page.getByTestId("world-dock-close").click();
+    await second.page.getByTestId("world-panel-settings").click();
+    assert.equal(await consent.isChecked(), false);
     await first.page.locator(canvas).focus();
 
     await first.page.keyboard.press("f");
