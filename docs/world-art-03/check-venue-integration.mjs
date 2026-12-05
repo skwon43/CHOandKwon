@@ -15,9 +15,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
 const { values } = parseArgs({ options: {
   dependencies: { type: "string" }, only: { type: "string", default: "all" },
-  output: { type: "string" }, quick: { type: "boolean" },
+  output: { type: "string" }, quick: { type: "boolean" }, headed: { type: "boolean" }, review: { type: "boolean" },
 } });
-assert.ok(["reference", "final", "all"].includes(values.only));
+assert.ok(["reference", "final", "all", "polish-baseline", "polish-candidate", "polish"].includes(values.only));
+const polish = values.only.startsWith("polish");
+const review = polish ? await import("../world-polish-01/browser-review.mjs") : null;
 const output = resolve(values.output ?? join(here, "venue-integration-" + values.only + ".json"));
 const dependencies = resolve(values.dependencies ?? root);
 const require = createRequire(join(dependencies, "package.json"));
@@ -30,7 +32,9 @@ const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const baselineCommit = "e955a883f2b1a17b72a15a5c43cf50447e55bf6f";
 const art03Commit = "54416fbafa57c8a7d549c2ae56b937e995716313";
 const runtimeInputs = ["src", "public", "scripts", "package.json", "package-lock.json", "tsconfig.json", "next.config.ts", "postcss.config.mjs", "docs/world-02-a/studio"];
-const variants = values.only === "final" ? ["final"]
+const polishBaseline = "4a15f1741b2e26bff897effeeba88e9f4483266d";
+const variants = values.only === "polish" ? ["polish-baseline", "polish-candidate"]
+  : polish ? [values.only] : values.only === "final" ? ["final"]
   : values.only === "reference" ? ["baseline", "art03"] : ["baseline", "art03", "final"];
 const sizes = [
   { viewport: { width: 1127, height: 724 }, buffer: [732, 470] },
@@ -45,7 +49,7 @@ const evidence = {
   status: "FAIL",
   route: "/venue?worldDiagnostics=1",
   scope: "Production Next.js on loopback, no app-source patch or external service",
-  referenceSources: { baselineCommit, art03Commit },
+  referenceSources: polish ? { polishBaseline } : { baselineCommit, art03Commit },
   method: {
     preset: "balanced", dpr: 1, frameIntervals, warmFrames,
     syntheticRepeats: repeats, realRepeats: repeats,
@@ -131,6 +135,19 @@ async function prepareBuilds() {
     builds.set("final", { app, manifest, native });
   }
 
+  if (polish) {
+    for (const variant of variants) {
+      const app = join(scratch, variant);
+      if (variant === "polish-baseline") await archive(polishBaseline, runtimeInputs, app);
+      else {
+        await mkdir(app);
+        for (const item of runtimeInputs) await cp(join(root, item), join(app, item), { recursive: true });
+      }
+      const manifest = JSON.parse(await readFile(join(app, "public/world/art-03/manifest.json"), "utf8"));
+      const native = JSON.parse(await readFile(join(app, "public/world/manifest.json"), "utf8"));
+      builds.set(variant, { app, manifest, native });
+    }
+  }
   for (const [label, build] of builds) {
     const { app } = build;
     await symlink(join(dependencies, "node_modules"), join(app, "node_modules"), "junction");
@@ -184,18 +201,19 @@ async function waitReady(page, count, extraFrames = warmFrames) {
   await page.waitForFunction((frame) => window.venueRenderSnapshot().frames >= frame, start + extraFrames, { timeout: 45_000 });
 }
 
-async function selectBalanced(page, expected) {
+async function selectQuality(page, quality, expected) {
   await page.getByTestId("world-panel-settings").click();
-  await page.getByTestId("world-quality").selectOption("balanced");
+  await page.getByTestId("world-quality").selectOption(quality);
   await page.getByTestId("world-dock-close").click();
-  await page.waitForFunction(() => window.venueRenderSnapshot?.().quality === "balanced");
-  assert.deepEqual((await snapshot(page)).drawingBuffer, expected);
+  await page.waitForFunction((quality) => window.venueRenderSnapshot?.().quality === quality, quality);
+  if (expected) assert.deepEqual((await snapshot(page)).drawingBuffer, expected);
 }
 
-async function measure(page, count, buffer) {
+async function measure(page, count, buffer, quality = "balanced") {
   const current = await snapshot(page);
-  assert.equal(current.quality, "balanced");
+  assert.equal(current.quality, quality);
   assert.deepEqual(current.drawingBuffer, buffer);
+  if (polish) await page.evaluate(() => window.worldProfile.capture());
   const points = await page.evaluate(({ count, intervals }) => new Promise((done, fail) => {
     const samples = [];
     let frame;
@@ -214,6 +232,7 @@ async function measure(page, count, buffer) {
     };
     requestAnimationFrame(sample);
   }), { count, intervals: frameIntervals });
+  const telemetry = polish ? await page.evaluate(() => window.worldProfile.finish()) : null;
   const readout = await snapshot(page);
   const frameMs = points.slice(1).map(([time], index) => time - points[index][0]);
   const fps = Number((1000 * frameMs.length / (points.at(-1)[0] - points[0][0])).toFixed(3));
@@ -235,11 +254,13 @@ async function measure(page, count, buffer) {
       return counts;
     }, {}),
     frames: frameMs.map((value) => Number(value.toFixed(3))),
+    ...(polish ? { telemetry } : {}),
   };
 }
 
 async function browserContext(browser, origin, viewport, { manifest, synthetic, errors, external }) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1, serviceWorkers: "block" });
+  if (polish) await context.addInitScript(review.installVenueProfiler);
   await context.route("**/*", (route) => {
     const target = new URL(route.request().url());
     if (target.origin !== origin && !["blob:", "data:"].includes(target.protocol)) {
@@ -284,7 +305,7 @@ async function signup(context, origin, name) {
 }
 
 async function visit(page, origin, manifest, variant) {
-  const manifestPath = variant === "final" ? "/world/art-03/manifest.json" : "/world/manifest.json";
+  const manifestPath = variant === "final" || polish ? "/world/art-03/manifest.json" : "/world/manifest.json";
   const manifestRequest = page.waitForResponse((response) =>
     new URL(response.url()).pathname === manifestPath && response.ok());
   const model = page.waitForResponse((response) =>
@@ -391,7 +412,7 @@ async function authenticatedTrial(browsers, build, variant, expected, config, sh
       }, id, { timeout: 45_000 });
     }
     for (const { page } of clients) {
-      await selectBalanced(page, buffer);
+      await selectQuality(page, "balanced", buffer);
     }
     await Promise.all(clients.map(({ page }) => waitReady(page, 2)));
     const timings = [];
@@ -404,7 +425,7 @@ async function authenticatedTrial(browsers, build, variant, expected, config, sh
     if (buffer[0] === 936) {
       const [left, right] = clients;
       regressions.remoteMovementYMetres = [await remoteMovement(right, left)];
-      if (variant === "final") {
+      if (variant === "final" || variant === "polish-candidate") {
         try {
           regressions.chat = await chatAndBubble(right, left, variant);
         } catch (error) {
@@ -416,7 +437,7 @@ async function authenticatedTrial(browsers, build, variant, expected, config, sh
         }
       }
       regressions.remoteMovementYMetres.push(await remoteMovement(left, right));
-      if (variant === "final") {
+      if (variant === "final" || variant === "polish-candidate") {
         try {
           regressions.music = await sharedMusic(browsers[0], build.origin, sharedOptions, clients);
         } catch (error) {
@@ -428,6 +449,7 @@ async function authenticatedTrial(browsers, build, variant, expected, config, sh
       assert.ok(roomRequests.get > 0 && roomRequests.post > 0);
     }
     return {
+      ...(polish ? { entry: await Promise.all(clients.map(({ page }) => page.evaluate(() => window.worldProfile.entry()))) } : {}),
       viewport, buffer, clients: clients.map(({ channel, browser, roomRequests }) => ({ channel, browser, roomRequests })),
       timings, capture: { filename, sha256: sha(image) }, regressions,
     };
@@ -461,7 +483,7 @@ async function syntheticTrial(browser, build, variant, expected, config, sharedO
     const page = await context.newPage();
     await visit(page, build.origin, expected, variant);
     await waitReady(page, 0);
-    await selectBalanced(page, buffer);
+    await selectQuality(page, "balanced", buffer);
     const conditions = [];
     for (let repeat = 0; repeat < repeats; repeat += 1) {
       const order = repeat % 2 ? [...counts].reverse() : counts;
@@ -474,7 +496,26 @@ async function syntheticTrial(browser, build, variant, expected, config, sharedO
         console.log(variant, "synthetic", buffer.join("x"), count, repeat + 1, result.fps);
       }
     }
-    return { viewport, buffer, conditions };
+    const qualityComparisons = [];
+    let captures;
+    if (polish && buffer[0] === 936) {
+      synthetic.guests = crowdGuests(synthetic.id, 30);
+      await waitReady(page, 30);
+      for (const quality of ["low", "balanced", "high", "auto"]) {
+        await selectQuality(page, quality);
+        const state = await snapshot(page);
+        qualityComparisons.push({ quality, ...await measure(page, 30, state.drawingBuffer, quality) });
+      }
+      if (values.review) {
+        synthetic.guests = crowdGuests(synthetic.id, 2);
+        await waitReady(page, 2);
+        await selectQuality(page, "balanced", buffer);
+        captures = await review.capturePolishReview(page, dirname(output), variant);
+      }
+    }
+    return { viewport, buffer, conditions, ...(polish ? {
+      entry: await page.evaluate(() => window.worldProfile.entry()), qualityComparisons, captures,
+    } : {}) };
   } finally {
     await context.close();
   }
@@ -486,7 +527,20 @@ const browsers = [];
 try {
   const builds = await prepareBuilds();
   for (const channel of ["chrome", "msedge"]) {
-    browsers.push(await chromium.launch({ channel, headless: true, args: browserFlags }));
+    browsers.push(await chromium.launch({ channel, headless: !values.headed, args: browserFlags }));
+  }
+  if (polish) {
+    for (const variant of variants) {
+      const app = join(scratch, variant);
+      if (variant === "polish-baseline") await archive(polishBaseline, runtimeInputs, app);
+      else {
+        await mkdir(app);
+        for (const item of runtimeInputs) await cp(join(root, item), join(app, item), { recursive: true });
+      }
+      const manifest = JSON.parse(await readFile(join(app, "public/world/art-03/manifest.json"), "utf8"));
+      const native = JSON.parse(await readFile(join(app, "public/world/manifest.json"), "utf8"));
+      builds.set(variant, { app, manifest, native });
+    }
   }
   for (const [label, build] of builds) {
     server = launchNode(build.app, [next, "start", "--hostname", "127.0.0.1", "--port", new URL(build.origin).port], build.env);
@@ -499,14 +553,14 @@ try {
     }
     assert.ok(online, "The isolated production Next.js app did not start.");
     assert.equal((await fetch(build.origin + "/api/venue/world")).status, 401);
-    for (const variant of variants.filter((item) => (item === "final") === (label === "final"))) {
+    for (const variant of variants.filter((item) => polish ? item === label : (item === "final") === (label === "final"))) {
       const manifest = variant === "art03" ? build.artManifest : build.manifest;
       const errors = [];
       const external = new Set();
       const options = { manifest: variant === "art03" ? manifest : undefined, errors, external };
       const directManifest = await (await fetch(build.origin + "/world/manifest.json")).json();
       assert.deepEqual(directManifest, build.native ?? build.manifest);
-      if (variant === "final") {
+      if (variant === "final" || polish) {
         const artManifest = await (await fetch(build.origin + "/world/art-03/manifest.json")).json();
         assert.deepEqual(artManifest, manifest);
       }
@@ -515,7 +569,7 @@ try {
       const result = evidence.results[variant] = { manifest, assets, sceneSourceSha256: sha(sceneSource), real: [], synthetic: [] };
       for (const config of sizes) {
         // Finish crowd timing before the audio regression creates a live showcase.
-        const syntheticFirst = variant === "final" && config.buffer[0] === 936;
+        const syntheticFirst = (variant === "final" || polish) && config.buffer[0] === 936;
         if (syntheticFirst) {
           result.synthetic.push(await syntheticTrial(browsers[0], build, variant, manifest, config, options));
         }
@@ -542,10 +596,10 @@ try {
     ];
   }
   const first = evidence.results[variants[0]];
-  for (const variant of variants.slice(1)) {
+  for (const variant of polish ? [] : variants.slice(1)) {
     assert.deepEqual(fixtureCameras(evidence.results[variant]), fixtureCameras(first), "A/B camera fixtures must match.");
   }
-  const finalRegressions = evidence.results.final?.real.at(-1).regressions;
+  const finalRegressions = (evidence.results["polish-candidate"] ?? evidence.results.final)?.real.at(-1).regressions;
   if (finalRegressions) {
     assert.equal(finalRegressions.chat?.error, undefined, finalRegressions.chat?.error);
     assert.equal(finalRegressions.music?.error, undefined, finalRegressions.music?.error);
