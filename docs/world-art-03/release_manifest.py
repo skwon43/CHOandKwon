@@ -19,8 +19,10 @@ def write_manifest(world):
     bake = json.loads(refs["lightmapManifest"].read_bytes())
     if bake["optimizedGlb"] != refs["model"].name:
         raise ValueError("ART-03 bake references a different model.")
-    if f'/world/{bake["atlas"]}' != manifest["venue"]["lightmap"]["url"]:
-        raise ValueError("ART-03 bake references a different lightmap atlas.")
+    atlas = (world / bake["atlas"]).resolve()
+    if not atlas.is_relative_to(world.resolve()) or atlas.suffix != ".png":
+        raise ValueError("ART-03 bake must reference a PNG atlas in public/world.")
+    refs["lightmap"] = atlas
     for key, path in refs.items():
         data = path.read_bytes()
         manifest["venue"][key] = {

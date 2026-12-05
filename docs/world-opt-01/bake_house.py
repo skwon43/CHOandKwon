@@ -146,7 +146,7 @@ def transform_vertices(positions, matrix):
     return (positions @ affine[:3, :3].T + affine[:3, 3]) @ AXES.T
 
 
-def assemble_receivers(glb, scene):
+def assemble_receivers(glb, scene, zone_for=receiver_zone):
     usage = Counter(node.get("mesh") for _, node, _ in world_nodes(glb.model))
     baked_names = {}
     material_names = [entry["name"] for entry in glb.model["materials"]]
@@ -154,7 +154,7 @@ def assemble_receivers(glb, scene):
     face_material, face_uv, primitives = [], [], []
     for _, node, matrix in world_nodes(glb.model):
         name = node.get("name", "")
-        zone = receiver_zone(name)
+        zone = zone_for(name)
         if zone is None or "mesh" not in node:
             continue
         if usage[node["mesh"]] != 1:

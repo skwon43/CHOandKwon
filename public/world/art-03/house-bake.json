@@ -1,14 +1,23 @@
 {
-  "atlas": "house-lightmap.png",
+  "atlas": "art-03/house-lightmap.png",
   "optimizedGlb": "underground_club_art_03.glb",
-  "atlasIntensity": 12.175306929951597,
+  "atlasIntensity": 2.746486147086449,
   "receiverNodes": [
+    "AR2 Bar | Counter cabinet and stone worktop",
     "AR2 Bar | Framed back-bar cabinets and shelves",
+    "AR2 Front Oval Coffee Table",
+    "AR2 FrontLoungeEnd",
+    "AR2 FrontLoungeRear",
+    "ART DJ Booth",
+    "ART Stage Service Fascia",
     "Ceiling_FacadeEast_cap",
     "Ceiling_FacadeHeader_cap",
     "Ceiling_FacadeWest_cap",
     "Ceiling_OuterEast_cap",
+    "Ceiling_Service_ribs",
+    "Ceiling_Slab",
     "Dance floor perimeter inlay",
+    "Solid_BackstageScreenWall",
     "Solid_EastColumn1",
     "Solid_EastColumn2",
     "Solid_EastColumn3",
@@ -16,6 +25,7 @@
     "Solid_FacadeEast",
     "Solid_FacadeWest",
     "Solid_OuterEast",
+    "Solid_OuterRear",
     "Solid_OuterWest",
     "Solid_PortalEast",
     "Solid_PortalHeader",
@@ -25,15 +35,30 @@
     "Solid_WestColumn3",
     "Solid_WestColumn4",
     "Walk_EastDeck",
+    "Walk_EastHallRamp",
     "Walk_EastRamp",
     "Walk_EastSeatingRibbon",
+    "Walk_EastStageHallRamp",
     "Walk_EastStep1",
     "Walk_EastStep2",
     "Walk_EastStep3",
     "Walk_Main",
+    "Walk_Stage",
+    "Walk_StageEastStep1",
+    "Walk_StageEastStep2",
+    "Walk_StageEastStep3",
+    "Walk_StageEastStep4",
+    "Walk_StageEastStep5",
+    "Walk_StageWestStep1",
+    "Walk_StageWestStep2",
+    "Walk_StageWestStep3",
+    "Walk_StageWestStep4",
+    "Walk_StageWestStep5",
     "Walk_WestDeck",
+    "Walk_WestHallRamp",
     "Walk_WestRamp",
     "Walk_WestSeatingRibbon",
+    "Walk_WestStageHallRamp",
     "Walk_WestStep1",
     "Walk_WestStep2",
     "Walk_WestStep3"
@@ -56,12 +81,16 @@
   ],
   "indirectRealtimeLightWeight": 0.6,
   "receiverZones": {
-    "bar": 1,
-    "lounge": 9,
+    "bar": 2,
+    "lounge": 12,
+    "stage": 14,
     "entry": 8,
+    "ceiling": 2,
     "floor": 2,
     "columns": 8,
-    "stairs": 6
+    "walls": 1,
+    "stairs": 6,
+    "lounge-ramp": 4
   },
   "lightDetails": [
     {
@@ -195,35 +224,765 @@
         13.050000190734863
       ],
       "range": 9
+    },
+    {
+      "name": "Bake | AR2 EastSofa1 shadowline",
+      "type": "area",
+      "powerWatts": 6.261999940872193,
+      "position": [
+        10.9660005569458,
+        -8.5,
+        0.5149999856948853
+      ],
+      "color": [
+        1.0,
+        0.47,
+        0.16
+      ],
+      "size": [
+        1.1715999889373778,
+        0.032
+      ]
+    },
+    {
+      "name": "Bake | AR2 EastSofa2 shadowline",
+      "type": "area",
+      "powerWatts": 6.261999940872193,
+      "position": [
+        10.9660005569458,
+        -4.5,
+        0.5149999856948853
+      ],
+      "color": [
+        1.0,
+        0.47,
+        0.16
+      ],
+      "size": [
+        1.1715999889373778,
+        0.032
+      ]
+    },
+    {
+      "name": "Bake | AR2 EastSofa3 shadowline",
+      "type": "area",
+      "powerWatts": 6.261999940872193,
+      "position": [
+        10.9660005569458,
+        -0.5000000596046448,
+        0.5149999856948853
+      ],
+      "color": [
+        1.0,
+        0.47,
+        0.16
+      ],
+      "size": [
+        1.1715999889373778,
+        0.032
+      ]
+    },
+    {
+      "name": "Bake | AR2 EastSofa4 shadowline",
+      "type": "area",
+      "powerWatts": 6.261999940872193,
+      "position": [
+        10.9660005569458,
+        3.200000047683716,
+        0.5149999856948853
+      ],
+      "color": [
+        1.0,
+        0.47,
+        0.16
+      ],
+      "size": [
+        1.1715999889373778,
+        0.032
+      ]
+    },
+    {
+      "name": "Bake | AR2 EastSofa5 shadowline",
+      "type": "area",
+      "powerWatts": 6.261999940872193,
+      "position": [
+        10.9660005569458,
+        6.900000095367432,
+        0.5149999856948853
+      ],
+      "color": [
+        1.0,
+        0.47,
+        0.16
+      ],
+      "size": [
+        1.1715999889373778,
+        0.032
+      ]
+    },
+    {
+      "name": "Bake | AR2 FrontLoungeEnd shadowline",
+      "type": "area",
+      "powerWatts": 6.634000325202942,
+      "position": [
+        -10.363945007324219,
+        -13.170000076293945,
+        0.06499999761581421
+      ],
+      "color": [
+        1.0,
+        0.47,
+        0.16
+      ],
+      "size": [
+        1.2412000608444214,
+        0.032
+      ]
+    },
+    {
+      "name": "Bake | AR2 FrontLoungeRear shadowline",
+      "type": "area",
+      "powerWatts": 15.25200023651123,
+      "position": [
+        -8.319999694824219,
+        -14.283346176147461,
+        0.06499999761581421
+      ],
+      "color": [
+        1.0,
+        0.47,
+        0.16
+      ],
+      "size": [
+        2.8536000442504883,
+        0.032
+      ]
+    },
+    {
+      "name": "Bake | AR2 WestSofa1 shadowline",
+      "type": "area",
+      "powerWatts": 6.261999940872193,
+      "position": [
+        -10.9660005569458,
+        -8.5,
+        0.5149999856948853
+      ],
+      "color": [
+        1.0,
+        0.47,
+        0.16
+      ],
+      "size": [
+        1.1715999889373778,
+        0.032
+      ]
+    },
+    {
+      "name": "Bake | AR2 WestSofa2 shadowline",
+      "type": "area",
+      "powerWatts": 6.261999940872193,
+      "position": [
+        -10.9660005569458,
+        -4.5,
+        0.5149999856948853
+      ],
+      "color": [
+        1.0,
+        0.47,
+        0.16
+      ],
+      "size": [
+        1.1715999889373778,
+        0.032
+      ]
+    },
+    {
+      "name": "Bake | AR2 WestSofa3 shadowline",
+      "type": "area",
+      "powerWatts": 6.261999940872193,
+      "position": [
+        -10.9660005569458,
+        -0.5000000596046448,
+        0.5149999856948853
+      ],
+      "color": [
+        1.0,
+        0.47,
+        0.16
+      ],
+      "size": [
+        1.1715999889373778,
+        0.032
+      ]
+    },
+    {
+      "name": "Bake | AR2 WestSofa4 shadowline",
+      "type": "area",
+      "powerWatts": 6.261999940872193,
+      "position": [
+        -10.9660005569458,
+        3.200000047683716,
+        0.5149999856948853
+      ],
+      "color": [
+        1.0,
+        0.47,
+        0.16
+      ],
+      "size": [
+        1.1715999889373778,
+        0.032
+      ]
+    },
+    {
+      "name": "Bake | AR2 WestSofa5 shadowline",
+      "type": "area",
+      "powerWatts": 6.261999940872193,
+      "position": [
+        -10.9660005569458,
+        6.900000095367432,
+        0.5149999856948853
+      ],
+      "color": [
+        1.0,
+        0.47,
+        0.16
+      ],
+      "size": [
+        1.1715999889373778,
+        0.032
+      ]
+    },
+    {
+      "name": "Bake | AR2 Lamp EastTable1 opal",
+      "type": "area",
+      "powerWatts": 5.1,
+      "position": [
+        10.440999984741211,
+        -7.164999961853027,
+        1.0799999237060547
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        0.093,
+        0.068
+      ]
+    },
+    {
+      "name": "Bake | AR2 Lamp EastTable2 opal",
+      "type": "area",
+      "powerWatts": 5.1,
+      "position": [
+        10.440999984741211,
+        -2.930999994277954,
+        1.0799999237060547
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        0.093,
+        0.068
+      ]
+    },
+    {
+      "name": "Bake | AR2 Lamp EastTable3 opal",
+      "type": "area",
+      "powerWatts": 5.1,
+      "position": [
+        10.440999984741211,
+        0.8350000381469727,
+        1.0799999237060547
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        0.093,
+        0.068
+      ]
+    },
+    {
+      "name": "Bake | AR2 Lamp EastTable4 opal",
+      "type": "area",
+      "powerWatts": 5.1,
+      "position": [
+        10.440999984741211,
+        4.769000053405762,
+        1.0799999237060547
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        0.093,
+        0.068
+      ]
+    },
+    {
+      "name": "Bake | AR2 Lamp EastTable5 opal",
+      "type": "area",
+      "powerWatts": 5.1,
+      "position": [
+        10.440999984741211,
+        5.534999847412109,
+        1.0799999237060547
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        0.093,
+        0.068
+      ]
+    },
+    {
+      "name": "Bake | AR2 Lamp FrontLoungeTable opal",
+      "type": "area",
+      "powerWatts": 5.1,
+      "position": [
+        -8.774999618530273,
+        -12.913999557495117,
+        0.6299999952316284
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        0.093,
+        0.068
+      ]
+    },
+    {
+      "name": "Bake | AR2 Lamp WestTable1 opal",
+      "type": "area",
+      "powerWatts": 5.1,
+      "position": [
+        -10.440999984741211,
+        -6.931000709533691,
+        1.0799999237060547
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        0.093,
+        0.068
+      ]
+    },
+    {
+      "name": "Bake | AR2 Lamp WestTable2 opal",
+      "type": "area",
+      "powerWatts": 5.1,
+      "position": [
+        -10.440999984741211,
+        -3.1650002002716064,
+        1.0799999237060547
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        0.093,
+        0.068
+      ]
+    },
+    {
+      "name": "Bake | AR2 Lamp WestTable3 opal",
+      "type": "area",
+      "powerWatts": 5.1,
+      "position": [
+        -10.440999984741211,
+        1.069000005722046,
+        1.0799999237060547
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        0.093,
+        0.068
+      ]
+    },
+    {
+      "name": "Bake | AR2 Lamp WestTable4 opal",
+      "type": "area",
+      "powerWatts": 5.1,
+      "position": [
+        -10.440999984741211,
+        4.534999847412109,
+        1.0799999237060547
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        0.093,
+        0.068
+      ]
+    },
+    {
+      "name": "Bake | AR2 Lamp WestTable5 opal",
+      "type": "area",
+      "powerWatts": 5.1,
+      "position": [
+        -10.440999984741211,
+        5.769000053405762,
+        1.0799999237060547
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        0.093,
+        0.068
+      ]
+    },
+    {
+      "name": "Bake | Bar toe-kick",
+      "type": "area",
+      "powerWatts": 12.0,
+      "position": [
+        10.661999702453613,
+        -13.055000305175781,
+        0.07599999755620956
+      ],
+      "color": [
+        1.0,
+        0.47,
+        0.16
+      ],
+      "size": [
+        4.02,
+        0.029
+      ]
+    },
+    {
+      "name": "Bake | Back-bar shelf 1",
+      "type": "area",
+      "powerWatts": 16.0,
+      "position": [
+        11.569999694824219,
+        -13.0600004196167,
+        1.5399999618530273
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        3.88,
+        0.046
+      ]
+    },
+    {
+      "name": "Bake | Back-bar shelf 2",
+      "type": "area",
+      "powerWatts": 16.0,
+      "position": [
+        11.569999694824219,
+        -13.0600004196167,
+        2.0299999713897705
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        3.88,
+        0.046
+      ]
+    },
+    {
+      "name": "Bake | Back-bar shelf 3",
+      "type": "area",
+      "powerWatts": 16.0,
+      "position": [
+        11.569999694824219,
+        -13.0600004196167,
+        2.5799999237060547
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        3.88,
+        0.046
+      ]
+    },
+    {
+      "name": "Bake | WestStep1 nosing",
+      "type": "area",
+      "powerWatts": 2.8,
+      "position": [
+        -7.823999881744385,
+        4.800000190734863,
+        0.4350000023841858
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        1.6200000000000003,
+        0.045
+      ]
+    },
+    {
+      "name": "Bake | WestStep2 nosing",
+      "type": "area",
+      "powerWatts": 2.8,
+      "position": [
+        -7.473999977111816,
+        4.800000190734863,
+        0.2849999964237213
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        1.6200000000000003,
+        0.045
+      ]
+    },
+    {
+      "name": "Bake | WestStep3 nosing",
+      "type": "area",
+      "powerWatts": 2.8,
+      "position": [
+        -7.124000072479248,
+        4.800000190734863,
+        0.13500000536441803
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        1.6200000000000003,
+        0.045
+      ]
+    },
+    {
+      "name": "Bake | EastStep1 nosing",
+      "type": "area",
+      "powerWatts": 2.8,
+      "position": [
+        7.124000072479248,
+        4.800000190734863,
+        0.13500000536441803
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        1.6200000000000003,
+        0.045
+      ]
+    },
+    {
+      "name": "Bake | EastStep2 nosing",
+      "type": "area",
+      "powerWatts": 2.8,
+      "position": [
+        7.473999977111816,
+        4.800000190734863,
+        0.2849999964237213
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        1.6200000000000003,
+        0.045
+      ]
+    },
+    {
+      "name": "Bake | EastStep3 nosing",
+      "type": "area",
+      "powerWatts": 2.8,
+      "position": [
+        7.823999881744385,
+        4.800000190734863,
+        0.4350000023841858
+      ],
+      "color": [
+        1.0,
+        0.61,
+        0.3
+      ],
+      "size": [
+        1.6200000000000003,
+        0.045
+      ]
+    },
+    {
+      "name": "Bake | Main room ceiling bounce",
+      "type": "area",
+      "powerWatts": 78,
+      "position": [
+        0.0,
+        -1.899999976158142,
+        3.819999933242798
+      ],
+      "color": [
+        0.36,
+        0.39,
+        0.67
+      ],
+      "size": [
+        8.3,
+        6.2
+      ]
+    },
+    {
+      "name": "Bake | Entry ceiling bounce",
+      "type": "area",
+      "powerWatts": 53,
+      "position": [
+        0.0,
+        -11.300000190734863,
+        3.619999885559082
+      ],
+      "color": [
+        0.76,
+        0.48,
+        0.27
+      ],
+      "size": [
+        7.6,
+        3.8
+      ]
+    },
+    {
+      "name": "Bake | Side wall wash -1",
+      "type": "area",
+      "powerWatts": 49,
+      "position": [
+        -10.350000381469727,
+        1.0,
+        3.4200000762939453
+      ],
+      "color": [
+        0.64,
+        0.45,
+        0.29
+      ],
+      "size": [
+        9.3,
+        0.19
+      ]
+    },
+    {
+      "name": "Bake | Side wall wash 1",
+      "type": "area",
+      "powerWatts": 49,
+      "position": [
+        10.350000381469727,
+        1.0,
+        3.4200000762939453
+      ],
+      "color": [
+        0.64,
+        0.45,
+        0.29
+      ],
+      "size": [
+        9.3,
+        0.19
+      ]
+    },
+    {
+      "name": "Bake | DJ console teal line",
+      "type": "area",
+      "powerWatts": 9.2,
+      "position": [
+        0.0,
+        9.460000038146973,
+        1.4800000190734863
+      ],
+      "color": [
+        0.11,
+        0.62,
+        0.65
+      ],
+      "size": [
+        3.33,
+        0.043
+      ]
+    },
+    {
+      "name": "Bake | Stage ceiling edge",
+      "type": "area",
+      "powerWatts": 48,
+      "position": [
+        0.0,
+        8.300000190734863,
+        3.809999942779541
+      ],
+      "color": [
+        0.42,
+        0.22,
+        0.69
+      ],
+      "size": [
+        9.0,
+        2.0
+      ]
     }
   ],
-  "remainingRealtimeLights": 11,
-  "sourceSha256": {
-    "blend": "6a3d1b9eed7aae986e802c4e93fb24d7458f41919fcd947702d08b119e6bb3dc",
-    "glb": "07968f822de807f832d37a891dfc1cbdcdf3413c5b13af9309a439fdb8313b70"
-  },
+  "sourceSha256": "5b2c6c9ac04052d7b450893c4b9f7caaa0efa85644afd2fde44e014351c760f2",
   "atlasSize": [
     1024,
     1024
   ],
-  "samples": 16,
-  "primitiveCount": 53,
-  "receiverTriangles": 5288,
-  "duplicatedSeamVertices": 1477,
-  "linearRadianceScale": 3.875520563125611,
-  "webGain": 1.0,
+  "samples": 24,
+  "primitiveCount": 108,
+  "receiverTriangles": 12330,
+  "duplicatedSeamVertices": 46,
+  "linearRadianceScale": 0.8742336928844453,
   "staticOnlyDiffuse": "Cycles direct and indirect, material color excluded",
-  "directSampleClamp": 16.0,
-  "indirectSampleClamp": 2.0,
-  "specularCaustics": false,
-  "glbOriginalBinaryUnchanged": false,
-  "preservedSource": true,
-  "coveredPixels": 782065,
-  "coveredFraction": 0.7458353042602539,
-  "linearLumaMedian": 0.0,
-  "linearLumaP95": 0.08589963323280198,
-  "linearLumaMax": 13.628427220249177,
-  "clippedChannelFraction": 0.0005907437361344645,
-  "isolatedPeakPixelsFiltered": 355,
-  "retainedReceiverTextureCoordinatesUnchanged": true
+  "coveredPixels": 728009,
+  "coveredFraction": 0.6942834854125977,
+  "linearLumaMedian": 3.7354334975589157e-06,
+  "linearLumaP95": 0.04699526465535164,
+  "linearLumaMax": 9.774237263965606,
+  "clippedChannelFraction": 0.0006217871848653886,
+  "isolatedPeakPixelsFiltered": 499
 }
