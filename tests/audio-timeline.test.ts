@@ -13,6 +13,25 @@ describe("shared audio timeline", () => {
     expect(getSharedPosition(sample, 1_500)).toBeCloseTo(11);
   });
 
+  test("keeps clients aligned when one waits for the server to read the session", () => {
+    const fast = sampleClock(session, 400, 600);
+    const delayed = sampleClock(session, 400, 1_800, 1_200);
+
+    expect(delayed.roundTripMs).toBe(200);
+    expect(getSharedPosition(delayed, 1_800)).toBeCloseTo(11.3);
+    expect(getSharedPosition(delayed, 1_800)).toBe(getSharedPosition(fast, 1_800));
+  });
+
+  test("does not derive negative transit time from server timing", () => {
+    expect(sampleClock(session, 400, 600, 205)).toMatchObject({
+      clientMidpointMs: 400,
+      roundTripMs: 0,
+    });
+    expect(sampleClock(session, 400, 600, Number.NaN)).toEqual(
+      sampleClock(session, 400, 600),
+    );
+  });
+
   test("clamps pre-start positions and wraps at the end of the repeated track", () => {
     const sample = sampleClock(session, 0, 0);
 

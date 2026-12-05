@@ -15,6 +15,7 @@ export type PlaybackSession = {
 export type ClockSample = {
   session: PlaybackSession;
   clientMidpointMs: number;
+  roundTripMs: number;
 };
 
 export function isSamePlaybackRun(
@@ -33,10 +34,17 @@ export function sampleClock(
   session: PlaybackSession,
   requestSentAtMs: number,
   responseReceivedAtMs: number,
+  serverProcessingMs = 0,
 ): ClockSample {
+  const processing = Number.isFinite(serverProcessingMs)
+    ? Math.max(0, serverProcessingMs)
+    : 0;
+  const roundTripMs = Math.max(0, responseReceivedAtMs - requestSentAtMs - processing);
   return {
     session,
-    clientMidpointMs: (requestSentAtMs + responseReceivedAtMs) / 2,
+    // The server timestamp is sampled before it reads the shared timeline.
+    clientMidpointMs: requestSentAtMs + roundTripMs / 2,
+    roundTripMs,
   };
 }
 

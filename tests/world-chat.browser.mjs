@@ -431,6 +431,178 @@ async function expectAudio(page, track) {
   );
 }
 
+function readPlayback(page) {
+  return page.locator(showcaseAudioSelector).evaluate((audio) => ({
+    atMs: performance.timeOrigin + performance.now(),
+    currentTime: audio.currentTime,
+    paused: audio.paused,
+    source: audio.currentSrc,
+    muted: audio.muted,
+    volume: audio.volume,
+    pauseEvents: window.worldAudioObservation?.pauseEvents,
+    sameElement: window.worldAudioObservation?.audio === audio,
+  }));
+}
+
+function observePlayback(page) {
+  return page.locator(showcaseAudioSelector).evaluate((audio) => {
+    const observation = { audio, pauseEvents: 0 };
+    audio.addEventListener("pause", () => observation.pauseEvents++);
+    window.worldAudioObservation = observation;
+  });
+}
+
+async function pauseThroughDelayedPoll(left, right, track) {
+  const endpoint = url("/api/showcase/session");
+  const delayed = Promise.withResolvers();
+  const before = await readPlayback(right);
+  let heldRequest;
+  let failed = false;
+  const observeFailure = (request) => {
+    if (request === heldRequest) failed = true;
+  };
+  const holdResponse = async (route) => {
+    if (heldRequest || route.request().method() !== "GET") return route.fallback();
+    heldRequest = route.request();
+    try {
+      const response = await route.fetch({ timeout: 10_000 });
+      assert.equal(response.status(), 200);
+      const body = await response.json();
+      assert.equal(new URL(body.track?.src, base).href, track.src);
+      await pause(2_250); // Longer than the player's 1,500 ms session read timeout.
+      await route.fulfill({ response }).catch(() => {});
+      delayed.resolve(body.startedAtMs);
+    } catch (error) {
+      await route.abort().catch(() => {});
+      delayed.reject(error);
+    }
+  };
+  right.on("requestfailed", observeFailure);
+  await right.route(endpoint, holdResponse);
+  let timeout;
+  try {
+    const [startedAtMs] = await Promise.all([
+      Promise.race([
+        delayed.promise,
+        new Promise((_, reject) => {
+          timeout = setTimeout(
+            () => reject(new Error("Receiver session read was not observed.")),
+            15_000,
+          );
+        }),
+      ]),
+      left.getByRole("button", { name: "Pause listening", exact: true }).click(),
+    ]);
+    const [sender, peer] = await Promise.all([readPlayback(left), readPlayback(right)]);
+    assert.ok(failed, "The deliberately delayed receiver read must time out.");
+    assert.equal(sender.paused, true);
+    assert.equal(peer.paused, false);
+    assert.equal(peer.pauseEvents, before.pauseEvents);
+    assert.ok(peer.currentTime - before.currentTime > 0.5);
+    assert.ok(peer.sameElement && peer.source === before.source);
+    evidence.peerPlayedDuringDelayedPollMs = Math.round(
+      (peer.currentTime - before.currentTime) * 1000,
+    );
+    return startedAtMs;
+  } finally {
+    clearTimeout(timeout);
+    right.off("requestfailed", observeFailure);
+    await right.unroute(endpoint, holdResponse);
+  }
+}
+
+async function expectSharedResume(page, startedAtMs, track) {
+  const deadline = performance.now() + 8_000;
+  let gap;
+  do {
+    gap = await page.evaluate(
+      async ({ selector, source, started }) => {
+        const sent = performance.now();
+        const body = await fetch("/api/showcase/session", { cache: "no-store" }).then(
+          (res) => res.json(),
+        );
+        const elapsed = performance.now() - sent;
+        const audio = document.querySelector(selector);
+        if (
+          body.startedAtMs !== started ||
+          audio?.currentSrc !== source ||
+          audio.paused ||
+          audio.seeking
+        )
+          return null;
+        const processing = Math.min(Math.max(0, body.serverProcessingMs ?? 0), elapsed);
+        const expected = body.serverTimeMs - started + (elapsed + processing) / 2;
+        return Math.abs(audio.currentTime * 1000 - expected);
+      },
+      { selector: showcaseAudioSelector, source: track.src, started: startedAtMs },
+    );
+    if (gap !== null && gap < 1_000) {
+      evidence.resumedServerGapMs = Math.round(gap);
+      return;
+    }
+    await pause(100);
+  } while (performance.now() < deadline);
+  assert.fail(
+    `Resumed playback did not return to the current shared run within 1,000 ms (gap ${gap}).`,
+  );
+}
+
+async function verifyListeningIsolation(first, second, track) {
+  const left = first.page;
+  const right = second.page;
+  await Promise.all([observePlayback(left), observePlayback(right)]);
+  const samples = await Promise.all([readPlayback(left), readPlayback(right)]);
+  evidence.audioDriftMs = Math.round(
+    Math.abs(samples[0].currentTime - samples[1].currentTime) * 1000,
+  );
+  evidence.audioSampleClockGapMs = Math.abs(samples[0].atMs - samples[1].atMs);
+  assert.ok(evidence.audioDriftMs < 1_000);
+
+  const startedAtMs = await pauseThroughDelayedPoll(left, right, track);
+  await left.getByRole("button", { name: "Resume listening", exact: true }).click();
+  await expectAudio(left, track);
+  await expectSharedResume(left, startedAtMs, track);
+
+  await left.getByRole("button", { name: "Mute", exact: true }).click();
+  await left.waitForFunction(
+    (selector) => document.querySelector(selector)?.muted,
+    showcaseAudioSelector,
+  );
+  const peerWhileMuted = await readPlayback(right);
+  assert.equal(peerWhileMuted.paused, false);
+  assert.equal(peerWhileMuted.muted, samples[1].muted);
+  assert.equal(peerWhileMuted.volume, samples[1].volume);
+  await left.getByRole("button", { name: "Unmute", exact: true }).click();
+  await left.getByRole("slider", { name: "Volume", exact: true }).fill("35");
+  await left.waitForFunction((selector) => {
+    const audio = document.querySelector(selector);
+    return audio && !audio.muted && Math.abs(audio.volume - 0.35) < 0.001;
+  }, showcaseAudioSelector);
+  const peerOutput = await readPlayback(right);
+  assert.equal(peerOutput.paused, false);
+  assert.equal(peerOutput.muted, samples[1].muted);
+  assert.equal(peerOutput.volume, samples[1].volume);
+  evidence.checks.push(
+    "Shared playback stays within 1,000 ms; personal pause during a slow session read, resume, mute and volume are isolated.",
+  );
+
+  const text = `Listening live ${randomUUID().slice(0, 8)}`;
+  const before = await pose(right, second.id);
+  await send(second, first, text, "duringPlayback", true);
+  await visibleBubble(second, second, text);
+  await walkForward(right, 420);
+  const after = await pose(right, second.id);
+  assert.ok(
+    Math.hypot(after.actor.x - before.actor.x, after.actor.y - before.actor.y) > 0.1,
+  );
+  for (const audio of await Promise.all([readPlayback(left), readPlayback(right)])) {
+    assert.ok(audio.sameElement && !audio.paused && audio.source === track.src);
+  }
+  evidence.checks.push(
+    "Chat, the speaker bubble and avatar movement work while both original audio elements continue playing.",
+  );
+}
+
 async function walkForward(page, milliseconds) {
   await canvas(page).focus();
   await page.keyboard.down("w");
@@ -843,27 +1015,7 @@ async function verifyControls(first, second) {
   await Promise.all([expectAudio(left, track), expectAudio(right, track)]);
   assert.equal(await left.locator(showcaseAudioSelector).count(), 1);
   assert.equal(await right.locator(showcaseAudioSelector).count(), 1);
-  const audioTimes = await Promise.all(
-    [left, right].map((page) =>
-      page.locator(showcaseAudioSelector).evaluate((element) => element.currentTime),
-    ),
-  );
-  evidence.audioDriftMs = Math.round(Math.abs(audioTimes[0] - audioTimes[1]) * 1000);
-  assert.ok(evidence.audioDriftMs < 1_000);
-  await left.getByRole("button", { name: "Pause listening", exact: true }).click();
-  assert.equal(
-    await left.locator(showcaseAudioSelector).evaluate((element) => element.paused),
-    true,
-  );
-  assert.equal(
-    await right.locator(showcaseAudioSelector).evaluate((element) => element.paused),
-    false,
-  );
-  await left.getByRole("button", { name: "Resume listening", exact: true }).click();
-  await expectAudio(left, track);
-  evidence.checks.push(
-    "Both authenticated browsers play the same original fixture track, and personal pause/resume leaves the other listener playing.",
-  );
+  await verifyListeningIsolation(first, second, track);
 }
 
 async function verifyLostAcknowledgement(sender, receiver) {

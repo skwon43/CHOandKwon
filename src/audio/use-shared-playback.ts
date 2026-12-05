@@ -22,6 +22,7 @@ type SessionResponse = {
   track: AudioTrack | null;
   startedAtMs: number | null;
   serverTimeMs: number;
+  serverProcessingMs?: number;
   loop?: boolean;
   schedule?: ShowcasePerformanceView[];
 };
@@ -175,17 +176,26 @@ export function useSharedPlayback(
     let request: AbortController | null = null;
     setConnection("connecting");
 
-    function loseConnection() {
+    function loseConnection(forceStop = false) {
+      setConnection("reconnecting");
+      const clock = clockRef.current;
+      // A failed timeline poll is not a playback command for a known run.
+      if (!forceStop && clock) {
+        if (reachedEnd(clock, mediaPosition(clock))) {
+          stopAudio();
+          dispatch("waiting");
+        }
+        return;
+      }
       clockRef.current = null;
       stopAudio();
-      setConnection("reconnecting");
       dispatch("connect");
     }
 
     function goOffline() {
       request?.abort();
       request = null;
-      loseConnection();
+      loseConnection(true);
     }
 
     async function syncSession() {
@@ -200,9 +210,17 @@ export function useSharedPlayback(
           cache: "no-store",
           signal: controller.signal,
         });
-        if (!response.ok) throw new Error("Session request failed");
+        if (request !== controller) return;
+        if (!response.ok) {
+          loseConnection(response.status === 401 || response.status === 403);
+          return;
+        }
         const body: SessionResponse = await response.json();
         if (request !== controller) return;
+        if (controller.signal.aborted) {
+          loseConnection();
+          return;
+        }
         const receivedAt = performance.now();
         const nextSchedule = body.schedule ?? [];
         setSchedule((current) =>
@@ -230,11 +248,17 @@ export function useSharedPlayback(
         };
         const previous = clockRef.current;
         const changed = !isSamePlaybackRun(lastSessionRef.current, session);
+        const sampled = sampleClock(
+          session,
+          sentAt,
+          receivedAt,
+          body.serverProcessingMs,
+        );
         // Retain a good clock through slow responses for the same run, including during navigation.
         const clock =
-          !changed && previous && receivedAt - sentAt > MAX_CORRECTION_REQUEST_MS
+          !changed && previous && sampled.roundTripMs > MAX_CORRECTION_REQUEST_MS
             ? previous
-            : sampleClock(session, sentAt, receivedAt);
+            : sampled;
         clockRef.current = clock;
         lastSessionRef.current = session;
         setLivePosition(mediaPosition(clock));
