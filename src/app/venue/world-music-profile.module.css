@@ -1,0 +1,215 @@
+.profile {
+  min-inline-size: 0;
+  color: #f6f0ff;
+}
+
+.hero {
+  display: grid;
+}
+
+.hero .banner {
+  grid-area: 1 / 1;
+  aspect-ratio: auto;
+  min-block-size: 7.2rem;
+  background:
+    radial-gradient(ellipse at 78% 12%, #63509a67, transparent 65%),
+    linear-gradient(134deg, #231a37, #171426 62%, #191e2a);
+}
+
+.hero .banner::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(transparent 18%, #15111ceb 100%);
+  content: "";
+  pointer-events: none;
+}
+
+.identity {
+  position: relative;
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  align-self: end;
+  gap: 0.85rem;
+  padding: 2.3rem 1.05rem 0.6rem;
+}
+
+.identity .avatar {
+  inline-size: 3.7rem;
+  border: 1px solid #c4aaff80;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #52377c, #242037 77%);
+  box-shadow: 0 0 1rem #af83ff32;
+  color: #f3e6ff;
+  font-size: 1rem;
+  font-weight: 730;
+}
+
+.display h2 {
+  margin: 0;
+  color: #fcf8ff;
+  font-size: 1.13rem;
+  font-weight: 740;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.artistName {
+  margin: 0.18rem 0 0;
+  color: #d6c3f6;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.summary,
+.section {
+  padding: 0.75rem 1.05rem 0.9rem;
+}
+
+.summary {
+  display: grid;
+  align-items: start;
+  gap: 0.7rem;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.68rem;
+}
+
+.role,
+.artist {
+  padding: 0.13rem 0.34rem;
+  border: 1px solid #b6a3d049;
+  border-radius: 0.35rem;
+  color: #ddd2ea;
+  line-height: 1.35;
+}
+
+.artist {
+  border-color: #a982f87a;
+  background: #a982f823;
+  color: #e2ccff;
+}
+
+.presence {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #c1b5d4;
+}
+
+.presence::before {
+  flex: none;
+  inline-size: 0.36rem;
+  block-size: 0.36rem;
+  border-radius: 50%;
+  background: #9588aa;
+  content: "";
+}
+
+.profile[data-presence="online"] .presence::before {
+  background: #6cdfc4;
+}
+
+.bio,
+.notice {
+  margin: 0;
+  color: #e5dced;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.bio {
+  white-space: pre-wrap;
+}
+
+.notice {
+  color: #bcb0cc;
+}
+
+.summary .artistPage {
+  justify-self: start;
+  gap: 0.45rem;
+  min-block-size: 2.1rem;
+  padding: 0.34rem 0.65rem;
+  border-color: #b38eef58;
+  border-radius: 0.45rem;
+  background: #7148b31f;
+  color: #e6d3ff;
+  font-size: 0.75rem;
+}
+
+.artistPage svg {
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+}
+
+.summary .artistPage:hover,
+.summary .artistPage:focus-visible {
+  border-color: #bf9aff;
+  background: #7148b351;
+  color: #faf5ff;
+}
+
+.section {
+  border-block-start: 1px solid #d8c0fc21;
+}
+
+.section h3 {
+  margin: 0 0 0.5rem;
+  color: #efe3ff;
+  font-size: 0.82rem;
+  font-weight: 710;
+}
+
+.section ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track,
+.performance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.48rem 0.58rem;
+  border: 1px solid #c5a6f426;
+  border-radius: 0.45rem;
+  background: #3b2e5533;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.trackDuration,
+.performance time {
+  color: #c0afd6;
+  font-size: 0.68rem;
+}
+
+.performance .performanceLink {
+  display: inline;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  color: #e9d9ff;
+  font-size: inherit;
+  text-align: start;
+}
+
+.performance .performanceLink:hover,
+.performance .performanceLink:focus-visible {
+  color: #fcf5ff;
+  text-decoration: underline;
+}

@@ -150,10 +150,6 @@
   padding: 0.44rem 0.52rem;
 }
 
-.body[data-expanded="true"] {
-  justify-content: flex-start;
-}
-
 .action {
   flex: none;
   gap: 0.65rem;
@@ -179,28 +175,6 @@
 .action .chevron {
   margin-inline-start: auto;
   color: #8e849f;
-}
-
-.details {
-  overflow: auto;
-  padding: 0.16rem 0.57rem 0.3rem;
-  color: #c2bdcd;
-  font-size: 0.72rem;
-  overflow-wrap: anywhere;
-  scrollbar-width: thin;
-}
-
-.details p {
-  margin: 0 0 0.22rem;
-}
-
-.artist {
-  font-weight: 680;
-  color: #e9e0f3;
-}
-
-.bio {
-  white-space: pre-wrap;
 }
 
 @media (pointer: coarse) {

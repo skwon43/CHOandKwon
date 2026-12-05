@@ -408,7 +408,7 @@ async function verifyDesktop(first, second) {
   await expectSelection(page, second.id);
   evidence.participantPanel = await expectPlacement(page);
   await verifyPublicProfile(first, second);
-  await menu(page).getByRole("button", { name: "Close user profile" }).click();
+  await page.getByTestId("world-window-close").click();
   await noSelection(page);
   await page.getByTestId("world-dock-close").click();
 
@@ -433,7 +433,7 @@ async function verifyDesktop(first, second) {
 
 async function verifyPublicProfile(viewer, target) {
   const { page } = viewer;
-  const publicUrl = url(`/api/profiles/${target.id}`);
+  const publicUrl = url(`/api/profiles/${target.id}?view=venue`);
   const [response] = await Promise.all([
     page.waitForResponse((result) => result.url() === publicUrl),
     menu(page).getByRole("button", { name: "View profile", exact: true }).click(),
@@ -441,19 +441,28 @@ async function verifyPublicProfile(viewer, target) {
   assert.equal(response.status(), 200);
   const profile = await response.json();
   assert.equal(profile.publicId, target.id);
-  assert.ok(!Object.hasOwn(profile, "email") && !Object.hasOwn(profile, "userId"));
-  for (const value of Object.values(target.fixture))
-    await expect(menu(page)).toContainText(value);
+  assert.deepEqual(Object.keys(profile).sort(), [
+    "artistName",
+    "bio",
+    "displayName",
+    "publicId",
+  ]);
+  const detail = page.getByTestId("world-music-profile");
+  await expect(menu(page)).toHaveCount(0);
+  await expect(detail).toHaveAttribute("data-user-id", target.id);
+  await expect(detail).toContainText(target.fixture.artistName);
+  await expect(detail).toContainText(target.fixture.bio);
   for (const privateValue of [
     target.email,
     viewer.email,
     "Asia/Seoul",
+    target.fixture.location,
     viewer.fixture.bio,
   ]) {
-    await expect(menu(page)).not.toContainText(privateValue);
+    await expect(detail).not.toContainText(privateValue);
   }
   for (const futureAction of ["Friend", "Whisper", "Block", "Report"]) {
-    await expect(menu(page).getByRole("button", { name: futureAction })).toHaveCount(0);
+    await expect(detail.getByRole("button", { name: futureAction })).toHaveCount(0);
   }
   evidence.checks.push(
     "Same-name accounts remain distinct and public API data matches the selected ID without exposing email or account identifiers.",

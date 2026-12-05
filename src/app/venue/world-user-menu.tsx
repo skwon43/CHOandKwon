@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { defaultLocale } from "../../i18n/messages";
 import { worldUserMenuMessages } from "../../i18n/world-user-menu-messages";
 import { worldVenueHudMessages } from "../../i18n/world-venue-hud-messages";
@@ -9,14 +9,6 @@ import { ServiceArtwork } from "../service-ui";
 import styles from "./world-user-menu.module.css";
 
 type Point = { x: number; y: number };
-type ProfileFields = {
-  artistName: string | null;
-  location: string | null;
-  bio: string | null;
-};
-type Details =
-  | { status: "loading" | "error" }
-  | { status: "ready"; fields: ProfileFields };
 
 const copy = worldUserMenuMessages[defaultLocale];
 const roles = worldVenueHudMessages[defaultLocale];
@@ -86,24 +78,19 @@ function placeMenu(menu: HTMLElement, anchor: Point): Point {
   return best;
 }
 
-function textField(value: unknown) {
-  return typeof value === "string" ? value.trim() || null : null;
-}
-
 export default function WorldUserMenu({
   guest,
   anchor,
   onClose,
+  onViewProfile,
 }: {
   guest: Pick<WorldGuest, "id" | "displayName" | "role">;
   anchor: Point;
   onClose: (restoreFocus: boolean) => void;
+  onViewProfile: () => void;
 }) {
   const menuRef = useRef<HTMLElement>(null);
-  const request = useRef<AbortController | null>(null);
   const nameId = useId();
-  const detailsId = useId();
-  const [details, setDetails] = useState<Details | null>(null);
 
   useLayoutEffect(() => {
     const menu = menuRef.current;
@@ -148,43 +135,6 @@ export default function WorldUserMenu({
     };
   }, [onClose]);
 
-  useEffect(() => () => request.current?.abort(), []);
-
-  async function toggleProfile() {
-    request.current?.abort();
-    if (details) {
-      setDetails(null);
-      return;
-    }
-
-    const controller = new AbortController();
-    request.current = controller;
-    setDetails({ status: "loading" });
-    try {
-      const response = await fetch(`/api/profiles/${encodeURIComponent(guest.id)}`, {
-        signal: controller.signal,
-      });
-      if (!response.ok) throw new Error("Public profile unavailable");
-      const data = await response.json();
-      if (data?.publicId !== guest.id) throw new Error("Public profile ID mismatch");
-      if (controller.signal.aborted) return;
-      setDetails({
-        status: "ready",
-        fields: {
-          artistName: textField(data.artistName),
-          location: textField(data.location),
-          bio: textField(data.bio),
-        },
-      });
-    } catch {
-      if (!controller.signal.aborted) setDetails({ status: "error" });
-    }
-  }
-
-  const fields = details?.status === "ready" ? details.fields : null;
-  const hasPublicDetails =
-    fields && (fields.artistName || fields.location || fields.bio);
-
   return (
     <section
       ref={menuRef}
@@ -222,43 +172,21 @@ export default function WorldUserMenu({
           </svg>
         </button>
       </header>
-      <div className={styles.body} data-expanded={details !== null}>
+      <div className={styles.body}>
         <button
           type="button"
           className={styles.action}
-          aria-controls={detailsId}
-          aria-expanded={details !== null}
-          onClick={() => void toggleProfile()}
+          aria-haspopup="dialog"
+          onClick={onViewProfile}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d={
-                details
-                  ? "M19 12H5m6-6-6 6 6 6"
-                  : "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.9M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm3-3.8a4 4 0 0 1 0 7.6"
-              }
-            />
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.9M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm3-3.8a4 4 0 0 1 0 7.6" />
           </svg>
-          {details ? copy.back : copy.profile}
-          {!details && (
-            <svg className={styles.chevron} viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m9 6 6 6-6 6" />
-            </svg>
-          )}
+          {copy.profile}
+          <svg className={styles.chevron} viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 6 6 6-6 6" />
+          </svg>
         </button>
-        <div
-          id={detailsId}
-          className={styles.details}
-          hidden={!details}
-          aria-live="polite"
-        >
-          {details?.status === "loading" && <p>{copy.loading}</p>}
-          {details?.status === "error" && <p>{copy.error}</p>}
-          {fields && !hasPublicDetails && <p>{copy.empty}</p>}
-          {fields?.artistName && <p className={styles.artist}>{fields.artistName}</p>}
-          {fields?.location && <p>{fields.location}</p>}
-          {fields?.bio && <p className={styles.bio}>{fields.bio}</p>}
-        </div>
       </div>
     </section>
   );
