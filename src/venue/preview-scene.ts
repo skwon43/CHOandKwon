@@ -265,18 +265,12 @@ function addAvatarLighting(scene: Scene, art03: boolean) {
   const sky = new HemisphereLight("#c3d4f4", art03 ? "#615062" : "#514650", 0.68);
   const key = new DirectionalLight("#fff4e9", art03 ? 0.54 : 0.46);
   const rim = new DirectionalLight("#98a7fb", art03 ? 0.41 : 0.26);
-  const amber = new PointLight("#ffb777", 28, 17);
+  const amber = new PointLight(art03 ? "#ffc99e" : "#ffb777", art03 ? 58 : 28, art03 ? 23 : 17);
   key.position.set(-4.5, 10, 5.8);
   rim.position.set(3, 4, -8);
-  amber.position.set(0, 3.4, 11);
+  if (art03) amber.position.set(0, 7.2, 3.5);
+  else amber.position.set(0, 3.4, 11);
   scene.add(sky, key, rim, amber);
-  if (art03) {
-    for (const side of [-1, 1]) {
-      const lounge = new PointLight("#ffc894", 18, 9);
-      lounge.position.set(side * 9.42, 3.32, 0.5);
-      scene.add(lounge);
-    }
-  }
 }
 
 function playGestureSound(context: AudioContext) {
@@ -834,12 +828,14 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       avatarScene.add(crowd.root);
     }
     const crowdFrame = optimized ? crowd : undefined;
+    const crowdQuality = quality === "auto" ? "balanced" : quality;
     if (crowdFrame) {
       crowdFrame.begin(
         view,
         renderResolution?.height ?? screenHeight,
         guests.size,
         now / 1000,
+        crowdQuality,
       );
     } else crowd?.clear();
     const interpolation = 1 - Math.exp(-11 * dt);
@@ -883,7 +879,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           : crowdFrame.classify(
               avatar.root.position,
               prior,
-              quality === "auto" ? "balanced" : quality,
+              crowdQuality,
             );
       actor.tier =
         tier !== "outside" && (seat || guest.clip !== "Idle") ? "near" : tier;

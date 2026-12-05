@@ -60,3 +60,41 @@ it("updates shared idle instances in place and removes them when the crowd shrin
   }
   expect(crowd.root.children).toEqual([]);
 });
+
+it("reuses simplified middle tier batches in low and balanced and keeps a detailed high tier", () => {
+  const root = new Group();
+  const geometry = new BoxGeometry(0.45, 1.75, 0.3, 18, 60, 16);
+  const material = new MeshStandardMaterial();
+  root.add(new Mesh(geometry, material));
+  const crowd = createWorldCrowd({
+    root,
+    idle: new AnimationClip("Idle", 3.2, []),
+    walk: new AnimationClip("Walk", 1, []),
+  });
+  const camera = new PerspectiveCamera(55, 1.6, 0.05, 100);
+  const actor = new Group();
+  actor.position.set(0, 0, -12);
+
+  function mid(quality: "low" | "balanced" | "high") {
+    crowd.begin(camera, 724, 8, 0, quality);
+    crowd.place("mid", actor);
+    crowd.end();
+    const batch = crowd.root.children.find((object) => object.visible);
+    if (!(batch instanceof InstancedMesh) || !batch.geometry.index) {
+      throw new Error("Missing middle tier geometry.");
+    }
+    return { batch, triangles: batch.geometry.index.count / 3 };
+  }
+
+  try {
+    const balanced = mid("balanced");
+    const high = mid("high");
+    expect(high.batch).not.toBe(balanced.batch);
+    expect(high.triangles).toBeGreaterThan(balanced.triangles);
+    expect(mid("low").batch).toBe(balanced.batch);
+  } finally {
+    crowd.dispose();
+    geometry.dispose();
+    material.dispose();
+  }
+});

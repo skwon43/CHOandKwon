@@ -39,6 +39,7 @@ export function createWorldCrowd(asset: AvatarAsset) {
   let projectionScale = 0;
   let capacity = 0;
   let idlePhase = 0;
+  let simplifyMid = true;
 
   function clear() {
     for (const { meshes } of active.values()) {
@@ -61,6 +62,7 @@ export function createWorldCrowd(asset: AvatarAsset) {
       viewportHeight: number,
       participants: number,
       elapsed: number,
+      quality: CrowdQuality = "balanced",
     ) {
       clear();
       view = camera;
@@ -71,6 +73,7 @@ export function createWorldCrowd(asset: AvatarAsset) {
       projectionScale = viewportHeight * Math.abs(camera.projectionMatrix.elements[5]);
       capacity = 2 ** Math.ceil(Math.log2(participants));
       idlePhase = (elapsed / asset.idle.duration) % 1;
+      simplifyMid = quality !== "high";
     },
     classify(
       position: Vector3,
@@ -90,12 +93,13 @@ export function createWorldCrowd(asset: AvatarAsset) {
       let batch = active.get(tier);
       if (!batch) {
         const step = Math.floor(idlePhase * samples[tier]);
-        const key = `${tier}/${step}`;
+        const simplified = tier === "far" || simplifyMid;
+        const key = `${tier}/${simplified ? "simplified" : "full"}/${step}`;
         batch = batches.get(key);
         if (!batch || batch.capacity < capacity) {
           if (batch) disposeBatch(batch);
           const meshes = cache
-            .sample(key, step / samples[tier], tier === "far")
+            .sample(key, step / samples[tier], simplified)
             .map(({ geometry, material }) => {
               const mesh = new InstancedMesh(geometry, material, capacity);
               mesh.frustumCulled = false;
