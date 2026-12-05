@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { cp, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { access, cp, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -12,11 +12,23 @@ import { parseArgs, promisify } from "node:util";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { values } = parseArgs({ options: {
+  root: { type: "string" },
   dependencies: { type: "string" },
   output: { type: "string" },
   viewport: { type: "string" },
 } });
-const root = resolve(here, "../..");
+const root = resolve(values.root ?? join(here, "../.."));
+const fixtureDocs = join(root, "docs", "world-art-03");
+try {
+  await access(join(fixtureDocs, "club-plan-candidate.json"));
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+  throw new Error(
+    "Historical ART-03 fixture missing. Export Git revision " +
+    "54416fbafa57c8a7d549c2ae56b937e995716313 and pass --root <archive>. " +
+    "For the connected local /venue, use check-venue-integration.mjs."
+  );
+}
 const dependencies = resolve(values.dependencies ?? root);
 const require = createRequire(join(dependencies, "package.json"));
 const { chromium } = require("playwright");
@@ -273,7 +285,7 @@ try {
     else server.instance.kill("SIGTERM");
     await server.completed;
   }
-  const output = values.output ?? join(here, "authenticated-evidence.json");
+  const output = values.output ?? join(fixtureDocs, "authenticated-evidence.json");
   await writeFile(output, `${JSON.stringify(evidence, null, 2)}\n`);
   assert.ok((await realpath(scratch)).startsWith(join(tempParent, "kc-world-art03-auth-")));
   await rm(scratch, { recursive: true, force: true });

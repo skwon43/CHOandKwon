@@ -6,6 +6,7 @@ import {
   type WorldAvatarChatBubble,
   type WorldRenderResolution,
 } from "../../venue/preview-scene";
+import type { WorldArtManifestUrl } from "../../venue/world-art-release";
 import type { WorldPose, WorldSnapshot } from "../../venue/world-contract";
 import type { WorldQuality } from "../../venue/world-render-quality";
 import styles from "./venue.module.css";
@@ -16,6 +17,7 @@ export type WorldRendererRef = RefObject<ReturnType<
 > | null>;
 
 export default function WorldVenueCanvas({
+  assetManifest,
   snapshot,
   renderer,
   quality,
@@ -28,6 +30,7 @@ export default function WorldVenueCanvas({
   onPose,
   onGesture,
 }: {
+  assetManifest: WorldArtManifestUrl;
   snapshot: WorldSnapshot | null;
   renderer: WorldRendererRef;
   quality: WorldQuality;
@@ -49,6 +52,7 @@ export default function WorldVenueCanvas({
       new URLSearchParams(window.location.search).get("worldDiagnostics") === "1";
     try {
       renderer.current = createWorldVenueScene(host, {
+        assetManifest,
         onUnavailable,
         onReady,
         onRenderResolution,
@@ -67,6 +71,7 @@ export default function WorldVenueCanvas({
       renderer.current = null;
     };
   }, [
+    assetManifest,
     renderer,
     diagnosticsAllowed,
     onUnavailable,

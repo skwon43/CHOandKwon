@@ -1,0 +1,564 @@
+import assert from "node:assert/strict";
+import { execFile, spawn } from "node:child_process";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { cp, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+import { parseArgs, promisify } from "node:util";
+import { browserTestBase, seedActiveShowcase, showcaseAudioSelector } from "../../tests/showcase-browser-fixture.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, "../..");
+const { values } = parseArgs({ options: {
+  dependencies: { type: "string" }, only: { type: "string", default: "all" },
+  output: { type: "string" }, quick: { type: "boolean" },
+} });
+assert.ok(["reference", "final", "all"].includes(values.only));
+const output = resolve(values.output ?? join(here, "venue-integration-" + values.only + ".json"));
+const dependencies = resolve(values.dependencies ?? root);
+const require = createRequire(join(dependencies, "package.json"));
+const { chromium } = require("playwright");
+const next = require.resolve("next/dist/bin/next");
+const execute = promisify(execFile);
+const tmpParent = await realpath(tmpdir());
+const scratch = await mkdtemp(join(tmpParent, "kc-world-venue-ab-"));
+const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const baselineCommit = "e955a883f2b1a17b72a15a5c43cf50447e55bf6f";
+const art03Commit = "54416fbafa57c8a7d549c2ae56b937e995716313";
+const runtimeInputs = ["src", "public", "scripts", "package.json", "package-lock.json", "tsconfig.json", "next.config.ts", "postcss.config.mjs", "docs/world-02-a/studio"];
+const variants = values.only === "final" ? ["final"]
+  : values.only === "reference" ? ["baseline", "art03"] : ["baseline", "art03", "final"];
+const sizes = [
+  { viewport: { width: 1127, height: 724 }, buffer: [732, 470] },
+  { viewport: { width: 1440, height: 960 }, buffer: [936, 624] },
+];
+const counts = [0, 2, 10, 30, 50];
+const frameIntervals = values.quick ? 30 : 90;
+const repeats = values.quick ? 1 : 3;
+const warmFrames = values.quick ? 12 : 45;
+const browserFlags = ["--enable-unsafe-swiftshader", "--disable-background-networking"];
+const evidence = {
+  status: "FAIL",
+  route: "/venue?worldDiagnostics=1",
+  scope: "Production Next.js on loopback, no app-source patch or external service",
+  referenceSources: { baselineCommit, art03Commit },
+  method: {
+    preset: "balanced", dpr: 1, frameIntervals, warmFrames,
+    syntheticRepeats: repeats, realRepeats: repeats,
+    real: "Two simultaneous Better Auth clients in separate browsers, local HTTP polling and real local world and chat endpoints",
+    synthetic: "One authenticated Chrome page through the same /venue UI and renderer, browser-intercepted world and empty chat transport, deterministic 0/2/10/30/50 B-03 positions",
+    frames: "Rendered frame timestamps, nearest-rank p95, draw counts from ordinary production diagnostics",
+  },
+  sizes, results: {},
+};
+
+async function localPort() {
+  const socket = createServer();
+  await new Promise((done, fail) => {
+    socket.once("error", fail);
+    socket.listen(0, "127.0.0.1", done);
+  });
+  const port = socket.address().port;
+  await new Promise((done) => socket.close(done));
+  return port;
+}
+
+async function archive(commit, paths, destination) {
+  const tarPath = join(scratch, commit.slice(0, 8) + ".tar");
+  await mkdir(destination);
+  await execute("git", ["archive", "--format=tar", "--output=" + tarPath, commit, ...paths], { cwd: root, windowsHide: true });
+  await execute("tar", ["-xf", tarPath, "-C", destination], { cwd: scratch, windowsHide: true });
+}
+
+function launchNode(cwd, args, env) {
+  const child = spawn(process.execPath, args, { cwd, env, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+  const completed = new Promise((done, fail) => {
+    child.once("error", fail);
+    child.once("close", (code) => done(code));
+  });
+  for (const stream of [child.stdout, child.stderr]) stream.pipe(process.stdout, { end: false });
+  return { child, completed };
+}
+
+async function stop(server) {
+  if (server.child.exitCode === null) {
+    if (process.platform === "win32") {
+      await execute("taskkill.exe", ["/PID", String(server.child.pid), "/T", "/F"], { windowsHide: true });
+    } else {
+      server.child.kill("SIGTERM");
+    }
+  }
+  await server.completed;
+}
+
+async function prepareBuilds() {
+  const builds = new Map();
+  if (variants.includes("baseline")) {
+    const reference = join(scratch, "reference");
+    await archive(baselineCommit, runtimeInputs, reference);
+    const art = join(scratch, "art03");
+    const history = [
+      ["model", "public/world/underground_club_art_03.glb"],
+      ["plan", "docs/world-art-03/club-plan-candidate.json"],
+      ["lightmapManifest", "docs/world-art-03/house-bake-candidate.json"],
+    ];
+    await archive(art03Commit, history.map(([, path]) => path), art);
+    const manifest = JSON.parse(await readFile(join(reference, "public/world/manifest.json"), "utf8"));
+    const artManifest = structuredClone(manifest);
+    for (const [key, path] of history) {
+      const filename = path.split("/").at(-1);
+      const bytes = await readFile(join(art, path));
+      await writeFile(join(reference, "public", "world", filename), bytes);
+      artManifest.venue[key] = { url: "/world/" + filename, bytes: bytes.length, sha256: sha(bytes) };
+    }
+    builds.set("reference", { app: reference, manifest, artManifest });
+  }
+  if (variants.includes("final")) {
+    const app = join(scratch, "final");
+    await mkdir(app);
+    for (const item of runtimeInputs) {
+      await cp(join(root, item), join(app, item), { recursive: true });
+    }
+    const manifest = JSON.parse(await readFile(join(app, "public/world/art-03/manifest.json"), "utf8"));
+    assert.equal(manifest.venue.model.url, "/world/underground_club_art_03.glb");
+    const native = JSON.parse(await readFile(join(app, "public/world/manifest.json"), "utf8"));
+    const baseline = await execute("git", ["show", baselineCommit + ":public/world/manifest.json"], { cwd: root });
+    assert.deepEqual(native, JSON.parse(baseline.stdout), "The deployed default must retain its baseline manifest.");
+    builds.set("final", { app, manifest, native });
+  }
+
+  for (const [label, build] of builds) {
+    const { app } = build;
+    await symlink(join(dependencies, "node_modules"), join(app, "node_modules"), "junction");
+    const origin = "http://127.0.0.1:" + await localPort();
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
+      !/^(SUPABASE_|NEXT_PUBLIC_SUPABASE_|VERCEL(?:_|$)|DATABASE_URL$|POSTGRES_URL$|WEBRTC_|KC_|WORLD_|BETTER_AUTH_|npm_|NODE_ENV$)/i.test(key)));
+    Object.assign(env, {
+      NEXT_TELEMETRY_DISABLED: "1", NODE_ENV: "production", WORLD_LOCAL_PREVIEW: "1",
+      BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
+      KC_DATABASE_FILE: join(scratch, label + "-database.tar.gz"),
+      KC_TRACK_STORAGE_DIR: join(scratch, label + "-tracks"),
+      KC_MEDIA_STORAGE_DIR: join(scratch, label + "-artwork"),
+    });
+    assert.equal(await launchNode(app, ["scripts/migrate-database.mjs"], env).completed, 0);
+    assert.equal(await launchNode(app, [next, "build", "--webpack"], { ...env, npm_lifecycle_event: "build" }).completed, 0);
+    Object.assign(build, { origin, env });
+  }
+  return builds;
+}
+
+async function validateAssets(origin, manifest) {
+  const references = Object.values(manifest.venue).filter((item) => item?.url);
+  references.push(manifest.avatar.model);
+  return Promise.all(references.map(async ({ url, bytes: expectedBytes, sha256 }) => {
+    assert.match(url, /^\/world\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(glb|png|json)$/);
+    const response = await fetch(origin + url);
+    assert.equal(response.status, 200, "Venue asset did not resolve: " + url);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.equal(bytes.length, expectedBytes);
+    assert.equal(sha(bytes), sha256);
+    return { url, bytes: bytes.length, sha256 };
+  }));
+}
+
+function nearestRank(series, percentile) {
+  const sorted = [...series].sort((a, b) => a - b);
+  return Number(sorted[Math.ceil(sorted.length * percentile) - 1].toFixed(3));
+}
+
+const canvas = (page) => page.getByTestId("world-play-canvas");
+const snapshot = (page) => page.evaluate(() => window.venueRenderSnapshot());
+const poseOf = (state) => state.camera;
+
+async function waitReady(page, count, extraFrames = warmFrames) {
+  await page.waitForFunction((count) => {
+    const state = window.venueRenderSnapshot?.();
+    return state?.ready && state.actors.length === count
+      && document.querySelector('[data-world-connection="connected"]');
+  }, count, { timeout: 45_000 });
+  const start = (await snapshot(page)).frames;
+  await page.waitForFunction((frame) => window.venueRenderSnapshot().frames >= frame, start + extraFrames, { timeout: 45_000 });
+}
+
+async function selectBalanced(page, expected) {
+  await page.getByTestId("world-panel-settings").click();
+  await page.getByTestId("world-quality").selectOption("balanced");
+  await page.getByTestId("world-dock-close").click();
+  await page.waitForFunction(() => window.venueRenderSnapshot?.().quality === "balanced");
+  assert.deepEqual((await snapshot(page)).drawingBuffer, expected);
+}
+
+async function measure(page, count, buffer) {
+  const current = await snapshot(page);
+  assert.equal(current.quality, "balanced");
+  assert.deepEqual(current.drawingBuffer, buffer);
+  const points = await page.evaluate(({ count, intervals }) => new Promise((done, fail) => {
+    const samples = [];
+    let frame;
+    const sample = (stamp) => {
+      const state = window.venueRenderSnapshot();
+      if (!state.ready || state.actors.length !== count) {
+        fail(new Error("Venue actor count changed during a frame sample."));
+        return;
+      }
+      if (state.frames !== frame) {
+        frame = state.frames;
+        samples.push([stamp, state.drawCalls, state.triangles]);
+      }
+      if (samples.length > intervals) done(samples);
+      else requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  }), { count, intervals: frameIntervals });
+  const readout = await snapshot(page);
+  const frameMs = points.slice(1).map(([time], index) => time - points[index][0]);
+  const fps = Number((1000 * frameMs.length / (points.at(-1)[0] - points[0][0])).toFixed(3));
+  const gpu = await canvas(page).evaluate((element) => {
+    const gl = element.getContext("webgl2");
+    const extension = gl.getExtension("WEBGL_debug_renderer_info");
+    return gl.getParameter(extension?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
+  });
+  return {
+    fps, frameP95Ms: nearestRank(frameMs, 0.95),
+    drawCalls: nearestRank(points.map(([, calls]) => calls), 0.5),
+    triangles: nearestRank(points.map(([, , triangles]) => triangles), 0.5),
+    camera: poseOf(current), drawingBuffer: buffer, gpu,
+    interior: readout.interior ?? null,
+    building: readout.building ?? null,
+    actorTiers: readout.actors.reduce((counts, actor) => {
+      const tier = actor.tier ?? "unreported";
+      counts[tier] = (counts[tier] ?? 0) + 1;
+      return counts;
+    }, {}),
+    frames: frameMs.map((value) => Number(value.toFixed(3))),
+  };
+}
+
+async function browserContext(browser, origin, viewport, { manifest, synthetic, errors, external }) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, serviceWorkers: "block" });
+  await context.route("**/*", (route) => {
+    const target = new URL(route.request().url());
+    if (target.origin !== origin && !["blob:", "data:"].includes(target.protocol)) {
+      external.add(target.origin);
+      return route.abort();
+    }
+    if (manifest && target.pathname === "/world/manifest.json") {
+      return route.fulfill({ json: manifest, headers: { "cache-control": "no-store" } });
+    }
+    if (synthetic && target.pathname === "/api/venue/world") {
+      if (route.request().method() === "GET") return route.fulfill({ json: { realtime: null } });
+      return route.fulfill({ json: { selfId: synthetic.id, active: true, guests: synthetic.guests } });
+    }
+    if (synthetic && target.pathname === "/api/venue/world/chat") {
+      return route.fulfill({ json: { messages: [], hasMore: false, serverTime: Date.now() } });
+    }
+    return route.continue();
+  });
+  await context.routeWebSocket(/.*/, (socket) => {
+    const target = new URL(socket.url());
+    if (target.host === new URL(origin).host) return socket.connectToServer();
+    external.add(target.origin);
+    socket.close();
+  });
+  context.on("page", (page) => page.on("pageerror", (error) => errors.push(error.message)));
+  return context;
+}
+
+async function signup(context, origin, name) {
+  const response = await context.request.post(origin + "/api/auth/sign-up/email", {
+    headers: { Origin: origin },
+    data: { name, email: "venue-ab-" + randomUUID() + "@example.test", password: "LocalVenue!" + randomUUID() },
+  });
+  assert.equal(response.status(), 200);
+  const identityResponse = await context.request.get(origin + "/api/venue/identity");
+  assert.equal(identityResponse.status(), 200);
+  const identity = await identityResponse.json();
+  assert.equal(identity.mode, "local");
+  assert.deepEqual(identity.iceServers, []);
+  assert.equal(identity.identity.displayName, name);
+  return identity.identity.publicId;
+}
+
+async function visit(page, origin, manifest, variant) {
+  const manifestPath = variant === "final" ? "/world/art-03/manifest.json" : "/world/manifest.json";
+  const manifestRequest = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === manifestPath && response.ok());
+  const model = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === manifest.venue.model.url && response.ok());
+  const pageResponse = await page.goto(origin + evidence.route);
+  assert.equal(pageResponse?.status(), 200);
+  assert.equal(new URL(page.url()).pathname, "/venue");
+  await model;
+  assert.deepEqual(await (await manifestRequest).json(), manifest);
+}
+
+async function remoteMovement(sender, receiver) {
+  const before = (await snapshot(receiver.page)).actors.find(({ id }) => id === sender.id);
+  await canvas(sender.page).click();
+  await sender.page.keyboard.down("w");
+  try {
+    await pause(580);
+  } finally {
+    await sender.page.keyboard.up("w");
+  }
+  const changed = await receiver.page.waitForFunction(({ id, y }) => {
+    const actor = window.venueRenderSnapshot().actors.find((entry) => entry.id === id);
+    return actor?.clip === "Idle" && actor.y > y + 0.45 && actor.y;
+  }, { id: sender.id, y: before.y });
+  return Number(((await changed.jsonValue()) - before.y).toFixed(3));
+}
+
+async function chatAndBubble(sender, receiver, variant) {
+  const text = "Local " + variant + " chat and stage check";
+  await Promise.all([sender.page, receiver.page].map(async (page) => {
+    if (!(await page.getByTestId("world-chat").isVisible())) await page.getByTestId("world-panel-chat").click();
+  }));
+  await sender.page.getByTestId("world-chat-input").fill(text);
+  const [posted] = await Promise.all([
+    sender.page.waitForResponse((response) =>
+      new URL(response.url()).pathname === "/api/venue/world/chat" && response.request().method() === "POST"),
+    sender.page.getByTestId("world-chat-send").click(),
+  ]);
+  assert.equal(posted.status(), 200);
+  const peerRow = receiver.page.locator("[data-world-chat-message]").filter({ hasText: text });
+  const peerBubble = receiver.page.locator("[data-world-chat-bubble]").filter({ hasText: text });
+  await peerRow.waitFor();
+  await peerBubble.waitFor({ timeout: 4_500 });
+  assert.equal(await peerRow.getAttribute("data-sender-id"), sender.id);
+  assert.equal(await peerBubble.getAttribute("data-sender-id"), sender.id);
+  return { postStatus: 200, receivedRow: true, receivedAvatarBubble: true };
+}
+
+async function sharedMusic(browser, origin, options, clients) {
+  process.env.KC_SHOWCASE_TEST_ORIGIN = origin;
+  const track = await seedActiveShowcase({ newContext: () =>
+    browserContext(browser, origin, sizes[1].viewport, options) }, browserTestBase(origin));
+  const waitPlaying = (page) => page.waitForFunction(({ source, selector }) => {
+    const audio = document.querySelector(selector);
+    return audio instanceof HTMLAudioElement && audio.currentSrc === source
+      && !audio.paused && !audio.loop && !audio.seeking && audio.readyState >= 3;
+  }, { source: track.src, selector: showcaseAudioSelector }, { timeout: 12_000 });
+  const [left, right] = clients.map(({ page }) => page);
+  await Promise.all([left, right].map((page) => page.getByRole("heading", { name: track.title, exact: true }).waitFor()));
+  await left.getByRole("button", { name: "Join listening", exact: true }).click();
+  await waitPlaying(left);
+  await pause(1800);
+  await right.getByRole("button", { name: "Join listening", exact: true }).click();
+  const timestamps = async () => Promise.all([left, right].map((page) =>
+    page.locator(showcaseAudioSelector).evaluate((audio) => ({
+      epochMs: performance.timeOrigin + performance.now(), currentTime: audio.currentTime,
+      source: audio.currentSrc, playing: !audio.paused, readyState: audio.readyState,
+    }))));
+  let aligned;
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    await waitPlaying(right);
+    const [first, second] = await timestamps();
+    const driftMs = Math.abs((first.currentTime - second.currentTime) * 1000 - (first.epochMs - second.epochMs));
+    if (first.playing && second.playing && first.source === track.src && second.source === track.src
+      && second.currentTime >= 1.2 && driftMs <= 500) {
+      aligned = { lateClientPositionSeconds: second.currentTime, driftMs: Number(driftMs.toFixed(3)) };
+      break;
+    }
+    await pause(300);
+  }
+  assert.ok(aligned, "Both authenticated browsers must play the same recorded audio and align after late entry.");
+  return { sameTrack: true, ...aligned, fixture: "Original generated 220 Hz test WAV" };
+}
+
+async function authenticatedTrial(browsers, build, variant, expected, config, sharedOptions) {
+  const { buffer, viewport } = config;
+  const clients = [];
+  try {
+    for (const [index, browser] of browsers.entries()) {
+      const context = await browserContext(browser, build.origin, viewport, sharedOptions);
+      const roomRequests = { get: 0, post: 0 };
+      const id = await signup(context, build.origin, "Local Audience " + (index + 1));
+      const page = await context.newPage();
+      clients.push({ context, page, id, channel: index === 0 ? "Chrome" : "Edge", browser: browser.version(), roomRequests });
+      page.on("response", (response) => {
+        if (new URL(response.url()).pathname !== "/api/venue/world" || !response.ok()) return;
+        const method = response.request().method().toLowerCase();
+        if (method in roomRequests) roomRequests[method] += 1;
+      });
+      await visit(page, build.origin, expected, variant);
+      await page.waitForFunction((id) => {
+        const state = window.venueRenderSnapshot?.();
+        return state?.ready && state.player?.id === id && document.querySelector('[data-world-connection="connected"]');
+      }, id, { timeout: 45_000 });
+    }
+    for (const { page } of clients) {
+      await selectBalanced(page, buffer);
+    }
+    await Promise.all(clients.map(({ page }) => waitReady(page, 2)));
+    const timings = [];
+    for (let repeat = 0; repeat < repeats; repeat += 1) {
+      timings.push(await Promise.all(clients.map(({ page }) => measure(page, 2, buffer))));
+    }
+    const filename = ["venue", variant, buffer.join("x"), "authenticated.png"].join("-");
+    const image = await clients[0].page.screenshot({ path: join(dirname(output), filename) });
+    const regressions = {};
+    if (buffer[0] === 936) {
+      const [left, right] = clients;
+      regressions.remoteMovementYMetres = [await remoteMovement(right, left)];
+      if (variant === "final") {
+        try {
+          regressions.chat = await chatAndBubble(right, left, variant);
+        } catch (error) {
+          regressions.chat = { error: error.message };
+        } finally {
+          await Promise.all(clients.map(async ({ page }) => {
+            if (await page.getByTestId("world-chat").isVisible()) await page.getByTestId("world-chat-hide").click();
+          }));
+        }
+      }
+      regressions.remoteMovementYMetres.push(await remoteMovement(left, right));
+      if (variant === "final") {
+        try {
+          regressions.music = await sharedMusic(browsers[0], build.origin, sharedOptions, clients);
+        } catch (error) {
+          regressions.music = { error: error.message };
+        }
+      }
+    }
+    for (const { roomRequests } of clients) {
+      assert.ok(roomRequests.get > 0 && roomRequests.post > 0);
+    }
+    return {
+      viewport, buffer, clients: clients.map(({ channel, browser, roomRequests }) => ({ channel, browser, roomRequests })),
+      timings, capture: { filename, sha256: sha(image) }, regressions,
+    };
+  } finally {
+    await Promise.all(clients.map(({ context }) => context.close()));
+    // Before the next browser pair, release any local world presence lease.
+    await pause(5250);
+  }
+}
+
+function crowdGuests(localId, count) {
+  if (!count) return [];
+  const common = { role: "audience", heading: 0, floor: 0, sequence: 1 };
+  return [
+    { ...common, id: localId, displayName: "Local Benchmark Audience", clip: "Idle", x: 0, y: -14.75 },
+    ...Array.from({ length: count - 1 }, (_, index) => ({
+      ...common, id: "synthetic-" + index, displayName: "Audience " + (index + 2),
+      clip: index % 4 === 3 ? "Walk" : "Idle",
+      x: ((index % 7) - 3) * 1.52 + (Math.floor(index / 7) % 2 ? 0.28 : 0),
+      y: -9.8 + Math.floor(index / 7) * 1.95,
+    })),
+  ];
+}
+
+async function syntheticTrial(browser, build, variant, expected, config, sharedOptions) {
+  const { buffer, viewport } = config;
+  const synthetic = { id: null, guests: [] };
+  const context = await browserContext(browser, build.origin, viewport, { ...sharedOptions, synthetic });
+  try {
+    synthetic.id = await signup(context, build.origin, "Local Benchmark Audience");
+    const page = await context.newPage();
+    await visit(page, build.origin, expected, variant);
+    await waitReady(page, 0);
+    await selectBalanced(page, buffer);
+    const conditions = [];
+    for (let repeat = 0; repeat < repeats; repeat += 1) {
+      const order = repeat % 2 ? [...counts].reverse() : counts;
+      for (const count of order) {
+        synthetic.guests = crowdGuests(synthetic.id, count);
+        // Return to zero before measuring zero so the local camera resets to the same spawn.
+        await waitReady(page, count);
+        const result = await measure(page, count, buffer);
+        conditions.push({ count, repeat: repeat + 1, ...result });
+        console.log(variant, "synthetic", buffer.join("x"), count, repeat + 1, result.fps);
+      }
+    }
+    return { viewport, buffer, conditions };
+  } finally {
+    await context.close();
+  }
+}
+
+let failure;
+let server;
+const browsers = [];
+try {
+  const builds = await prepareBuilds();
+  for (const channel of ["chrome", "msedge"]) {
+    browsers.push(await chromium.launch({ channel, headless: true, args: browserFlags }));
+  }
+  for (const [label, build] of builds) {
+    server = launchNode(build.app, [next, "start", "--hostname", "127.0.0.1", "--port", new URL(build.origin).port], build.env);
+    const deadline = Date.now() + 30_000;
+    const identityUrl = build.origin + "/api/venue/identity";
+    let online = false;
+    while (!online && server.child.exitCode === null && Date.now() < deadline) {
+      online = await fetch(identityUrl, { signal: AbortSignal.timeout(2000) }).then((response) => response.ok, () => false);
+      if (!online) await pause(200);
+    }
+    assert.ok(online, "The isolated production Next.js app did not start.");
+    assert.equal((await fetch(build.origin + "/api/venue/world")).status, 401);
+    for (const variant of variants.filter((item) => (item === "final") === (label === "final"))) {
+      const manifest = variant === "art03" ? build.artManifest : build.manifest;
+      const errors = [];
+      const external = new Set();
+      const options = { manifest: variant === "art03" ? manifest : undefined, errors, external };
+      const directManifest = await (await fetch(build.origin + "/world/manifest.json")).json();
+      assert.deepEqual(directManifest, build.native ?? build.manifest);
+      if (variant === "final") {
+        const artManifest = await (await fetch(build.origin + "/world/art-03/manifest.json")).json();
+        assert.deepEqual(artManifest, manifest);
+      }
+      const assets = await validateAssets(build.origin, manifest);
+      const sceneSource = await readFile(join(build.app, "src/venue/preview-scene.ts"));
+      const result = evidence.results[variant] = { manifest, assets, sceneSourceSha256: sha(sceneSource), real: [], synthetic: [] };
+      for (const config of sizes) {
+        // Finish crowd timing before the audio regression creates a live showcase.
+        const syntheticFirst = variant === "final" && config.buffer[0] === 936;
+        if (syntheticFirst) {
+          result.synthetic.push(await syntheticTrial(browsers[0], build, variant, manifest, config, options));
+        }
+        const authenticated = await authenticatedTrial(browsers, build, variant, manifest, config, options);
+        result.real.push(authenticated);
+        console.log(variant, "authenticated", config.buffer.join("x"),
+          authenticated.timings.map((rows) => rows.map(({ fps }) => fps)));
+        if (!syntheticFirst) {
+          result.synthetic.push(await syntheticTrial(browsers[0], build, variant, manifest, config, options));
+        }
+        await writeFile(output, JSON.stringify(evidence, null, 2) + "\n");
+      }
+      assert.deepEqual(errors, []);
+      assert.deepEqual([...external], []);
+    }
+    await stop(server);
+    server = undefined;
+  }
+
+  function fixtureCameras(result) {
+    return [
+      ...result.real.flatMap(({ timings }) => timings.flat().map(({ camera }) => camera)),
+      ...result.synthetic.flatMap(({ conditions }) => conditions.map(({ camera }) => camera)),
+    ];
+  }
+  const first = evidence.results[variants[0]];
+  for (const variant of variants.slice(1)) {
+    assert.deepEqual(fixtureCameras(evidence.results[variant]), fixtureCameras(first), "A/B camera fixtures must match.");
+  }
+  const finalRegressions = evidence.results.final?.real.at(-1).regressions;
+  if (finalRegressions) {
+    assert.equal(finalRegressions.chat?.error, undefined, finalRegressions.chat?.error);
+    assert.equal(finalRegressions.music?.error, undefined, finalRegressions.music?.error);
+  }
+  evidence.status = "PASS";
+} catch (error) {
+  failure = error;
+  evidence.failure = error.message;
+} finally {
+  for (const browser of browsers) await browser.close();
+  if (server) await stop(server);
+  await writeFile(output, JSON.stringify(evidence, null, 2) + "\n");
+  assert.ok((await realpath(scratch)).startsWith(join(tmpParent, "kc-world-venue-ab-")));
+  await rm(scratch, { recursive: true, force: true });
+}
+if (failure) throw failure;

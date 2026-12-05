@@ -1,0 +1,174 @@
+{
+  "purpose": "Attribute draw-call changes to regional furniture instancing on the same candidate GLB.",
+  "methods": [
+    "Both runs use the ART-03 GLB and the same plan, bake, B-03 GLB, fixed camera, and BALANCED graphics.",
+    "The test-only Vite transform bypasses the existing instanceInterior call for the off condition.",
+    "One pass per condition with eight warmup frames and 15 sampled frame intervals. Timings are smoke measurements.",
+    "The avatar fixture is synthetic."
+  ],
+  "model": {
+    "url": "/world/underground_club_art_03.glb",
+    "bytes": 11018948,
+    "sha256": "aa14970300aeb259ead096c008e34e2c0f6077f06e1bf6cb3e812f8e3d1780c2",
+    "meshes": 153,
+    "images": 20,
+    "encodedTextureBytes": 6490896
+  },
+  "environment": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+    "viewport": {
+      "width": 1440,
+      "height": 960
+    },
+    "flags": [
+      "--enable-unsafe-swiftshader",
+      "--disable-background-networking"
+    ],
+    "browser": "158.0.8127.108",
+    "gpu": {
+      "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "camera": {
+      "position": [
+        0,
+        -15.82546631367434,
+        1.5546116347421117
+      ],
+      "target": [
+        0,
+        -12.85,
+        1.44
+      ]
+    },
+    "drawingBuffer": [
+      732,
+      470
+    ]
+  },
+  "records": [
+    {
+      "count": 0,
+      "interiorInstancing": false,
+      "draws": 284,
+      "triangles": 65374,
+      "fps": 60,
+      "frameP95Ms": 16.7,
+      "interior": {
+        "batches": 0,
+        "sourceMeshes": 0
+      }
+    },
+    {
+      "count": 0,
+      "interiorInstancing": true,
+      "draws": 250,
+      "triangles": 72398,
+      "fps": 60,
+      "frameP95Ms": 16.8,
+      "interior": {
+        "batches": 46,
+        "sourceMeshes": 112
+      }
+    },
+    {
+      "count": 2,
+      "interiorInstancing": true,
+      "draws": 276,
+      "triangles": 143162,
+      "fps": 60.024,
+      "frameP95Ms": 16.7,
+      "interior": {
+        "batches": 46,
+        "sourceMeshes": 112
+      }
+    },
+    {
+      "count": 2,
+      "interiorInstancing": false,
+      "draws": 310,
+      "triangles": 136138,
+      "fps": 60,
+      "frameP95Ms": 16.8,
+      "interior": {
+        "batches": 0,
+        "sourceMeshes": 0
+      }
+    },
+    {
+      "count": 10,
+      "interiorInstancing": false,
+      "draws": 385,
+      "triangles": 420571,
+      "fps": 59.976,
+      "frameP95Ms": 16.7,
+      "interior": {
+        "batches": 0,
+        "sourceMeshes": 0
+      }
+    },
+    {
+      "count": 10,
+      "interiorInstancing": true,
+      "draws": 351,
+      "triangles": 427595,
+      "fps": 60,
+      "frameP95Ms": 16.7,
+      "interior": {
+        "batches": 46,
+        "sourceMeshes": 112
+      }
+    },
+    {
+      "count": 30,
+      "interiorInstancing": true,
+      "draws": 426,
+      "triangles": 1132511,
+      "fps": 49.983,
+      "frameP95Ms": 50,
+      "interior": {
+        "batches": 46,
+        "sourceMeshes": 112
+      }
+    },
+    {
+      "count": 30,
+      "interiorInstancing": false,
+      "draws": 460,
+      "triangles": 1125487,
+      "fps": 52.929,
+      "frameP95Ms": 33.3,
+      "interior": {
+        "batches": 0,
+        "sourceMeshes": 0
+      }
+    },
+    {
+      "count": 50,
+      "interiorInstancing": false,
+      "draws": 535,
+      "triangles": 1838625,
+      "fps": 50,
+      "frameP95Ms": 33.3,
+      "interior": {
+        "batches": 0,
+        "sourceMeshes": 0
+      }
+    },
+    {
+      "count": 50,
+      "interiorInstancing": true,
+      "draws": 501,
+      "triangles": 1845649,
+      "fps": 50,
+      "frameP95Ms": 33.4,
+      "interior": {
+        "batches": 46,
+        "sourceMeshes": 112
+      }
+    }
+  ]
+}

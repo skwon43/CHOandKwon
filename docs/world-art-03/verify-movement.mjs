@@ -11,8 +11,8 @@ const { values: args } = parseArgs({
 });
 
 const reference = new URL("../../public/world/club_plan.json", import.meta.url);
-const candidate = args["candidate-plan"] ?? new URL("./club-plan-candidate.json", import.meta.url);
-const anchors = args.seats ?? new URL("./seat-anchors.json", import.meta.url);
+const candidate = args["candidate-plan"] ?? new URL("../../public/world/art-03/club_plan.json", import.meta.url);
+const anchors = args.seats ?? new URL("../../public/world/art-03/seat-anchors.json", import.meta.url);
 const evidence = args.output ?? new URL("./movement-verification.json", import.meta.url);
 const threshold = 0.002;
 const grid = 0.20;

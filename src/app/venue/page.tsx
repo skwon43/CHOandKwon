@@ -3,13 +3,14 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { defaultLocale, messages } from "../../i18n/messages";
 import { venueMessages } from "../../i18n/venue-messages";
+import { worldArtManifestForMode } from "../../venue/world-art-release";
 import { worldMode } from "../../venue/world-environment";
 import { worldMember } from "../../venue/world-server";
 import { signInFor } from "../discover/engagement";
 import { ServiceLink } from "../service-ui";
 import SiteNavigation from "../site-navigation";
-import VenueExperience from "./venue-experience";
 import styles from "./venue.module.css";
+import VenueExperience from "./venue-experience";
 import WorldVenueExperience from "./world-venue-experience";
 
 const copy = venueMessages[defaultLocale];
@@ -28,7 +29,12 @@ export default async function VenuePage() {
     const member = await worldMember(await headers());
     if (member.error === 401) redirect(signInFor("/venue"));
     if (member.error) notFound();
-    return <WorldVenueExperience diagnosticsAllowed={mode === "local"} />;
+    return (
+      <WorldVenueExperience
+        assetManifest={worldArtManifestForMode(mode)}
+        diagnosticsAllowed={mode === "local"}
+      />
+    );
   }
   return (
     <>

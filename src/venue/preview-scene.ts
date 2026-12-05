@@ -15,6 +15,8 @@ import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { createArtLighting } from "../../docs/world-02-a/studio/art-light";
 import { type AvatarAsset, disposeAsset } from "../../docs/world-02-a/studio/assets";
 import { createStudioCamera, setAspect } from "../../docs/world-02-a/studio/camera";
+import { instanceInterior } from "../../docs/world-02-a/studio/interior-instances";
+import type { CrowdTier } from "../../docs/world-02-a/studio/optimized-crowd";
 import { loadWorldPreviewAssets } from "./preview-assets";
 import { createVenueRenderSurface } from "./render-surface";
 import {
@@ -23,6 +25,7 @@ import {
   moveStudioPlayer,
   type StudioPose,
 } from "./studio-motion";
+import { WORLD_ART_03_MANIFEST, type WorldArtManifestUrl } from "./world-art-release";
 import {
   createWorldAvatarChat,
   WORLD_CHAT_BUBBLE_RANGE_SQUARED,
@@ -34,6 +37,7 @@ import type {
   WorldPose,
   WorldSnapshot,
 } from "./world-contract";
+import { createWorldCrowd } from "./world-crowd";
 import {
   createAutoWorldResolution,
   WORLD_RENDER_SCALES,
@@ -42,6 +46,7 @@ import {
   worldRenderScale,
   worldScenePixelRatio,
 } from "./world-render-quality";
+import { mergeWorldStaticSurfaces } from "./world-static-surfaces";
 
 export type { WorldAvatarChatBubble } from "./world-avatar-chat";
 
@@ -56,6 +61,7 @@ export type WorldRenderResolution = {
 };
 
 type SceneOptions = {
+  assetManifest?: WorldArtManifestUrl;
   onUnavailable(): void;
   onReady(): void;
   onRenderResolution(resolution: WorldRenderResolution): void;
@@ -186,11 +192,12 @@ function createGuestAvatar(
     appearance() {
       return { clip: current.getClip().name, clipTime: current.time, effect };
     },
-    labelAnchor(target: Vector3) {
+    labelAnchor(target: Vector3, independent: boolean) {
       // B-03's head joint starts at the base of the neck. The local offset clears the crown.
-      if (head) return target.set(0, 0.22, 0).applyMatrix4(head.matrixWorld);
+      if (head && independent)
+        return target.set(0, 0.22, 0).applyMatrix4(head.matrixWorld);
       target.copy(root.position);
-      target.y += 0.16 + 1.76 * Math.cos(effectRoot.rotation.x);
+      target.y += independent ? 0.16 + 1.76 * Math.cos(effectRoot.rotation.x) : 1.82;
       return target;
     },
     dispose() {
@@ -203,7 +210,11 @@ function createGuestAvatar(
   };
 }
 
-type GuestActor = { guest: WorldGuest; avatar: ReturnType<typeof createGuestAvatar> };
+type GuestActor = {
+  guest: WorldGuest;
+  avatar: ReturnType<typeof createGuestAvatar>;
+  tier?: CrowdTier | "outside";
+};
 
 function addAvatarLighting(scene: Scene) {
   const sky = new HemisphereLight("#c3d4f4", "#514650", 0.68);
@@ -236,6 +247,7 @@ function playGestureSound(context: AudioContext) {
 }
 
 export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) {
+  const art03 = options.assetManifest === WORLD_ART_03_MANIFEST;
   let unavailable = false;
   let loadError: string | null = null;
   const fail = (error: string) => {
@@ -292,6 +304,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let heardGesture: string | null = null;
   let audio: AudioContext | undefined;
   let room: Awaited<ReturnType<typeof loadWorldPreviewAssets>> | undefined;
+  let crowd: ReturnType<typeof createWorldCrowd> | undefined;
+  let building: ReturnType<typeof mergeWorldStaticSurfaces> | undefined;
+  let interior = { batches: 0, sourceMeshes: 0 };
   let camera: ReturnType<typeof createStudioCamera> | undefined;
   let screenWidth = 0;
   let screenHeight = 0;
@@ -616,8 +631,25 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       heardGesture = event.id;
       playGestureSound(audio);
     }
+    const view = camera.live;
+    const chatFrame = chat.beginFrame();
+    const optimized = art03 && guests.size >= 8;
+    if (optimized && !crowd) {
+      crowd = createWorldCrowd(room.avatar);
+      avatarScene.add(crowd.root);
+    }
+    const crowdFrame = optimized ? crowd : undefined;
+    if (crowdFrame) {
+      crowdFrame.begin(
+        view,
+        renderResolution?.height ?? screenHeight,
+        guests.size,
+        now / 1000,
+      );
+    } else crowd?.clear();
     const interpolation = 1 - Math.exp(-11 * dt);
-    for (const { guest, avatar } of guests.values()) {
+    for (const actor of guests.values()) {
+      const { guest, avatar } = actor;
       if (guest.id === localId) {
         avatar.root.position.set(pose.x, pose.floor, -pose.y);
         avatar.root.rotation.y = heading;
@@ -629,9 +661,31 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         avatar.root.rotation.y +=
           turnTo(avatar.root.rotation.y, guest.heading) * interpolation;
       }
-      avatar.tick(guest.id === localId ? clip : guest.clip, dt, event, gestureAge);
+      const protectedActor =
+        guest.id === localId ||
+        (chatFrame && chat.messageFor(guest.id)) ||
+        (event &&
+          gestureAge >= 0 &&
+          gestureAge < effectSeconds &&
+          (guest.id === event.actorId || guest.id === event.targetId));
+      const prior = actor.tier === "outside" ? undefined : actor.tier;
+      const tier =
+        protectedActor || !crowdFrame
+          ? "near"
+          : crowdFrame.classify(
+              avatar.root.position,
+              prior,
+              quality === "auto" ? "balanced" : quality,
+            );
+      actor.tier = tier !== "outside" && guest.clip !== "Idle" ? "near" : tier;
+      avatar.root.visible = actor.tier === "near";
+      if (actor.tier === "near") {
+        avatar.tick(guest.id === localId ? clip : guest.clip, dt, event, gestureAge);
+      } else if (actor.tier !== "outside") {
+        crowdFrame?.place(actor.tier, avatar.root);
+      }
     }
-    const view = camera.live;
+    crowdFrame?.end();
     renderer.info.reset();
     surface?.render(view);
     renderer.autoClear = false;
@@ -640,10 +694,13 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     } finally {
       renderer.autoClear = true;
     }
-    const chatFrame = chat.beginFrame();
-    for (const { guest, avatar } of guests.values()) {
+    for (const { guest, avatar, tier } of guests.values()) {
+      if (tier === "outside") {
+        avatar.label.hidden = true;
+        continue;
+      }
       const position = avatar.root.position;
-      avatar.labelAnchor(labelAnchor);
+      avatar.labelAnchor(labelAnchor, tier === "near");
       projected.copy(labelAnchor).project(view);
       const visible =
         projected.z >= -1 &&
@@ -804,7 +861,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       lastCollision,
       ...guests.get(localId ?? "")?.avatar.appearance(),
     },
-    actors: [...guests.values()].map(({ guest, avatar }) => ({
+    interior,
+    building: building && {
+      batches: building.batches,
+      sourceMeshes: building.sourceMeshes,
+    },
+    actors: [...guests.values()].map(({ guest, avatar, tier }) => ({
       id: guest.id,
       displayName: guest.displayName,
       x: avatar.root.position.x,
@@ -812,6 +874,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       floor: avatar.root.position.y,
       heading: avatar.root.rotation.y,
       ...avatar.appearance(),
+      tier,
       target: {
         x: guest.x,
         y: guest.y,
@@ -842,7 +905,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     }
   }
 
-  void loadWorldPreviewAssets(signal)
+  void loadWorldPreviewAssets(signal, options.assetManifest)
     .then((loaded) => {
       if (disposed || unavailable) {
         loaded.lightmap.dispose();
@@ -851,11 +914,15 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         return;
       }
       room = loaded;
-      camera = createStudioCamera(loaded.plan);
+      camera = createStudioCamera(loaded.plan, { reuseSettledFollow: art03 });
       pose = getStudioSpawn(loaded.plan);
       if (screenWidth && screenHeight)
         setAspect(camera.live, screenWidth / screenHeight);
       scene.add(loaded.model.root);
+      if (art03) {
+        interior = instanceInterior(loaded.model.root);
+        building = mergeWorldStaticSurfaces(loaded.model.root);
+      }
       art.apply(loaded.model, true);
       avatarScene.fog = scene.fog;
       avatarScene.environment = scene.environment;
@@ -890,6 +957,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       controller.abort();
       cancelAnimationFrame(frameRequest);
       chat.dispose();
+      crowd?.dispose();
+      building?.dispose();
       for (const { avatar } of guests.values()) avatar.dispose();
       guests.clear();
       if (room) {

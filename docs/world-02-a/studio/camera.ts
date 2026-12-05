@@ -23,7 +23,7 @@ export function setAspect(camera: Camera, aspect: number) {
   camera.updateProjectionMatrix();
 }
 
-export function createStudioCamera(plan: StudioPlan) {
+export function createStudioCamera(plan: StudioPlan, { reuseSettledFollow = false } = {}) {
   const live = new PerspectiveCamera(57, 16 / 9, 0.07, 90);
   let yaw = 0;
   let pitch = 0.25;
@@ -34,6 +34,7 @@ export function createStudioCamera(plan: StudioPlan) {
   let position: StudioPoint | undefined;
   let target: StudioPoint | undefined;
   let lastCollision: string | null = null;
+  let settled: { x: number; y: number; floor: number; yaw: number; pitch: number; distance: number } | undefined;
 
   return {
     live,
@@ -45,12 +46,14 @@ export function createStudioCamera(plan: StudioPlan) {
       freeFov = 57;
       position = undefined;
       target = undefined;
+      settled = undefined;
       lastCollision = null;
       mode = "follow";
       live.fov = 57;
       live.updateProjectionMatrix();
     },
     changeMode(next: ViewMode) {
+      settled = undefined;
       mode = next;
       pitch = limit(pitch, next === "free" ? -1.3 : 0.065, next === "free" ? 1.3 : 0.70);
       live.fov = next === "free" ? freeFov : 57;
@@ -78,6 +81,9 @@ export function createStudioCamera(plan: StudioPlan) {
     },
     tick(pose: StudioPose, travel: Travel, dt: number) {
       if (mode === "observer") return;
+      if (settled && pose.x === settled.x && pose.y === settled.y && pose.floor === settled.floor
+        && yaw === settled.yaw && pitch === settled.pitch && requestedDistance === settled.distance) return;
+      settled = undefined;
       const anchor: StudioPoint = [pose.x, pose.y, pose.floor + 1.28];
       const sin = Math.sin(yaw);
       const cos = Math.cos(yaw);
@@ -93,6 +99,12 @@ export function createStudioCamera(plan: StudioPlan) {
         lastCollision = boom.hit ?? blocked.hit;
         const lookAhead: StudioPoint = [anchor[0] + sin * 1.9, anchor[1] + cos * 1.9, anchor[2] + 0.16];
         target = target ? interpolate(target, lookAhead, blend) : lookAhead;
+        // Identical follow inputs need no new camera traces once both easing paths have settled.
+        if (reuseSettledFollow && distance === requestedDistance
+          && position.every((value, axis) => value === boom.position[axis])
+          && target.every((value, axis) => value === lookAhead[axis])) {
+          settled = { x: pose.x, y: pose.y, floor: pose.floor, yaw, pitch, distance };
+        }
       } else {
         const from = position ?? anchor;
         const movement = this.heading(travel, 5.4 * dt);

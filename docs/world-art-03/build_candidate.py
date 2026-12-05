@@ -10,8 +10,8 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
-OUT = HERE
 WORLD = ROOT / "public" / "world"
+OUT = WORLD / "art-03"
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(ROOT / "docs" / path) for path in ("world-art-01", "world-art-02")]
 from stage_assets import Batch, pbr
@@ -20,6 +20,7 @@ from art_surfaces import field
 
 sys.path.insert(0, str(HERE))
 from glb_candidate import GLB, assemble
+from release_manifest import write_manifest
 
 
 def load(path):
@@ -27,7 +28,11 @@ def load(path):
 
 
 def save(name, value):
-    (OUT / name).write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (OUT / name).write_text(
+        json.dumps(value, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
 
 
 def gltf(point):
@@ -186,6 +191,7 @@ def seat_record(name, kind, collider, point, facing, approach, exit_position, **
 
 
 def build():
+    OUT.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     group = bpy.context.scene.collection
     materials = material_palette()
@@ -305,7 +311,7 @@ def build():
     candidate, replaced = assemble(source, delta, changes, changed_bounds, (template, booth_proxy))
     target = WORLD / "underground_club_art_03.glb"
     candidate.write(target)
-    save("club-plan-candidate.json", plan)
+    save("club_plan.json", plan)
     bake = load(WORLD / "house-bake.json")
     bake["optimizedGlb"] = target.name
     original_receivers = set(bake["receiverNodes"])
@@ -321,7 +327,7 @@ def build():
                                     for item in receiver_primitives)
     bake["glbOriginalBinaryUnchanged"] = False
     bake["retainedReceiverTextureCoordinatesUnchanged"] = True
-    save("house-bake-candidate.json", bake)
+    save("house-bake.json", bake)
     save("seat-anchors.json", {
         "schemaVersion": 1,
         "space": "glTF world; meters; x right, y up, z toward entrance",
@@ -342,6 +348,7 @@ def build():
             for key, name in controls
         ],
     })
+    write_manifest(WORLD)
     print(f"WORLD_ART_03_READY {len(seats)} seats, {len(changed_bounds)} revised furniture proxies and a DJ booth proxy, {len(original_receivers & replaced)} retired receivers")
 
 

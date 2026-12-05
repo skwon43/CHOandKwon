@@ -1,5 +1,6 @@
-import planJson from "../../public/world/club_plan.json";
 import { z } from "zod";
+import art03Plan from "../../public/world/art-03/club_plan.json";
+import baselinePlan from "../../public/world/club_plan.json";
 import type { PresenceIdentity } from "./presence";
 import {
   getStudioSpawn,
@@ -7,10 +8,10 @@ import {
   type StudioPlan,
   type StudioPose,
 } from "./studio-motion";
+import { WORLD_ART_03_MANIFEST, worldArtManifestForMode } from "./world-art-release";
 import type { WorldGesture, WorldGuest, WorldSnapshot } from "./world-contract";
 import { authorizeWorldGesture, getWorldGestureConfig } from "./world-gesture";
 
-const plan: StudioPlan = planJson;
 const leaseMs = 5_000;
 const playerSpeed = 3.6;
 
@@ -53,7 +54,7 @@ export function emptyWorldRoom(): WorldRoomState {
   return { members: {}, gesture: null, sequence: 0 };
 }
 
-function spawnFor(members: WorldMember[], role: WorldGuest["role"]) {
+function spawnFor(plan: StudioPlan, members: WorldMember[], role: WorldGuest["role"]) {
   const spawn = getStudioSpawn(plan);
   for (const offset of [0, -0.72, 0.72, -1.44, 1.44]) {
     const pose = moveStudioPlayer(plan, spawn, [offset, 0], role).pose;
@@ -86,6 +87,8 @@ export function updateWorldRoom({
   eventId: string;
   env?: Readonly<Record<string, string | undefined>>;
 }) {
+  const plan: StudioPlan =
+    worldArtManifestForMode(mode) === WORLD_ART_03_MANIFEST ? art03Plan : baselinePlan;
   const { publicId, displayName } = identity;
   const { members } = state;
   let sequence =
@@ -117,7 +120,7 @@ export function updateWorldRoom({
     message.type === "join" &&
     (!self || self.connectionId !== message.connectionId)
   ) {
-    const pose = self?.pose ?? spawnFor(Object.values(members), role);
+    const pose = self?.pose ?? spawnFor(plan, Object.values(members), role);
     self = members[publicId] = {
       connectionId: message.connectionId,
       pose,

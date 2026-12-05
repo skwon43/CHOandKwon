@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+import { access, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import os from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -19,6 +19,17 @@ const { values } = parseArgs({
   },
 });
 const root = resolve(values.root ?? join(here, "../.."));
+const fixtureDocs = join(root, "docs", "world-art-03");
+try {
+  await access(join(fixtureDocs, "club-plan-candidate.json"));
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+  throw new Error(
+    "Historical ART-03 fixture missing. Export Git revision " +
+    "54416fbafa57c8a7d549c2ae56b937e995716313 and pass --root <archive>. " +
+    "For the connected local /venue, use check-venue-integration.mjs."
+  );
+}
 const dependencies = resolve(values.dependencies ?? root);
 const require = createRequire(join(dependencies, "package.json"));
 const { chromium } = require("playwright");
@@ -113,7 +124,7 @@ const bundle = await build({
     minify: false,
     target: "es2022",
     chunkSizeWarningLimit: 2048,
-    lib: { entry: join(here, "benchmark-client.mjs"), name: "worldArtBenchmark", formats: ["es"] },
+    lib: { entry: join(fixtureDocs, "benchmark-client.mjs"), name: "worldArtBenchmark", formats: ["es"] },
   },
 });
 const chunks = (Array.isArray(bundle) ? bundle : [bundle]).flatMap(({ output }) => output);
@@ -257,7 +268,7 @@ try {
 
       if (kind === "capture") {
         const file = `performance-${variant}-2.png`;
-        const screenshot = await page.locator("canvas").screenshot({ path: join(here, file) });
+        const screenshot = await page.locator("canvas").screenshot({ path: join(fixtureDocs, file) });
         assert.deepEqual(errors, []);
         assert.deepEqual(unexpected, []);
         (report.captures ??= {})[variant] = {
@@ -359,7 +370,7 @@ try {
 } finally {
   await browserCdp?.detach();
   await browser?.close();
-  const output = values.output ?? join(here, "performance-evidence.json");
+  const output = values.output ?? join(fixtureDocs, "performance-evidence.json");
   await writeFile(output, `${JSON.stringify(report, null, 2)}\n`);
   console.log(`Wrote ${output}.`);
 }

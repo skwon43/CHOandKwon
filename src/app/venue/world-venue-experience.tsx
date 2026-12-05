@@ -7,6 +7,7 @@ import { venueMessages } from "../../i18n/venue-messages";
 import type { WorldRenderResolution } from "../../venue/preview-scene";
 import { useWorldChat } from "../../venue/use-world-chat";
 import { useWorldPresence } from "../../venue/use-world-presence";
+import type { WorldArtManifestUrl } from "../../venue/world-art-release";
 import type { WorldQuality } from "../../venue/world-render-quality";
 import { useShowcasePlayer } from "../playback/showcase-player";
 import styles from "./world-venue.module.css";
@@ -25,8 +26,10 @@ function subscribeToMotion(notify: () => void) {
 }
 
 export default function WorldVenueExperience({
+  assetManifest,
   diagnosticsAllowed,
 }: {
+  assetManifest: WorldArtManifestUrl;
   diagnosticsAllowed: boolean;
 }) {
   const {
@@ -150,6 +153,7 @@ export default function WorldVenueExperience({
         ) : (
           <>
             <Canvas
+              assetManifest={assetManifest}
               snapshot={snapshot}
               renderer={renderer}
               quality={quality}

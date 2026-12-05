@@ -48,9 +48,13 @@ Blender 축은 `[오른쪽 X, 무대 방향 Y, 높이 Z]`이고 glTF·Three.js �
 
 ## 라이트맵과 조명 인수
 
-베이크 수광면은 외벽·기둥·바닥·계단·전면 라운지·바에 걸쳐 있다. 후보는 기존 정점과 UV1을 유지한 34개 노드의 53개 프리미티브에 기존 아틀라스를 적용한다. 교체 가구의 UV1은 기존 아틀라스에 연결하지 않는다. 새 가구는 기존 실시간 조명과 자체 발광 재질을 사용한다. 운영 로더는 명세에 있는 수광 노드와 UV1이 모두 확인된 경우에만 베이크를 적용한다. [운영 베이크](../../public/world/house-bake.json) · [후보 베이크](house-bake-candidate.json) · [바인딩 구현](../../src/venue/preview-assets.ts)
+베이크 수광면은 외벽·기둥·바닥·계단·전면 라운지·바에 걸쳐 있다. 후보는 기존 정점과 UV1을 유지한 34개 노드의 53개 프리미티브에 기존 아틀라스를 적용한다. 교체 가구의 UV1은 기존 아틀라스에 연결하지 않는다. 새 가구는 기존 실시간 조명과 자체 발광 재질을 사용한다. 운영 로더는 명세에 있는 수광 노드와 UV1이 모두 확인된 경우에만 베이크를 적용한다. [운영 베이크](../../public/world/house-bake.json) · [후보 베이크](../../public/world/art-03/house-bake.json) · [바인딩 구현](../../src/venue/preview-assets.ts)
 
 바·라운지의 앰버 주광 2개, 무대의 스포트 7개와 LED 스필 2개가 운영 베이크 적용 시 남는다. 기존 OPT-01의 화면 비교에서는 3인칭 입구 전경의 평균 밝기가 0.293에서 0.228로 떨어졌고 입구 아바타가 어둡게 보였다. 평균 밝기는 화면 전체를 대상으로 수집한 값이다. 베이크의 정적 수광면과 아바타 실시간 조명은 별도이므로, 가구만 수정한 후보에서는 가구 재질의 가독성과 더불어 입구 B-03를 별도 구도로 확인한다. [기존 화면 밝기 측정](../world-opt-01/REPORT.md)
+
+## 실내 메시 인스턴싱 비교
+
+동일 후보 GLB에서 기존 지역별 인스턴싱을 적용하자 원본 렌더 메시 112개를 46개 배치로 묶었다. 같은 Intel Iris Xe의 BALANCED 732×470 시점에서 0·2·10·30·50명 조건 모두 드로콜이 34개 줄었다. B-03 두 체 조건에서 310개에서 276개로 줄고, 배치 단위 컬링으로 함께 그려진 삼각형은 136,138개에서 143,162개로 늘었다. 베이크 수광 메시와 투명 재질은 개별 렌더를 유지했다. 15프레임 표본은 인스턴싱 효과를 보기 위한 기록이다. [동일 후보 A/B 원자료](interior-instancing-evidence.json)
 
 ## 재현
 
@@ -58,5 +62,5 @@ Blender 축은 `[오른쪽 X, 무대 방향 Y, 높이 Z]`이고 glTF·Three.js �
 
 ```powershell
 node docs/world-art-03/measure-baseline.mjs
-node docs/world-art-03/measure-baseline.mjs public/world public/world/underground_club_art_03.glb docs/world-art-03/club-plan-candidate.json docs/world-art-03/house-bake-candidate.json
+node docs/world-art-03/measure-baseline.mjs public/world public/world/underground_club_art_03.glb public/world/art-03/club_plan.json public/world/art-03/house-bake.json
 ```

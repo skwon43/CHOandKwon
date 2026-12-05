@@ -17,6 +17,8 @@ import {
   readVenueModel,
   type WorldPlan,
 } from "../../docs/world-02-a/studio/assets";
+import { readVenueArtContracts } from "./preview-art-contracts";
+import { WORLD_ART_03_MANIFEST, WORLD_BASE_MANIFEST } from "./world-art-release";
 
 type AssetReference = { url: string };
 type ReleaseManifest = {
@@ -26,6 +28,8 @@ type ReleaseManifest = {
     plan: AssetReference;
     lightmap: AssetReference;
     lightmapManifest: AssetReference;
+    seatAnchors?: AssetReference;
+    stageControls?: AssetReference;
   };
   avatar: {
     id: string;
@@ -37,13 +41,14 @@ type ReleaseManifest = {
 };
 type LightmapManifest = {
   atlas: string;
+  optimizedGlb: string;
   atlasIntensity: number;
   receiverNodes: string[];
   replacedLights: string[];
 };
 
 function localAsset({ url }: AssetReference) {
-  if (!/^\/world\/[A-Za-z0-9_-]+\.(glb|png|json)$/.test(url)) {
+  if (!/^\/world\/(?:art-03\/)?[A-Za-z0-9_-]+\.(glb|png|json)$/.test(url)) {
     throw new Error("Invalid preview asset location.");
   }
   return url;
@@ -196,18 +201,43 @@ async function applyLightmap(
   };
 }
 
-export async function loadWorldPreviewAssets(signal: AbortSignal) {
+async function requestVenueArtContracts(
+  { seatAnchors, stageControls }: ReleaseManifest["venue"],
+  signal: AbortSignal,
+): Promise<readonly [unknown, unknown] | null> {
+  if (!seatAnchors && !stageControls) return null;
+  if (!seatAnchors || !stageControls)
+    throw new Error("The venue requires matching seat and stage configurations.");
+  return Promise.all([
+    request(localAsset(seatAnchors), signal).then((value) => value.json()),
+    request(localAsset(stageControls), signal).then((value) => value.json()),
+  ]);
+}
+
+export async function loadWorldPreviewAssets(
+  signal: AbortSignal,
+  manifestUrl: string = WORLD_BASE_MANIFEST,
+) {
+  if (manifestUrl !== WORLD_BASE_MANIFEST && manifestUrl !== WORLD_ART_03_MANIFEST)
+    throw new Error("Unsupported preview asset manifest location.");
   const manifest = (await (
-    await request("/world/manifest.json", signal)
+    await request(manifestUrl, signal)
   ).json()) as ReleaseManifest;
   if (manifest.schemaVersion !== 1)
     throw new Error("Unsupported preview asset manifest.");
+  if (
+    manifestUrl === WORLD_ART_03_MANIFEST &&
+    (!manifest.venue.seatAnchors || !manifest.venue.stageControls)
+  ) {
+    throw new Error("The ART-03 venue asset contracts are missing.");
+  }
+  const modelUrl = localAsset(manifest.venue.model);
   const planResponse = request(localAsset(manifest.venue.plan), signal);
-  const venueResponse = request(localAsset(manifest.venue.model), signal);
+  const venueResponse = request(modelUrl, signal);
   const avatarResponse = request(localAsset(manifest.avatar.model), signal);
   const lightingResponse = request(localAsset(manifest.venue.lightmapManifest), signal);
 
-  const [venue, avatar, lighting] = await Promise.allSettled([
+  const [venue, avatar, lighting, art] = await Promise.allSettled([
     Promise.all([
       planResponse.then((value) => value.json() as Promise<WorldPlan>),
       venueResponse.then((value) => value.arrayBuffer()),
@@ -219,11 +249,13 @@ export async function loadWorldPreviewAssets(signal: AbortSignal) {
       .then((value) => value.arrayBuffer())
       .then((buffer) => readB03(buffer, manifest.avatar)),
     lightingResponse.then((value) => value.json() as Promise<LightmapManifest>),
+    requestVenueArtContracts(manifest.venue, signal),
   ]);
   if (
     venue.status !== "fulfilled" ||
     avatar.status !== "fulfilled" ||
     lighting.status !== "fulfilled" ||
+    art.status !== "fulfilled" ||
     signal.aborted
   ) {
     if (venue.status === "fulfilled") disposeAsset(venue.value.model.root);
@@ -231,16 +263,22 @@ export async function loadWorldPreviewAssets(signal: AbortSignal) {
     if (venue.status === "rejected") throw venue.reason;
     if (avatar.status === "rejected") throw avatar.reason;
     if (lighting.status === "rejected") throw lighting.reason;
+    if (art.status === "rejected") throw art.reason;
     throw signal.reason;
   }
   try {
+    if (modelUrl !== `/world/${lighting.value.optimizedGlb}`)
+      throw new Error("The venue lightmap belongs to another model.");
+    const artContracts = art.value
+      ? readVenueArtContracts(venue.value.plan, venue.value.model.root, art.value)
+      : null;
     const lightmap = await applyLightmap(
       venue.value.model.root,
       lighting.value,
       localAsset(manifest.venue.lightmap),
       signal,
     );
-    return { ...venue.value, avatar: avatar.value, lightmap };
+    return { ...venue.value, avatar: avatar.value, lightmap, artContracts };
   } catch (error) {
     disposeAsset(venue.value.model.root);
     disposeAsset(avatar.value.root);

@@ -265,7 +265,7 @@ def main():
         scene = load_venue("candidate")
         scene.render.resolution_percentage = 86
         scene.cycles.samples = 8
-        seats = {row["seatId"]: row for row in load_json(HERE / "seat-anchors.json")["seats"]}
+        seats = {row["seatId"]: row for row in load_json(WORLD / "art-03" / "seat-anchors.json")["seats"]}
         checks = []
         selected = args & {"sofa", "side-sofa", "bar-stool"}
         for key, label, eye, target, fov in (

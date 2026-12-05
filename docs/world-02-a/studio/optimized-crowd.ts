@@ -23,7 +23,8 @@ type Individual = {
   dispose(): void;
 };
 
-type Tier = "near" | "mid" | "far";
+export type CrowdTier = "near" | "mid" | "far";
+type Tier = CrowdTier;
 type State = {
   member: CrowdMember;
   tier?: Tier;
@@ -141,7 +142,7 @@ function bakeGeometry(source: Source, far: boolean) {
   return geometry;
 }
 
-function createPoseCache(asset: AvatarAsset) {
+export function createCrowdPoseCache(asset: AvatarAsset) {
   const sampleRig = clone(asset.root);
   const mixer = new AnimationMixer(sampleRig);
   mixer.clipAction(asset.idle).play();
@@ -224,16 +225,15 @@ function createPoseCache(asset: AvatarAsset) {
   };
 }
 
-function chooseTier(
-  state: State, distance: number, pixels: number, quality: CrowdQuality, supported: boolean,
-): Tier {
-  if (!supported || (state.member.motion && state.member.motion !== "idle")) return "near";
+export function chooseCrowdTier(
+  previousTier: CrowdTier | undefined, distance: number, pixels: number, quality: CrowdQuality,
+): CrowdTier {
   const { near, nearPixels, mid, midPixels } = studioQuality[quality];
-  const retainedNear = state.tier === "near";
+  const retainedNear = previousTier === "near";
   if (distance <= near * (retainedNear ? 1.13 : 1) && pixels >= nearPixels * (retainedNear ? 0.88 : 1)) {
     return "near";
   }
-  const retainedMid = state.tier === "mid";
+  const retainedMid = previousTier === "mid";
   return distance <= mid * (retainedMid ? 1.13 : 1) && pixels >= midPixels * (retainedMid ? 0.88 : 1)
     ? "mid" : "far";
 }
@@ -245,7 +245,7 @@ export function createOptimizedCrowd(
   root.name = "Optimized crowd";
   const rendered = new Group();
   root.add(rendered);
-  const cache = createPoseCache(asset);
+  const cache = createCrowdPoseCache(asset);
   const instances = new Map<string, Instances>();
   const frustum = new Frustum();
   const projection = new Matrix4();
@@ -338,7 +338,8 @@ export function createOptimizedCrowd(
       viewPoint.copy(sphere.center).applyMatrix4(view.matrixWorldInverse);
       const pixels = viewportHeight * projectionScale * modelHeight /
         (2 * (isOrtho ? 1 : Math.max(0.01, -viewPoint.z)));
-      const tier = chooseTier(state, viewPoint.length(), pixels, quality, cache.supported);
+      const tier = !cache.supported || (member.motion && member.motion !== "idle")
+        ? "near" : chooseCrowdTier(state.tier, viewPoint.length(), pixels, quality);
       state.tier = tier;
       if (tier === "near") {
         totals.independent += 1;

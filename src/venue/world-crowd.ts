@@ -1,0 +1,134 @@
+import {
+  Box3,
+  type Camera,
+  DynamicDrawUsage,
+  Frustum,
+  Group,
+  InstancedMesh,
+  Matrix4,
+  type Object3D,
+  Sphere,
+  Vector3,
+} from "three";
+import type { AvatarAsset } from "../../docs/world-02-a/studio/assets";
+import {
+  type CrowdQuality,
+  type CrowdTier,
+  chooseCrowdTier,
+  createCrowdPoseCache,
+} from "../../docs/world-02-a/studio/optimized-crowd";
+
+type SharedTier = Exclude<CrowdTier, "near">;
+type Batch = { meshes: InstancedMesh[]; capacity: number; count: number };
+
+const samples = { mid: 6, far: 4 } as const;
+
+export function createWorldCrowd(asset: AvatarAsset) {
+  const root = new Group();
+  const cache = createCrowdPoseCache(asset);
+  const batches = new Map<string, Batch>();
+  const active = new Map<SharedTier, Batch>();
+  const bounds = new Box3().setFromObject(asset.root, true);
+  const modelSphere = bounds.getBoundingSphere(new Sphere());
+  const modelHeight = bounds.max.y - bounds.min.y;
+  const viewSphere = new Sphere();
+  const projection = new Matrix4();
+  const frustum = new Frustum();
+  const point = new Vector3();
+  let view: Camera;
+  let projectionScale = 0;
+  let capacity = 0;
+  let idlePhase = 0;
+
+  function clear() {
+    for (const { meshes } of active.values()) {
+      for (const mesh of meshes) mesh.visible = false;
+    }
+    active.clear();
+  }
+
+  function disposeBatch(batch: Batch) {
+    for (const mesh of batch.meshes) {
+      mesh.removeFromParent();
+      mesh.dispose();
+    }
+  }
+
+  return {
+    root,
+    begin(
+      camera: Camera,
+      viewportHeight: number,
+      participants: number,
+      elapsed: number,
+    ) {
+      clear();
+      view = camera;
+      camera.updateWorldMatrix(true, false);
+      frustum.setFromProjectionMatrix(
+        projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+      );
+      projectionScale = viewportHeight * Math.abs(camera.projectionMatrix.elements[5]);
+      capacity = 2 ** Math.ceil(Math.log2(participants));
+      idlePhase = (elapsed / asset.idle.duration) % 1;
+    },
+    classify(
+      position: Vector3,
+      previous: CrowdTier | undefined,
+      quality: CrowdQuality,
+    ) {
+      viewSphere.copy(modelSphere);
+      viewSphere.center.add(position);
+      viewSphere.radius += 0.35;
+      if (!frustum.intersectsSphere(viewSphere)) return "outside" as const;
+      if (!cache.supported) return "near" as const;
+      point.copy(viewSphere.center).applyMatrix4(view.matrixWorldInverse);
+      const pixels = (projectionScale * modelHeight) / (2 * Math.max(0.01, -point.z));
+      return chooseCrowdTier(previous, point.length(), pixels, quality);
+    },
+    place(tier: SharedTier, actor: Object3D) {
+      let batch = active.get(tier);
+      if (!batch) {
+        const step = Math.floor(idlePhase * samples[tier]);
+        const key = `${tier}/${step}`;
+        batch = batches.get(key);
+        if (!batch || batch.capacity < capacity) {
+          if (batch) disposeBatch(batch);
+          const meshes = cache
+            .sample(key, step / samples[tier], tier === "far")
+            .map(({ geometry, material }) => {
+              const mesh = new InstancedMesh(geometry, material, capacity);
+              mesh.frustumCulled = false;
+              mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+              root.add(mesh);
+              return mesh;
+            });
+          batch = { meshes, capacity, count: 0 };
+          batches.set(key, batch);
+        }
+        batch.count = 0;
+        active.set(tier, batch);
+      }
+      actor.updateMatrix();
+      for (const mesh of batch.meshes) mesh.setMatrixAt(batch.count, actor.matrix);
+      batch.count += 1;
+    },
+    end() {
+      for (const { meshes, count } of active.values()) {
+        for (const mesh of meshes) {
+          mesh.visible = true;
+          mesh.count = count;
+          mesh.instanceMatrix.needsUpdate = true;
+        }
+      }
+    },
+    clear,
+    dispose() {
+      clear();
+      for (const batch of batches.values()) disposeBatch(batch);
+      batches.clear();
+      cache.dispose();
+      root.removeFromParent();
+    },
+  };
+}

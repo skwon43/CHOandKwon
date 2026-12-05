@@ -41,8 +41,8 @@
 저장소 루트에서 실행한다. `$blender`는 Blender 5.3 실행 파일 경로다.
 
 ```powershell
-& $blender -b -t 2 --python-exit-code 2 --python docs/world-art-03/verify-geometry.py -- --baseline public/world/underground_club_baked.glb --candidate public/world/underground_club_art_03.glb --plan public/world/club_plan.json --candidate-plan docs/world-art-03/club-plan-candidate.json --seats docs/world-art-03/seat-anchors.json --stage-controls docs/world-art-03/stage-controls.json --output docs/world-art-03/geometry-verification.json
+& $blender -b -t 2 --python-exit-code 2 --python docs/world-art-03/verify-geometry.py -- --baseline public/world/underground_club_baked.glb --candidate public/world/underground_club_art_03.glb --plan public/world/club_plan.json --candidate-plan public/world/art-03/club_plan.json --seats public/world/art-03/seat-anchors.json --stage-controls public/world/art-03/stage-controls.json --output docs/world-art-03/geometry-verification.json
 node docs/world-art-03/verify-movement.mjs
 ```
 
-[GLB 기하 검사 원본](geometry-verification.json) · [이동과 좌석별 경로 원본](movement-verification.json) · [후보 충돌 데이터](club-plan-candidate.json)
+[GLB 기하 검사 원본](geometry-verification.json) · [이동과 좌석별 경로 원본](movement-verification.json) · [후보 충돌 데이터](../../public/world/art-03/club_plan.json)
