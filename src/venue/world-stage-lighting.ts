@@ -1,44 +1,57 @@
 import {
   Color,
-  CylinderGeometry,
-  DynamicDrawUsage,
   Group,
-  InstancedMesh,
   Matrix4,
   Mesh,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
   type Object3D,
   Quaternion,
   type Scene,
   SpotLight,
   Vector3,
 } from "three";
-import { createArtLightShaft } from "../../docs/world-02-a/studio/art-light";
 import type { StudioQuality } from "../../docs/world-02-a/studio/quality";
-import { createWorldStageDisplay } from "./world-stage-display";
+import { createWorldStageBar, createWorldStageDisplay } from "./world-stage-display";
+import { createWorldStageEffects } from "./world-stage-effects";
 import type { readWorldStageCue } from "./world-stage-timeline";
 
-const maxLights = 7;
-const order = [1, 2, 3, 4, 5, 6, 7];
+const order = [1, 2, 3, 4, 8, 9, 5, 6, 7, 10, 11];
+const beamsToHall = new Set([1, 2, 3, 6, 7]);
+const overheadAims = [
+  [0.34, 0.011, -2.51],
+  [-4.03, 0.011, -1.1],
+  [1.23, 0.011, -2.35],
+  [-1.35, 0.761, -7.99],
+  [0.15, 0.761, -9.06],
+  [1.9, 0.011, 4.45],
+  [-1.66, 0.011, 3.8],
+] as const;
+const floorLights = [
+  { index: 8, x: -3.65, to: [-1.03, 4.28, -10.82], violet: false },
+  { index: 9, x: 3.65, to: [1.03, 4.28, -10.82], violet: true },
+  { index: 10, x: -4.58, to: [-3.38, 4.45, -10.91], violet: true },
+  { index: 11, x: 4.58, to: [3.38, 4.45, -10.91], violet: false },
+] as const;
 const budget = {
-  low: { beams: 2, lights: 0, detail: 0, reflection: 0.11, motionIntervalMs: 1000 / 24 },
-  balanced: { beams: 4, lights: 2, detail: 0.48, reflection: 0.17, motionIntervalMs: 1000 / 36 },
-  high: { beams: 7, lights: 4, detail: 1, reflection: 0.28, motionIntervalMs: 0 },
+  low: { beams: 2, lights: 0, pools: 1, glow: 0, detail: 0.22, reflection: 0.11, motionIntervalMs: 1000 / 24 },
+  balanced: { beams: 6, lights: 2, pools: 3, glow: 0, detail: 0.55, reflection: 0.17, motionIntervalMs: 1000 / 36 },
+  high: { beams: 11, lights: 4, pools: 6, glow: 0.24, detail: 1, reflection: 0.28, motionIntervalMs: 0 },
 } as const satisfies Record<StudioQuality, object>;
 const presets = {
-  STANDBY: { movement: 0.27, power: 0.45, haze: 0.48, display: 0.30 },
-  LIVE: { movement: 1, power: 0.93, haze: 0.86, display: 0.63 },
-  PEAK: { movement: 1.54, power: 1.22, haze: 1.39, display: 0.91 },
+  STANDBY: { movement: 0.22, power: 0.32, haze: 2.15, display: 0.44 },
+  LIVE: { movement: 0.85, power: 0.78, haze: 4.35, display: 0.87 },
+  PEAK: { movement: 1.17, power: 1, haze: 5.70, display: 1.12 },
 };
 const colors = {
-  violet: new Color("#9766f4"),
-  lavender: new Color("#bc83ff"),
-  teal: new Color("#43dcdf"),
-  blue: new Color("#548dff"),
+  violet: new Color("#aa4aef"),
+  lavender: new Color("#bd74ff"),
+  teal: new Color("#1ccfe8"),
+  blue: new Color("#21a6ec"),
+  off: new Color("#282b3e"),
+  lensCore: new Color(0xffffff),
 };
 const up = new Vector3(0, 1, 0);
 const one = new Vector3(1, 1, 1);
+const stageDeckHeight = 0.75;
 const defaultEffects = { beams: true, spotlights: true, display: true };
 type StageEffects = typeof defaultEffects;
 
@@ -58,75 +71,74 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
   group.name = "Sublevel stage effects";
   effectsScene.add(group);
   const display = createWorldStageDisplay();
-  const displayMeshes: Array<{ mesh: Mesh; material: Mesh["material"] }> = [];
+  const bars = { L: createWorldStageBar(display, -1), R: createWorldStageBar(display, 1) };
+  const displayMeshes: Array<{
+    mesh: Mesh;
+    material: Mesh["material"];
+    animated: typeof display.material;
+  }> = [];
   const fixtures: Array<{
-    light: SpotLight;
-    shaft: ReturnType<typeof createArtLightShaft>;
+    source?: { light: SpotLight; intensity: number; targetSpace: Matrix4 };
     origin: Vector3;
     restAim: Vector3;
-    targetSpace: Matrix4;
     opacity: number;
-    length: number;
-    intensity: number;
     rank: number;
     index: number;
+    violet: boolean;
   }> = [];
   root.updateWorldMatrix(true, true);
   root.traverse((object) => {
-    if (object.userData.objectId === "stage.led.wall" && object instanceof Mesh) {
-      displayMeshes.push({ mesh: object, material: object.material });
-      object.material = display.material;
-      return;
+    if (object instanceof Mesh) {
+      const side: unknown = object.userData.stage_led_bar;
+      const animated = object.userData.objectId === "stage.led.wall"
+        ? display.material
+        : side === "L" || side === "R"
+          ? bars[side]
+          : undefined;
+      if (animated) {
+        displayMeshes.push({ mesh: object, material: object.material, animated });
+        object.material = animated;
+      }
     }
-    const { objectId, art_beam_length: length, art_beam_opacity: opacity } = object.userData;
-    if (!(object instanceof SpotLight) || typeof objectId !== "string" || typeof length !== "number")
-      return;
+    const { objectId, art_beam_opacity: opacity } = object.userData;
+    if (!(object instanceof SpotLight) || typeof objectId !== "string") return;
     const index = Number(objectId.match(/^stage\.light\.spot-(\d+)$/)?.[1]);
     const rank = order.indexOf(index);
-    if (rank < 0) return;
-    const origin = object.getWorldPosition(new Vector3());
-    const axis = object.target.getWorldPosition(new Vector3()).sub(origin).normalize();
-    const restAim = origin.clone().addScaledVector(axis, length);
+    const aim = overheadAims[index - 1];
+    if (!aim || rank < 0) return;
     const targetSpace = new Matrix4();
     if (object.target.parent) targetSpace.copy(object.target.parent.matrixWorld).invert();
-    const shaft = createArtLightShaft(object, length, 12);
-    shaft.name = objectId;
-    shaft.visible = false;
-    group.add(shaft);
     fixtures.push({
-      light: object,
-      shaft,
-      origin,
-      restAim,
-      targetSpace,
+      source: { light: object, intensity: object.intensity, targetSpace },
+      origin: object.getWorldPosition(new Vector3()),
+      restAim: new Vector3(...aim),
       opacity: typeof opacity === "number" ? opacity : 0.11,
-      length,
-      intensity: object.intensity,
       rank,
       index,
+      violet: index % 2 === 1,
     });
   });
 
-  const headBodies = new InstancedMesh(
-    new CylinderGeometry(0.092, 0.12, 0.17, 12),
-    new MeshStandardMaterial({ color: "#33323d", roughness: 0.56, metalness: 0.43 }),
-    maxLights,
-  );
-  const headLenses = new InstancedMesh(
-    new CylinderGeometry(0.078, 0.082, 0.013, 12),
-    new MeshBasicMaterial({ color: 0xffffff }),
-    maxLights,
-  );
-  for (const mesh of [headBodies, headLenses]) {
-    mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-    mesh.frustumCulled = false;
-    mesh.count = 0;
-    group.add(mesh);
+  for (const { index, x, to, violet } of floorLights) {
+    fixtures.push({
+      origin: new Vector3(x, 1.075, -8.04),
+      restAim: new Vector3(...to),
+      opacity: 0.104,
+      rank: order.indexOf(index),
+      index,
+      violet,
+    });
   }
+  fixtures.sort((first, second) => first.rank - second.rank);
+  const hardware = createWorldStageEffects(fixtures.length, floorLights.length);
+  const { shafts, pools, lenses, housings, floorBases, opacity } = hardware;
+  group.add(...hardware.meshes);
   const axis = new Vector3();
   const aim = new Vector3();
   const position = new Vector3();
+  const scale = new Vector3();
   const rotation = new Quaternion();
+  const spin = new Quaternion();
   const matrix = new Matrix4();
   const current = { ...presets.STANDBY };
   const color = new Color();
@@ -136,6 +148,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
   let lastFixtureUpdateMs = -Infinity;
   let beams = 0;
   let spotlights = 0;
+  let poolCount = 0;
   let lastCue: ReturnType<typeof readWorldStageCue> | undefined;
   let displayTransition: { pattern: number; time: number; elapsed: number } | undefined;
   let lastReduced = false;
@@ -144,8 +157,8 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
     setEffects(next: Partial<StageEffects>) {
       effects = { ...effects, ...next };
       lastFixtureUpdateMs = -Infinity;
-      for (const { mesh, material } of displayMeshes) {
-        mesh.material = effects.display ? display.material : material;
+      for (const { mesh, material, animated } of displayMeshes) {
+        mesh.material = effects.display ? animated : material;
       }
     },
     update(
@@ -160,6 +173,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
         quality = tier;
         scene.environmentIntensity = settings.reflection;
         effectsScene.environmentIntensity = settings.reflection;
+        shafts.material.uniforms.edgeGlow.value = settings.glow;
         lastFixtureUpdateMs = -Infinity;
       }
       if (lastCue && (cue.preset === "STANDBY") !== (lastCue.preset === "STANDBY")) {
@@ -187,7 +201,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
       displayUniforms.previousTime.value = time;
       displayUniforms.previousPattern.value = cue.previousPatternIndex;
       displayUniforms.patternMix.value = reduced ? 1 : cue.patternMix;
-      displayUniforms.level.value = reduced ? 0.24 : current.display;
+      displayUniforms.level.value = reduced ? 0.18 : current.display;
       if (displayTransition) {
         displayTransition.elapsed += dt;
         if (displayTransition.elapsed >= 1.8 || reduced || !effects.display) {
@@ -214,53 +228,86 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
           : nowMs;
       beams = 0;
       spotlights = 0;
+      poolCount = 0;
+      let movingHeads = 0;
+      let floorHeads = 0;
       for (const fixture of fixtures) {
-        const { light, shaft, length, origin, rank, index } = fixture;
+        const { source, origin, rank, index, violet } = fixture;
         const lightVisible = effects.spotlights && rank < settings.lights && (!reduced || rank < 2);
         const beamVisible = effects.beams && rank < settings.beams && !reduced;
-        light.visible = lightVisible;
-        shaft.visible = beamVisible;
-        if (!lightVisible && !beamVisible) continue;
+        const showPool =
+          effects.spotlights && !reduced && beamsToHall.has(index) && poolCount < settings.pools;
+        if (source) source.light.visible = lightVisible;
+        if (source && !lightVisible && !beamVisible && !showPool) continue;
         const movement = reduced ? 0 : current.movement;
-        const phase = time * (0.40 + (index % 3) * 0.036) + index * 1.51;
+        const phase = time * (0.31 + (index % 3) * 0.043) + index * 1.51;
         aim.copy(fixture.restAim);
-        aim.x += (Math.sin(phase) * 1.5 - Math.sign(origin.x) * 1.6) * movement;
-        aim.z += Math.cos(phase * 0.83 + index) * 1.5 * movement;
-        axis.copy(aim).sub(origin).normalize();
+        aim.x += Math.sin(phase) * (source ? 1.26 : 0.84) * movement;
+        aim.z += Math.cos(phase * 0.83 + index) * (source ? 1.04 : 0.62) * movement;
+        axis.copy(aim).sub(origin);
+        const length = axis.length();
+        axis.divideScalar(length);
         rotation.setFromUnitVectors(up, axis.negate());
         axis.negate();
-        const tint = 0.5 + 0.5 * Math.sin(time * 0.26 + index * 0.74);
-        if (index % 2) color.copy(colors.violet).lerp(colors.lavender, reduced ? 0 : tint);
+        const tint = 0.5 + 0.5 * Math.sin(time * 0.21 + index * 0.74);
+        if (violet) color.copy(colors.violet).lerp(colors.lavender, reduced ? 0 : tint);
         else color.copy(colors.teal).lerp(colors.blue, reduced ? 0 : tint);
-        const gain = reduced ? 0.53 : current.power * (0.91 + 0.09 * Math.sin(phase * 0.7));
+        const gain = reduced ? 0.32 : current.power * (0.94 + 0.06 * Math.sin(phase * 0.7));
 
-        if (lightVisible) {
-          light.target.position.copy(aim).applyMatrix4(fixture.targetSpace);
+        if (source && lightVisible) {
+          const { light, targetSpace, intensity } = source;
+          light.target.position.copy(aim).applyMatrix4(targetSpace);
           light.color.copy(color);
-          light.intensity = fixture.intensity * gain;
+          light.intensity = intensity * gain;
           spotlights += 1;
         }
         if (beamVisible) {
-          shaft.position.copy(origin).addScaledVector(axis, length / 2);
-          shaft.quaternion.copy(rotation);
-          shaft.material.uniforms.color.value.copy(color).multiplyScalar(1.45);
-          shaft.material.uniforms.opacity.value = fixture.opacity * current.haze;
-          position.copy(origin).addScaledVector(axis, -0.057);
-          matrix.compose(position, rotation, one);
-          headBodies.setMatrixAt(beams, matrix);
-          position.addScaledVector(axis, 0.10);
-          matrix.compose(position, rotation, one);
-          headLenses.setMatrixAt(beams, matrix);
-          headLenses.setColorAt(beams, color);
+          position.copy(origin).addScaledVector(axis, length / 2);
+          const beamWidth = length * (source ? 0.133 : 0.109);
+          matrix.compose(position, rotation, scale.set(beamWidth, length, beamWidth));
+          shafts.setMatrixAt(beams, matrix);
+          shafts.setColorAt(beams, color);
+          opacity.setX(beams, Math.min(0.86, fixture.opacity * current.haze));
           beams += 1;
         }
+        if (showPool) {
+          const yaw = Math.atan2(axis.x, axis.z);
+          spin.setFromAxisAngle(up, yaw);
+          position.copy(aim);
+          matrix.compose(position, spin, scale.set(0.73 + (index % 2) * 0.14, 1, 1.06));
+          pools.setMatrixAt(poolCount, matrix);
+          pools.setColorAt(poolCount, color);
+          poolCount += 1;
+        }
+        if (!source || beamVisible) {
+          matrix.compose(origin, rotation, one);
+          housings.setMatrixAt(movingHeads, matrix);
+          position.copy(origin).addScaledVector(axis, 0.002);
+          matrix.compose(position, rotation, one);
+          lenses.setMatrixAt(movingHeads, matrix);
+          if (beamVisible) color.lerp(colors.lensCore, 0.48 + gain * 0.17);
+          lenses.setColorAt(movingHeads, beamVisible ? color : colors.off);
+          movingHeads += 1;
+        }
+        if (!source) {
+          spin.setFromAxisAngle(up, Math.atan2(axis.x, axis.z));
+          position.set(origin.x, stageDeckHeight, origin.z);
+          matrix.compose(position, spin, one);
+          floorBases.setMatrixAt(floorHeads, matrix);
+          floorHeads += 1;
+        }
       }
-      headBodies.count = headLenses.count = beams;
-      if (beams) {
-        headBodies.instanceMatrix.needsUpdate = true;
-        headLenses.instanceMatrix.needsUpdate = true;
-        if (headLenses.instanceColor) headLenses.instanceColor.needsUpdate = true;
+      shafts.count = beams;
+      pools.count = poolCount;
+      pools.material.uniforms.level.value = 0.12 + 0.18 * current.power;
+      housings.count = lenses.count = movingHeads;
+      floorBases.count = floorHeads;
+      for (const mesh of hardware.meshes) {
+        if (!mesh.count) continue;
+        mesh.instanceMatrix.needsUpdate = true;
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       }
+      if (beams) opacity.needsUpdate = true;
     },
     read() {
       return lastCue && {
@@ -269,21 +316,17 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
         reduced: lastReduced,
         beams,
         spotlights,
+        pools: poolCount,
+        ledBars: displayMeshes.filter(({ animated }) => animated !== display.material).length,
         effects: { ...effects },
       };
     },
     dispose() {
       for (const { mesh, material } of displayMeshes) mesh.material = material;
       display.material.dispose();
-      for (const { shaft } of fixtures) {
-        shaft.geometry.dispose();
-        shaft.material.dispose();
-      }
-      for (const mesh of [headBodies, headLenses]) {
-        mesh.geometry.dispose();
-        mesh.material.dispose();
-        mesh.dispose();
-      }
+      bars.L.dispose();
+      bars.R.dispose();
+      hardware.dispose();
       group.removeFromParent();
     },
   };
