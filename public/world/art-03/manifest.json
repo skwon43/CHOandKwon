@@ -3,13 +3,13 @@
   "venue": {
     "model": {
       "url": "/world/underground_club_art_03.glb",
-      "bytes": 11018948,
-      "sha256": "aa14970300aeb259ead096c008e34e2c0f6077f06e1bf6cb3e812f8e3d1780c2"
+      "bytes": 11107908,
+      "sha256": "0c04db1d847b58fc28daab57fa8c399924507589dc7019202b9bce801cdf2c24"
     },
     "plan": {
       "url": "/world/art-03/club_plan.json",
-      "bytes": 26151,
-      "sha256": "d33ead937700656103304eca80f7fe31cba1492a6c5d66a80957ec6cc04709cc"
+      "bytes": 33834,
+      "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
     },
     "lightmap": {
       "url": "/world/house-lightmap.png",

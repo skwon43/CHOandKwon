@@ -464,6 +464,62 @@
       "axis": "y",
       "kind": "step",
       "public": false
+    },
+    {
+      "id": "WestHallRamp",
+      "bounds": [
+        -8.2,
+        -3.2,
+        -5.2,
+        1.05
+      ],
+      "z0": 0.45,
+      "z1": 0,
+      "axis": "x",
+      "kind": "ramp",
+      "public": true
+    },
+    {
+      "id": "WestStageHallRamp",
+      "bounds": [
+        -8.2,
+        2.17,
+        -5.2,
+        3.9
+      ],
+      "z0": 0.45,
+      "z1": 0,
+      "axis": "x",
+      "kind": "ramp",
+      "public": true
+    },
+    {
+      "id": "EastHallRamp",
+      "bounds": [
+        5.2,
+        -3.2,
+        8.2,
+        1.05
+      ],
+      "z0": 0,
+      "z1": 0.45,
+      "axis": "x",
+      "kind": "ramp",
+      "public": true
+    },
+    {
+      "id": "EastStageHallRamp",
+      "bounds": [
+        5.2,
+        2.17,
+        8.2,
+        3.9
+      ],
+      "z0": 0,
+      "z1": 0.45,
+      "axis": "x",
+      "kind": "ramp",
+      "public": true
     }
   ],
   "collision_boxes": [
@@ -1236,6 +1292,342 @@
         10.375,
         1.75
       ]
+    },
+    {
+      "id": "WestHallRampFrontGuard",
+      "min": [
+        -8.2,
+        -3.226,
+        0
+      ],
+      "max": [
+        -6.31,
+        -3.174,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "WestHallRampRearGuard",
+      "min": [
+        -8.2,
+        1.024,
+        0
+      ],
+      "max": [
+        -6.31,
+        1.076,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "WestStageHallRampFrontGuard",
+      "min": [
+        -8.2,
+        2.144,
+        0
+      ],
+      "max": [
+        -6.31,
+        2.196,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "WestStageHallRampRearGuard",
+      "min": [
+        -8.2,
+        3.874,
+        0
+      ],
+      "max": [
+        -6.31,
+        3.926,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "WestTerraceEdge1",
+      "min": [
+        -8.251999999999999,
+        -9.35,
+        0.095
+      ],
+      "max": [
+        -8.2,
+        -5.1,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "WestTerraceEdge2",
+      "min": [
+        -8.251999999999999,
+        -5.1,
+        0.45
+      ],
+      "max": [
+        -8.2,
+        -3.2,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "WestTerraceEdge3",
+      "min": [
+        -8.251999999999999,
+        1.05,
+        0.45
+      ],
+      "max": [
+        -8.2,
+        2.17,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "WestTerraceEdge4",
+      "min": [
+        -8.251999999999999,
+        5.7,
+        0.45
+      ],
+      "max": [
+        -8.2,
+        8.1,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "WestStairRearGuard",
+      "min": [
+        -8.2,
+        5.674,
+        0
+      ],
+      "max": [
+        -7.15,
+        5.726,
+        0.9
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "WestTerraceRearGuard",
+      "min": [
+        -11.8,
+        8.048,
+        0.45
+      ],
+      "max": [
+        -8.2,
+        8.1,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "WestTerraceFrontGuard",
+      "min": [
+        -11.8,
+        -10.5,
+        0.45
+      ],
+      "max": [
+        -9.8,
+        -10.448,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "EastHallRampFrontGuard",
+      "min": [
+        6.31,
+        -3.226,
+        0
+      ],
+      "max": [
+        8.2,
+        -3.174,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "EastHallRampRearGuard",
+      "min": [
+        6.31,
+        1.024,
+        0
+      ],
+      "max": [
+        8.2,
+        1.076,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "EastStageHallRampFrontGuard",
+      "min": [
+        6.31,
+        2.144,
+        0
+      ],
+      "max": [
+        8.2,
+        2.196,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "EastStageHallRampRearGuard",
+      "min": [
+        6.31,
+        3.874,
+        0
+      ],
+      "max": [
+        8.2,
+        3.926,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "EastTerraceEdge1",
+      "min": [
+        8.2,
+        -9.35,
+        0.095
+      ],
+      "max": [
+        8.251999999999999,
+        -5.1,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "EastTerraceEdge2",
+      "min": [
+        8.2,
+        -5.1,
+        0.45
+      ],
+      "max": [
+        8.251999999999999,
+        -3.2,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "EastTerraceEdge3",
+      "min": [
+        8.2,
+        1.05,
+        0.45
+      ],
+      "max": [
+        8.251999999999999,
+        2.17,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "EastTerraceEdge4",
+      "min": [
+        8.2,
+        5.7,
+        0.45
+      ],
+      "max": [
+        8.251999999999999,
+        8.1,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "EastStairRearGuard",
+      "min": [
+        7.15,
+        5.674,
+        0
+      ],
+      "max": [
+        8.2,
+        5.726,
+        0.9
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "EastTerraceRearGuard",
+      "min": [
+        8.2,
+        8.048,
+        0.45
+      ],
+      "max": [
+        11.8,
+        8.1,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "EastTerraceFrontGuard",
+      "min": [
+        9.8,
+        -10.5,
+        0.45
+      ],
+      "max": [
+        11.8,
+        -10.448,
+        1.1
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "BarDisplayFront",
+      "min": [
+        11.12,
+        -15.359,
+        0
+      ],
+      "max": [
+        11.47,
+        -15.281,
+        0.89
+      ],
+      "kind": "architecture"
+    },
+    {
+      "id": "BarDisplayRear",
+      "min": [
+        11.12,
+        -10.839,
+        0
+      ],
+      "max": [
+        11.47,
+        -10.761000000000001,
+        0.89
+      ],
+      "kind": "architecture"
     }
   ],
   "markers": [
@@ -1482,22 +1874,22 @@
           0
         ],
         [
-          -6,
+          -4.75,
           -11.7,
           0
         ],
         [
-          -6,
+          -4.75,
           5.55,
           0
         ],
         [
-          6,
+          4.75,
           5.55,
           0
         ],
         [
-          6,
+          4.75,
           -11.7,
           0
         ],
@@ -1690,6 +2082,114 @@
         ]
       ],
       "purpose": "댄스 플로어 ↔ 우측 라운지, 계단 선택"
+    },
+    {
+      "id": "WestHallRamp",
+      "width": 4.198,
+      "points": [
+        [
+          -4.75,
+          -1.075,
+          0
+        ],
+        [
+          -5.2,
+          -1.075,
+          0
+        ],
+        [
+          -8.2,
+          -1.075,
+          0.45
+        ],
+        [
+          -9,
+          -1.075,
+          0.45
+        ]
+      ],
+      "purpose": "중앙홀 ↔ 측면 라운지 횡단 경사로"
+    },
+    {
+      "id": "WestStageHallRamp",
+      "width": 1.678,
+      "points": [
+        [
+          -4.75,
+          3.035,
+          0
+        ],
+        [
+          -5.2,
+          3.035,
+          0
+        ],
+        [
+          -8.2,
+          3.035,
+          0.45
+        ],
+        [
+          -9,
+          3.035,
+          0.45
+        ]
+      ],
+      "purpose": "중앙홀 ↔ 측면 라운지 횡단 경사로"
+    },
+    {
+      "id": "EastHallRamp",
+      "width": 4.198,
+      "points": [
+        [
+          4.75,
+          -1.075,
+          0
+        ],
+        [
+          5.2,
+          -1.075,
+          0
+        ],
+        [
+          8.2,
+          -1.075,
+          0.45
+        ],
+        [
+          9,
+          -1.075,
+          0.45
+        ]
+      ],
+      "purpose": "중앙홀 ↔ 측면 라운지 횡단 경사로"
+    },
+    {
+      "id": "EastStageHallRamp",
+      "width": 1.678,
+      "points": [
+        [
+          4.75,
+          3.035,
+          0
+        ],
+        [
+          5.2,
+          3.035,
+          0
+        ],
+        [
+          8.2,
+          3.035,
+          0.45
+        ],
+        [
+          9,
+          3.035,
+          0.45
+        ]
+      ],
+      "purpose": "중앙홀 ↔ 측면 라운지 횡단 경사로"
     }
   ],
   "cameras": [

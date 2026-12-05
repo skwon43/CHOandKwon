@@ -23,6 +23,7 @@ import {
   getStudioSpawn,
   hasStudioLineOfSight,
   moveStudioPlayer,
+  studioSupportHeight,
   type StudioPose,
 } from "./studio-motion";
 import { WORLD_ART_03_MANIFEST, type WorldArtManifestUrl } from "./world-art-release";
@@ -819,9 +820,18 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         avatar.root.rotation.y = heading;
       } else {
         const position = avatar.root.position;
-        position.x += (guest.x - position.x) * interpolation;
-        position.y += (guest.floor - position.y) * interpolation;
-        position.z += (-guest.y - position.z) * interpolation;
+        const dx = guest.x - position.x;
+        const dz = -guest.y - position.z;
+        position.x += dx * interpolation;
+        position.z += dz * interpolation;
+        if (art03) {
+          const inMotion = Math.abs(dx) + Math.abs(dz) > 0.0001;
+          position.y = inMotion
+            ? (studioSupportHeight(room.plan, position.x, -position.z) ?? guest.floor)
+            : guest.floor;
+        } else {
+          position.y += (guest.floor - position.y) * interpolation;
+        }
         avatar.root.rotation.y +=
           turnTo(avatar.root.rotation.y, guest.heading) * interpolation;
       }
