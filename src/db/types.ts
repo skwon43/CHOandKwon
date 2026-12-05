@@ -5,6 +5,7 @@ import type {
   ControlTransition,
   OperationReason,
 } from "../showcase/operation-contract";
+import type { WorldModerationTables } from "./world-moderation-types";
 import type { WorldSocialDatabase } from "./world-social-types";
 
 type Timestamp = ColumnType<Date, Date | string, Date | string>;
@@ -248,39 +249,40 @@ export type ShowcaseControlActionTable = {
   transitions: ColumnType<ControlTransition[], string, string>;
 };
 
-export type Database = WorldSocialDatabase & {
-  user: UserTable;
-  profiles: ProfileTable;
-  artist_profiles: ArtistProfileTable;
-  tracks: TrackTable;
-  track_upload_intents: TrackUploadIntentTable;
-  artist_follows: ArtistFollowTable;
-  saved_tracks: SavedTrackTable;
-  media_assets: MediaAssetTable;
-  media_cleanup_jobs: MediaCleanupJobTable;
-  media_upload_intents: MediaUploadIntentTable;
-  audio_sessions: AudioSessionTable;
-  showcases: ShowcaseTable;
-  performances: PerformanceTable;
-  showcase_editions: ShowcaseEditionTable;
-  performance_slots: PerformanceSlotTable;
-  performance_reservations: PerformanceReservationTable;
-  showcase_operators: ShowcaseOperatorTable;
-  showcase_content_operators: ShowcaseOperatorTable;
-  showcase_operation_audit: ShowcaseOperationAuditTable;
-  showcase_control_actions: ShowcaseControlActionTable;
-  world_preview_rooms: {
-    room_key: string;
-    state: ColumnType<import("../venue/world-room").WorldRoomState, string, string>;
+export type Database = WorldSocialDatabase &
+  WorldModerationTables & {
+    user: UserTable;
+    profiles: ProfileTable;
+    artist_profiles: ArtistProfileTable;
+    tracks: TrackTable;
+    track_upload_intents: TrackUploadIntentTable;
+    artist_follows: ArtistFollowTable;
+    saved_tracks: SavedTrackTable;
+    media_assets: MediaAssetTable;
+    media_cleanup_jobs: MediaCleanupJobTable;
+    media_upload_intents: MediaUploadIntentTable;
+    audio_sessions: AudioSessionTable;
+    showcases: ShowcaseTable;
+    performances: PerformanceTable;
+    showcase_editions: ShowcaseEditionTable;
+    performance_slots: PerformanceSlotTable;
+    performance_reservations: PerformanceReservationTable;
+    showcase_operators: ShowcaseOperatorTable;
+    showcase_content_operators: ShowcaseOperatorTable;
+    showcase_operation_audit: ShowcaseOperationAuditTable;
+    showcase_control_actions: ShowcaseControlActionTable;
+    world_preview_rooms: {
+      room_key: string;
+      state: ColumnType<import("../venue/world-room").WorldRoomState, string, string>;
+    };
+    world_chat_messages: {
+      id: ColumnType<number, never, never>;
+      room_key: string;
+      sender_user_id: string;
+      sender_public_id: string;
+      sender_display_name: string;
+      client_id: string;
+      body: string;
+      sent_at: Timestamp;
+    };
   };
-  world_chat_messages: {
-    id: ColumnType<number, never, never>;
-    room_key: string;
-    sender_user_id: string;
-    sender_public_id: string;
-    sender_display_name: string;
-    client_id: string;
-    body: string;
-    sent_at: Timestamp;
-  };
-};
