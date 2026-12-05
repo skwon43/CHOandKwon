@@ -5,6 +5,7 @@ import type {
   ControlTransition,
   OperationReason,
 } from "../showcase/operation-contract";
+import type { WorldSocialDatabase } from "./world-social-types";
 
 type Timestamp = ColumnType<Date, Date | string, Date | string>;
 type DefaultTimestamp = ColumnType<Date, Date | string | undefined, Date | string>;
@@ -247,7 +248,7 @@ export type ShowcaseControlActionTable = {
   transitions: ColumnType<ControlTransition[], string, string>;
 };
 
-export type Database = {
+export type Database = WorldSocialDatabase & {
   user: UserTable;
   profiles: ProfileTable;
   artist_profiles: ArtistProfileTable;
