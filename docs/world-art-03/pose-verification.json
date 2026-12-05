@@ -1,0 +1,110 @@
+[
+  {
+    "seatId": "FrontLoungeRear-03",
+    "seatTopM": 0.45,
+    "hipRegionPantsMinimumM": 0.46034,
+    "hips": [
+      -8.32,
+      -14.733,
+      0.571
+    ],
+    "knees": [
+      [
+        -8.43352,
+        -14.33308,
+        0.50266
+      ],
+      [
+        -8.20648,
+        -14.33308,
+        0.50266
+      ]
+    ],
+    "footSupport": [
+      {
+        "lowestSoleAtSupportM": 0.00103,
+        "surfaceM": 0,
+        "gapM": 0.00103
+      },
+      {
+        "lowestSoleAtSupportM": 0.00103,
+        "surfaceM": 0,
+        "gapM": 0.00103
+      }
+    ],
+    "pantsSeatIntersectingTrianglePairs": 364,
+    "legsOrShoesTableOrCounterIntersectingTrianglePairs": 0
+  },
+  {
+    "seatId": "EastSofa3-01",
+    "seatTopM": 0.9,
+    "hipRegionPantsMinimumM": 0.91034,
+    "hips": [
+      11.348,
+      -0.94,
+      1.021
+    ],
+    "knees": [
+      [
+        10.94808,
+        -1.05352,
+        0.95266
+      ],
+      [
+        10.94808,
+        -0.82648,
+        0.95266
+      ]
+    ],
+    "footSupport": [
+      {
+        "lowestSoleAtSupportM": 0.45103,
+        "surfaceM": 0.45,
+        "gapM": 0.00103
+      },
+      {
+        "lowestSoleAtSupportM": 0.45103,
+        "surfaceM": 0.45,
+        "gapM": 0.00103
+      }
+    ],
+    "pantsSeatIntersectingTrianglePairs": 264,
+    "legsOrShoesTableOrCounterIntersectingTrianglePairs": 0
+  },
+  {
+    "seatId": "BarStool2-01",
+    "seatTopM": 0.75,
+    "hipRegionPantsMinimumM": 0.75214,
+    "hips": [
+      10.013,
+      -13.65,
+      0.863
+    ],
+    "knees": [
+      [
+        10.41175,
+        -13.53577,
+        0.78769
+      ],
+      [
+        10.41175,
+        -13.76423,
+        0.78769
+      ]
+    ],
+    "footSupport": [
+      {
+        "lowestSoleAtSupportM": 0.31103,
+        "surfaceM": 0.31,
+        "gapM": 0.00103
+      },
+      {
+        "lowestSoleAtSupportM": 0.31103,
+        "surfaceM": 0.31,
+        "gapM": 0.00103
+      }
+    ],
+    "pantsSeatIntersectingTrianglePairs": 267,
+    "legsOrShoesTableOrCounterIntersectingTrianglePairs": 0
+  }
+]

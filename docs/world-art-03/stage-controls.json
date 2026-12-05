@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "space": "glTF world; meters; x right, y up, z toward entrance",
+  "performerPosition": [
+    0,
+    0.75,
+    -10.91
+  ],
+  "performerFacing": [
+    0,
+    0,
+    1
+  ],
+  "performerWorkAreaDepth": 1.29,
+  "controlPoints": [
+    {
+      "objectId": "stage.led.wall",
+      "node": "ART LED Display",
+      "position": [
+        0,
+        3.180000066757202,
+        -12.043000221252441
+      ],
+      "rotationQuaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "objectId": "stage.light.media-cyan",
+      "node": "ART LED cyan spill",
+      "position": [
+        2.75,
+        2.549999952316284,
+        -11.380000114440918
+      ],
+      "rotationQuaternion": [
+        -0.7071068286895752,
+        0,
+        0,
+        0.7071068286895752
+      ]
+    },
+    {
+      "objectId": "stage.light.media-violet",
+      "node": "ART LED violet spill",
+      "position": [
+        -2.619999885559082,
+        2.640000104904175,
+        -11.34000015258789
+      ],
+      "rotationQuaternion": [
+        -0.7071068286895752,
+        0,
+        0,
+        0.7071068286895752
+      ]
+    },
+    {
+      "objectId": "stage.light.spot-01",
+      "node": "ART Show UV 01",
+      "position": [
+        -4.800000190734863,
+        4.460000038146973,
+        -5.019999980926514
+      ],
+      "rotationQuaternion": [
+        -0.11469944566488266,
+        -0.882134735584259,
+        -0.3603176772594452,
+        0.28080877661705017
+      ]
+    },
+    {
+      "objectId": "stage.light.spot-02",
+      "node": "ART Show Aqua 02",
+      "position": [
+        -2.4000000953674316,
+        4.460000038146973,
+        -5.019999980926514
+      ],
+      "rotationQuaternion": [
+        -0.3952294886112213,
+        -0.5179218053817749,
+        -0.2924121022224426,
+        0.7000327706336975
+      ]
+    },
+    {
+      "objectId": "stage.light.spot-03",
+      "node": "ART Show UV 03",
+      "position": [
+        4.800000190734863,
+        4.460000038146973,
+        -5.019999980926514
+      ],
+      "rotationQuaternion": [
+        -0.11876915395259857,
+        0.85992032289505,
+        0.43834200501441956,
+        0.23299625515937805
+      ]
+    },
+    {
+      "objectId": "stage.light.spot-04",
+      "node": "ART Show Aqua 04",
+      "position": [
+        2.4000000953674316,
+        4.460000038146973,
+        -10.1899995803833
+      ],
+      "rotationQuaternion": [
+        -0.055904194712638855,
+        0.9135040044784546,
+        0.3798859119415283,
+        0.1344316005706787
+      ]
+    },
+    {
+      "objectId": "stage.light.spot-05",
+      "node": "ART Show UV 05",
+      "position": [
+        -4.800000190734863,
+        4.460000038146973,
+        -10.1899995803833
+      ],
+      "rotationQuaternion": [
+        -0.1877809762954712,
+        -0.7950046062469482,
+        -0.48964032530784607,
+        0.3048907518386841
+      ]
+    },
+    {
+      "objectId": "stage.light.spot-06",
+      "node": "ART Show Aqua 06",
+      "position": [
+        4.800000190734863,
+        4.739999771118164,
+        1.2999999523162842
+      ],
+      "rotationQuaternion": [
+        -0.22127178311347961,
+        0.7378291487693787,
+        0.2865940034389496,
+        0.569658637046814
+      ]
+    },
+    {
+      "objectId": "stage.light.spot-07",
+      "node": "ART Show UV 07",
+      "position": [
+        -4.800000190734863,
+        4.739999771118164,
+        1.2999999523162842
+      ],
+      "rotationQuaternion": [
+        -0.07063636928796768,
+        -0.8832262754440308,
+        -0.4415397047996521,
+        0.14129619300365448
+      ]
+    },
+    {
+      "objectId": "stage.dj.console",
+      "node": "ART Decks and Mixer",
+      "position": [
+        0,
+        1.726999976158142,
+        -10.0399995803833
+      ],
+      "rotationQuaternion": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "objectId": "stage.dj.monitor-l",
+      "node": "AR3 Monitor L",
+      "position": [
+        -1.6399999856948853,
+        1.75,
+        -9.779999732971191
+      ],
+      "rotationQuaternion": [
+        0,
+        0.08987855911254883,
+        0,
+        0.9959527254104614
+      ]
+    },
+    {
+      "objectId": "stage.dj.monitor-r",
+      "node": "AR3 Monitor R",
+      "position": [
+        1.6399999856948853,
+        1.75,
+        -9.779999732971191
+      ],
+      "rotationQuaternion": [
+        0,
+        -0.08987855911254883,
+        0,
+        0.9959527254104614
+      ]
+    }
+  ]
+}

@@ -1,0 +1,466 @@
+{
+  "assets": {
+    "underground_club_baked.glb": {
+      "bytes": 11894860,
+      "sha256": "86049b6cf8ea61aefef916d908fa79794f866842e530e3ec7aedb1286832bcd5"
+    },
+    "b03.glb": {
+      "bytes": 5095008,
+      "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+    },
+    "club_plan.json": {
+      "bytes": 12508,
+      "sha256": "d165100d31d997747b41dc52f040ffab50abd768ad1ebe95c5e384e451dcb3a8"
+    },
+    "house-lightmap.png": {
+      "bytes": 610241,
+      "sha256": "0954cca008bd7d34d6d60128fae93aabd66c448f5f9eb87e14f8fd2927923978"
+    },
+    "house-bake.json": {
+      "bytes": 6109,
+      "sha256": "e349b80d46c2684e261014f2690a60c4091e41b1fff032fd767bca5f5ba28139"
+    },
+    "manifest.json": {
+      "bytes": 1190,
+      "sha256": "2f0283f6121e3a7116bbdf887a588531c0a2b58043cd7ebd4240c94c0c8091be"
+    }
+  },
+  "venue": {
+    "interiorM": [
+      24,
+      32,
+      6
+    ],
+    "walkSurfaces": 24,
+    "collisionBoxes": 54,
+    "markers": 16,
+    "planCameras": 5,
+    "glbCameras": 8,
+    "nodes": 231,
+    "meshes": 155,
+    "materials": 65,
+    "embeddedTextures": 22,
+    "embeddedTextureBytes": 6730493,
+    "uniqueSideSofaMeshes": 1,
+    "uniqueSideTableMeshes": 1,
+    "uniqueBarStoolMeshes": 4,
+    "punctualLights": 21,
+    "runtimeReplacedLights": 10,
+    "runtimeLights": 11,
+    "atlasSize": [
+      1024,
+      1024
+    ],
+    "receiverNodes": 42,
+    "receiverPrimitives": 85
+  },
+  "avatar": {
+    "profile": {
+      "height": 1.75,
+      "radius": 0.3,
+      "eye_height": 1.62,
+      "max_step": 0.18,
+      "max_ramp_grade": 0.08333333333333333
+    },
+    "glbBindGeometryBounds": {
+      "minM": [
+        -0.37044,
+        0,
+        -0.12238
+      ],
+      "maxM": [
+        0.37044,
+        1.76142,
+        0.21491
+      ],
+      "sizeM": [
+        0.74088,
+        1.76142,
+        0.33729
+      ]
+    },
+    "embeddedTextureBytes": 3601479,
+    "joints": 53,
+    "runtimeYaw": 3.141592653589793,
+    "animations": [
+      "Idle",
+      "Walk"
+    ]
+  },
+  "geometryBlenderAxes": {
+    "AR2 FrontLoungeRear": {
+      "minM": [
+        -10.78,
+        -15.31,
+        0
+      ],
+      "maxM": [
+        -5.86,
+        -14.23,
+        0.93
+      ],
+      "sizeM": [
+        4.92,
+        1.08,
+        0.93
+      ]
+    },
+    "AR2 FrontLoungeEnd": {
+      "minM": [
+        -11.35,
+        -14.24,
+        0
+      ],
+      "maxM": [
+        -10.3,
+        -12.1,
+        0.93
+      ],
+      "sizeM": [
+        1.05,
+        2.14,
+        0.93
+      ]
+    },
+    "AR2 Front Oval Coffee Table": {
+      "minM": [
+        -9.82,
+        -13.96,
+        0
+      ],
+      "maxM": [
+        -7.19,
+        -12.57,
+        0.48
+      ],
+      "sizeM": [
+        2.63,
+        1.39,
+        0.48
+      ]
+    },
+    "AR2 WestSofa1": {
+      "minM": [
+        -11.7,
+        -9.51,
+        0.45
+      ],
+      "maxM": [
+        -10.99,
+        -7.49,
+        1.29
+      ],
+      "sizeM": [
+        0.71,
+        2.02,
+        0.84
+      ]
+    },
+    "AR2 EastSofa1": {
+      "minM": [
+        10.99,
+        -9.51,
+        0.45
+      ],
+      "maxM": [
+        11.7,
+        -7.49,
+        1.29
+      ],
+      "sizeM": [
+        0.71,
+        2.02,
+        0.84
+      ]
+    },
+    "AR2 WestTable1": {
+      "minM": [
+        -10.75,
+        -8.97,
+        0.45
+      ],
+      "maxM": [
+        -10.16,
+        -8.03,
+        0.93
+      ],
+      "sizeM": [
+        0.59,
+        0.94,
+        0.48
+      ]
+    },
+    "AR2 EastTable1": {
+      "minM": [
+        10.16,
+        -8.97,
+        0.45
+      ],
+      "maxM": [
+        10.75,
+        -8.03,
+        0.93
+      ],
+      "sizeM": [
+        0.59,
+        0.94,
+        0.48
+      ]
+    },
+    "AR2 Bar | Counter cabinet and stone worktop": {
+      "minM": [
+        10.407,
+        -15.363,
+        0
+      ],
+      "maxM": [
+        11.123,
+        -10.747,
+        1.12
+      ],
+      "sizeM": [
+        0.716,
+        4.616,
+        1.12
+      ]
+    },
+    "AR2 Bar | Framed back-bar cabinets and shelves": {
+      "minM": [
+        11.478,
+        -15.3715,
+        0
+      ],
+      "maxM": [
+        11.9455,
+        -10.7585,
+        3.095
+      ],
+      "sizeM": [
+        0.4675,
+        4.613,
+        3.095
+      ]
+    },
+    "AR2 Bar | Stool 1 finished asset": {
+      "minM": [
+        9.895,
+        -14.968,
+        0.002
+      ],
+      "maxM": [
+        10.275,
+        -14.532,
+        0.7675
+      ],
+      "sizeM": [
+        0.38,
+        0.436,
+        0.7655
+      ]
+    },
+    "AR2 Bar | Stool 2 finished asset": {
+      "minM": [
+        9.895,
+        -13.868,
+        0.002
+      ],
+      "maxM": [
+        10.275,
+        -13.432,
+        0.7675
+      ],
+      "sizeM": [
+        0.38,
+        0.436,
+        0.7655
+      ]
+    },
+    "AR2 Bar | Stool 3 finished asset": {
+      "minM": [
+        9.895,
+        -12.768,
+        0.002
+      ],
+      "maxM": [
+        10.275,
+        -12.332,
+        0.7675
+      ],
+      "sizeM": [
+        0.38,
+        0.436,
+        0.7655
+      ]
+    },
+    "AR2 Bar | Stool 4 finished asset": {
+      "minM": [
+        9.895,
+        -11.668,
+        0.002
+      ],
+      "maxM": [
+        10.275,
+        -11.232,
+        0.7675
+      ],
+      "sizeM": [
+        0.38,
+        0.436,
+        0.7655
+      ]
+    },
+    "ART DJ Booth": {
+      "minM": [
+        -2.18,
+        9.398,
+        0.7585
+      ],
+      "maxM": [
+        2.18,
+        10.4175,
+        1.923
+      ],
+      "sizeM": [
+        4.36,
+        1.0195,
+        1.1645
+      ]
+    },
+    "ART Decks and Mixer": {
+      "minM": [
+        -1.471,
+        9.6035,
+        1.91
+      ],
+      "maxM": [
+        1.471,
+        10.2945,
+        2.078
+      ],
+      "sizeM": [
+        2.942,
+        0.691,
+        0.168
+      ]
+    },
+    "ART LED Display": {
+      "minM": [
+        -5.1225,
+        12.043,
+        1.66
+      ],
+      "maxM": [
+        5.1225,
+        12.043,
+        4.7
+      ],
+      "sizeM": [
+        10.245,
+        0,
+        3.04
+      ]
+    },
+    "ART LED Wall Frame": {
+      "minM": [
+        -5.28,
+        12.0405,
+        0.7535
+      ],
+      "maxM": [
+        5.28,
+        12.4845,
+        4.821
+      ],
+      "sizeM": [
+        10.56,
+        0.444,
+        4.0675
+      ]
+    },
+    "Walk_Stage": {
+      "minM": [
+        -7,
+        7.5,
+        -0.22
+      ],
+      "maxM": [
+        7,
+        12.5,
+        0.75
+      ],
+      "sizeM": [
+        14,
+        5,
+        0.97
+      ]
+    },
+    "Walk_WestRamp": {
+      "minM": [
+        -9.8,
+        -10.5,
+        -0.22
+      ],
+      "maxM": [
+        -8.2,
+        -5.1,
+        0.45
+      ],
+      "sizeM": [
+        1.6,
+        5.4,
+        0.67
+      ]
+    },
+    "Walk_EastRamp": {
+      "minM": [
+        8.2,
+        -10.5,
+        -0.22
+      ],
+      "maxM": [
+        9.8,
+        -5.1,
+        0.45
+      ],
+      "sizeM": [
+        1.6,
+        5.4,
+        0.67
+      ]
+    },
+    "Walk_WestDeck": {
+      "minM": [
+        -9.8,
+        -5.1,
+        -0.22
+      ],
+      "maxM": [
+        -8.2,
+        8.1,
+        0.45
+      ],
+      "sizeM": [
+        1.6,
+        13.2,
+        0.67
+      ]
+    },
+    "Walk_EastDeck": {
+      "minM": [
+        8.2,
+        -5.1,
+        -0.22
+      ],
+      "maxM": [
+        9.8,
+        8.1,
+        0.45
+      ],
+      "sizeM": [
+        1.6,
+        13.2,
+        0.67
+      ]
+    }
+  }
+}
