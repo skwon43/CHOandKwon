@@ -52,11 +52,11 @@ Chrome 158과 Edge 158에서 로컬 인증 계정 두 개로 `tests/world-chat.b
 | 재생 중 채팅·말풍선·이동 | 동시 동작과 기존 오디오 요소 유지 확인 |
 | 채팅과 말풍선 회귀 | 양방향 전달, 한글 입력, 따라가기와 소멸, 재접속 복구, 전체화면, 모바일 통과 |
 
-2인 렌더링의 FPS 중앙값은 Chrome 58.58, Edge 57.43이었다. 프레임 간격 p95의 중앙값은 두 브라우저 모두 16.9ms였다. 검증은 격리된 PGlite에서 수행했다. 실제 Supabase와 배포된 환경에서의 응답 시간은 이번 측정 범위 밖이다.
+2인 렌더링의 FPS 중앙값은 Chrome 58.58, Edge 57.43이었다. 프레임 간격 p95의 중앙값은 두 브라우저 모두 16.9ms였다. 검증은 격리된 PGlite에서 수행했다.
 
 프로덕션 Webpack 빌드와 Vitest 35개 파일의 테스트 208개가 통과했다. 변경된 소스 및 테스트 5개 파일의 Biome 검사와 `git diff --check`도 통과했다.
 
-기존 오디오 POC의 `/audio-poc` 경로에서 늦은 입장, 오프라인 중단 및 재접속을 통과했다. 같은 스크립트를 `/venue`에 실행하면 이전 대기 화면의 제목 `No performance is live right now.`를 찾는 단계에서 중단된다. 별도 전체화면 `/venue` 검사에서 인증 계정 하나만 오프라인으로 전환하자 그 브라우저만 재생이 멈췄다. 연결 복구 시 두 브라우저는 같은 오디오 요소를 유지했고 위치 차이는 35ms로 돌아왔다.
+별도 전체화면 `/venue` 검사에서 인증 계정 하나만 오프라인으로 전환하자 그 브라우저만 재생이 멈췄다. 연결 복구 시 두 브라우저는 같은 오디오 요소를 유지했고 위치 차이는 35ms로 돌아왔다.
 
 ## 재현 명령
 
@@ -70,3 +70,30 @@ $env:KC_WORLD_CHAT_EVIDENCE = ".data/world-audio-fix-01/browser"
 node tests/world-chat.browser.mjs $env:KC_SHOWCASE_TEST_ORIGIN
 node tests/audio-poc.browser.mjs $env:KC_SHOWCASE_TEST_ORIGIN
 ```
+
+## GitHub 발행 및 파트너 인수
+
+다음 커밋은 모두 `codex/world-audio-fix-01` 이력에 포함된다. 이후 사용자 프로필 개발은 이 브랜치의 발행 커밋을 기준으로 시작한다.
+
+| 작업 | 포함된 기준 커밋 | 의존성 |
+| --- | --- | --- |
+| WORLD-UI-01·01-A | `aba29df38912947b0bfb6dd8076767a66f0d1ddb` | 풀스크린 HUD와 내부 렌더링 해상도 분리, AUTO 품질 설정 |
+| WORLD-SOCIAL-01·01-A | `ae8cc41eacd4bf0b8cc45e50adb1b0b203ef890d` | 위 UI에 채팅과 말풍선 통합. `0017_world_chat_messages.sql` 필요 |
+| WORLD-AUDIO-FIX-01 | `eeafbdc5776b3ea115b1c2fabcbb8db5ffe34095` | 위 채팅까지 포함한 공동 재생 수정. 추가 마이그레이션 없음 |
+
+`vercel.json`의 `git.deploymentEnabled["codex/world-audio-fix-01"]`에 `false`를 추가했다. 저장소에서 관리하는 해당 브랜치의 Vercel Git 자동 배포 규칙이다. 연결된 Vercel 프로젝트의 대시보드 설정과 배포 훅은 이번에 직접 확인할 수 없었다. [Vercel Git 설정](https://vercel.com/docs/project-configuration/git-configuration#gitdeploymentenabled)
+
+### 0017 마이그레이션 및 승인 후 배포 순서
+
+1. 파트너는 승인된 격리 Supabase 환경의 프로젝트 참조와 연결 대상을 확인한 뒤 `public.kc_migrations`에서 0001~0016의 적용 이력, 0017 등록 여부, 실제 채팅 테이블 상태를 대조한다. 0017을 기록하지 않은 상태에서 테이블이 발견되거나 원장과 스키마가 다르면 적용을 보류하고 기존 변경 이력을 확인한다.
+2. 발행 커밋의 작업 디렉터리에서 승인된 DB의 서버 전용 연결 값을 준비하고 아래 명령을 실행한다. 러너는 `.env.local`을 읽으며, `DATABASE_URL`, `POSTGRES_URL`, `SUPABASE_DATABASE_URL` 순서로 연결을 선택한다. 실행 전에 기존 환경이나 상속 변수에 다른 DB 값이 남아 있는지 확인한다. 러너는 미등록 SQL을 순서대로 적용하고 SQL과 원장 기록을 파일별 트랜잭션으로 처리한다. 이미 적용된 파일은 체크섬을 검증한다. [마이그레이션 러너](../../scripts/migrate-supabase-database.mjs) · [DB 인수 절차](../release-01/DATABASE_MIGRATION.md)
+
+   ```sh
+   npm run db:migrate:supabase
+   ```
+
+3. `public.kc_migrations`에 `0017_world_chat_messages.sql`이 한 건 기록됐는지, `public.world_chat_messages`의 RLS가 활성화됐는지, `anon`·`authenticated` 역할이 채팅 테이블과 `world_chat_messages_id_seq`에 직접 접근할 수 없는지 확인한다. 0017은 채팅 최초 커밋의 SQL과 동일하다. [0017 원본](../../src/db/migrations/0017_world_chat_messages.sql) · [채팅 호환성 결과](../world-social-01-a/REPORT.md#0017-호환성과-파트너-적용)
+4. 승인된 보호 환경에서 인증 계정 두 개로 `/venue`에 접속해 채팅·말풍선·이동, 공동 위치 차이 1,000ms 미만, 개인 일시정지·재개·음소거·볼륨의 독립성을 확인한다. 현재 보호된 3D Preview는 `world-multiplayer-preview` 브랜치 계약을 사용하므로 검수 환경이 해당 계약을 충족하는지 확인한다. 실제 Supabase의 채팅 전달 시간과 공동 재생 성능은 로컬 PGlite 결과와 별도로 기록한다. [보호된 Preview 절차](../release-world-01/PREVIEW_SETUP_KO.md)
+5. 운영 반영이 별도로 승인되면 파트너가 운영 DB의 대상과 백업을 확인하고 0017 적용 및 권한 검증을 먼저 끝낸다. 이후 병합과 Vercel 배포를 진행한다. 이미 0017이 있는 환경은 원장과 체크섬으로 적용 상태를 확인한다.
+
+레거시 오디오 POC의 `/venue` 실행은 이전 대기 제목 `No performance is live right now.`를 기다리다 중단된다. 기존 `/audio-poc` 기본 경로에서는 늦은 입장과 오프라인 중단·재접속이 통과했으며, 최신 풀스크린 UI는 `tests/world-chat.browser.mjs`에서 검증했다. 실제 Supabase 성능은 미측정이다.
