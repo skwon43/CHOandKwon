@@ -3,8 +3,8 @@
   "venue": {
     "model": {
       "url": "/world/underground_club_art_03.glb",
-      "bytes": 11214196,
-      "sha256": "ca6f21d78dd21499eb22937c1feff040ce37fe583ceffb868a658fea3074e009"
+      "bytes": 11494708,
+      "sha256": "2fce8a6a44445a3f7063874df26bad782628bf32f2f178d606d59710f21c2cc0"
     },
     "plan": {
       "url": "/world/art-03/club_plan.json",
