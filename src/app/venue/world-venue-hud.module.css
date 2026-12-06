@@ -587,6 +587,8 @@
   min-block-size: 0;
   padding: 1.06rem;
   overflow: auto;
+  overflow-x: hidden;
+  container-type: inline-size;
   overscroll-behavior: contain;
   color-scheme: dark;
   scrollbar-width: thin;

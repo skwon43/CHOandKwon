@@ -373,6 +373,61 @@
   font-variant-numeric: tabular-nums;
 }
 
+@container (max-width: 24rem) {
+  .playerBody {
+    gap: 1rem;
+    padding: 0;
+  }
+
+  .livePanel {
+    min-width: 0;
+    padding: 0.85rem;
+  }
+
+  .liveHeading {
+    flex-wrap: wrap;
+    gap: 0.45rem 0.75rem;
+  }
+
+  .voiceControls,
+  .vocalControls {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .vocalControls {
+    box-sizing: border-box;
+    padding: 0.7rem;
+  }
+
+  .vocalGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+
+  .vocalGrid label,
+  .vocalGrid label:has(select) {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0.32rem;
+  }
+
+  .vocalGrid :is(input[type="range"], select) {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .vocalGrid output {
+    min-width: 0;
+    text-align: start;
+  }
+
+  .captureOptions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 32rem) {
   .vocalGrid {
     grid-template-columns: 1fr;
