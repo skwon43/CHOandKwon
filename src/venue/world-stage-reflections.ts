@@ -43,11 +43,11 @@ void main() {
   float bars = exp(-barDistance * barDistance) * verticalMask;
   float angle = clamp(abs(toViewer.y) / max(0.01, length(toViewer)), 0.0, 1.0);
   float grazing = 0.21 + 0.79 * pow(1.0 - angle, 3.0);
-  float patch = 0.76 + 0.12 * ripple.x + 0.12 * sin(floorPoint.x * 2.1 + floorPoint.z * 1.6);
+  float surfaceVariance = 0.76 + 0.12 * ripple.x + 0.12 * sin(floorPoint.x * 2.1 + floorPoint.z * 1.6);
   vec3 violet = vec3(0.37, 0.12, 0.95);
   vec3 teal = vec3(0.06, 0.78, 0.86);
   vec3 spectrum = mix(violet, teal, smoothstep(-0.42, 0.43, uv.x + 0.09 * plasma));
-  float alpha = (betweenPanels * verticalMask * plasma + bars * 0.56) * grazing * brightness * patch;
+  float alpha = (betweenPanels * verticalMask * plasma + bars * 0.56) * grazing * brightness * surfaceVariance;
   gl_FragColor = vec4(spectrum, alpha);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

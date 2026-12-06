@@ -1122,6 +1122,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     camera: pose && camera?.read(pose),
     gesture: latestGesture,
     stage: stage?.read(),
+    roomEnvironmentIntensity: scene.environmentIntensity,
     lightmap: room && {
       receivers: room.lightmap.receivers,
       size: room.lightmap.size,
@@ -1167,6 +1168,11 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     setVenueRenderScale,
     setVenueStagePreview,
     setVenueCameraPreview,
+    setVenueEnvironmentPreview(value: unknown) {
+      if (value === 1 || value === 0.8 || value === 0.65 || value === 0.5) {
+        stage?.setRoomEnvironmentScale(value);
+      }
+    },
     setVenueStageEffects(value: unknown) {
       const effects = readStageEffectSelection(value);
       if (effects) stage?.setEffects(effects);

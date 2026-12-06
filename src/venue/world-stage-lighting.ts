@@ -145,6 +145,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
   const color = new Color();
   let initialized = false;
   let quality: StudioQuality | undefined;
+  let roomEnvironmentScale = 1;
   let effects = { ...defaultEffects };
   let lastFixtureUpdateMs = -Infinity;
   let beams = 0;
@@ -155,6 +156,10 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
   let lastReduced = false;
 
   return {
+    setRoomEnvironmentScale(scale: number) {
+      roomEnvironmentScale = scale;
+      if (quality) scene.environmentIntensity = budget[quality].reflection * 0.8 * scale;
+    },
     setEffects(next: Partial<StageEffects>) {
       effects = { ...effects, ...next };
       lastFixtureUpdateMs = -Infinity;
@@ -172,7 +177,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
       const settings = budget[tier];
       if (tier !== quality) {
         quality = tier;
-        scene.environmentIntensity = settings.reflection * 0.8;
+        scene.environmentIntensity = settings.reflection * 0.8 * roomEnvironmentScale;
         effectsScene.environmentIntensity = settings.reflection;
         shafts.material.uniforms.edgeGlow.value = settings.glow;
         lastFixtureUpdateMs = -Infinity;

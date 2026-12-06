@@ -1,0 +1,283 @@
+{
+  "route": "/venue?worldDiagnostics=1",
+  "authentication": "One real local Better Auth account",
+  "expectedCommit": null,
+  "verifiedManifestSha256": "ce8ad80af25753aa6fe366c3572a8081ed3f1256e93e79475690f1c181cd16ec",
+  "verifiedAssets": [
+    {
+      "url": "/world/underground_club_art_03.glb",
+      "bytes": 12192032,
+      "sha256": "0dd1755066e83778f32dc51f44784ec5943fefd4bfd8523ee295e0784e815725"
+    },
+    {
+      "url": "/world/art-03/club_plan.json",
+      "bytes": 33834,
+      "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+    },
+    {
+      "url": "/world/art-03/house-lightmap.png",
+      "bytes": 745506,
+      "sha256": "e8fa0051d8205344e4b4399f7225648e5c0397d1daa8c651c6aba7d93901c765"
+    },
+    {
+      "url": "/world/art-03/house-bake.json",
+      "bytes": 28462,
+      "sha256": "e07316df1adbbf5d95d7ff26af88be3be448fed9f43f5987b7d9bce970e14022"
+    },
+    {
+      "url": "/world/art-03/seat-anchors.json",
+      "bytes": 14647,
+      "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+    },
+    {
+      "url": "/world/art-03/stage-controls.json",
+      "bytes": 4453,
+      "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+    },
+    {
+      "url": "/world/b03.glb",
+      "bytes": 5095008,
+      "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+    }
+  ],
+  "cameraConfigSha256": "8409bb5a3e463fd2a1c05f595e09abab1b94d201a648b3df6f491cbc3a827e9f",
+  "viewport": {
+    "width": 1536,
+    "height": 864
+  },
+  "quality": "high",
+  "browser": "chrome 158.0.8127.108",
+  "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "stage": {
+    "preset": "STANDBY",
+    "pattern": "Energy Flow",
+    "sampleSeconds": 3.2
+  },
+  "shaderErrors": [],
+  "screenshots": [
+    {
+      "id": "REF-02",
+      "position": [
+        0,
+        1.55,
+        6.7
+      ],
+      "target": [
+        0,
+        1.65,
+        -10.55
+      ],
+      "fov": 55,
+      "view": "Centered from the dance floor",
+      "image": "A-REF-02.png",
+      "sha256": "079ecc606fed9d47c5f7c2c93c48a11d73ba56141a8ab221b6cd8b7d653a7aca",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.20359999999106,
+        4.286999999991058
+      ],
+      "lightingLevel": "A",
+      "scale": 1,
+      "roomEnvironmentIntensity": 0.22400000000000003
+    },
+    {
+      "id": "REF-04",
+      "position": [
+        -10.85,
+        2.05,
+        7.65
+      ],
+      "target": [
+        -1.1,
+        1.92,
+        -9.7
+      ],
+      "fov": 59,
+      "view": "Standing at the west lounge",
+      "image": "A-REF-04.png",
+      "sha256": "5644bcd464adab9e085b623eb5be4bbcae8deba032f5183839b14b0ce5b5e9f6",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2164999999910577,
+        4.199899999991059
+      ],
+      "lightingLevel": "A",
+      "scale": 1,
+      "roomEnvironmentIntensity": 0.22400000000000003
+    },
+    {
+      "id": "REF-02",
+      "position": [
+        0,
+        1.55,
+        6.7
+      ],
+      "target": [
+        0,
+        1.65,
+        -10.55
+      ],
+      "fov": 55,
+      "view": "Centered from the dance floor",
+      "image": "B-REF-02.png",
+      "sha256": "bec11a880f896a71a12fd0bb599de5de70af163c6a05857382b38c73a3be88b1",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.216199999988079,
+        4.566199999988079
+      ],
+      "lightingLevel": "B",
+      "scale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-04",
+      "position": [
+        -10.85,
+        2.05,
+        7.65
+      ],
+      "target": [
+        -1.1,
+        1.92,
+        -9.7
+      ],
+      "fov": 59,
+      "view": "Standing at the west lounge",
+      "image": "B-REF-04.png",
+      "sha256": "92b001ccfe1f251b94fb7733133b1c249c9511312a6f008530184982aca763f0",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        4.616299999988078,
+        1.5449999999910577
+      ],
+      "lightingLevel": "B",
+      "scale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-02",
+      "position": [
+        0,
+        1.55,
+        6.7
+      ],
+      "target": [
+        0,
+        1.65,
+        -10.55
+      ],
+      "fov": 55,
+      "view": "Centered from the dance floor",
+      "image": "C-REF-02.png",
+      "sha256": "83ffb5cb688e27e45ec1d2903471eeb01137bb82e1c9b9642ce2dfc3545ab319",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.221499999988082,
+        4.638199999988079
+      ],
+      "lightingLevel": "C",
+      "scale": 0.65,
+      "roomEnvironmentIntensity": 0.14560000000000003
+    },
+    {
+      "id": "REF-04",
+      "position": [
+        -10.85,
+        2.05,
+        7.65
+      ],
+      "target": [
+        -1.1,
+        1.92,
+        -9.7
+      ],
+      "fov": 59,
+      "view": "Standing at the west lounge",
+      "image": "C-REF-04.png",
+      "sha256": "09bc161a4b248ea62520c5e9457604afb1515c04136e40a967cf3d45fc8c2a13",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.209199999994038,
+        4.70909999999404
+      ],
+      "lightingLevel": "C",
+      "scale": 0.65,
+      "roomEnvironmentIntensity": 0.14560000000000003
+    },
+    {
+      "id": "REF-02",
+      "position": [
+        0,
+        1.55,
+        6.7
+      ],
+      "target": [
+        0,
+        1.65,
+        -10.55
+      ],
+      "fov": 55,
+      "view": "Centered from the dance floor",
+      "image": "D-REF-02.png",
+      "sha256": "f378ba04c129836ad02e0f84e8952d30580f8b69b01febf912667ce591521811",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        0,
+        1.393999999994041
+      ],
+      "lightingLevel": "D",
+      "scale": 0.5,
+      "roomEnvironmentIntensity": 0.11200000000000002
+    },
+    {
+      "id": "REF-04",
+      "position": [
+        -10.85,
+        2.05,
+        7.65
+      ],
+      "target": [
+        -1.1,
+        1.92,
+        -9.7
+      ],
+      "fov": 59,
+      "view": "Standing at the west lounge",
+      "image": "D-REF-04.png",
+      "sha256": "598afacc5f4b47afe76f68c2d58d64f289220e4ca847bad8da4a48ba2d247cd7",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.211399999997018,
+        4.777999999997017
+      ],
+      "lightingLevel": "D",
+      "scale": 0.5,
+      "roomEnvironmentIntensity": 0.11200000000000002
+    }
+  ]
+}
