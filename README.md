@@ -4,7 +4,9 @@
 
 ## 현재 상태
 
-**UI-02는 UI-01의 서비스 디자인을 음악·아티스트 탐색, 공개 아티스트 프로필, 개인 보관함, Studio로 확장한다. Stage Credits와 크레딧 예약 개발은 보류 중이다.**
+**현재 `main`에는 음악·아티스트 탐색, 보관함, Studio, 이미지, 전역 플레이어, 일정·무료 예약, 3D 공동 공연장과 인증 채팅이 통합돼 있다. Stage Credits 경제 구현은 별도 승인 전까지 보류한다.**
+
+2026-12-04에 `.env.local`이 가리키는 Supabase에 `0017_world_chat_messages.sql`을 적용하고 마이그레이션 원장, 채팅 테이블과 RLS를 확인했다. Vercel 환경별 DB가 같은 프로젝트인지 여부는 배포마다 별도로 대조한다. 채팅은 연결 실패 후 최대 약 8초 간격으로 재시도하므로 마이그레이션 직후 열린 페이지는 새로고침하거나 재연결을 기다릴 수 있다.
 
 MEDIA-01에서는 Profile에서 사진과 배너, Studio의 각 곡에서 커버를 선택해 크롭·등록·교체·삭제할 수 있다. 입력은 JPG·PNG·WebP, 10MiB, 24메가픽셀까지다. 등록 시 사용 권한을 확인한다. 개발 서버에서 `0011`이 적용되면 로컬 이미지 저장 기본 위치는 `.data/tracks/artwork`이며 `KC_MEDIA_STORAGE_DIR`로 변경할 수 있다.
 
@@ -47,6 +49,8 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 - `WEBRTC_STUN_URLS`: 선택 항목. 쉼표로 구분한 `stun:` 또는 `stuns:` URL. 로컬 검증에는 필요 없으며 TURN 자격 증명은 지원하지 않는다.
 
 DB 주소와 Secret key는 서버 전용이며 Git이나 브라우저 코드에 넣지 않는다. Supabase Storage 설정 스크립트는 비공개 버킷, MP3/WAV 형식과 50MB 크기 제한을 설정한다. DB 마이그레이션과 버킷 설정은 배포 전에 로컬에서 실행한다. 두 스크립트는 `.env.local`을 자동으로 읽는다.
+
+배포 후에는 `kc_migrations`의 최신 파일, 실제 테이블과 RLS를 확인한 다음 인증 계정 두 개로 공연장 접속, 채팅 왕복·재접속과 공동 음악을 확인한다. Git SHA가 다른 Preview를 Production으로 승격하지 말고 Vercel Deployment의 Source SHA가 배포하려는 `main`과 일치하는지 먼저 대조한다.
 
 Supabase Dashboard의 **Database → Settings → SSL Configuration**에서 CA 인증서를 내려받아 PowerShell에서 Base64로 인코딩하는 방식을 권장한다. 결과를 `.env.local`과 Vercel의 Preview/Production에 `SUPABASE_DB_CA_CERT_BASE64`로 등록한다. 인증서 자체는 비밀 키가 아니지만 연결 대상 확인을 위한 신뢰 정보이므로 해당 프로젝트의 인증서만 사용한다. 값이 없으면 운영체제의 신뢰 저장소로 검증하고, 값을 제공했는데 올바르지 않으면 안전하지 않게 우회하지 않고 오류를 반환한다.
 

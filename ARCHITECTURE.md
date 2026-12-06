@@ -69,7 +69,7 @@ Phase 04까지 인증·프로필·트랙·업로드 의도·오디오 세션·�
 
 ## 기술 후보와 규모 검증
 
-공유 배포 후보로 Supabase PostgreSQL·Realtime·Storage와 Vercel 경로를 구현했지만 실제 프로젝트 연결은 아직 검증하지 않았다. 인증은 Better Auth를 유지한다. Phase 02 렌더러는 Three.js이며 녹음 트랙은 HTML Audio, 공연자 음성 PoC는 WebRTC를 사용한다. 목표 부하와 NAT 통과 검증 결과에 따라 TURN 또는 LiveKit 같은 미디어 서버를 별도 승인 후 평가한다.
+공유 배포는 Supabase PostgreSQL·Realtime·Storage와 Vercel 경로로 연결됐다. 2026-12-04에 `.env.local` 대상 DB의 `0017_world_chat_messages.sql` 원장·테이블·RLS를 확인했다. 다만 Preview와 Production이 동일 프로젝트를 가리키는지는 Vercel 환경별로 대조해야 하며 전체 운영 회귀, 실제 두 PC와 부하는 아직 검증하지 않았다. 인증은 Better Auth를 유지한다. 렌더러는 Three.js, 녹음 트랙은 HTML Audio, 공연자 음성 PoC는 WebRTC를 사용한다. 목표 부하와 NAT 통과 결과에 따라 TURN 또는 LiveKit 같은 미디어 서버를 별도 승인 후 평가한다.
 
 Phase 03 런타임도 외부 계정이나 유료 서비스 없이 로컬 웹 서버와 데이터베이스 스냅샷만 사용한다. 후속 단계의 주요 인프라 변수는 오디오 파일 크기와 전송량, 동시 실시간 연결 및 갱신 빈도, 미디어 검사 비용, 관람 원장 쓰기량이다. 20~30명 목표의 수용 여부는 부하 테스트 후 판단한다. [리스크 및 결정 기준](DECISIONS.md)
 

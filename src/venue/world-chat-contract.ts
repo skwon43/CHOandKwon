@@ -6,6 +6,20 @@ export function worldChatPollDelay(emptyReads: number, background: boolean) {
   return emptyReads >= 4 ? 1800 : 900;
 }
 
+export function shouldSubmitWorldChatKey({
+  key,
+  shiftKey,
+  repeat,
+  isComposing,
+}: {
+  key: string;
+  shiftKey: boolean;
+  repeat: boolean;
+  isComposing: boolean;
+}) {
+  return key === "Enter" && !shiftKey && !repeat && !isComposing;
+}
+
 export type WorldChatMessage = {
   id: number;
   senderId: string;
