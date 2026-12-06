@@ -6,7 +6,7 @@
 
 **현재 `main`에는 음악·아티스트 탐색, 보관함, Studio, 이미지, 전역 플레이어, 일정·무료 예약, 3D 공동 공연장과 인증 채팅이 통합돼 있다. Stage Credits 경제 구현은 별도 승인 전까지 보류한다.**
 
-2026-12-04에 `.env.local`이 가리키는 Supabase에 `0017_world_chat_messages.sql`을 적용하고 마이그레이션 원장, 채팅 테이블과 RLS를 확인했다. Vercel 환경별 DB가 같은 프로젝트인지 여부는 배포마다 별도로 대조한다. 채팅은 연결 실패 후 최대 약 8초 간격으로 재시도하므로 마이그레이션 직후 열린 페이지는 새로고침하거나 재연결을 기다릴 수 있다.
+2026-12-06에 `.env.local`이 가리키는 Supabase에 `0001`~`0020`이 모두 적용됐음을 체크섬 원장으로 확인했다. 소셜·신고용 `0018`·`0019`를 적용했고, `0020`으로 마이그레이션 원장의 RLS와 브라우저 역할 접근 차단을 추가했다. `tracks`·`artwork` 버킷의 비공개 여부, 크기와 MIME 제한도 자동 점검을 통과했다. Vercel 환경별 DB가 같은 프로젝트인지 여부는 배포마다 별도로 대조한다.
 
 MEDIA-01에서는 Profile에서 사진과 배너, Studio의 각 곡에서 커버를 선택해 크롭·등록·교체·삭제할 수 있다. 입력은 JPG·PNG·WebP, 10MiB, 24메가픽셀까지다. 등록 시 사용 권한을 확인한다. 개발 서버에서 `0011`이 적용되면 로컬 이미지 저장 기본 위치는 `.data/tracks/artwork`이며 `KC_MEDIA_STORAGE_DIR`로 변경할 수 있다.
 
@@ -46,6 +46,7 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 - `SUPABASE_PUBLISHABLE_KEY`: 브라우저 직접 업로드와 Realtime에 쓰는 공개 키
 - `SUPABASE_SECRET_KEY`: 서버 전용 Secret key. 기존 프로젝트는 `SUPABASE_SERVICE_ROLE_KEY`를 사용할 수 있다.
 - `SUPABASE_TRACK_BUCKET`: 비공개 버킷 이름. 기본값은 `tracks`
+- `SUPABASE_MEDIA_BUCKET`: 비공개 아트워크 버킷 이름. 기본값은 `artwork`
 - `WEBRTC_STUN_URLS`: 선택 항목. 쉼표로 구분한 `stun:` 또는 `stuns:` URL. 로컬 검증에는 필요 없으며 TURN 자격 증명은 지원하지 않는다.
 
 DB 주소와 Secret key는 서버 전용이며 Git이나 브라우저 코드에 넣지 않는다. Supabase Storage 설정 스크립트는 비공개 버킷, MP3/WAV 형식과 50MB 크기 제한을 설정한다. DB 마이그레이션과 버킷 설정은 배포 전에 로컬에서 실행한다. 두 스크립트는 `.env.local`을 자동으로 읽는다.
@@ -58,7 +59,11 @@ Supabase Dashboard의 **Database → Settings → SSL Configuration**에서 CA �
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\Downloads\prod-ca-2021.crt"))
 npm run db:migrate:supabase
 npm run storage:setup:supabase
+npm run storage:setup:media
+npm run release:check:supabase
 ```
+
+`release:check:supabase`는 데이터를 변경하지 않고 로컬 SQL 파일과 `kc_migrations` 체크섬, 예상 테이블과 RLS, `anon`·`authenticated`의 서버 전용 테이블 직접 권한, 두 Storage 버킷 설정을 검사한다. 실패하면 배포를 진행하지 말고 먼저 출력된 누락 마이그레이션이나 설정 차이를 해결한다. 비밀값과 연결 문자열은 출력하지 않는다.
 
 로컬과 Supabase 마이그레이션은 적용된 SHA-256을 새로 쓰지 않는다. SQL 원문이 일치하거나 UTF-8 파일의 전체 줄바꿈이 LF와 CRLF 사이에서만 바뀐 경우 재실행할 수 있다. Supabase는 전용 연결에서 마이그레이션마다 SQL과 체크섬 등록을 같은 트랜잭션으로 처리한다.
 
