@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { defaultLocale } from "../../i18n/messages";
+import { showcaseMessages } from "../../i18n/showcase-messages";
 import { venueMessages } from "../../i18n/venue-messages";
 import { worldChatMessages } from "../../i18n/world-chat-messages";
 import { worldSocialMessages } from "../../i18n/world-social-messages";
@@ -32,6 +33,7 @@ import WorldVenueChat, {
 import styles from "./world-venue-hud.module.css";
 
 const copy = venueMessages[defaultLocale];
+const showcaseCopy = showcaseMessages[defaultLocale];
 const hudCopy = worldVenueHudMessages[defaultLocale];
 const chatCopy = worldChatMessages[defaultLocale];
 const socialCopy = worldSocialMessages[defaultLocale];
@@ -69,6 +71,7 @@ const icons = {
     "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm-1 2 9 6 9-6",
   music:
     "M9 18V6l12-3v12M9 18c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2zm12-3c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2z",
+  microphone: "M9 4a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0V4zm-4 7a7 7 0 0 0 14 0m-7 7v3m-4 0h8",
 };
 
 function Icon({ name }: { name: keyof typeof icons }) {
@@ -177,7 +180,7 @@ export default function WorldVenueHud({
   onCloseSocial,
   onReportMessage,
 }: HudProps) {
-  const { player, currentPerformance } = useShowcasePlayer();
+  const { player, currentPerformance, live } = useShowcasePlayer();
   const [panel, setPanel] = useState<Panel | null>(null);
   const [chatPreference, setChatPreference] = useState<ChatView | null>(null);
   const narrowChat = useSyncExternalStore(
@@ -322,6 +325,22 @@ export default function WorldVenueHud({
           data-testid="world-hud-actions"
           data-world-user-menu-avoid
         >
+          {live.isPerformer && (
+            <HeaderTooltip label={showcaseCopy.vocalControls}>
+              <button
+                type="button"
+                className={`${styles.iconButton} ${styles.headerIcon}`}
+                aria-label={showcaseCopy.vocalControls}
+                aria-controls={dockId}
+                aria-expanded={panel === "schedule"}
+                data-testid="world-live-controls"
+                data-microphone={live.microphone}
+                onClick={(event) => togglePanel("schedule", event.currentTarget)}
+              >
+                <Icon name="microphone" />
+              </button>
+            </HeaderTooltip>
+          )}
           <HeaderTooltip label={hudCopy.settings}>
             <button
               type="button"
@@ -535,7 +554,13 @@ export default function WorldVenueHud({
         <div className={styles.dockHeading}>
           <div>
             <span className={styles.eyebrow}>{hudCopy.venue}</span>
-            <h2 id={`${dockId}-title`}>{panel ? hudCopy[panel] : hudCopy.roster}</h2>
+            <h2 id={`${dockId}-title`}>
+              {panel === "schedule" && live.isPerformer
+                ? showcaseCopy.liveVoiceTitle
+                : panel
+                  ? hudCopy[panel]
+                  : hudCopy.roster}
+            </h2>
           </div>
           <button
             ref={closeButton}

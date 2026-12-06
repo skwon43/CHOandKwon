@@ -699,6 +699,14 @@ async function verifyMobile(chrome, viewer, artist) {
   }
 }
 
+async function openLiveVoiceControls(page) {
+  const trigger = page.getByTestId("world-live-controls");
+  await trigger.waitFor();
+  assert.equal(await trigger.getAttribute("data-microphone"), "idle");
+  await trigger.click();
+  await page.getByRole("heading", { name: "Live artist voice" }).waitFor();
+}
+
 async function voiceLifecycle(page, viewerPage, viewerRequests, firstPerformance) {
   await page.context().grantPermissions(["microphone"], { origin: base.origin });
   await page.addInitScript(() => {
@@ -716,6 +724,7 @@ async function voiceLifecycle(page, viewerPage, viewerRequests, firstPerformance
     };
   });
   await page.goto(url("/venue"));
+  await openLiveVoiceControls(page);
   await page.getByRole("button", { name: "Start microphone", exact: true }).click();
   await page
     .getByText("Your microphone is live for connected audience members.")
@@ -771,6 +780,7 @@ async function voiceLifecycle(page, viewerPage, viewerRequests, firstPerformance
   await performerPresence.waitFor({ state: "detached", timeout: 7_000 });
   await nav(page).getByRole("link", { name: "Live", exact: true }).click();
   await page.waitForURL(url("/venue"));
+  await openLiveVoiceControls(page);
   await page.evaluate(() => {
     window.__player01HoldMicrophone = true;
   });
@@ -789,6 +799,7 @@ async function voiceLifecycle(page, viewerPage, viewerRequests, firstPerformance
   );
   await nav(page).getByRole("link", { name: "Live", exact: true }).click();
   await page.waitForURL(url("/venue"));
+  await openLiveVoiceControls(page);
   await page.getByRole("button", { name: "Start microphone", exact: true }).click();
   await page
     .getByText("Your microphone is live for connected audience members.")
