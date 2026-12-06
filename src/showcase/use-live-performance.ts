@@ -4,6 +4,15 @@ import { createClient, type RealtimeChannel } from "@supabase/supabase-js";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PresenceIdentity } from "../venue/presence";
 import { type LiveReaction, type LiveSignal, liveSignalSchema } from "./live-signals";
+import {
+  createLiveVocalChain,
+  defaultVocalSettings,
+  type LiveVocalChain,
+  type VocalPreset,
+  type VocalSettings,
+  vocalCaptureConstraints,
+  vocalPresets,
+} from "./live-vocal-chain";
 
 type Bootstrap = {
   mode: "local" | "realtime";
@@ -61,6 +70,10 @@ export function useLivePerformance(
   const [microphoneStoppedOnLeave, setMicrophoneStoppedOnLeave] = useState(false);
   const [voice, setVoice] = useState<VoiceState>("waiting");
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
+  const [microphoneDevices, setMicrophoneDevices] = useState<MediaDeviceInfo[]>([]);
+  const [selectedMicrophoneId, setSelectedMicrophoneId] = useState("");
+  const [vocalSettings, setVocalSettings] =
+    useState<VocalSettings>(defaultVocalSettings);
   const [reactions, setReactions] = useState<ReactionCounts>(emptyReactions);
   const [lastReaction, setLastReaction] = useState<{
     reaction: LiveReaction;
@@ -77,6 +90,11 @@ export function useLivePerformance(
   const stopMicrophoneRef = useRef<() => boolean>(() => false);
   const updateReceivingRef = useRef<(enabled: boolean) => void>(() => undefined);
   const sendReactionRef = useRef<(reaction: LiveReaction) => void>(() => undefined);
+  const vocalSettingsRef = useRef(vocalSettings);
+  const selectedMicrophoneRef = useRef(selectedMicrophoneId);
+  const updateVocalChainRef = useRef<(settings: VocalSettings) => void>(
+    () => undefined,
+  );
 
   const enabled = receiveVoice || allowMicrophone;
   const bootstrap =
@@ -84,6 +102,32 @@ export function useLivePerformance(
   const isPerformer = Boolean(
     performanceId && artistPublicId && bootstrap?.identity?.publicId === artistPublicId,
   );
+
+  useLayoutEffect(() => {
+    vocalSettingsRef.current = vocalSettings;
+    updateVocalChainRef.current(vocalSettings);
+  }, [vocalSettings]);
+
+  useLayoutEffect(() => {
+    selectedMicrophoneRef.current = selectedMicrophoneId;
+  }, [selectedMicrophoneId]);
+
+  useEffect(() => {
+    if (!allowMicrophone || !navigator.mediaDevices?.enumerateDevices) return;
+    let active = true;
+    async function refreshDevices() {
+      const devices = (await navigator.mediaDevices.enumerateDevices()).filter(
+        (device) => device.kind === "audioinput",
+      );
+      if (active) setMicrophoneDevices(devices);
+    }
+    void refreshDevices();
+    navigator.mediaDevices.addEventListener("devicechange", refreshDevices);
+    return () => {
+      active = false;
+      navigator.mediaDevices.removeEventListener("devicechange", refreshDevices);
+    };
+  }, [allowMicrophone]);
 
   useLayoutEffect(() => {
     const previous = gatesRef.current;
@@ -150,6 +194,8 @@ export function useLivePerformance(
     let artistSender: string | null = null;
     let receivedStream: MediaStream | null = null;
     let localStream: MediaStream | null = null;
+    let localSourceStream: MediaStream | null = null;
+    let vocalChain: LiveVocalChain | null = null;
     let pendingCapture: MediaStream | null = null;
     let captureGeneration = 0;
     let capturing = false;
@@ -246,11 +292,18 @@ export function useLivePerformance(
       ++captureGeneration;
       capturing = false;
       const previous = localStream;
+      const previousSource = localSourceStream;
+      const previousChain = vocalChain;
       const pending = pendingCapture;
       localStream = null;
+      localSourceStream = null;
+      vocalChain = null;
       pendingCapture = null;
+      updateVocalChainRef.current = () => undefined;
       stopStream(previous);
+      stopStream(previousSource);
       stopStream(pending);
+      void previousChain?.close().catch(() => undefined);
       for (const { connection } of peers.values()) connection.close();
       peers.clear();
       setMicrophone("idle");
@@ -280,7 +333,14 @@ export function useLivePerformance(
           connection.close();
         }
       });
-      for (const track of stream.getTracks()) connection.addTrack(track, stream);
+      for (const track of stream.getTracks()) {
+        const sender = connection.addTrack(track, stream);
+        const parameters = sender.getParameters();
+        parameters.encodings ??= [{}];
+        parameters.encodings[0].maxBitrate = 128_000;
+        parameters.encodings[0].priority = "high";
+        void sender.setParameters(parameters).catch(() => undefined);
+      }
       await connection.setLocalDescription(await connection.createOffer());
       await waitForIceGathering(connection, lifetime.signal);
       if (
@@ -503,11 +563,10 @@ export function useLivePerformance(
       } as const;
       try {
         captured = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-          },
+          audio: vocalCaptureConstraints(
+            vocalSettingsRef.current,
+            selectedMicrophoneRef.current,
+          ),
           video: false,
         });
         if (!canCapture() || captureGeneration !== reservation) return;
@@ -515,7 +574,27 @@ export function useLivePerformance(
         // The existing live API checks the signed-in artist and active performance in both modes.
         await sendLocal(marker);
         if (!canCapture() || captureGeneration !== reservation) return;
-        localStream = captured;
+        localSourceStream = captured;
+        try {
+          const createdChain = await createLiveVocalChain(
+            captured,
+            vocalSettingsRef.current,
+          );
+          if (!canCapture() || captureGeneration !== reservation) {
+            await createdChain.close();
+            return;
+          }
+          vocalChain = createdChain;
+          updateVocalChainRef.current = createdChain.update;
+          localStream = createdChain.stream;
+        } catch {
+          // Preserve the existing raw microphone path when Web Audio is unavailable.
+          localStream = captured;
+        }
+        for (const track of localStream.getAudioTracks()) {
+          track.contentHint =
+            vocalSettingsRef.current.preset === "speech" ? "speech" : "music";
+        }
         pendingCapture = null;
         captured = null;
         joinedWire = true;
@@ -527,6 +606,14 @@ export function useLivePerformance(
         }
         if (channel) await send(marker);
         if (canCapture() && captureGeneration === reservation) setMicrophone("live");
+        void navigator.mediaDevices
+          .enumerateDevices()
+          .then((devices) =>
+            setMicrophoneDevices(
+              devices.filter((device) => device.kind === "audioinput"),
+            ),
+          )
+          .catch(() => undefined);
       } catch {
         if (canCapture() && captureGeneration === reservation) {
           stopMicrophone();
@@ -625,6 +712,12 @@ export function useLivePerformance(
   const sendReaction = useCallback((reaction: LiveReaction) => {
     sendReactionRef.current(reaction);
   }, []);
+  const applyVocalPreset = useCallback((preset: VocalPreset) => {
+    setVocalSettings({ ...vocalPresets[preset] });
+  }, []);
+  const updateVocalSettings = useCallback((patch: Partial<VocalSettings>) => {
+    setVocalSettings((current) => ({ ...current, ...patch, preset: "custom" }));
+  }, []);
 
   return {
     identity: bootstrap?.identity ?? null,
@@ -632,6 +725,12 @@ export function useLivePerformance(
     transportConnected: Boolean(transportConnected && bootstrap && performanceId),
     microphone: allowMicrophone ? microphone : ("idle" as const),
     microphoneStoppedOnLeave,
+    microphoneDevices,
+    selectedMicrophoneId,
+    setSelectedMicrophoneId,
+    vocalSettings,
+    applyVocalPreset,
+    updateVocalSettings,
     voice: receiveVoice ? voice : ("waiting" as const),
     reactions,
     lastReaction,

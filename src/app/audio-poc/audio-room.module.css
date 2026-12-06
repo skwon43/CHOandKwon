@@ -278,6 +278,66 @@
   font-size: 0.875rem;
 }
 
+.vocalControls {
+  width: min(100%, 42rem);
+  border: 1px solid var(--border);
+  padding: 0.75rem;
+  background: color-mix(in srgb, var(--panel) 94%, black 6%);
+}
+
+.vocalControls summary {
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.vocalGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  margin-top: 0.85rem;
+}
+
+.vocalGrid label {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) minmax(7rem, 1.4fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.vocalGrid label:has(select) {
+  grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr);
+}
+
+.vocalGrid select {
+  min-width: 0;
+  border: 1px solid var(--border);
+  padding: 0.45rem;
+  background: #17131d;
+  color: var(--foreground);
+}
+
+.vocalGrid output {
+  min-width: 3.8rem;
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.captureOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  margin-top: 0.85rem;
+}
+
+.vocalControls .captureOptions label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+}
+
 .reactions {
   display: grid;
   gap: 0.65rem;
@@ -314,6 +374,10 @@
 }
 
 @media (max-width: 32rem) {
+  .vocalGrid {
+    grid-template-columns: 1fr;
+  }
+
   .schedule li {
     grid-template-columns: auto minmax(0, 1fr);
   }

@@ -7,6 +7,7 @@ import { audioPocMessages } from "../../i18n/audio-poc-messages";
 import { defaultLocale } from "../../i18n/messages";
 import { publicShowcaseMessages } from "../../i18n/public-showcase-messages";
 import { showcaseMessages } from "../../i18n/showcase-messages";
+import type { VocalPreset } from "../../showcase/live-vocal-chain";
 import type { ShowcasePerformanceView } from "../../showcase/types";
 import { usePlaybackAccess, useShowcasePlayer } from "../playback/showcase-player";
 import { PerformanceArtwork, ServiceLink } from "../service-ui";
@@ -240,6 +241,173 @@ function ShowcaseRoom() {
                 <p>{showcaseCopy.performerLive}</p>
                 <p className={styles.liveHint}>{showcaseCopy.headphoneHint}</p>
                 <p className={styles.liveHint}>{showcaseCopy.microphoneLeaveHint}</p>
+                <details className={styles.vocalControls}>
+                  <summary>{showcaseCopy.vocalControls}</summary>
+                  <div className={styles.vocalGrid}>
+                    <label>
+                      <span>{showcaseCopy.vocalPreset}</span>
+                      <select
+                        value={live.vocalSettings.preset}
+                        onChange={(event) => {
+                          const preset = event.currentTarget.value;
+                          if (preset !== "custom")
+                            live.applyVocalPreset(preset as VocalPreset);
+                        }}
+                      >
+                        <option value="natural">
+                          {showcaseCopy.vocalPresetNatural}
+                        </option>
+                        <option value="warm">{showcaseCopy.vocalPresetWarm}</option>
+                        <option value="bright">{showcaseCopy.vocalPresetBright}</option>
+                        <option value="speech">{showcaseCopy.vocalPresetSpeech}</option>
+                        {live.vocalSettings.preset === "custom" && (
+                          <option value="custom">
+                            {showcaseCopy.vocalPresetCustom}
+                          </option>
+                        )}
+                      </select>
+                    </label>
+                    <label>
+                      <span>{showcaseCopy.microphoneDevice}</span>
+                      <select
+                        value={live.selectedMicrophoneId}
+                        disabled={live.microphone !== "idle"}
+                        onChange={(event) =>
+                          live.setSelectedMicrophoneId(event.currentTarget.value)
+                        }
+                      >
+                        <option value="">{showcaseCopy.defaultMicrophone}</option>
+                        {live.microphoneDevices.map((device, index) => (
+                          <option key={device.deviceId} value={device.deviceId}>
+                            {device.label ||
+                              `${showcaseCopy.microphoneDevice} ${index + 1}`}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      <span>{showcaseCopy.inputGain}</span>
+                      <input
+                        type="range"
+                        min="-12"
+                        max="12"
+                        step="1"
+                        value={live.vocalSettings.inputGainDb}
+                        onChange={(event) =>
+                          live.updateVocalSettings({
+                            inputGainDb: event.currentTarget.valueAsNumber,
+                          })
+                        }
+                      />
+                      <output>{live.vocalSettings.inputGainDb} dB</output>
+                    </label>
+                    <label>
+                      <span>{showcaseCopy.highpass}</span>
+                      <input
+                        type="range"
+                        min="40"
+                        max="180"
+                        step="5"
+                        value={live.vocalSettings.highpassHz}
+                        onChange={(event) =>
+                          live.updateVocalSettings({
+                            highpassHz: event.currentTarget.valueAsNumber,
+                          })
+                        }
+                      />
+                      <output>{live.vocalSettings.highpassHz} Hz</output>
+                    </label>
+                    <label>
+                      <span>{showcaseCopy.warmth}</span>
+                      <input
+                        type="range"
+                        min="-6"
+                        max="6"
+                        step="1"
+                        value={live.vocalSettings.warmthDb}
+                        onChange={(event) =>
+                          live.updateVocalSettings({
+                            warmthDb: event.currentTarget.valueAsNumber,
+                          })
+                        }
+                      />
+                      <output>{live.vocalSettings.warmthDb} dB</output>
+                    </label>
+                    <label>
+                      <span>{showcaseCopy.presence}</span>
+                      <input
+                        type="range"
+                        min="-6"
+                        max="6"
+                        step="1"
+                        value={live.vocalSettings.presenceDb}
+                        onChange={(event) =>
+                          live.updateVocalSettings({
+                            presenceDb: event.currentTarget.valueAsNumber,
+                          })
+                        }
+                      />
+                      <output>{live.vocalSettings.presenceDb} dB</output>
+                    </label>
+                    <label>
+                      <span>{showcaseCopy.compression}</span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value={Math.round(live.vocalSettings.compression * 100)}
+                        onChange={(event) =>
+                          live.updateVocalSettings({
+                            compression: event.currentTarget.valueAsNumber / 100,
+                          })
+                        }
+                      />
+                      <output>
+                        {Math.round(live.vocalSettings.compression * 100)}%
+                      </output>
+                    </label>
+                    <label>
+                      <span>{showcaseCopy.reverb}</span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="40"
+                        value={Math.round(live.vocalSettings.reverb * 100)}
+                        onChange={(event) =>
+                          live.updateVocalSettings({
+                            reverb: event.currentTarget.valueAsNumber / 100,
+                          })
+                        }
+                      />
+                      <output>{Math.round(live.vocalSettings.reverb * 100)}%</output>
+                    </label>
+                  </div>
+                  <div className={styles.captureOptions}>
+                    {(
+                      [
+                        ["echoCancellation", showcaseCopy.echoCancellation],
+                        ["noiseSuppression", showcaseCopy.noiseSuppression],
+                        ["autoGainControl", showcaseCopy.autoGainControl],
+                      ] as const
+                    ).map(([setting, label]) => (
+                      <label key={setting}>
+                        <input
+                          type="checkbox"
+                          checked={live.vocalSettings[setting]}
+                          disabled={live.microphone !== "idle"}
+                          onChange={(event) =>
+                            live.updateVocalSettings({
+                              [setting]: event.currentTarget.checked,
+                            })
+                          }
+                        />
+                        <span>{label}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <p className={styles.liveHint}>{showcaseCopy.captureRestartHint}</p>
+                  <p className={styles.liveHint}>{showcaseCopy.externalEffectsHint}</p>
+                </details>
                 <button
                   type="button"
                   className={styles.playButton}
