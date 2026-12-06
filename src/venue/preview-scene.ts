@@ -43,6 +43,7 @@ import type {
 } from "./world-contract";
 import { createWorldCrowd } from "./world-crowd";
 import { createWorldContactShadows } from "./world-contact-shadows";
+import { createWorldLightmapReview } from "./world-lightmap-review";
 import {
   createAutoWorldResolution,
   WORLD_RENDER_SCALES,
@@ -362,6 +363,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let camera: ReturnType<typeof createStudioCamera> | undefined;
   let stage: ReturnType<typeof createWorldStageLighting> | undefined;
   let reflection: ReturnType<typeof createWorldStageReflection>;
+  let lightmapReview: ReturnType<typeof createWorldLightmapReview> | undefined;
+  let lightmapOnly = false;
   let floorReflectionsEnabled = true;
   let contactShadows: ReturnType<typeof createWorldContactShadows> | undefined;
   let cameraPreview: PerspectiveCamera | undefined;
@@ -915,12 +918,16 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     crowdFrame?.end();
     contactShadows?.end();
     renderer.info.reset();
-    surface?.render(view);
-    renderer.autoClear = false;
-    try {
-      renderer.render(avatarScene, view);
-    } finally {
-      renderer.autoClear = true;
+    if (lightmapOnly && lightmapReview) {
+      lightmapReview.render(view);
+    } else {
+      surface?.render(view);
+      renderer.autoClear = false;
+      try {
+        renderer.render(avatarScene, view);
+      } finally {
+        renderer.autoClear = true;
+      }
     }
     for (const { guest, avatar, tier } of guests.values()) {
       if (tier === "outside") {
@@ -1123,6 +1130,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     gesture: latestGesture,
     stage: stage?.read(),
     roomEnvironmentIntensity: scene.environmentIntensity,
+    lightmapOnly,
     lightmap: room && {
       receivers: room.lightmap.receivers,
       size: room.lightmap.size,
@@ -1136,7 +1144,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     autoResolution.reset();
     applyRenderResolution();
   }
-  function setVenueStagePreview(preset: unknown, pattern?: unknown) {
+  function setVenueStagePreview(preset: unknown, pattern?: unknown, phase?: unknown) {
     if (preset === null) {
       stagePreview = undefined;
       return;
@@ -1144,7 +1152,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     const next = WORLD_STAGE_PRESETS.find((value) => value === preset);
     if (!next) return;
     const nextPattern = WORLD_STAGE_PATTERNS.find((value) => value === pattern);
-    stagePreview = { preset: next, pattern: nextPattern, startedAtMs: performance.now() };
+    const fixedElapsedSeconds = typeof phase === "number" && Number.isFinite(phase) && phase >= 0 ? phase : undefined;
+    stagePreview = { preset: next, pattern: nextPattern, startedAtMs: performance.now(), fixedElapsedSeconds };
   }
 
   function setVenueCameraPreview(position: unknown, target: unknown, fov: unknown = 57) {
@@ -1169,9 +1178,16 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     setVenueStagePreview,
     setVenueCameraPreview,
     setVenueEnvironmentPreview(value: unknown) {
-      if (value === 1 || value === 0.8 || value === 0.65 || value === 0.5) {
+      if (value === 1 || value === 0.8 || value === 0.725 || value === 0.65 || value === 0.5) {
         stage?.setRoomEnvironmentScale(value);
       }
+    },
+    setVenueLightmapPreview(value: unknown) {
+      if (typeof value === "boolean" && lightmapReview) lightmapOnly = value;
+    },
+    venueMaterialSnapshot: () => lightmapReview?.read(),
+    setVenueFloorPoolsPreview(value: unknown) {
+      if (typeof value === "boolean" || value === null) stage?.setFloorPoolsPreview(value ?? undefined);
     },
     setVenueStageEffects(value: unknown) {
       const effects = readStageEffectSelection(value);
@@ -1208,6 +1224,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         interior = instanceInterior(loaded.model.root);
         building = mergeWorldStaticSurfaces(loaded.model.root);
       }
+      if (options.diagnostics) lightmapReview = createWorldLightmapReview(loaded.model.root, scene, renderer);
       art.apply(loaded.model, true, !art03);
       avatarScene.fog = scene.fog;
       avatarScene.environment = scene.environment;
@@ -1268,6 +1285,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       building?.dispose();
       stage?.dispose();
       reflection?.dispose();
+      lightmapReview?.dispose();
       contactShadows?.dispose();
       for (const { avatar } of guests.values()) avatar.dispose();
       guests.clear();

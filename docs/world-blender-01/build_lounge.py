@@ -32,17 +32,16 @@ from stage_assets import Batch, pbr
 
 def leather_maps(size):
     random = np.random.default_rng(10606)
-    micro = field(random, size, 110, 126)
-    grain = field(random, size, 59, 77)
-    body = field(random, size, 7, 5)
+    micro = field(random, size, 119, 131)
+    pebble = field(random, size, 65, 79)
+    hand = field(random, size, 8, 6)
     u, v = coordinates(size)
-    wrinkle = np.sin(2 * pi * (5 * v + 1.7 * field(random, size, 7, 2) + .31 * np.sin(2 * pi * u)))
-    shallow_crease = np.maximum(wrinkle, 0) ** 13 * np.maximum(body + .28, 0)
-    color = rgb_tone((.192, .176, .163), .020 * body + .015 * grain -
-                     .031 * shallow_crease + .009 * micro)
-    roughness = np.clip(.49 + .047 * body + .035 * micro - .045 * shallow_crease, .36, .59)
-    relief = .28 * micro + .26 * grain - .38 * shallow_crease
-    return color, normal_map(relief, .72), roughness
+    folds = 3 * v + .34 * np.sin(2 * pi * u) + .31 * field(random, size, 9, 4)
+    gathers = np.exp(-np.square(np.sin(2 * pi * folds) / .20)) * np.maximum(hand + .22, 0)
+    color = rgb_tone((.234, .219, .205), .023 * hand + .011 * pebble - .024 * gathers + .005 * micro)
+    roughness = np.clip(.445 + .061 * hand + .025 * micro + .032 * gathers, .35, .57)
+    relief = .13 * micro + .17 * pebble - .24 * gathers
+    return color, normal_map(relief, .52), roughness
 
 
 def stone_maps(size):
@@ -52,9 +51,9 @@ def stone_maps(size):
     mineral = field(random, size, 32, 37)
     warp = 2 * pi * (2 * u + 3 * v + .36 * cloud + .086 * mineral)
     veins = np.exp(-np.square(np.sin(warp) / .094))
-    color = rgb_tone((.156, .151, .150), .031 * cloud + .022 * mineral + .053 * veins)
-    roughness = np.clip(.31 + .048 * cloud + .033 * mineral + .026 * veins, .24, .42)
-    return color, normal_map(.10 * mineral - .065 * veins, .29), roughness
+    color = rgb_tone((.169, .163, .160), .035 * cloud + .018 * mineral + .055 * veins)
+    roughness = np.clip(.295 + .045 * cloud + .026 * mineral + .021 * veins, .24, .40)
+    return color, normal_map(.073 * mineral - .046 * veins, .27), roughness
 
 
 def palette():
@@ -64,8 +63,8 @@ def palette():
     return {
         "Leather": mapped_material("WB1 Leather_Black", (.036, .030, .026), leather_maps, 256)[0],
         "Stone": mapped_material("WB1 Stone_Black", (.025, .024, .024), stone_maps, 256)[0],
-        "Welt": pbr("WB1 Leather | Burnished welt", (.035, .027, .021), 0, .48),
-        "Thread": pbr("WB1 Leather | Charcoal thread", (.075, .058, .045), 0, .64),
+        "Welt": pbr("WB1 Leather | Burnished welt", (.051, .043, .035), 0, .45),
+        "Thread": pbr("WB1 Leather | Charcoal thread", (.081, .070, .060), 0, .59),
         "Metal": pbr("WB1 Metal_Black", (.027, .031, .034), .28, .52),
         "Brass": pbr("WB1 Metal_Brass", (.40, .252, .115), .68, .32),
         "Opal": pbr("WB1 Emissive_Amber | Table diffuser", (.96, .55, .235), 0, .44, 1.38),
@@ -86,24 +85,31 @@ def outline(width, depth, radius, subdivisions):
                    sy * (depth / 2 - radius) + radius * sin(theta))
 
 
-def cushion(batch, center, size, radius, subdivisions, *, lean=0, settling=0, welt=False):
+def cushion(batch, center, size, radius, subdivisions, *, lean=0, compression=0, welt=False, tilt=0):
     width, depth, height = size
-    # Tucked underside, wide boxed shoulder and graduated crown rings.
-    profiles = ((0, .77), (.12, .94), (.34, 1), (.66, 1), (.83, .973),
-                (.94, .903), (.987, .759), (1, .48))
+    # Carry the widest point below the crown, with a softer turn along the front lip.
+    profiles = ((0, .80, .75), (.16, .96, .89), (.38, 1, 1), (.62, 1, .989),
+                (.79, .966, .952), (.90, .893, .890), (.977, .736, .777), (1, .45, .49))
     bands = []
-    for elevation, factor in profiles:
+    for elevation, across, fore_aft in profiles:
         ring = []
-        for x, y in outline(width * factor, depth * factor, radius * factor, subdivisions):
-            pressure = max(0, 1 - (2 * x / width) ** 2 - (2 * y / depth) ** 2)
-            z = center[2] + elevation * height - settling * pressure * (1 - factor) * (1 - elevation)
-            ring.append((center[0] + x, center[1] + y + lean * elevation, z))
+        for x, y in outline(width * across, depth * fore_aft, radius * fore_aft, subdivisions):
+            # Local foam compression pulls the front shoulder in without moving
+            # the seat contact plane used by either authored avatar anchor.
+            pressure = max(0, 1 - abs(2 * x / width)) * max(0, 2 * y / depth)
+            shoulder = sin(pi * elevation) ** 2
+            y -= compression * pressure * shoulder
+            z = elevation * height - compression * pressure * .46 * shoulder
+            if tilt:
+                relaxed = z - height / 2
+                x, z = x * cos(tilt) + relaxed * sin(tilt), height / 2 - x * sin(tilt) + relaxed * cos(tilt)
+            ring.append((center[0] + x, center[1] + y + lean * elevation, center[2] + z))
         bands.append(ring)
-    batch.loft(bands, "Leather", tile=.24)
+    batch.loft(bands, "Leather", tile=.215)
     if welt:
-        path = bands[4]
-        ribbon(batch, path, .0036, "Welt", 6 if subdivisions > 4 else 4)
-        stitch_front(batch, center, width, depth, height, lean)
+        ribbon(batch, bands[4], .0023, "Welt", 6 if subdivisions > 4 else 4)
+        if compression:
+            stitch_front(batch, bands[4], width)
 
 
 def ribbon(batch, path, radius, material, sections):
@@ -124,17 +130,20 @@ def ribbon(batch, path, radius, material, sections):
     batch.poly(verts, faces, material, smooth=True)
 
 
-def stitch_front(batch, center, width, depth, height, lean):
-    x0, y0, bottom = center
-    end = width * .375
-    stitch_count = round(2 * end / .029)
-    crown = .70
-    y = y0 + depth * .499 + lean * crown
-    z = bottom + height * crown
-    for index in range(stitch_count):
-        x = x0 - end + (index + .5) * 2 * end / stitch_count
-        batch.beam((x - .0041, y + .0009, z),
-                   (x + .0041, y + .0009, z + .0007), .0016, "Thread")
+def stitch_front(batch, seam, width):
+    a, b = sorted(sorted(seam, key=lambda point: point[1], reverse=True)[:2], key=lambda point: point[0])
+    span = b[0] - a[0]
+    if span < width * .40:
+        return
+    direction = Vector(b) - Vector(a)
+    count = round(span / .023)
+    for index in range(count):
+        point = Vector(a) + direction * ((index + .5) / count)
+        point += Vector((0, .0024, .0015))
+        # Two small triangles per topstitch keep the thread legible nearby.
+        batch.poly((point + Vector((-.0036, 0, -.0006)), point + Vector((.0036, 0, -.0006)),
+                    point + Vector((.0036, 0, .0006)), point + Vector((-.0036, 0, .0006))),
+                   ((0, 1, 2, 3),), "Thread")
 
 
 def sofa(collection, materials, detail):
@@ -144,15 +153,15 @@ def sofa(collection, materials, detail):
         for y in (-.211, .186):
             batch.softened((x, y, .029), (.112, .074, .058), "Metal", .009)
     batch.softened((0, .249, .070), (1.50, .013, .031), "Metal", .004)
-    cushion(batch, (0, -.005, .106), (2.012, .705, .222), .101, detail)
-    cushion(batch, (0, -.237, .278), (1.905, .223, .582), .083, detail, lean=-.019)
+    cushion(batch, (0, -.005, .106), (2.012, .705, .222), .101, detail, compression=.007)
+    cushion(batch, (0, -.238, .278), (1.905, .219, .582), .087, detail, lean=-.024)
     for x in (-.44, .44):
-        cushion(batch, (x, .104, .306), (.861, .482, .144), .095, detail, settling=.013, welt=True)
-        cushion(batch, (x, -.190, .408), (.851, .254, .419), .086, detail, lean=-.069)
+        cushion(batch, (x, .105, .305), (.861, .482, .145), .103, detail, compression=.010, welt=True)
+        cushion(batch, (x, -.187, .417), (.849, .245, .408), .089, detail, lean=-.073, welt=True)
     for side in (-1, 1):
-        cushion(batch, (side * .911, -.006, .267), (.185, .631, .321), .079, detail)
-        cushion(batch, (side * .823, -.139, .527), (.255, .192, .256), .085, detail,
-                lean=-.057)
+        cushion(batch, (side * .911, -.006, .267), (.185, .629, .321), .085, detail, welt=True)
+    # The loosely tilted pillow stays at the outboard back corner beyond both seat pads.
+    cushion(batch, (.826, -.148, .505), (.232, .166, .258), .078, detail, lean=-.062, tilt=-.216, welt=True)
     return batch.make()
 
 
@@ -179,7 +188,10 @@ def lamp(collection, materials, detail):
     batch.profile((0, 0, 0), ((.137, .071), (.142, .094), (.153, .095), (.175, .087),
                               (.196, .066), (.213, .036), (.224, .005)), "Brass", sides=sides)
     batch.profile((0, 0, 0), ((.130, .060), (.134, .082), (.142, .085), (.146, .072)), "Opal", sides=sides)
-    return batch.make()
+    obj = batch.make()
+    for face in obj.data.polygons:
+        face.use_smooth = face.loop_total == 4
+    return obj
 
 
 def table_detail(collection, materials, detail):

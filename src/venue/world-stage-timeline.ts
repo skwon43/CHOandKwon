@@ -14,6 +14,7 @@ export type WorldStagePreview = {
   preset: WorldStagePreset;
   pattern?: WorldStagePattern;
   startedAtMs: number;
+  fixedElapsedSeconds?: number;
 };
 
 const patternSeconds = 24;
@@ -39,7 +40,7 @@ export function readWorldStageCue(
   const preset =
     preview?.preset ?? (live ? (progress >= 0.66 ? "PEAK" : "LIVE") : "STANDBY");
   const elapsedSeconds = preview
-    ? Math.max(0, (nowMs - preview.startedAtMs) / 1000)
+    ? preview.fixedElapsedSeconds ?? Math.max(0, (nowMs - preview.startedAtMs) / 1000)
     : live
       ? elapsed
       : (serverNowMs / 1000) % standbyCycleSeconds;

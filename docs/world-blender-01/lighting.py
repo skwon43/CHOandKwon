@@ -17,7 +17,7 @@ MODEL = ROOT / "public/world/underground_club_art_03.glb"
 PLAN = ROOT / "public/world/art-03/club_plan.json"
 CAMERAS = ROOT / "docs/world-visual-01/cameras.json"
 OUTPUT = ROOT / ".data/world-blender-01/gate-c/blender"
-LEVELS = {"A": 1.00, "B": 0.80, "C": 0.65, "D": 0.50}
+LEVELS = {"A": 1.00, "B": 0.80, "B-C": 0.725, "C": 0.65, "D": 0.50}
 ENVIRONMENT_WORLD_STRENGTH = 0.28
 sys.dont_write_bytecode = True
 sys.path[:0] = [
@@ -60,6 +60,37 @@ PILOT_LIGHTS = (
         "roll": 0,
     },
 )
+REFINED_PILOT_LIGHTS = (
+    {
+        **PILOT_LIGHTS[0],
+        "position": (-10.925, -0.50, 0.532),
+        "direction": (0.36, 0.0, -1.0),
+        "powerWatts": 3.25,
+        "size": (1.64, 0.042),
+    },
+    {
+        **PILOT_LIGHTS[1],
+        "position": (-10.428, 0.952, 1.017),
+        "powerWatts": 3.45,
+        "size": (0.105, 0.086),
+    },
+    {
+        **PILOT_LIGHTS[1],
+        "name": "Pilot | WestTable3 diffuse rim scatter",
+        "position": (-10.529, 0.938, 1.037),
+        "direction": (-0.93, 0.10, -0.18),
+        "powerWatts": 1.45,
+        "size": (0.084, 0.057),
+    },
+    {
+        **PILOT_LIGHTS[1],
+        "name": "Pilot | WestTable3 rear shade wash",
+        "position": (-10.557, 1.004, 1.061),
+        "direction": (-0.88, 0.16, 0.45),
+        "powerWatts": 2.35,
+        "size": (0.102, 0.067),
+    },
+)
 
 
 @dataclass(frozen=True)
@@ -91,10 +122,10 @@ def area_light(scene, name, position, direction, color, watts, size, roll=0):
     return source_obj
 
 
-def add_pilot_lights(scene):
-    """Create the two scoped new emitters for offline lighting or atlas baking."""
+def add_pilot_lights(scene, *, refined=False):
+    """Create the scoped physical emitters for offline lighting or atlas baking."""
     result = []
-    for row in PILOT_LIGHTS:
+    for row in REFINED_PILOT_LIGHTS if refined else PILOT_LIGHTS:
         obj = area_light(
             scene,
             row["name"],
@@ -117,7 +148,8 @@ def configure_lighting(scene, model_path, plan_path=PLAN, *, pilot=False):
     plan = json.loads(Path(plan_path).read_bytes())
     add_practicals(scene, asset.model, plan, additional_practicals)
     if pilot:
-        add_pilot_lights(scene)
+        refined = any(node.get("extras", {}).get("wb1_refined_lightmap") for node in asset.model["nodes"])
+        add_pilot_lights(scene, refined=refined)
     for name, position, direction, power, color, size in (
         ("Gate C | Neutral hall ceiling fill", (0, -1.8, 4.72), (0, 0, -1),
          105, (0.59, 0.64, 0.79), (10.5, 11.5)),
@@ -214,7 +246,8 @@ def render_gate_c(args):
              if record["id"] in args.cameras}
     if len(views) != len(args.cameras):
         raise ValueError("A requested Gate C camera does not exist or was repeated")
-    aspect = records["viewport"]["width"] / records["viewport"]["height"]
+    viewport = records.get("viewport", {"width": 1536, "height": 864})
+    aspect = viewport["width"] / viewport["height"]
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = args.samples
@@ -277,7 +310,7 @@ if __name__ == "__main__":
     parser.add_argument("--camera-pack", type=Path, default=CAMERAS)
     parser.add_argument("--output-dir", type=Path, default=OUTPUT)
     parser.add_argument("--cameras", nargs="+", default=["REF-02", "REF-04", "REF-06"])
-    parser.add_argument("--only", nargs="+", choices=tuple(LEVELS), default=list(LEVELS))
+    parser.add_argument("--only", nargs="+", choices=tuple(LEVELS), default=["A", "B", "C", "D"])
     parser.add_argument("--width", type=int, default=768)
     parser.add_argument("--samples", type=int, default=12)
     parser.add_argument("--threads", type=int, default=4)

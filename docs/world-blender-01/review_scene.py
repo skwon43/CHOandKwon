@@ -130,7 +130,10 @@ def render(args):
             obj.hide_render = True
 
     master = read(HERE.parent / "world-visual-01/cameras.json")["cameras"]
-    close = read(HERE / "pilot-cameras.json")["cameras"]
+    close = read(args.camera_pack)["cameras"]
+    if "Lounge-Seated-POV" in args.views and not any(item["id"] == "Lounge-Seated-POV" for item in close):
+        seated_camera = next(item for item in master if item["id"] == "REF-06")
+        close.append({**seated_camera, "id": "Lounge-Seated-POV", "view": "WestSofa3-01 seated eye level"})
     cameras = {item["id"]: create_camera(item, groups["REVIEW_CAMERAS"]) for item in master + close}
     seats = read(ART / "seat-anchors.json")["seats"]
     create_anchors(seats, groups["SEAT_ANCHORS"])
@@ -150,8 +153,10 @@ def render(args):
     for item in args.views:
         groups["B03_FIT_REVIEW"].hide_render = item not in ("Lounge-Seated",)
         scene.camera = cameras[item]
-        scene.render.filepath = str(args.output / (item + ".png"))
-        bpy.ops.render.render(write_still=True)
+        path = args.output / (item + ".png")
+        if not (args.reuse_existing and path.is_file()):
+            scene.render.filepath = str(path)
+            bpy.ops.render.render(write_still=True)
         rendered.append(item)
     (args.output / "review-scene.json").write_text(json.dumps({
         "collections": {name: len(group.objects) for name, group in groups.items()},
@@ -167,6 +172,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--camera-pack", type=Path, default=HERE / "pilot-cameras.json")
     parser.add_argument("--samples", type=int, default=16)
     parser.add_argument("--width", type=int, default=1536)
     parser.add_argument("--threads", type=int, default=8)
@@ -175,5 +181,6 @@ if __name__ == "__main__":
     parser.add_argument("--stage", type=float, default=1.0)
     parser.add_argument("--pilot", action="store_true")
     parser.add_argument("--save", action="store_true")
+    parser.add_argument("--reuse-existing", action="store_true", help="Keep already rendered frames from this exact setup.")
     parser.add_argument("--views", nargs="*", default=[])
     render(parser.parse_args(sys.argv[sys.argv.index("--") + 1:]))

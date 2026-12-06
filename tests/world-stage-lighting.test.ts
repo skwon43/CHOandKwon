@@ -65,6 +65,14 @@ it("animates the main and side screens and batches moving fixtures by quality", 
     expect(cue("high")).toMatchObject({
       beams: 11, pools: 5, ledBars: 2, spotlights: 2, shaftGlow: true,
     });
+    expect(room.environmentIntensity).toBeCloseTo(0.28 * 0.8 * 0.8);
+    stage.setFloorPoolsPreview(false);
+    expect(cue("high")).toMatchObject({ beams: 11, pools: 0, spotlights: 2 });
+    stage.setFloorPoolsPreview(undefined);
+    expect(cue("high")).toMatchObject({ beams: 11, pools: 5, spotlights: 2 });
+    expect(readWorldStageCue(82_000, 82_000, null, {
+      preset: "LIVE", startedAtMs: 0, fixedElapsedSeconds: 3.2,
+    }).elapsedSeconds).toBe(3.2);
     expect(cue("high", true)).toMatchObject({
       beams: 0, pools: 0, reduced: true, spotlights: 0, shaftGlow: false,
     });

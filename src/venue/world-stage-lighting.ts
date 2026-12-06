@@ -145,8 +145,9 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
   const color = new Color();
   let initialized = false;
   let quality: StudioQuality | undefined;
-  let roomEnvironmentScale = 1;
+  let roomEnvironmentScale = 0.8;
   let effects = { ...defaultEffects };
+  let floorPoolsPreview: boolean | undefined;
   let lastFixtureUpdateMs = -Infinity;
   let beams = 0;
   let spotlights = 0;
@@ -156,6 +157,10 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
   let lastReduced = false;
 
   return {
+    setFloorPoolsPreview(enabled: boolean | undefined) {
+      floorPoolsPreview = enabled;
+      lastFixtureUpdateMs = -Infinity;
+    },
     setRoomEnvironmentScale(scale: number) {
       roomEnvironmentScale = scale;
       if (quality) scene.environmentIntensity = budget[quality].reflection * 0.8 * scale;
@@ -242,7 +247,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
         const lightVisible = effects.spotlights && !reduced && rank < settings.lights;
         const beamVisible = effects.beams && rank < settings.beams && !reduced;
         const showPool =
-          effects.spotlights && !reduced && beamsToHall.has(index) && poolCount < settings.pools;
+          (floorPoolsPreview ?? effects.spotlights) && !reduced && beamsToHall.has(index) && poolCount < settings.pools;
         if (source) source.light.visible = lightVisible;
         if (source && !lightVisible && !beamVisible && !showPool) continue;
         const movement = reduced ? 0 : current.movement;
