@@ -1,0 +1,66 @@
+{
+  "sourceClipRegion": {
+    "left": 0.29,
+    "top": 0.52,
+    "width": 0.42,
+    "height": 0.2,
+    "rgbMin": 245
+  },
+  "pixels": {
+    "baseline-live": {
+      "pixels": 111585,
+      "nearWhitePixels": 6752,
+      "percent": 6.050992516915356
+    },
+    "candidate-live": {
+      "pixels": 111585,
+      "nearWhitePixels": 9877,
+      "percent": 8.851548147152394
+    },
+    "baseline-reflection-off": {
+      "pixels": 111585,
+      "nearWhitePixels": 7580,
+      "percent": 6.793027736702962
+    },
+    "baseline-spots-and-pools-off": {
+      "pixels": 111585,
+      "nearWhitePixels": 4593,
+      "percent": 4.116144643097191
+    },
+    "baseline-reflection-spots-and-pools-off": {
+      "pixels": 111585,
+      "nearWhitePixels": 4102,
+      "percent": 3.676121342474347
+    },
+    "DJ-Live-NoReflection": {
+      "pixels": 111585,
+      "nearWhitePixels": 9873,
+      "percent": 8.847963435945692
+    },
+    "DJ-Live-NoPhysicalSpots": {
+      "pixels": 111585,
+      "nearWhitePixels": 9744,
+      "percent": 8.732356499529507
+    },
+    "DJ-Live-NoProjectedPools": {
+      "pixels": 111585,
+      "nearWhitePixels": 7572,
+      "percent": 6.785858314289555
+    },
+    "DJ-Live-NoStageSpotsOrPools": {
+      "pixels": 111585,
+      "nearWhitePixels": 7413,
+      "percent": 6.643366043823095
+    },
+    "DJ-Live-NoReflectionSpotsOrPools": {
+      "pixels": 111585,
+      "nearWhitePixels": 7414,
+      "percent": 6.64426222162477
+    },
+    "DJ-Live-NoShafts": {
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "percent": 0
+    }
+  }
+}

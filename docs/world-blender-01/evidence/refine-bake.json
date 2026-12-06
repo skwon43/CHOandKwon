@@ -1,0 +1,205 @@
+{
+  "method": "Separate Cycles direct, indirect and ambient occlusion layers at the original atlas radiance scale",
+  "sourceAtlasSha256": "8d2cbbcc8f9e4dc8f9a3c470fde461fcc85a5c9b1c18ac29511119d3b0a1f1b4",
+  "pilotAtlasSha256": "781ed99cf55353d5d24e888a0e7a878ebcd7dfebce2effc386f5e4294ef4d202",
+  "inputUnbakedModelSha256": "9cb338431b70ab115a6ddb302025975179afd3390810d4ec4783cf9ad923af98",
+  "pilotModelSha256": "16fd4ebf18989c70553ddc9278b3f823edc3aabdc5f55538024c64a6fe58775a",
+  "atlasSize": [
+    1024,
+    1024
+  ],
+  "samples": 20,
+  "regionBlenderMetres": [
+    -12.02,
+    -2.03,
+    -8.92,
+    2.37
+  ],
+  "wallHeightBandMetres": [
+    0.42,
+    2.86
+  ],
+  "featherMetres": 0.43,
+  "receivers": [
+    "AR2 WestSofa3",
+    "AR2 WestTable3",
+    "Solid_OuterWest",
+    "Walk_WestDeck",
+    "Walk_WestSeatingRibbon"
+  ],
+  "addedFurnitureReceivers": [
+    "AR2 WestSofa3",
+    "AR2 WestTable3"
+  ],
+  "allocatedFurnitureRectBottomLeftPixels": [
+    558,
+    812,
+    192,
+    144
+  ],
+  "duplicatedFurnitureSeamVertices": 90,
+  "sources": [
+    {
+      "name": "Pilot | WestSofa3 shadowline",
+      "position": [
+        -10.925,
+        -0.5,
+        0.532
+      ],
+      "direction": [
+        0.36,
+        0.0,
+        -1.0
+      ],
+      "color": [
+        1.0,
+        0.48,
+        0.17
+      ],
+      "temperatureKelvin": 2500,
+      "powerWatts": 3.25,
+      "size": [
+        1.64,
+        0.042
+      ],
+      "roll": 1.5707963267948966
+    },
+    {
+      "name": "Pilot | WestTable3 dome pool",
+      "position": [
+        -10.428,
+        0.952,
+        1.017
+      ],
+      "direction": [
+        0.16,
+        -0.1,
+        -1.0
+      ],
+      "color": [
+        1.0,
+        0.6,
+        0.28
+      ],
+      "temperatureKelvin": 2750,
+      "powerWatts": 3.45,
+      "size": [
+        0.105,
+        0.086
+      ],
+      "roll": 0
+    },
+    {
+      "name": "Pilot | WestTable3 diffuse rim scatter",
+      "position": [
+        -10.529,
+        0.938,
+        1.037
+      ],
+      "direction": [
+        -0.93,
+        0.1,
+        -0.18
+      ],
+      "color": [
+        1.0,
+        0.6,
+        0.28
+      ],
+      "temperatureKelvin": 2750,
+      "powerWatts": 1.45,
+      "size": [
+        0.084,
+        0.057
+      ],
+      "roll": 0
+    },
+    {
+      "name": "Pilot | WestTable3 rear shade wash",
+      "position": [
+        -10.557,
+        1.004,
+        1.061
+      ],
+      "direction": [
+        -0.88,
+        0.16,
+        0.45
+      ],
+      "color": [
+        1.0,
+        0.6,
+        0.28
+      ],
+      "temperatureKelvin": 2750,
+      "powerWatts": 2.35,
+      "size": [
+        0.102,
+        0.067
+      ],
+      "roll": 0
+    }
+  ],
+  "retainedIndirect": "Original atlas preserved outside the scoped pilot",
+  "newIndirectWeight": 0.42,
+  "contactOcclusionDistanceM": 0.23,
+  "localContactOcclusionWeight": 0.29,
+  "receiverMeasurements": {
+    "AR2 WestSofa3": {
+      "activeTexels": 12115,
+      "changedTexels": 3321,
+      "deltaLinearLumaP95": 0.019075650721788406,
+      "deltaLinearLumaMedian": 0.0,
+      "negativeContactLumaTexels": 0
+    },
+    "AR2 WestTable3": {
+      "activeTexels": 1354,
+      "changedTexels": 879,
+      "deltaLinearLumaP95": 1.1182385683059692,
+      "deltaLinearLumaMedian": 0.00042458251118659973,
+      "negativeContactLumaTexels": 0
+    },
+    "Solid_OuterWest": {
+      "activeTexels": 740,
+      "changedTexels": 533,
+      "deltaLinearLumaP95": 0.08443206548690796,
+      "deltaLinearLumaMedian": 0.011019551195204258,
+      "negativeContactLumaTexels": 0
+    },
+    "Walk_WestDeck": {
+      "activeTexels": 689,
+      "changedTexels": 199,
+      "deltaLinearLumaP95": 0.01036414597183466,
+      "deltaLinearLumaMedian": 0.0,
+      "negativeContactLumaTexels": 0
+    },
+    "Walk_WestSeatingRibbon": {
+      "activeTexels": 1595,
+      "changedTexels": 495,
+      "deltaLinearLumaP95": 0.05778970941901207,
+      "deltaLinearLumaMedian": 0.0,
+      "negativeContactLumaTexels": 80
+    }
+  },
+  "movingSpotlightContribution": false,
+  "backgroundAndMeshEmissionDisabled": true,
+  "runtimeDynamicPilotLights": false,
+  "changedPixels": 7759,
+  "changedOutsidePilotPixels": 0,
+  "changedAtlasFraction": 0.007399559020996094,
+  "coveredPilotTexels": 22481,
+  "deltaLinearLumaP95": 0.047449082136154175,
+  "deltaLinearLumaMax": 1.2420841455459595,
+  "clippedDeltaChannelFraction": 0.0,
+  "isolatedPeakPixelsFiltered": 2,
+  "receiverTriangleTexelHits": {
+    "AR2 WestSofa3": 12115,
+    "AR2 WestTable3": 1354,
+    "Solid_OuterWest": 28278,
+    "Walk_WestDeck": 4112,
+    "Walk_WestSeatingRibbon": 6946
+  },
+  "targetAndUnaffectedReceiverTexelOverlap": 0,
+  "targetCoveredTexelsWithMultipleTriangles": 0,
+  "oneTexelGutter": 5988
+}

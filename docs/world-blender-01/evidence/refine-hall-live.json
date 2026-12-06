@@ -1,0 +1,88 @@
+{
+  "route": "/venue?worldDiagnostics=1",
+  "authentication": "One real local Better Auth account",
+  "expectedCommit": null,
+  "verifiedManifestSha256": "e9bf7d1c6a440a592842b8ebbc3ebab59f899af392113b8270cf909c3fe1183f",
+  "verifiedAssets": [
+    {
+      "url": "/world/underground_club_art_03.glb",
+      "bytes": 12359516,
+      "sha256": "16fd4ebf18989c70553ddc9278b3f823edc3aabdc5f55538024c64a6fe58775a"
+    },
+    {
+      "url": "/world/art-03/club_plan.json",
+      "bytes": 33834,
+      "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+    },
+    {
+      "url": "/world/art-03/house-lightmap.png",
+      "bytes": 760223,
+      "sha256": "781ed99cf55353d5d24e888a0e7a878ebcd7dfebce2effc386f5e4294ef4d202"
+    },
+    {
+      "url": "/world/art-03/house-bake.json",
+      "bytes": 29857,
+      "sha256": "5a9d32c9a7c779e61f4380734ded8d7cc30ea5036d2da426c74e6e7920fe4d21"
+    },
+    {
+      "url": "/world/art-03/seat-anchors.json",
+      "bytes": 14647,
+      "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+    },
+    {
+      "url": "/world/art-03/stage-controls.json",
+      "bytes": 4453,
+      "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+    },
+    {
+      "url": "/world/b03.glb",
+      "bytes": 5095008,
+      "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+    }
+  ],
+  "cameraConfigSha256": "8409bb5a3e463fd2a1c05f595e09abab1b94d201a648b3df6f491cbc3a827e9f",
+  "extraCameraConfigSha256": "97cf7bf447e2273d243f9d4d7ff082b31c61474066fb525c42a9c143cae22227",
+  "viewport": {
+    "width": 1536,
+    "height": 864
+  },
+  "quality": "high",
+  "environmentScale": 0.8,
+  "browser": "chrome 158.0.8127.108",
+  "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "stage": {
+    "preset": "LIVE",
+    "pattern": "Energy Flow",
+    "sampleSeconds": 3.2
+  },
+  "shaderErrors": [],
+  "screenshots": [
+    {
+      "id": "Refine-Hall",
+      "position": [
+        -3.8,
+        1.86,
+        6.7
+      ],
+      "target": [
+        -0.9,
+        1.85,
+        -9.55
+      ],
+      "fov": 64,
+      "view": "Central hall with the lounge and stage in one frame",
+      "image": "Refine-Hall.png",
+      "sha256": "23ade8688e0aed1aa5b21d1d69df84c43552b89732bc2660076037d8e6fc141a",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2010999999940397,
+        4.517899999994039
+      ],
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    }
+  ]
+}

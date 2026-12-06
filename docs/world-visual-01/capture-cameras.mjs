@@ -18,6 +18,8 @@ const { values } = parseArgs({
     output: { type: "string" },
     quality: { type: "string", default: "high" },
     "expected-commit": { type: "string" },
+    "expected-manifest": { type: "string" },
+    "asset-ref": { type: "string" },
     channel: { type: "string", default: "chrome" },
     "verify-seat": { type: "boolean" },
     "record-stage": { type: "boolean" },
@@ -25,12 +27,21 @@ const { values } = parseArgs({
     "camera-ids": { type: "string" },
     "stage-preset": { type: "string" },
     "lighting-levels": { type: "boolean" },
+    "environment-scale": { type: "string" },
+    "freeze-phase": { type: "boolean" },
     "west-sofa": { type: "boolean" },
+    "seated-pov": { type: "boolean" },
     "seat-only": { type: "boolean" },
     "strict-rendering": { type: "boolean" },
+    "refine-diagnostics": { type: "string" },
+    "diagnostics-only": { type: "boolean" },
   },
 });
 assert.ok(["low", "balanced", "high", "auto"].includes(values.quality));
+assert.ok(!values["expected-commit"] || !values["expected-manifest"]);
+assert.ok(!values["refine-diagnostics"] || ["dj", "full", "lightmap"].includes(values["refine-diagnostics"]));
+assert.ok(!values["diagnostics-only"] || values["refine-diagnostics"]);
+assert.ok(!values["asset-ref"] || values["diagnostics-only"], "Archived assets are limited to isolated diagnostics.");
 const origin = new URL(values.origin);
 assert.equal(origin.protocol, "http:");
 assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname));
@@ -51,32 +62,68 @@ const cameras = requested.map((id) => {
   return camera;
 });
 assert.ok(!values["seat-only"] || values["west-sofa"] || values["verify-seat"]);
+assert.ok(!values["seated-pov"] || values["west-sofa"]);
 if (values["stage-preset"]) {
   assert.ok(["STANDBY", "LIVE", "PEAK"].includes(values["stage-preset"]));
   config.stage.preset = values["stage-preset"];
 }
+const environmentScale = values["environment-scale"] === undefined ? undefined : Number(values["environment-scale"]);
+assert.ok(environmentScale === undefined || [1, 0.8, 0.725, 0.65, 0.5].includes(environmentScale));
 const lightingLevels = values["lighting-levels"] ? [["A", 1], ["B", .8], ["C", .65], ["D", .5]] : [[null, null]];
 
-async function asset(path) {
-  assert.match(path, /^\/world\/(?:art-03\/)?[a-z0-9_-]+\.(glb|png|json)$/i);
+const archivedAssets = new Map();
+const restoredCrlfAssets = [];
+function revisionFile(ref, path) {
+  return execFileSync("git", ["show", ref + ":public" + path], { cwd: root, maxBuffer: 32 * 1024 * 1024 });
+}
+
+async function servedAsset(path) {
   const response = await fetch(new URL(path, origin));
   assert.equal(response.status, 200, path);
   return Buffer.from(await response.arrayBuffer());
 }
 
-const expectedManifest = values["expected-commit"]
-  ? execFileSync("git", ["show", values["expected-commit"] + ":public" + manifestPath], { cwd: root })
-  : await readFile(join(root, "public", manifestPath.slice(1)));
+async function asset(path, expected) {
+  assert.match(path, /^\/world\/(?:art-03\/)?[a-z0-9_-]+\.(glb|png|json)$/i);
+  if (!values["asset-ref"]) return servedAsset(path);
+  if (!archivedAssets.has(path)) {
+    const content = revisionFile(values["asset-ref"], path);
+    let payload = content;
+    // Older Windows manifests can pin checkout JSON bytes while Git stores LF.
+    if (expected && path.endsWith(".json") && sha256(content) !== expected.sha256) {
+      const windows = Buffer.from(content.toString("utf8").replace(/\r?\n/g, "\r\n"));
+      if (windows.length === expected.bytes && sha256(windows) === expected.sha256) {
+        payload = windows;
+        restoredCrlfAssets.push(path);
+      }
+    }
+    archivedAssets.set(path, payload);
+  }
+  return archivedAssets.get(path);
+}
+
+const expectedRevision = values["expected-commit"] ?? values["asset-ref"];
+const expectedManifest = expectedRevision
+  ? revisionFile(expectedRevision, manifestPath)
+  : await readFile(values["expected-manifest"] ?? join(root, "public", manifestPath.slice(1)));
 const onlineManifest = await asset(manifestPath);
 assert.equal(sha256(onlineManifest), sha256(expectedManifest), "The served ART-03 manifest differs from the desired artifact.");
 const manifest = JSON.parse(onlineManifest);
+const liveManifestBytes = values["asset-ref"] ? await servedAsset(manifestPath) : onlineManifest;
+if (values["asset-ref"]) {
+  const live = JSON.parse(liveManifestBytes);
+  for (const key of ["plan", "seatAnchors", "stageControls"]) {
+    assert.deepEqual(live.venue[key], manifest.venue[key], "Archived and server geometry disagree: " + key);
+  }
+  assert.deepEqual(live.avatar, manifest.avatar, "Archived and server avatars disagree.");
+}
 const verifiedAssets = await Promise.all(
   [
     manifest.venue.model, manifest.venue.plan, manifest.venue.lightmap, manifest.venue.lightmapManifest,
     manifest.venue.seatAnchors, manifest.venue.stageControls, manifest.avatar.model,
   ]
     .map(async ({ url, sha256: expected, bytes }) => {
-      const data = await asset(url);
+      const data = await asset(url, { sha256: expected, bytes });
       assert.equal(data.length, bytes, url);
       assert.equal(sha256(data), expected, url);
       return { url, bytes, sha256: expected };
@@ -98,6 +145,11 @@ const context = await browser.newContext({
 try {
   await context.route("**/*", (route) => {
     const target = new URL(route.request().url());
+    if (target.origin === origin.origin && archivedAssets.has(target.pathname)) {
+      const types = { ".json": "application/json", ".glb": "model/gltf-binary", ".png": "image/png" };
+      const type = types[target.pathname.slice(target.pathname.lastIndexOf("."))];
+      return route.fulfill({ body: archivedAssets.get(target.pathname), contentType: type });
+    }
     return target.origin === origin.origin || ["data:", "blob:"].includes(target.protocol)
       ? route.continue()
       : route.abort();
@@ -148,22 +200,27 @@ try {
   const canvas = page.getByTestId("world-play-canvas");
   const canvasOnly = { scale: "css", style: "body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; }" };
   const screenshots = [];
-  const frames = values["seat-only"] ? [] : lightingLevels.flatMap(([lightingLevel, scale]) =>
+  const frames = values["seat-only"] || values["diagnostics-only"] ? [] : lightingLevels.flatMap(([lightingLevel, scale]) =>
     cameras.map((camera) => ({ lightingLevel, scale, camera })));
   for (const { lightingLevel, scale, camera } of frames) {
-    await page.evaluate(({ camera, stage, scale }) => {
-      if (scale !== null) window.setVenueEnvironmentPreview(scale);
+    const shotEnvironment = scale ?? environmentScale;
+    const startedFrame = await page.evaluate(({ camera, stage, scale, freezePhase }) => {
+      if (scale !== undefined) window.setVenueEnvironmentPreview(scale);
       window.setVenueCameraPreview(camera.position, camera.target, camera.fov);
-      window.setVenueStagePreview(stage.preset, stage.pattern);
-    }, { camera, stage: config.stage, scale });
-    await page.waitForFunction(({ preset, pattern, sampleSeconds }) => {
-      const stage = window.venueRenderSnapshot().stage;
-      return stage?.preset === preset && stage.pattern === pattern && stage.elapsedSeconds >= sampleSeconds;
-    }, config.stage, { timeout: 12_000 });
+      window.setVenueStagePreview(stage.preset, stage.pattern, freezePhase ? stage.sampleSeconds : undefined);
+      return window.venueRenderSnapshot().frames;
+    }, { camera, stage: config.stage, scale: shotEnvironment, freezePhase: Boolean(values["freeze-phase"]) });
+    await page.waitForFunction(({ preset, pattern, sampleSeconds, startedFrame }) => {
+      const state = window.venueRenderSnapshot();
+      const stage = state.stage;
+      return state.frames > startedFrame + 1 && stage?.preset === preset
+        && stage.pattern === pattern && stage.elapsedSeconds >= sampleSeconds;
+    }, { ...config.stage, startedFrame }, { timeout: 12_000 });
     const before = await page.evaluate(() => window.venueRenderSnapshot());
     const filename = (lightingLevel ? lightingLevel + "-" : "") + camera.id + ".png";
     const bytes = await canvas.screenshot({ ...canvasOnly, path: join(output, filename) });
     const after = await page.evaluate(() => window.venueRenderSnapshot());
+    if (values["freeze-phase"]) assert.equal(after.stage.elapsedSeconds, config.stage.sampleSeconds);
     if (values.quality === "high") {
       assert.deepEqual(after.drawingBuffer, [config.viewport.width, config.viewport.height]);
     }
@@ -173,15 +230,18 @@ try {
       sha256: sha256(bytes),
       buffer: after.drawingBuffer,
       stageElapsedSeconds: [before.stage.elapsedSeconds, after.stage.elapsedSeconds],
-      ...(lightingLevel && { lightingLevel, scale, roomEnvironmentIntensity: after.roomEnvironmentIntensity }),
+      ...(lightingLevel && { lightingLevel, scale }),
+      ...(shotEnvironment !== undefined && {
+        environmentScale: shotEnvironment, roomEnvironmentIntensity: after.roomEnvironmentIntensity,
+      }),
     });
     console.log(filename + " " + camera.view);
   }
-  await page.evaluate(() => {
-    if (window.setVenueEnvironmentPreview) window.setVenueEnvironmentPreview(1);
+  await page.evaluate((scale) => {
+    if (window.setVenueEnvironmentPreview) window.setVenueEnvironmentPreview(scale ?? 1);
     window.setVenueCameraPreview(null);
     window.setVenueStagePreview(null);
-  });
+  }, environmentScale);
   assert.deepEqual(errors, [], "The real /venue should not report an uncaught page error.");
   if (values["strict-rendering"]) {
     assert.deepEqual(shaderErrors, [], "The real /venue should compile the shaders used by the capture.");
@@ -194,21 +254,34 @@ try {
   const evidence = {
     route: "/venue?worldDiagnostics=1",
     authentication: "One real local Better Auth account",
-    expectedCommit: values["expected-commit"] ?? null,
+    expectedCommit: expectedRevision ?? null,
+    ...(values["asset-ref"] && {
+      artifactMode: "Archived exact assets replayed under a compatible loopback diagnostic renderer",
+      rendererServedManifestSha256: sha256(liveManifestBytes),
+      archiveCommit: execFileSync("git", ["rev-parse", values["asset-ref"]], { cwd: root }).toString().trim(),
+      ...(restoredCrlfAssets.length && { restoredCrlfAssets }),
+    }),
     verifiedManifestSha256: sha256(onlineManifest),
     verifiedAssets,
     cameraConfigSha256: sha256(configBytes),
     ...(extra && { extraCameraConfigSha256: sha256(extra) }),
     viewport: config.viewport,
     quality: values.quality,
+    ...(environmentScale !== undefined && { environmentScale }),
     browser: values.channel + " " + browser.version(),
     gpu,
     stage: config.stage,
     shaderErrors,
     screenshots,
   };
-  if (!values["seat-only"]) {
+  if (!values["seat-only"] && !values["diagnostics-only"]) {
     await writeFile(join(output, "capture.json"), JSON.stringify(evidence, null, 2) + "\n");
+  }
+  if (values["refine-diagnostics"]) {
+    const { captureRefineDiagnostics } = await import("../world-blender-01/refine-diagnostics.mjs");
+    await captureRefineDiagnostics({ page, canvas, canvasOnly, output, available, evidence, mode: values["refine-diagnostics"] });
+    assert.deepEqual(errors, [], "The diagnostic route should not report uncaught errors.");
+    if (values["strict-rendering"]) assert.deepEqual(shaderErrors, [], "The diagnostic shaders must compile.");
   }
   if (values["record-stage"]) {
     const stageVideo = await recordStage(page, config.cameras.find(({ id }) => id === "REF-02"), output);
@@ -228,14 +301,36 @@ try {
     const seat = await verifySeatedView(page, identity.identity.publicId, anchors, {
       seatId: "WestSofa3-01", waypoints: [["y", -1.075], ["x", -5.0], ["x", -6.6], ["x", -7.5], ["x", -8.35], ["x", -9.0]],
       async capture() {
-        await page.evaluate(({ position, target, fov, stage }) => {
+        await page.evaluate(({ position, target, fov, stage, environmentScale }) => {
+          if (environmentScale !== undefined) window.setVenueEnvironmentPreview(environmentScale);
           window.setVenueCameraPreview(position, target, fov);
           window.setVenueStagePreview(stage.preset, stage.pattern);
-        }, { ...camera, stage: config.stage });
+        }, { ...camera, stage: config.stage, environmentScale });
         await page.waitForFunction((stage) => window.venueRenderSnapshot().stage?.elapsedSeconds >= stage.sampleSeconds, config.stage);
         const image = camera.id + ".png";
         const bytes = await canvas.screenshot({ ...canvasOnly, path: join(output, image) });
-        return { ...camera, image, sha256: sha256(bytes) };
+        const state = await page.evaluate(() => window.venueRenderSnapshot());
+        const lighting = environmentScale === undefined ? {} : {
+          environmentScale, roomEnvironmentIntensity: state.roomEnvironmentIntensity,
+        };
+        const capture = { ...camera, image, sha256: sha256(bytes), ...lighting };
+        if (values["seated-pov"]) {
+          const original = config.cameras.find(({ id }) => id === "REF-06");
+          const pov = { ...original, id: "Lounge-Seated-POV" };
+          const seatedFrame = await page.evaluate(({ position, target, fov }) => {
+            window.setVenueCameraPreview(position, target, fov);
+            return window.venueRenderSnapshot().frames;
+          }, pov);
+          await page.waitForFunction((frame) => {
+            const render = window.venueRenderSnapshot();
+            return render.frames > frame + 1 && render.player.seat?.seatId === "WestSofa3-01"
+              && render.player.seat?.phase === "seated";
+          }, seatedFrame);
+          const image = pov.id + ".png";
+          const data = await canvas.screenshot({ ...canvasOnly, path: join(output, image) });
+          capture.seatedPov = { ...pov, image, sha256: sha256(data), ...lighting };
+        }
+        return capture;
       },
     });
     await writeFile(join(output, "west-sofa-seat.json"), JSON.stringify(seat, null, 2) + "\n");

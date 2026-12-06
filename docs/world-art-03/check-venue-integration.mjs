@@ -21,9 +21,18 @@ const { values } = parseArgs({ options: {
   "polish-baseline-ref": { type: "string" },
   "skip-regressions": { type: "boolean" },
   "skip-traversal": { type: "boolean" },
+  "pilot-origin": { type: "string" }, "pilot-ref": { type: "string" }, "pilot-manifest": { type: "string" },
 } });
 assert.ok(["reference", "final", "all", "polish-baseline", "polish-candidate", "polish"].includes(values.only));
 const polish = values.only.startsWith("polish");
+const pilotOrigin = values["pilot-origin"] ? new URL(values["pilot-origin"]) : null;
+if (pilotOrigin) {
+  assert.ok(polish && values.only !== "polish" && values.output);
+  assert.equal(pilotOrigin.href, `http://127.0.0.1:${pilotOrigin.port}/`);
+  assert.ok(pilotOrigin.port);
+  if (values["pilot-ref"]) assert.match(values["pilot-ref"], /^[a-f0-9]{40}$/);
+  assert.ok(!(values["pilot-ref"] && values["pilot-manifest"]));
+}
 assert.ok(!(values["entry-only"] || values["warm-50-only"] || values["functional-only"]) || polish);
 assert.ok(!values["functional-only"] || values.only === "polish-candidate");
 assert.ok(!(values["entry-only"] && values["warm-50-only"]));
@@ -36,10 +45,10 @@ const { chromium } = require("playwright");
 const next = require.resolve("next/dist/bin/next");
 const execute = promisify(execFile);
 const tmpParent = await realpath(tmpdir());
-const scratch = values["reuse-build"]
+const scratch = pilotOrigin ? null : values["reuse-build"]
   ? await realpath(values["reuse-build"])
   : await mkdtemp(join(tmpParent, "kc-world-venue-ab-"));
-assert.ok(scratch.startsWith(join(tmpParent, "kc-world-venue-ab-")));
+assert.ok(pilotOrigin || scratch.startsWith(join(tmpParent, "kc-world-venue-ab-")));
 if (values["keep-build"] || values["reuse-build"]) console.log("Reusable benchmark directory", scratch);
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const baselineCommit = "e955a883f2b1a17b72a15a5c43cf50447e55bf6f";
@@ -65,7 +74,7 @@ const evidence = {
   scope: "Production Next.js on loopback, no app-source patch or external service",
   referenceSources: polish ? { polishBaseline } : { baselineCommit, art03Commit },
   method: {
-    preset: "balanced", dpr: 1, frameIntervals, warmFrames,
+    preset: pilotOrigin ? ["balanced", "high"] : "balanced", dpr: 1, frameIntervals, warmFrames,
     profiled: profile,
     warmFiftyOnly: Boolean(values["warm-50-only"]),
     syntheticRepeats: repeats, realRepeats: repeats,
@@ -644,17 +653,106 @@ async function syntheticTrial(browser, build, variant, expected, config, sharedO
   }
 }
 
+async function measurePilot(browserPair) {
+  const origin = pilotOrigin.origin;
+  const variant = values.only;
+  const path = "public/world/art-03/manifest.json";
+  const ref = values["pilot-ref"];
+  const expectedBytes = ref ? (await execute("git", ["show", `${ref}:${path}`], { cwd: root })).stdout
+    : await readFile(values["pilot-manifest"] ?? join(root, path), "utf8");
+  const manifest = JSON.parse(expectedBytes);
+  assert.deepEqual(await (await fetch(origin + "/world/art-03/manifest.json")).json(), manifest);
+  const assets = await validateAssets(origin, manifest);
+  const { viewport, buffer } = sizes.at(-1);
+  // Reverse a little from the normal spawn to keep both authenticated B-03 rigs in view.
+  const camera = { id: "Pilot-Entry", position: [-0.4, 1.14, 15.75], target: [-2.8, 1.42, -4.4], fov: 65 };
+  const errors = [];
+  const external = new Set();
+  const result = { ref, manifest, manifestSha256: sha(expectedBytes), assets, camera, viewport, buffer,
+    stage: "STANDBY", environmentScale: 0.8, real: [], synthetic: [] };
+  evidence.results[variant] = result;
+  const checkpoint = () => writeFile(output, JSON.stringify(evidence, null, 2) + "\n");
+  const contexts = [];
+  async function open(browser, name, synthetic) {
+    const context = await browserContext(browser, origin, viewport, { synthetic, errors, external });
+    contexts.push(context);
+    const id = await signup(context, origin, name);
+    if (synthetic) synthetic.id = id;
+    const page = await context.newPage();
+    await visit(page, origin, manifest, variant);
+    return { page, id, browser: browser.version() };
+  }
+  async function configure(page, quality) {
+    await selectQuality(page, quality);
+    await page.evaluate(({ position, target, fov }) => {
+      window.setVenueRenderScale(0.65);
+      window.setVenueCameraPreview(position, target, fov);
+      window.setVenueEnvironmentPreview(0.8);
+      window.setVenueStagePreview("STANDBY", "Energy Flow");
+    }, camera);
+    await page.waitForFunction(({ buffer, quality }) => {
+      const state = window.venueRenderSnapshot();
+      return state.quality === quality && state.drawingBuffer.every((n, index) => n === buffer[index]);
+    }, { buffer, quality });
+  }
+  try {
+    const clients = [];
+    for (const [index, browser] of browserPair.entries()) {
+      clients.push(await open(browser, `Pilot review audience ${index + 1}`));
+    }
+    await Promise.all(clients.map(({ page }) => waitReady(page, 2, 3)));
+    for (const quality of ["balanced", "high"]) {
+      for (const { page } of clients) await configure(page, quality);
+      await Promise.all(clients.map(({ page }) => waitReady(page, 2)));
+      const condition = { quality, samples: [] };
+      result.real.push(condition);
+      for (let repeat = 1; repeat <= repeats; repeat += 1) {
+        condition.samples.push(await Promise.all(clients.map(async ({ page, browser }, index) => ({
+          channel: index === 0 ? "Chrome" : "Edge", browser, ...await measure(page, 2, buffer, quality),
+        }))));
+      }
+      console.log(variant, "pilot authenticated", quality, condition.samples.map((row) => row.map(({ fps }) => fps)));
+      await checkpoint();
+    }
+  } finally {
+    await Promise.all(contexts.splice(0).map((context) => context.close()));
+  }
+  try {
+    const synthetic = { id: null, guests: [] };
+    const { page } = await open(browserPair[0], "Pilot synthetic renderer", synthetic);
+    await waitReady(page, 0, 3);
+    for (const quality of ["balanced", "high"]) {
+      await configure(page, quality);
+      for (let repeat = 1; repeat <= repeats; repeat += 1) {
+        for (const count of repeat % 2 ? [10, 30, 50] : [50, 30, 10]) {
+          synthetic.guests = crowdGuests(synthetic.id, count);
+          await waitReady(page, count);
+          const timing = await measure(page, count, buffer, quality);
+          result.synthetic.push({ quality, count, repeat, ...timing });
+          console.log(variant, "pilot synthetic", quality, count, repeat, timing.fps);
+        }
+        await checkpoint();
+      }
+    }
+  } finally {
+    await Promise.all(contexts.splice(0).map((context) => context.close()));
+  }
+  assert.deepEqual(errors, []);
+  assert.deepEqual([...external], []);
+}
+
 let failure;
 let server;
 const browsers = [];
 try {
-  const builds = await prepareBuilds();
+  const builds = pilotOrigin ? [] : await prepareBuilds();
   async function launchBrowsers() {
     for (const channel of values["warm-50-only"] ? ["chrome"] : ["chrome", "msedge"]) {
       browsers.push(await chromium.launch({ channel, headless: !values.headed, args: browserFlags }));
     }
   }
   await launchBrowsers();
+  if (pilotOrigin) await measurePilot(browsers);
   for (const [label, build] of builds) {
     server = launchNode(build.app, [build.buildNext, "start", "--hostname", "127.0.0.1", "--port", new URL(build.origin).port], build.env);
     const deadline = Date.now() + 30_000;
@@ -735,7 +833,9 @@ try {
   for (const browser of browsers) await browser.close();
   if (server) await stop(server);
   await writeFile(output, JSON.stringify(evidence, null, 2) + "\n");
-  assert.ok((await realpath(scratch)).startsWith(join(tmpParent, "kc-world-venue-ab-")));
-  if (!values["keep-build"] && !values["reuse-build"]) await rm(scratch, { recursive: true, force: true });
+  if (scratch) {
+    assert.ok((await realpath(scratch)).startsWith(join(tmpParent, "kc-world-venue-ab-")));
+    if (!values["keep-build"] && !values["reuse-build"]) await rm(scratch, { recursive: true, force: true });
+  }
 }
 if (failure) throw failure;
