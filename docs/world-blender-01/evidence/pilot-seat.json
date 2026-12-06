@@ -1,0 +1,47 @@
+{
+  "seatId": "WestSofa3-01",
+  "inputs": [
+    "WASD",
+    "E",
+    "E"
+  ],
+  "serverPhases": [
+    "sitting",
+    "seated",
+    "standing",
+    "released"
+  ],
+  "animation": "Sofa Sit Idle",
+  "renderedSeated": [
+    -11.24,
+    0.9,
+    0.06
+  ],
+  "expectedExit": [
+    -10.6,
+    0.45,
+    0.06
+  ],
+  "renderedExit": [
+    -10.6,
+    0.45,
+    0.06
+  ],
+  "capture": {
+    "id": "Lounge-Seated",
+    "position": [
+      -9.57,
+      1.61,
+      1.92
+    ],
+    "target": [
+      -11.19,
+      1.16,
+      0.3
+    ],
+    "fov": 43,
+    "view": "B-03 on WestSofa3-01",
+    "image": "Lounge-Seated.png",
+    "sha256": "8d472ae62d4bc675b158da8e839442d72e1364d638b5638c9cf61eb847d1cdbb"
+  }
+}

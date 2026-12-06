@@ -1,0 +1,81 @@
+{
+  "collections": {
+    "ARCHITECTURE": 57,
+    "FLOOR_AND_SURFACES": 1,
+    "LOUNGE_FURNITURE": 42,
+    "BAR_FURNITURE": 10,
+    "STAGE_AND_DJ": 13,
+    "LIGHTING_STATIC": 79,
+    "LIGHTING_DYNAMIC_FIXTURES": 0,
+    "DECORATION": 22,
+    "COLLISION": 79,
+    "WALK_SURFACES": 28,
+    "SEAT_ANCHORS": 93,
+    "REVIEW_CAMERAS": 22,
+    "B03_FIT_REVIEW": 10
+  },
+  "model": "underground_club_art_03.glb",
+  "views": [
+    "REF-04",
+    "REF-06",
+    "Lounge-Cushions",
+    "Lounge-Seated",
+    "Lounge-Table"
+  ],
+  "masterCameras": [
+    "REF-01",
+    "REF-02",
+    "REF-03",
+    "REF-04",
+    "REF-05",
+    "REF-06",
+    "REF-07",
+    "REF-08"
+  ],
+  "environment": 0.65,
+  "amber": 1.0,
+  "stage": 1.0,
+  "engine": "CYCLES",
+  "viewTransform": "AgX",
+  "samples": 12,
+  "resolution": [
+    1024,
+    576
+  ],
+  "seatFit": {
+    "seatId": "WestSofa3-01",
+    "seatTopM": 0.9,
+    "hipRegionPantsMinimumM": 0.91034,
+    "hips": [
+      -11.348,
+      -0.06,
+      1.021
+    ],
+    "knees": [
+      [
+        -10.94808,
+        0.05352,
+        0.95266
+      ],
+      [
+        -10.94808,
+        -0.17352,
+        0.95266
+      ]
+    ],
+    "footSupport": [
+      {
+        "lowestSoleAtSupportM": 0.45103,
+        "surfaceM": 0.45,
+        "gapM": 0.00103
+      },
+      {
+        "lowestSoleAtSupportM": 0.45103,
+        "surfaceM": 0.45,
+        "gapM": 0.00103
+      }
+    ],
+    "pantsSeatIntersectingTrianglePairs": 243,
+    "legsOrShoesTableOrCounterIntersectingTrianglePairs": 0
+  }
+}

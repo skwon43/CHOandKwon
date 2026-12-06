@@ -14,7 +14,12 @@ async function walkAxis(page, axis, target) {
       await page.waitForFunction(({ target, axis, positive }) => {
         const delta = target - window.venueRenderSnapshot().player[axis];
         return (positive ? delta : -delta) < 0.055;
-      }, { target, axis, positive }, { timeout: 8_000 });
+      }, { target, axis, positive }, { timeout: 22_000 }).catch(async (error) => {
+        const { player } = await rendered(page);
+        throw new Error("Could not reach " + axis + "=" + target + ": " + JSON.stringify({
+          x: player.x, y: player.y, floor: player.floor, collision: player.lastCollision,
+        }), { cause: error });
+      });
     } finally {
       await page.keyboard.up(key);
     }
@@ -39,19 +44,44 @@ async function seatCommand(page, type, account) {
   return state.guests.find(({ id }) => id === account)?.seat;
 }
 
-export async function verifySeatedView(page, id, anchors) {
-  const seatId = "FrontLoungeRear-05";
+export async function verifySeatedView(page, id, anchors, {
+  seatId = "FrontLoungeRear-05", waypoints = [], capture,
+} = {}) {
   const seat = anchors.seats.find((entry) => entry.seatId === seatId);
   assert.ok(seat, "Expected retained entry lounge seat");
   const [approachX, approachFloor, approachZ] = seat.approachPosition;
-  assert.equal(approachFloor, 0);
-  await page.getByTestId("world-play-canvas").focus();
-  await walkAxis(page, "y", -approachZ);
-  await walkAxis(page, "x", approachX);
+  await page.bringToFront();
+  const canvas = page.getByTestId("world-play-canvas");
+  await page.getByTestId("world-dock-close").waitFor({ state: "hidden" });
+  await canvas.click({ position: { x: 330, y: 285 } });
+  await canvas.focus();
+  await page.waitForFunction(() => document.activeElement?.matches('[data-testid="world-play-canvas"]'));
+  for (const [axis, value] of [...waypoints, ["y", -approachZ], ["x", approachX]]) {
+    await walkAxis(page, axis, value);
+    await page.waitForFunction(({ id, axis, value }) => {
+      const actor = window.venueRenderSnapshot().actors.find((entry) => entry.id === id);
+      return actor?.target?.clip === "Idle" && Math.abs(actor.target[axis] - value) < 0.21;
+    }, { id, axis, value }, { timeout: 16_000 }).catch(async (error) => {
+      const state = await rendered(page);
+      const target = state.actors.find((actor) => actor.id === id)?.target;
+      throw new Error("Server did not reach " + axis + "=" + value + ": " + JSON.stringify(target), { cause: error });
+    });
+  }
   await page.waitForFunction((seatId) => {
     const prompt = window.venueRenderSnapshot().seatPrompt;
     return prompt?.seatId === seatId && prompt.state === "available";
   }, seatId, { timeout: 8_000 });
+  await page.waitForFunction(({ id, x, y, floor }) => {
+    const actor = window.venueRenderSnapshot().actors.find((entry) => entry.id === id);
+    const target = actor?.target;
+    return target?.clip === "Idle" && Math.hypot(target.x - x, target.y - y) < 0.19
+      && Math.abs(target.floor - floor) < 0.02;
+  }, { id, x: approachX, y: -approachZ, floor: approachFloor }, { timeout: 24_000 }).catch(async (error) => {
+    const state = await rendered(page);
+    const { x, y, floor } = state.player;
+    const target = state.actors.find((actor) => actor.id === id)?.target;
+    throw new Error("The authoritative approach did not settle: " + JSON.stringify({ x, y, floor, target }), { cause: error });
+  });
 
   const sitting = await seatCommand(page, "sit", id);
   assert.equal(sitting?.seatId, seatId);
@@ -65,6 +95,7 @@ export async function verifySeatedView(page, id, anchors) {
   const { x: renderedX, y: renderedY, floor: renderedHeight } = await pose.jsonValue();
   assert.ok(Math.hypot(renderedX - seat.position[0], renderedY + seat.position[2]) < 0.08);
   assert.ok(Math.abs(renderedHeight - seat.position[1]) < 0.06);
+  const seatedCapture = await capture?.();
 
   const standing = await seatCommand(page, "stand", id);
   assert.equal(standing?.seatId, seatId);
@@ -84,5 +115,6 @@ export async function verifySeatedView(page, id, anchors) {
     renderedSeated: [renderedX, renderedHeight, -renderedY],
     expectedExit: seat.exitPosition,
     renderedExit: [x, floor, -y],
+    ...(seatedCapture && { capture: seatedCapture }),
   };
 }
