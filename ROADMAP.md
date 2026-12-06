@@ -389,3 +389,9 @@ Chrome 158과 Edge 158을 동일한 Windows·격리 로컬 서버에서 순차 �
 
 - 기존 단방향 마이크에 입력 장치 선택, 음악·멘트 프리셋, 입력 게인, 로우컷, Warmth·Presence EQ, 컴프레서와 리버브를 추가한다. 음악 프리셋은 통화용 브라우저 처리를 기본 해제하고 Web Audio 처리 스트림을 기존 WebRTC 인가 경로에 전달한다.
 - DAW에서 Auto-Tune 등을 처리한 가상 오디오 입력을 선택하는 경로를 제공한다. 내장 음정 보정은 AudioWorklet DSP와 지연·CPU·음질 검증이 필요한 별도 후속 범위다. [구현 및 검증 범위](docs/live-vocal-controls-01/REPORT_KO.md)
+
+## RELEASE-READINESS-01 · Supabase 스키마 및 권한 사전점검 · 2026-12-06
+
+- `.env.local` 대상에서 누락된 `0018_world_social.sql`, `0019_world_venue_reports.sql`을 확인해 기존 트랜잭션 러너로 적용했다. `0020_secure_migration_ledger.sql`은 원장 자체의 RLS를 켜고 `anon`·`authenticated` 직접 접근을 회수한다.
+- `npm run release:check:supabase`는 20개 SQL 체크섬, 31개 예상 테이블과 RLS, 서버 전용 테이블의 클라이언트 CRUD 권한, `tracks`·`artwork` 버킷의 비공개·크기·MIME 제한을 읽기 전용으로 검사한다. 적용 후 전체 항목이 통과했다.
+- 아직 자동 확인하지 못한 범위는 Vercel 배포의 Source SHA와 환경별 Supabase 대상 일치, 실제 두 계정의 Production 종단 흐름, 백업 복원, 외부 네트워크·실물 기기·TURN·부하다. Realtime 라이브 신호의 서버 서명 발신 권한 강화도 후속 보안 작업으로 유지한다.
