@@ -47,6 +47,38 @@ type LightmapManifest = {
   replacedLights: string[];
 };
 
+type LightmapFinish = Readonly<{
+  irradiance: number;
+  albedo: number;
+}>;
+
+const existingFinish: LightmapFinish = { irradiance: 1, albedo: 1 };
+const loungeLeather: LightmapFinish = { irradiance: 2.45, albedo: 1 };
+const loungeStone: LightmapFinish = { irradiance: 1.45, albedo: 1 };
+const ceilingConcrete: LightmapFinish = { irradiance: 0.72, albedo: 0.81 };
+
+function lightmapFinish(
+  receiver: Object3D,
+  material: MeshStandardMaterial,
+  refinedLounge: boolean,
+): LightmapFinish {
+  if (!refinedLounge) return existingFinish;
+  const name = receiver.userData.name ?? receiver.name;
+  if (name === "Ceiling_Slab" || name === "Ceiling_Service_ribs") {
+    return ceilingConcrete;
+  }
+  if (receiver.userData.wb1_refined_lightmap !== true) return existingFinish;
+  // Keep the existing PBR base color, normal and roughness inputs. The local
+  // pilot gains apply to baked diffuse irradiance, before the Lambert term.
+  if (name === "AR2 WestSofa3" && material.name.includes("WB1 Leather")) {
+    return loungeLeather;
+  }
+  if (name === "AR2 WestTable3" && material.name === "ART | WB1 Stone_Black") {
+    return loungeStone;
+  }
+  return existingFinish;
+}
+
 function localAsset({ url }: AssetReference) {
   if (!/^\/world\/(?:art-03\/)?[A-Za-z0-9_-]+\.(glb|png|json)$/.test(url)) {
     throw new Error("Invalid preview asset location.");
@@ -133,7 +165,7 @@ async function applyLightmap(
   const lightsToHide = new Set(manifest.replacedLights);
   const matched = new Set<string>();
   const lights: Light[] = [];
-  const meshes: Mesh[] = [];
+  const meshes: { mesh: Mesh; receiver: Object3D }[] = [];
   const name = (object: Object3D) => String(object.userData.name ?? object.name);
   root.traverse((object) => {
     if (object instanceof Light && lightsToHide.has(name(object))) lights.push(object);
@@ -146,7 +178,7 @@ async function applyLightmap(
       const id = name(parent);
       if (!receivers.has(id)) continue;
       matched.add(id);
-      meshes.push(object);
+      meshes.push({ mesh: object, receiver: parent });
       break;
     }
   });
@@ -170,22 +202,35 @@ async function applyLightmap(
   atlas.flipY = false;
   atlas.anisotropy = 4;
   atlas.needsUpdate = true;
-  const materials = new Map<MeshStandardMaterial, MeshStandardMaterial>();
-  function bakedMaterial(material: Material): Material {
+  const refinedLounge = meshes.some(
+    ({ receiver }) => receiver.userData.wb1_refined_lightmap === true,
+  );
+  const materials = new Map<
+    MeshStandardMaterial,
+    Map<LightmapFinish, MeshStandardMaterial>
+  >();
+  function bakedMaterial(material: Material, receiver: Object3D): Material {
     if (!(material instanceof MeshStandardMaterial)) return material;
-    const existing = materials.get(material);
+    const finish = lightmapFinish(receiver, material, refinedLounge);
+    let variants = materials.get(material);
+    if (!variants) {
+      variants = new Map();
+      materials.set(material, variants);
+    }
+    const existing = variants.get(finish);
     if (existing) return existing;
     const baked = material.clone();
     baked.lightMap = atlas;
-    baked.lightMapIntensity = manifest.atlasIntensity;
-    materials.set(material, baked);
+    baked.lightMapIntensity = manifest.atlasIntensity * finish.irradiance;
+    if (finish.albedo !== 1) baked.color.multiplyScalar(finish.albedo);
+    variants.set(finish, baked);
     return baked;
   }
-  const originals = meshes.map((mesh) => ({ mesh, material: mesh.material }));
-  for (const mesh of meshes) {
+  const originals = meshes.map(({ mesh }) => ({ mesh, material: mesh.material }));
+  for (const { mesh, receiver } of meshes) {
     mesh.material = Array.isArray(mesh.material)
-      ? mesh.material.map(bakedMaterial)
-      : bakedMaterial(mesh.material);
+      ? mesh.material.map((material) => bakedMaterial(material, receiver))
+      : bakedMaterial(mesh.material, receiver);
   }
   for (const light of lights) light.visible = false;
   const size = [atlas.image.width as number, atlas.image.height as number];
@@ -195,7 +240,9 @@ async function applyLightmap(
     replacedLights: lights.length,
     dispose() {
       for (const { mesh, material } of originals) mesh.material = material;
-      for (const material of materials.values()) material.dispose();
+      for (const variants of materials.values()) {
+        for (const material of variants.values()) material.dispose();
+      }
       atlas.dispose();
     },
   };

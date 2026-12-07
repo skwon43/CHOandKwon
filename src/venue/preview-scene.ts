@@ -43,7 +43,7 @@ import type {
 } from "./world-contract";
 import { createWorldCrowd } from "./world-crowd";
 import { createWorldContactShadows } from "./world-contact-shadows";
-import { createWorldLightmapReview } from "./world-lightmap-review";
+import { createWorldLightmapReview, readWorldRenderReview, type WorldRenderReview } from "./world-lightmap-review";
 import {
   createAutoWorldResolution,
   WORLD_RENDER_SCALES,
@@ -365,6 +365,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let reflection: ReturnType<typeof createWorldStageReflection>;
   let lightmapReview: ReturnType<typeof createWorldLightmapReview> | undefined;
   let lightmapOnly = false;
+  let renderReview: WorldRenderReview | null = null;
   let floorReflectionsEnabled = true;
   let contactShadows: ReturnType<typeof createWorldContactShadows> | undefined;
   let cameraPreview: PerspectiveCamera | undefined;
@@ -830,6 +831,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     }
     const view = cameraPreview ?? camera.live;
     updateStage(now, dt);
+    const avatarsVisible = renderReview?.avatars !== false;
+    actors.visible = avatarsVisible;
     contactShadows?.begin(guests.size);
     const chatFrame = chat.beginFrame();
     const optimized = art03 && guests.size >= 8;
@@ -837,19 +840,19 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       crowd = createWorldCrowd(room.avatar);
       avatarScene.add(crowd.root);
     }
-    const crowdFrame = optimized ? crowd : undefined;
+    const crowdFrame = optimized && avatarsVisible ? crowd : undefined;
     const crowdQuality = quality === "auto" ? "balanced" : quality;
     if (crowdFrame) {
       crowdFrame.begin(
         view,
         renderResolution?.height ?? screenHeight,
         guests.size,
-        now / 1000,
+        renderReview?.freezeAnimations ? 0.35 : now / 1000,
         crowdQuality,
       );
     } else crowd?.clear();
     const interpolation = 1 - Math.exp(-11 * dt);
-    for (const actor of guests.values()) {
+    if (avatarsVisible) for (const actor of guests.values()) {
       const { guest, avatar } = actor;
       const seat = guest.id === localId ? ownSeat : seatVisual(guest);
       if (seat) {
@@ -906,7 +909,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       if (actor.tier === "near") {
         avatar.tick(
           guest.id === localId ? clip : guest.clip,
-          dt,
+          renderReview?.freezeAnimations ? 0 : dt,
           event,
           gestureAge,
           seat,
@@ -921,7 +924,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     if (lightmapOnly && lightmapReview) {
       lightmapReview.render(view);
     } else {
-      surface?.render(view);
+      if (renderReview?.directLights === false && lightmapReview) {
+        lightmapReview.withoutDirectLights(() => surface?.render(view));
+      } else surface?.render(view);
       renderer.autoClear = false;
       try {
         renderer.render(avatarScene, view);
@@ -930,7 +935,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       }
     }
     for (const { guest, avatar, tier } of guests.values()) {
-      if (tier === "outside") {
+      if (!avatarsVisible || tier === "outside") {
         avatar.label.hidden = true;
         continue;
       }
@@ -1131,6 +1136,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     stage: stage?.read(),
     roomEnvironmentIntensity: scene.environmentIntensity,
     lightmapOnly,
+    renderReview,
     lightmap: room && {
       receivers: room.lightmap.receivers,
       size: room.lightmap.size,
@@ -1186,6 +1192,11 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       if (typeof value === "boolean" && lightmapReview) lightmapOnly = value;
     },
     venueMaterialSnapshot: () => lightmapReview?.read(),
+    setVenueRenderReview(value: unknown) {
+      if (!lightmapReview) return;
+      renderReview = readWorldRenderReview(value);
+      lightmapReview.setComposite(renderReview);
+    },
     setVenueFloorPoolsPreview(value: unknown) {
       if (typeof value === "boolean" || value === null) stage?.setFloorPoolsPreview(value ?? undefined);
     },
@@ -1224,8 +1235,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         interior = instanceInterior(loaded.model.root);
         building = mergeWorldStaticSurfaces(loaded.model.root);
       }
-      if (options.diagnostics) lightmapReview = createWorldLightmapReview(loaded.model.root, scene, renderer);
       art.apply(loaded.model, true, !art03);
+      if (options.diagnostics) lightmapReview = createWorldLightmapReview(loaded.model.root, scene, renderer);
       avatarScene.fog = scene.fog;
       avatarScene.environment = scene.environment;
       avatarScene.environmentIntensity = scene.environmentIntensity;

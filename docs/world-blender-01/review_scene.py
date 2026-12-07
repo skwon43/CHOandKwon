@@ -1,6 +1,7 @@
 """Prepare an editable Cycles review of the exact Blender 01 pilot GLB."""
 
 import argparse
+from hashlib import sha256
 import json
 from math import radians, tan
 from pathlib import Path
@@ -92,6 +93,34 @@ def create_anchors(seats, group):
             group.objects.link(obj)
 
 
+def set_ceiling_albedo(scene, gain):
+    if not 0 < gain <= 1:
+        raise ValueError("Ceiling albedo must be between zero and one")
+    if gain == 1:
+        return
+    materials = {}
+    for name in ("Ceiling_Slab", "Ceiling_Service_ribs"):
+        obj = scene.objects[name]
+        for slot in obj.material_slots:
+            original = slot.material
+            if original not in materials:
+                material = original.copy()
+                tree = material.node_tree
+                base = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Base Color"]
+                tint = tree.nodes.new("ShaderNodeMixRGB")
+                tint.label = "Ceiling finish · neutral linear albedo"
+                tint.blend_type = "MULTIPLY"
+                tint.inputs[0].default_value = 1.0
+                tint.inputs[2].default_value = (gain, gain, gain, 1)
+                if base.is_linked:
+                    tree.links.new(base.links[0].from_socket, tint.inputs[1])
+                else:
+                    tint.inputs[1].default_value = base.default_value
+                tree.links.new(tint.outputs["Color"], base)
+                materials[original] = material
+            slot.material = materials[original]
+
+
 def render(args):
     args.model = args.model.resolve(strict=True)
     args.output = args.output.resolve()
@@ -115,6 +144,7 @@ def render(args):
     scene.render.image_settings.file_format = "PNG"
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.exposure = 0.0
+    set_ceiling_albedo(scene, args.ceiling_albedo)
 
     rig = configure_lighting(scene, args.model, ART / "club_plan.json", pilot=args.pilot)
     set_lighting_level(rig, args.environment, amber=args.amber, stage=args.stage)
@@ -161,7 +191,9 @@ def render(args):
     (args.output / "review-scene.json").write_text(json.dumps({
         "collections": {name: len(group.objects) for name, group in groups.items()},
         "model": args.model.name, "views": rendered, "masterCameras": [item["id"] for item in master],
+        "modelSha256": sha256(args.model.read_bytes()).hexdigest(),
         "environment": args.environment, "amber": args.amber, "stage": args.stage,
+        "ceilingAlbedo": args.ceiling_albedo,
         "engine": scene.render.engine, "viewTransform": scene.view_settings.view_transform,
         "samples": args.samples, "resolution": [scene.render.resolution_x, scene.render.resolution_y],
         "seatFit": seat_fit,
@@ -179,6 +211,7 @@ if __name__ == "__main__":
     parser.add_argument("--environment", type=float, default=0.65)
     parser.add_argument("--amber", type=float, default=1.0)
     parser.add_argument("--stage", type=float, default=1.0)
+    parser.add_argument("--ceiling-albedo", type=float, default=1.0)
     parser.add_argument("--pilot", action="store_true")
     parser.add_argument("--save", action="store_true")
     parser.add_argument("--reuse-existing", action="store_true", help="Keep already rendered frames from this exact setup.")
