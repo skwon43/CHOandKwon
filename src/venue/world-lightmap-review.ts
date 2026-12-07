@@ -102,7 +102,7 @@ export function createWorldLightmapReview(root: Object3D, scene: Scene, renderer
       let lighting = ShaderChunk.lights_fragment_maps;
       if (review.environment !== "diffuse") lighting = lighting.replace("iblIrradiance += getIBLIrradiance( geometryNormal );", "");
       if (review.environment !== "specular") {
-        lighting = lighting.replace(/(?:radiance|retroIBLRadiance|clearcoatRadiance)\s*\+=\s*getIBL\w+\([^;]+;/g, "");
+        lighting = lighting.replace(/\b(?:radiance|retroIBLRadiance|clearcoatRadiance)\s*\+=[^;]+;/g, "");
       }
       shader.fragmentShader = shader.fragmentShader.replace("#include <lights_fragment_maps>", lighting);
     };
