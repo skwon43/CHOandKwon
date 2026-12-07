@@ -1,0 +1,54 @@
+{
+  "method": "Area-weighted nearest texel samples at authored triangle centers. sRGB decoded before component-wise base-color product and Lambert 1/pi. Analytic diffuse atlas-only comparison, without direct or environment lighting, roughness, or tone mapping.",
+  "atlas": "art-03/house-lightmap.png",
+  "report": [
+    {
+      "node": "AR2 WestSofa3",
+      "material": "ART | WB1 Leather_Black",
+      "triangleSamples": 2844,
+      "beforeP95": 0.0010169561625431684,
+      "beforeP99": 0.004248251698582254,
+      "afterP95": 0.002491542598230763,
+      "afterP99": 0.010408216661526524,
+      "beforeLightMapIntensity": 6.143254164072092,
+      "afterLightMapIntensity": 15.050972701976626,
+      "albedo": 1
+    },
+    {
+      "node": "AR2 WestTable3",
+      "material": "ART | WB1 Stone_Black",
+      "triangleSamples": 92,
+      "beforeP95": 0.003806647351987025,
+      "beforeP99": 0.005634509132803546,
+      "afterP95": 0.005519638660381186,
+      "afterP99": 0.00817003824256514,
+      "beforeLightMapIntensity": 6.143254164072092,
+      "afterLightMapIntensity": 8.907718537904532,
+      "albedo": 1
+    },
+    {
+      "node": "Ceiling_Service_ribs",
+      "material": "ART | Board-formed concrete",
+      "triangleSamples": 108,
+      "beforeP95": 0.008212089865768725,
+      "beforeP99": 0.01915056968048535,
+      "afterP95": 0.004789290809716321,
+      "afterP99": 0.011168612237659057,
+      "beforeLightMapIntensity": 6.143254164072092,
+      "afterLightMapIntensity": 4.4231429981319055,
+      "albedo": 0.81
+    },
+    {
+      "node": "Ceiling_Slab",
+      "material": "ART | Board-formed concrete",
+      "triangleSamples": 12,
+      "beforeP95": 0.007840444657861835,
+      "beforeP99": 0.007840444657861835,
+      "afterP95": 0.004572547324465022,
+      "afterP99": 0.004572547324465022,
+      "beforeLightMapIntensity": 6.143254164072092,
+      "afterLightMapIntensity": 4.4231429981319055,
+      "albedo": 0.81
+    }
+  ]
+}

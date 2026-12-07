@@ -1,0 +1,113 @@
+{
+  "status": "PASS",
+  "route": "/venue?worldDiagnostics=1",
+  "origin": "http://127.0.0.1:3110",
+  "manifestSha256": "e9bf7d1c6a440a592842b8ebbc3ebab59f899af392113b8270cf909c3fe1183f",
+  "browsers": [
+    {
+      "channel": "chrome",
+      "version": "158.0.8127.108"
+    },
+    {
+      "channel": "msedge",
+      "version": "158.0.4370.61"
+    }
+  ],
+  "checks": {
+    "bidirectionalMovement": {
+      "pass": true,
+      "westClientSeenByPeerM": 0.469,
+      "eastClientSeenByPeerM": 0.475
+    },
+    "chat": {
+      "pass": true,
+      "posted": 200,
+      "peerChat": true,
+      "peerAvatarBubble": true
+    },
+    "traversalCollisionAndSeat": {
+      "pass": true,
+      "input": "Native WASD events on /venue",
+      "routes": [
+        {
+          "label": "west-hall",
+          "up": {
+            "frames": 73,
+            "rampFrames": 44,
+            "maxFloorStepM": 0.0092,
+            "reachedLanding": true,
+            "maxCameraHeightChangeM": 0.0336
+          },
+          "down": {
+            "frames": 72,
+            "rampFrames": 44,
+            "maxFloorStepM": 0.0105,
+            "reachedLanding": true,
+            "maxCameraHeightChangeM": 0.0374
+          },
+          "ascentObserved": {
+            "x": -8.9494,
+            "y": -1.1294,
+            "renderedFloor": 0.45,
+            "authoritativeFloor": 0.45
+          },
+          "descentObserved": {
+            "x": -4.9759,
+            "y": -1.1294,
+            "renderedFloor": 0,
+            "authoritativeFloor": 0
+          }
+        },
+        {
+          "label": "east-stage-side",
+          "up": {
+            "frames": 72,
+            "rampFrames": 44,
+            "maxFloorStepM": 0.0111,
+            "reachedLanding": true,
+            "maxCameraHeightChangeM": 0.0336
+          },
+          "down": {
+            "frames": 71,
+            "rampFrames": 44,
+            "maxFloorStepM": 0.0091,
+            "reachedLanding": true,
+            "maxCameraHeightChangeM": 0.0336
+          },
+          "ascentObserved": {
+            "x": 8.9755,
+            "y": 2.9505,
+            "renderedFloor": 0.45,
+            "authoritativeFloor": 0.45
+          },
+          "descentObserved": {
+            "x": 4.9712,
+            "y": 2.9505,
+            "renderedFloor": 0,
+            "authoritativeFloor": 0
+          }
+        }
+      ],
+      "guard": {
+        "collision": "WestTerraceEdge2",
+        "position": [
+          -7.8613,
+          -4.7294,
+          0
+        ],
+        "observer": {
+          "x": -7.6874,
+          "y": -4.7294,
+          "renderedFloor": 0,
+          "authoritativeFloor": 0
+        }
+      },
+      "seat": {
+        "seatId": "FrontLoungeRear-05",
+        "sharedSeatedPose": true,
+        "sharedStandAndExit": true
+      }
+    }
+  },
+  "errors": []
+}

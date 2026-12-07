@@ -75,7 +75,8 @@ function summarize(points, uphill) {
     if (!index) continue;
     const previous = points[index - 1];
     const rise = point.floor - previous.floor;
-    assert.ok((uphill ? rise : -rise) >= -0.035, "The avatar should not bounce in the opposite vertical direction.");
+    assert.ok((uphill ? rise : -rise) >= -0.035,
+      "The avatar should not bounce in the opposite vertical direction. " + JSON.stringify({ uphill, before: previous, after: point }));
     maxFloorStep = Math.max(maxFloorStep, Math.abs(rise));
     if (Number.isFinite(point.cameraHeight) && Number.isFinite(previous.cameraHeight)) {
       const change = Math.abs(point.cameraHeight - previous.cameraHeight);
@@ -95,14 +96,23 @@ function summarize(points, uphill) {
   };
 }
 
-async function walkRamp(page, target, uphill) {
+async function walkRamp(page, target, uphill, continuous) {
   await beginSample(page);
   let points;
   try {
     const sign = Math.sign(target);
-    const checkpoints = uphill ? [5.7, 6.5, 7.3, 8.1] : [7.9, 7.1, 6.3, 5.5];
-    for (const checkpoint of checkpoints) await steer(page, "x", sign * checkpoint);
-    await steer(page, "x", target);
+    if (continuous) {
+      const direction = uphill ? sign : -sign;
+      await hold(page, direction > 0 ? "d" : "a", () => page.waitForFunction(({ direction, target }) => {
+        const x = window.venueRenderSnapshot()?.player?.x;
+        return Number.isFinite(x) && direction * (target - x) <= 0.055;
+      }, { direction, target }, { timeout: 12_000 }));
+      await page.waitForFunction(() => window.venueRenderSnapshot()?.player?.clip === "Idle");
+    } else {
+      const checkpoints = uphill ? [5.7, 6.5, 7.3, 8.1] : [7.9, 7.1, 6.3, 5.5];
+      for (const checkpoint of checkpoints) await steer(page, "x", sign * checkpoint);
+      await steer(page, "x", target);
+    }
   } finally {
     points = await finishSample(page);
   }
@@ -174,7 +184,7 @@ async function authoredLanding(page, id, side, centre, uphill) {
   return target.jsonValue();
 }
 
-export async function verifyTraversal(clients, { screenshots } = {}) {
+export async function verifyTraversal(clients, { screenshots, continuousRamp = false } = {}) {
   const [{ page, id }, { page: observer }] = clients;
   await page.bringToFront();
   assert.ok(id);
@@ -189,7 +199,7 @@ export async function verifyTraversal(clients, { screenshots } = {}) {
   ]) {
     await steer(page, "y", centre);
     await steer(page, "x", side * 4.75);
-    const up = await walkRamp(page, side * 9, true);
+    const up = await walkRamp(page, side * 9, true, continuousRamp);
     assert.ok(up.reachedLanding, label + " did not reach the upper floor.");
     if (screenshots) await page.getByTestId("world-play-canvas").screenshot({
       path: join(screenshots, "traversal-" + label + ".png"),
@@ -197,7 +207,7 @@ export async function verifyTraversal(clients, { screenshots } = {}) {
     const ascentObserved = await authoredLanding(page, id, side, centre, true)
       .then((pose) => observe(observer, id, pose.x, pose.y, .45))
       .catch((error) => ({ error: error.message }));
-    const down = await walkRamp(page, side * 4.75, false);
+    const down = await walkRamp(page, side * 4.75, false, continuousRamp);
     assert.ok(down.reachedLanding, label + " did not return to the lower floor.");
     const descentObserved = await authoredLanding(page, id, side, centre, false)
       .then((pose) => observe(observer, id, pose.x, pose.y, 0))

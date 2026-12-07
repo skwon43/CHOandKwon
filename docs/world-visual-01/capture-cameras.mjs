@@ -26,6 +26,7 @@ const { values } = parseArgs({
     "camera-pack": { type: "string" },
     "camera-ids": { type: "string" },
     "stage-preset": { type: "string" },
+    "freeze-stage-phase": { type: "boolean" },
     "lighting-levels": { type: "boolean" },
     "environment-scale": { type: "string" },
     "freeze-phase": { type: "boolean" },
@@ -34,13 +35,14 @@ const { values } = parseArgs({
     "seat-only": { type: "boolean" },
     "strict-rendering": { type: "boolean" },
     "refine-diagnostics": { type: "string" },
+    "finish-diagnostics": { type: "boolean" },
     "diagnostics-only": { type: "boolean" },
   },
 });
 assert.ok(["low", "balanced", "high", "auto"].includes(values.quality));
 assert.ok(!values["expected-commit"] || !values["expected-manifest"]);
 assert.ok(!values["refine-diagnostics"] || ["dj", "full", "lightmap"].includes(values["refine-diagnostics"]));
-assert.ok(!values["diagnostics-only"] || values["refine-diagnostics"]);
+assert.ok(!values["diagnostics-only"] || values["refine-diagnostics"] || values["finish-diagnostics"]);
 assert.ok(!values["asset-ref"] || values["diagnostics-only"], "Archived assets are limited to isolated diagnostics.");
 const origin = new URL(values.origin);
 assert.equal(origin.protocol, "http:");
@@ -199,9 +201,12 @@ try {
 
   const canvas = page.getByTestId("world-play-canvas");
   const canvasOnly = { scale: "css", style: "body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; }" };
+  const fixedStage = Boolean(values["freeze-stage-phase"] || values["freeze-phase"]);
+  if (fixedStage) assert.ok(await page.evaluate(() => window.setVenueStagePreview.length >= 3));
   const screenshots = [];
   const frames = values["seat-only"] || values["diagnostics-only"] ? [] : lightingLevels.flatMap(([lightingLevel, scale]) =>
     cameras.map((camera) => ({ lightingLevel, scale, camera })));
+  let needsInitialSettle = fixedStage;
   for (const { lightingLevel, scale, camera } of frames) {
     const shotEnvironment = scale ?? environmentScale;
     const startedFrame = await page.evaluate(({ camera, stage, scale, freezePhase }) => {
@@ -209,7 +214,11 @@ try {
       window.setVenueCameraPreview(camera.position, camera.target, camera.fov);
       window.setVenueStagePreview(stage.preset, stage.pattern, freezePhase ? stage.sampleSeconds : undefined);
       return window.venueRenderSnapshot().frames;
-    }, { camera, stage: config.stage, scale: shotEnvironment, freezePhase: Boolean(values["freeze-phase"]) });
+    }, { camera, stage: config.stage, scale: shotEnvironment, freezePhase: fixedStage });
+    if (needsInitialSettle) {
+      await page.waitForTimeout(3200);
+      needsInitialSettle = false;
+    }
     await page.waitForFunction(({ preset, pattern, sampleSeconds, startedFrame }) => {
       const state = window.venueRenderSnapshot();
       const stage = state.stage;
@@ -220,7 +229,8 @@ try {
     const filename = (lightingLevel ? lightingLevel + "-" : "") + camera.id + ".png";
     const bytes = await canvas.screenshot({ ...canvasOnly, path: join(output, filename) });
     const after = await page.evaluate(() => window.venueRenderSnapshot());
-    if (values["freeze-phase"]) assert.equal(after.stage.elapsedSeconds, config.stage.sampleSeconds);
+    if (fixedStage) assert.deepEqual([before.stage.elapsedSeconds, after.stage.elapsedSeconds],
+      [config.stage.sampleSeconds, config.stage.sampleSeconds]);
     if (values.quality === "high") {
       assert.deepEqual(after.drawingBuffer, [config.viewport.width, config.viewport.height]);
     }
@@ -271,6 +281,7 @@ try {
     browser: values.channel + " " + browser.version(),
     gpu,
     stage: config.stage,
+    frozenStagePhase: fixedStage,
     shaderErrors,
     screenshots,
   };
@@ -283,8 +294,21 @@ try {
     assert.deepEqual(errors, [], "The diagnostic route should not report uncaught errors.");
     if (values["strict-rendering"]) assert.deepEqual(shaderErrors, [], "The diagnostic shaders must compile.");
   }
+  if (values["finish-diagnostics"]) {
+    const { captureFinishDiagnostics } = await import("../world-blender-01/finish-diagnostics.mjs");
+    await captureFinishDiagnostics({ page, canvas, canvasOnly, output, available, evidence });
+    assert.deepEqual(errors, [], "The finishing diagnostic route should not report uncaught errors.");
+    if (values["strict-rendering"]) assert.deepEqual(shaderErrors, [], "The finishing diagnostic shaders must compile.");
+  }
   if (values["record-stage"]) {
+    if (environmentScale !== undefined) {
+      await page.evaluate((scale) => window.setVenueEnvironmentPreview(scale), environmentScale);
+    }
     const stageVideo = await recordStage(page, config.cameras.find(({ id }) => id === "REF-02"), output);
+    if (environmentScale !== undefined) {
+      stageVideo.environmentScale = environmentScale;
+      stageVideo.roomEnvironmentIntensity = await page.evaluate(() => window.venueRenderSnapshot().roomEnvironmentIntensity);
+    }
     await writeFile(join(output, "stage-motion.json"), JSON.stringify(stageVideo, null, 2) + "\n");
     console.log(stageVideo.image + " " + stageVideo.seconds + " seconds");
   }
@@ -301,19 +325,22 @@ try {
     const seat = await verifySeatedView(page, identity.identity.publicId, anchors, {
       seatId: "WestSofa3-01", waypoints: [["y", -1.075], ["x", -5.0], ["x", -6.6], ["x", -7.5], ["x", -8.35], ["x", -9.0]],
       async capture() {
-        await page.evaluate(({ position, target, fov, stage, environmentScale }) => {
+        const scheduledFrame = await page.evaluate(({ position, target, fov, stage, environmentScale, fixedStage }) => {
           if (environmentScale !== undefined) window.setVenueEnvironmentPreview(environmentScale);
           window.setVenueCameraPreview(position, target, fov);
-          window.setVenueStagePreview(stage.preset, stage.pattern);
-        }, { ...camera, stage: config.stage, environmentScale });
+          window.setVenueStagePreview(stage.preset, stage.pattern, fixedStage ? stage.sampleSeconds : undefined);
+          return window.venueRenderSnapshot().frames;
+        }, { ...camera, stage: config.stage, environmentScale, fixedStage });
+        if (fixedStage) await page.waitForFunction((frame) => window.venueRenderSnapshot().frames > frame + 1, scheduledFrame);
         await page.waitForFunction((stage) => window.venueRenderSnapshot().stage?.elapsedSeconds >= stage.sampleSeconds, config.stage);
         const image = camera.id + ".png";
         const bytes = await canvas.screenshot({ ...canvasOnly, path: join(output, image) });
         const state = await page.evaluate(() => window.venueRenderSnapshot());
+        if (fixedStage) assert.equal(state.stage.elapsedSeconds, config.stage.sampleSeconds);
         const lighting = environmentScale === undefined ? {} : {
           environmentScale, roomEnvironmentIntensity: state.roomEnvironmentIntensity,
         };
-        const capture = { ...camera, image, sha256: sha256(bytes), ...lighting };
+        const capture = { ...camera, image, sha256: sha256(bytes), stageElapsedSeconds: state.stage.elapsedSeconds, ...lighting };
         if (values["seated-pov"]) {
           const original = config.cameras.find(({ id }) => id === "REF-06");
           const pov = { ...original, id: "Lounge-Seated-POV" };
@@ -328,7 +355,9 @@ try {
           }, seatedFrame);
           const image = pov.id + ".png";
           const data = await canvas.screenshot({ ...canvasOnly, path: join(output, image) });
-          capture.seatedPov = { ...pov, image, sha256: sha256(data), ...lighting };
+          const phase = await page.evaluate(() => window.venueRenderSnapshot().stage.elapsedSeconds);
+          if (fixedStage) assert.equal(phase, config.stage.sampleSeconds);
+          capture.seatedPov = { ...pov, image, sha256: sha256(data), stageElapsedSeconds: phase, ...lighting };
         }
         return capture;
       },

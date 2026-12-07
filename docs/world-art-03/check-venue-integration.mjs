@@ -22,10 +22,12 @@ const { values } = parseArgs({ options: {
   "skip-regressions": { type: "boolean" },
   "skip-traversal": { type: "boolean" },
   "pilot-origin": { type: "string" }, "pilot-ref": { type: "string" }, "pilot-manifest": { type: "string" },
+  "finish-effects": { type: "boolean" },
 } });
 assert.ok(["reference", "final", "all", "polish-baseline", "polish-candidate", "polish"].includes(values.only));
 const polish = values.only.startsWith("polish");
 const pilotOrigin = values["pilot-origin"] ? new URL(values["pilot-origin"]) : null;
+assert.ok(!values["finish-effects"] || (pilotOrigin && !values.quick));
 if (pilotOrigin) {
   assert.ok(polish && values.only !== "polish" && values.output);
   assert.equal(pilotOrigin.href, `http://127.0.0.1:${pilotOrigin.port}/`);
@@ -64,9 +66,9 @@ const sizes = [
   { viewport: { width: 1440, height: 960 }, buffer: [936, 624] },
 ];
 const counts = [0, 2, 10, 30, 50];
-const frameIntervals = values.quick || values["entry-only"] ? 30 : 90;
+const frameIntervals = values["finish-effects"] ? 48 : values.quick || values["entry-only"] ? 30 : 90;
 const repeats = values.quick || values["entry-only"] ? 1 : 3;
-const warmFrames = values.quick ? 12 : 45;
+const warmFrames = values["finish-effects"] ? 24 : values.quick ? 12 : 45;
 const browserFlags = ["--enable-unsafe-swiftshader", "--disable-background-networking"];
 const evidence = {
   status: "FAIL",
@@ -77,9 +79,11 @@ const evidence = {
     preset: pilotOrigin ? ["balanced", "high"] : "balanced", dpr: 1, frameIntervals, warmFrames,
     profiled: profile,
     warmFiftyOnly: Boolean(values["warm-50-only"]),
-    syntheticRepeats: repeats, realRepeats: repeats,
-    real: "Two simultaneous Better Auth clients in separate browsers, local HTTP polling and real local world and chat endpoints",
-    synthetic: "One authenticated Chrome page through the same /venue UI and renderer, browser-intercepted world and empty chat transport, deterministic 0/2/10/30/50 B-03 positions",
+    syntheticRepeats: repeats, realRepeats: values["finish-effects"] ? 0 : repeats,
+    real: values["finish-effects"] ? null : "Two simultaneous Better Auth clients in separate browsers, local HTTP polling and real local world and chat endpoints",
+    synthetic: values["finish-effects"]
+      ? "One authenticated Chrome page through /venue with deterministic positions and clips for 50 B-03s from a browser-intercepted world response"
+      : "One authenticated Chrome page through the same /venue UI and renderer, browser-intercepted world and empty chat transport, deterministic 0/2/10/30/50 B-03 positions",
     frames: "Rendered frame timestamps, nearest-rank p95, draw counts from ordinary production diagnostics",
   },
   sizes, results: {},
@@ -243,7 +247,7 @@ async function selectQuality(page, quality, expected) {
   if (expected) assert.deepEqual((await snapshot(page)).drawingBuffer, expected);
 }
 
-async function measure(page, count, buffer, quality = "balanced") {
+async function measure(page, count, buffer, quality = "balanced", intervals = frameIntervals) {
   const current = await snapshot(page);
   assert.equal(current.quality, quality);
   assert.deepEqual(current.drawingBuffer, buffer);
@@ -265,7 +269,7 @@ async function measure(page, count, buffer, quality = "balanced") {
       else requestAnimationFrame(sample);
     };
     requestAnimationFrame(sample);
-  }), { count, intervals: frameIntervals });
+  }), { count, intervals });
   const telemetry = profile ? await page.evaluate(() => window.worldProfile.finish()) : null;
   const readout = await snapshot(page);
   const frameMs = points.slice(1).map(([time], index) => time - points[index][0]);
@@ -694,6 +698,97 @@ async function measurePilot(browserPair) {
       const state = window.venueRenderSnapshot();
       return state.quality === quality && state.drawingBuffer.every((n, index) => n === buffer[index]);
     }, { buffer, quality });
+  }
+  if (values["finish-effects"]) {
+    try {
+      const synthetic = { id: null, guests: [] };
+      const { page } = await open(browserPair[0], "Matched stage effects", synthetic);
+      await waitReady(page, 0, 3);
+      await configure(page, "high");
+      const cameraPack = JSON.parse(await readFile(join(root, "docs/world-visual-01/cameras.json"), "utf8"));
+      result.camera = cameraPack.cameras.find(({ id }) => id === "REF-07");
+      result.stage = "LIVE";
+      result.stagePhase = 3.2;
+      const hasRenderReview = await page.evaluate(() => typeof window.setVenueRenderReview === "function");
+      result.effectAnimation = hasRenderReview ? "Frozen avatar poses" : "Active avatar poses on base build";
+      const configurations = [
+        { name: "full" }, { name: "shafts off", beams: false },
+        { name: "LED procedural off", display: false }, { name: "floor reflection off", reflection: false },
+        { name: "projected pools off", pools: false }, { name: "physical spots off", spots: false },
+        ...(hasRenderReview ? [
+          { name: "lightmap off", review: { lightmap: false } },
+          { name: "transparent props off", review: { transparent: false } },
+          { name: "tone mapping off", review: { toneMapping: false } },
+          { name: "avatars off", review: { avatars: false } },
+        ] : []),
+      ];
+      synthetic.guests = crowdGuests(synthetic.id, 50);
+      await waitReady(page, 50);
+      await page.evaluate((camera) => {
+        window.setVenueCameraPreview(camera.position, camera.target, camera.fov);
+        window.setVenueStagePreview("LIVE", "Energy Flow", 3.2);
+        window.setVenueRenderReview?.({ freezeAnimations: true });
+      }, result.camera);
+      await pause(3200);
+      result.effects = [];
+      for (let repeat = 1; repeat <= repeats; repeat += 1) {
+        for (const configuration of repeat % 2 ? configurations : configurations.toReversed()) {
+          await page.evaluate(({ configuration, camera }) => {
+            window.setVenueCameraPreview(camera.position, camera.target, camera.fov);
+            window.setVenueStagePreview("LIVE", "Energy Flow", 3.2);
+            window.setVenueStageEffects({ beams: configuration.beams ?? true, display: configuration.display ?? true,
+              spotlights: configuration.spots ?? true });
+            window.setVenueFloorReflections(configuration.reflection ?? true);
+            window.setVenueFloorPoolsPreview(configuration.pools ?? true);
+            window.setVenueRenderReview?.({ freezeAnimations: true, ...configuration.review });
+          }, { configuration, camera: result.camera });
+          await waitReady(page, 50);
+          const state = await snapshot(page);
+          assert.equal(state.stage.elapsedSeconds, 3.2);
+          const timing = await measure(page, 50, buffer, "high");
+          result.effects.push({ configuration, repeat, stage: state.stage, renderReview: state.renderReview, ...timing });
+          console.log(variant, configuration.name, repeat, timing.fps, "GPU", timing.telemetry.gpuSubmissionMs.median);
+        }
+        await checkpoint();
+      }
+      if (hasRenderReview) {
+        await page.evaluate(() => {
+          window.setVenueStageEffects(true);
+          window.setVenueFloorReflections(true);
+          window.setVenueFloorPoolsPreview(null);
+          window.setVenueRenderReview({ freezeAnimations: false });
+        });
+        const configuration = { name: "avatar animation active", review: { freezeAnimations: false } };
+        for (let repeat = 1; repeat <= repeats; repeat += 1) {
+          await waitReady(page, 50);
+          const state = await snapshot(page);
+          const timing = await measure(page, 50, buffer, "high");
+          result.effects.push({ configuration, repeat, stage: state.stage, renderReview: state.renderReview, ...timing });
+        }
+      }
+      await configure(page, "balanced");
+      await page.evaluate(() => {
+        window.setVenueCameraPreview(null);
+        window.setVenueStagePreview("STANDBY", "Energy Flow");
+        window.setVenueStageEffects(true);
+        window.setVenueFloorReflections(true);
+        window.setVenueFloorPoolsPreview(null);
+        window.setVenueRenderReview?.(null);
+        window.setVenueEnvironmentPreview(1);
+      });
+      result.historicalPose = [];
+      result.historicalConditions = { camera: "Follow camera at spawn", stage: "STANDBY", quality: "balanced",
+        environmentScale: 1, warmFrames: 45, frameIntervals: 90 };
+      for (let repeat = 1; repeat <= repeats; repeat += 1) {
+        await waitReady(page, 50, 45);
+        result.historicalPose.push(await measure(page, 50, buffer, "balanced", 90));
+      }
+      assert.deepEqual(errors, []);
+      assert.deepEqual([...external], []);
+      return;
+    } finally {
+      await Promise.all(contexts.splice(0).map((context) => context.close()));
+    }
   }
   try {
     const clients = [];

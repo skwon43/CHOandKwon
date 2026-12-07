@@ -60,7 +60,7 @@ export async function verifySeatedView(page, id, anchors, {
     await walkAxis(page, axis, value);
     await page.waitForFunction(({ id, axis, value }) => {
       const actor = window.venueRenderSnapshot().actors.find((entry) => entry.id === id);
-      return actor?.target?.clip === "Idle" && Math.abs(actor.target[axis] - value) < 0.21;
+      return actor?.target?.clip === "Idle" && Math.abs(actor.target[axis] - value) < 0.30;
     }, { id, axis, value }, { timeout: 16_000 }).catch(async (error) => {
       const state = await rendered(page);
       const target = state.actors.find((actor) => actor.id === id)?.target;

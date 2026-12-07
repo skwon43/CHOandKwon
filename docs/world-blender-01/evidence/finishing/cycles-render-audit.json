@@ -1,0 +1,150 @@
+{
+  "collections": {
+    "ARCHITECTURE": 57,
+    "FLOOR_AND_SURFACES": 1,
+    "LOUNGE_FURNITURE": 42,
+    "BAR_FURNITURE": 10,
+    "STAGE_AND_DJ": 13,
+    "LIGHTING_STATIC": 81,
+    "LIGHTING_DYNAMIC_FIXTURES": 0,
+    "DECORATION": 22,
+    "COLLISION": 79,
+    "WALK_SURFACES": 28,
+    "SEAT_ANCHORS": 93,
+    "REVIEW_CAMERAS": 22,
+    "B03_FIT_REVIEW": 10
+  },
+  "model": "underground_club_art_03.glb",
+  "views": [
+    {
+      "id": "REF-01",
+      "size": [
+        1024,
+        576
+      ],
+      "bytes": 680517,
+      "sha256": "63c07419a74da3ba551314e670db78c5e68c883e6958f1de6e2585d1e08f79ec"
+    },
+    {
+      "id": "REF-02",
+      "size": [
+        1024,
+        576
+      ],
+      "bytes": 656316,
+      "sha256": "660859b7bbbd10b21eeab685572979289791b57da0f2de7fa480a42e0d6cc25e"
+    },
+    {
+      "id": "REF-03",
+      "size": [
+        1024,
+        576
+      ],
+      "bytes": 702995,
+      "sha256": "b213aa18f065a474ae3f7c42e15d4455ee0de5311842d2a36f807e3911e81d3a"
+    },
+    {
+      "id": "REF-04",
+      "size": [
+        1024,
+        576
+      ],
+      "bytes": 718983,
+      "sha256": "1493f2726c120a367342b2a33ed71a2e5885eed61d47287fa7fa4bb435738d68"
+    },
+    {
+      "id": "REF-05",
+      "size": [
+        1024,
+        576
+      ],
+      "bytes": 742741,
+      "sha256": "d56879a7c8b528f9ba1fa7208b39b4e7ede3900ee172f3e3244ba40dfa78b8a5"
+    },
+    {
+      "id": "REF-06",
+      "size": [
+        1024,
+        576
+      ],
+      "bytes": 695005,
+      "sha256": "e5b59eef0f436336763da4b0c2ddedd75902b57351ab0673ecd33b205de24833"
+    },
+    {
+      "id": "REF-07",
+      "size": [
+        1024,
+        576
+      ],
+      "bytes": 688097,
+      "sha256": "f500c05cec9a25062ac4d06da0b4d8d335038af32ab27b45959de5cd93d19a88"
+    },
+    {
+      "id": "REF-08",
+      "size": [
+        1024,
+        576
+      ],
+      "bytes": 662692,
+      "sha256": "44f60fd7de5babe33b2c183b648cda9d9ae26d9b7ac1678ae05d9262c9362699"
+    }
+  ],
+  "masterCameras": [
+    "REF-01",
+    "REF-02",
+    "REF-03",
+    "REF-04",
+    "REF-05",
+    "REF-06",
+    "REF-07",
+    "REF-08"
+  ],
+  "modelSha256": "16fd4ebf18989c70553ddc9278b3f823edc3aabdc5f55538024c64a6fe58775a",
+  "environment": 0.8,
+  "amber": 1,
+  "stage": 1,
+  "ceilingAlbedo": 0.81,
+  "engine": "CYCLES",
+  "viewTransform": "AgX",
+  "samples": 8,
+  "resolution": [
+    1024,
+    576
+  ],
+  "seatFit": {
+    "seatId": "WestSofa3-01",
+    "seatTopM": 0.9,
+    "hipRegionPantsMinimumM": 0.91034,
+    "hips": [
+      -11.348,
+      -0.06,
+      1.021
+    ],
+    "knees": [
+      [
+        -10.94808,
+        0.05352,
+        0.95266
+      ],
+      [
+        -10.94808,
+        -0.17352,
+        0.95266
+      ]
+    ],
+    "footSupport": [
+      {
+        "lowestSoleAtSupportM": 0.45103,
+        "surfaceM": 0.45,
+        "gapM": 0.00103
+      },
+      {
+        "lowestSoleAtSupportM": 0.45103,
+        "surfaceM": 0.45,
+        "gapM": 0.00103
+      }
+    ],
+    "pantsSeatIntersectingTrianglePairs": 246,
+    "legsOrShoesTableOrCounterIntersectingTrianglePairs": 0
+  }
+}

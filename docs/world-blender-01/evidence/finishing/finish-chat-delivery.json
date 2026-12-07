@@ -1,0 +1,873 @@
+{
+  "status": "PASS",
+  "baseline": false,
+  "controlsOnly": false,
+  "deliveryOnly": true,
+  "viewport": {
+    "width": 1450,
+    "height": 760
+  },
+  "checks": [
+    "Six messages reached the other authenticated venue HUD in lite mode."
+  ],
+  "latencyMs": {
+    "message1": 857,
+    "message2": 894,
+    "message3": 875,
+    "message4": 879,
+    "message5": 887,
+    "message6": 880
+  },
+  "performance": {},
+  "chatTransport": [
+    {
+      "channel": "chrome-second",
+      "method": "GET",
+      "status": 200,
+      "incremental": false,
+      "requestStartedMs": 1796611618791.889,
+      "responseStartedMs": 9.422,
+      "responseEndedMs": 20.161,
+      "serverTimeMs": 1796611618800,
+      "stagesMs": {
+        "auth": 3.99,
+        "lease": 0.39,
+        "query": 0.42,
+        "total": 4.9
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-first",
+      "method": "GET",
+      "status": 200,
+      "incremental": false,
+      "requestStartedMs": 1796611618795.109,
+      "responseStartedMs": 9.593,
+      "responseEndedMs": 17.591,
+      "serverTimeMs": 1796611618803,
+      "stagesMs": {
+        "auth": 5.56,
+        "lease": 0.33,
+        "query": 0.6,
+        "total": 6.58
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-first",
+      "method": "POST",
+      "status": 200,
+      "incremental": false,
+      "requestStartedMs": 1796611618920.342,
+      "responseStartedMs": 438.48,
+      "responseEndedMs": 443.001,
+      "serverTimeMs": 1796611618930,
+      "stagesMs": {
+        "auth": 3.01,
+        "decode": 1.94,
+        "advisory": 0.69,
+        "lease": 0.55,
+        "insert": 1.69,
+        "transaction": 4.83,
+        "snapshot_queue": 0,
+        "snapshot_export": 397.2,
+        "snapshot_file": 27.08,
+        "snapshot": 424.3,
+        "total": 434.29
+      },
+      "messageIds": [
+        1
+      ],
+      "messageTimesMs": [
+        1796611618930
+      ]
+    },
+    {
+      "channel": "chrome-first",
+      "method": "GET",
+      "status": 200,
+      "incremental": true,
+      "requestStartedMs": 1796611619363.187,
+      "responseStartedMs": 5.987,
+      "responseEndedMs": 9.067,
+      "serverTimeMs": 1796611619368,
+      "stagesMs": {
+        "auth": 2.06,
+        "lease": 0.36,
+        "query": 0.54,
+        "total": 3.09
+      },
+      "messageIds": [
+        1
+      ],
+      "messageTimesMs": [
+        1796611618930
+      ]
+    },
+    {
+      "channel": "chrome-second",
+      "method": "GET",
+      "status": 200,
+      "incremental": true,
+      "requestStartedMs": 1796611619711.3882,
+      "responseStartedMs": 4.517,
+      "responseEndedMs": 7.876,
+      "serverTimeMs": 1796611619715,
+      "stagesMs": {
+        "auth": 1.66,
+        "lease": 0.24,
+        "query": 0.32,
+        "total": 2.28
+      },
+      "messageIds": [
+        1
+      ],
+      "messageTimesMs": [
+        1796611618930
+      ]
+    },
+    {
+      "channel": "chrome-first",
+      "method": "GET",
+      "status": 204,
+      "incremental": true,
+      "requestStartedMs": 1796611620290.686,
+      "responseStartedMs": 6.202,
+      "responseEndedMs": 9.051,
+      "stagesMs": {
+        "auth": 2.68,
+        "lease": 0.4,
+        "query": 0.51,
+        "total": 3.68
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-second",
+      "method": "GET",
+      "status": 204,
+      "incremental": true,
+      "requestStartedMs": 1796611620622.7788,
+      "responseStartedMs": 4.569,
+      "responseEndedMs": 6.729,
+      "stagesMs": {
+        "auth": 1.75,
+        "lease": 0.24,
+        "query": 0.35,
+        "total": 2.41
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-first",
+      "method": "GET",
+      "status": 200,
+      "incremental": true,
+      "requestStartedMs": 1796611621209.18,
+      "responseStartedMs": 144.031,
+      "responseEndedMs": 160.292,
+      "serverTimeMs": 1796611621351,
+      "stagesMs": {
+        "auth": 139.41,
+        "lease": 0.71,
+        "query": 0.91,
+        "total": 141.25
+      },
+      "messageIds": [
+        2
+      ],
+      "messageTimesMs": [
+        1796611620920
+      ]
+    },
+    {
+      "channel": "chrome-second",
+      "method": "POST",
+      "status": 200,
+      "incremental": false,
+      "requestStartedMs": 1796611620915.7258,
+      "responseStartedMs": 476.229,
+      "responseEndedMs": 479.209,
+      "serverTimeMs": 1796611620920,
+      "stagesMs": {
+        "auth": 2.63,
+        "decode": 0.24,
+        "advisory": 0.2,
+        "lease": 0.28,
+        "insert": 1.04,
+        "transaction": 3.26,
+        "snapshot_queue": 0,
+        "snapshot_export": 418.93,
+        "snapshot_file": 47.99,
+        "snapshot": 466.95,
+        "total": 473.14
+      },
+      "messageIds": [
+        2
+      ],
+      "messageTimesMs": [
+        1796611620920
+      ]
+    },
+    {
+      "channel": "chrome-second",
+      "method": "GET",
+      "status": 200,
+      "incremental": true,
+      "requestStartedMs": 1796611621396.903,
+      "responseStartedMs": 6.942,
+      "responseEndedMs": 10.125,
+      "serverTimeMs": 1796611621402,
+      "stagesMs": {
+        "auth": 2.6,
+        "lease": 0.38,
+        "query": 0.45,
+        "total": 3.53
+      },
+      "messageIds": [
+        2
+      ],
+      "messageTimesMs": [
+        1796611620920
+      ]
+    },
+    {
+      "channel": "chrome-first",
+      "method": "GET",
+      "status": 204,
+      "incremental": true,
+      "requestStartedMs": 1796611622271.2378,
+      "responseStartedMs": 4.847,
+      "responseEndedMs": 7.05,
+      "stagesMs": {
+        "auth": 1.98,
+        "lease": 0.25,
+        "query": 0.27,
+        "total": 2.56
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-second",
+      "method": "GET",
+      "status": 204,
+      "incremental": true,
+      "requestStartedMs": 1796611622320.9731,
+      "responseStartedMs": 4.518,
+      "responseEndedMs": 6.828,
+      "stagesMs": {
+        "auth": 1.77,
+        "lease": 0.24,
+        "query": 0.32,
+        "total": 2.44
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-first",
+      "method": "GET",
+      "status": 200,
+      "incremental": true,
+      "requestStartedMs": 1796611623190.7878,
+      "responseStartedMs": 141.211,
+      "responseEndedMs": 150.66,
+      "serverTimeMs": 1796611623330,
+      "stagesMs": {
+        "auth": 135.6,
+        "lease": 0.49,
+        "query": 0.54,
+        "total": 136.72
+      },
+      "messageIds": [
+        3
+      ],
+      "messageTimesMs": [
+        1796611622935
+      ]
+    },
+    {
+      "channel": "chrome-second",
+      "method": "GET",
+      "status": 200,
+      "incremental": true,
+      "requestStartedMs": 1796611623240.641,
+      "responseStartedMs": 91.62,
+      "responseEndedMs": 99.858,
+      "serverTimeMs": 1796611623331,
+      "stagesMs": {
+        "auth": 87.44,
+        "lease": 0.51,
+        "query": 1.28,
+        "total": 89.28
+      },
+      "messageIds": [
+        3
+      ],
+      "messageTimesMs": [
+        1796611622935
+      ]
+    },
+    {
+      "channel": "chrome-first",
+      "method": "POST",
+      "status": 200,
+      "incremental": false,
+      "requestStartedMs": 1796611622931.0652,
+      "responseStartedMs": 421.602,
+      "responseEndedMs": 424.119,
+      "serverTimeMs": 1796611622935,
+      "stagesMs": {
+        "auth": 1.66,
+        "decode": 0.2,
+        "advisory": 0.15,
+        "lease": 0.36,
+        "insert": 0.54,
+        "transaction": 2.22,
+        "snapshot_queue": 0,
+        "snapshot_export": 389.08,
+        "snapshot_file": 26.1,
+        "snapshot": 415.2,
+        "total": 419.34
+      },
+      "messageIds": [
+        3
+      ],
+      "messageTimesMs": [
+        1796611622935
+      ]
+    },
+    {
+      "channel": "chrome-first",
+      "method": "GET",
+      "status": 204,
+      "incremental": true,
+      "requestStartedMs": 1796611623357.291,
+      "responseStartedMs": 5.103,
+      "responseEndedMs": 7.825,
+      "stagesMs": {
+        "auth": 2.17,
+        "lease": 0.24,
+        "query": 0.29,
+        "total": 2.77
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-second",
+      "method": "GET",
+      "status": 204,
+      "incremental": true,
+      "requestStartedMs": 1796611624260.6653,
+      "responseStartedMs": 9.253,
+      "responseEndedMs": 14.159,
+      "stagesMs": {
+        "auth": 3.91,
+        "lease": 0.73,
+        "query": 0.66,
+        "total": 5.45
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-first",
+      "method": "GET",
+      "status": 204,
+      "incremental": true,
+      "requestStartedMs": 1796611624275.6548,
+      "responseStartedMs": 4.449,
+      "responseEndedMs": 8.939,
+      "stagesMs": {
+        "auth": 1.75,
+        "lease": 0.3,
+        "query": 0.29,
+        "total": 2.4
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-first",
+      "method": "GET",
+      "status": 200,
+      "incremental": true,
+      "requestStartedMs": 1796611625192.029,
+      "responseStartedMs": 225.877,
+      "responseEndedMs": 239.526,
+      "serverTimeMs": 1796611625416,
+      "stagesMs": {
+        "auth": 220.77,
+        "lease": 0.62,
+        "query": 0.7,
+        "total": 222.18
+      },
+      "messageIds": [
+        4
+      ],
+      "messageTimesMs": [
+        1796611624918
+      ]
+    },
+    {
+      "channel": "chrome-second",
+      "method": "GET",
+      "status": 200,
+      "incremental": true,
+      "requestStartedMs": 1796611625192.227,
+      "responseStartedMs": 226.391,
+      "responseEndedMs": 239.869,
+      "serverTimeMs": 1796611625417,
+      "stagesMs": {
+        "auth": 219.4,
+        "lease": 0.67,
+        "query": 1.39,
+        "total": 221.52
+      },
+      "messageIds": [
+        4
+      ],
+      "messageTimesMs": [
+        1796611624918
+      ]
+    },
+    {
+      "channel": "chrome-second",
+      "method": "POST",
+      "status": 200,
+      "incremental": false,
+      "requestStartedMs": 1796611624912.885,
+      "responseStartedMs": 538.369,
+      "responseEndedMs": 541.322,
+      "serverTimeMs": 1796611624918,
+      "stagesMs": {
+        "auth": 2.28,
+        "decode": 0.21,
+        "advisory": 0.17,
+        "lease": 0.31,
+        "insert": 0.48,
+        "transaction": 1.97,
+        "snapshot_queue": 0,
+        "snapshot_export": 490.99,
+        "snapshot_file": 39.05,
+        "snapshot": 530.1,
+        "total": 534.66
+      },
+      "messageIds": [
+        4
+      ],
+      "messageTimesMs": [
+        1796611624918
+      ]
+    },
+    {
+      "channel": "chrome-second",
+      "method": "GET",
+      "status": 204,
+      "incremental": true,
+      "requestStartedMs": 1796611625456.784,
+      "responseStartedMs": 8.358,
+      "responseEndedMs": 12.224,
+      "stagesMs": {
+        "auth": 3.32,
+        "lease": 0.36,
+        "query": 0.39,
+        "total": 4.17
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-first",
+      "method": "GET",
+      "status": 204,
+      "incremental": true,
+      "requestStartedMs": 1796611626343.542,
+      "responseStartedMs": 7.989,
+      "responseEndedMs": 14.151,
+      "stagesMs": {
+        "auth": 2.64,
+        "lease": 0.49,
+        "query": 0.41,
+        "total": 3.62
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-second",
+      "method": "GET",
+      "status": 204,
+      "incremental": true,
+      "requestStartedMs": 1796611626373.992,
+      "responseStartedMs": 5.495,
+      "responseEndedMs": 8.804,
+      "stagesMs": {
+        "auth": 1.91,
+        "lease": 0.28,
+        "query": 0.32,
+        "total": 2.57
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-second",
+      "method": "GET",
+      "status": 200,
+      "incremental": true,
+      "requestStartedMs": 1796611627290.0688,
+      "responseStartedMs": 18.564,
+      "responseEndedMs": 26.7,
+      "serverTimeMs": 1796611627307,
+      "stagesMs": {
+        "auth": 14.58,
+        "lease": 0.58,
+        "query": 1.26,
+        "total": 16.47
+      },
+      "messageIds": [
+        5
+      ],
+      "messageTimesMs": [
+        1796611626919
+      ]
+    },
+    {
+      "channel": "chrome-first",
+      "method": "GET",
+      "status": 200,
+      "incremental": true,
+      "requestStartedMs": 1796611627256.6062,
+      "responseStartedMs": 51.217,
+      "responseEndedMs": 59.596,
+      "serverTimeMs": 1796611627306,
+      "stagesMs": {
+        "auth": 46.49,
+        "lease": 0.6,
+        "query": 0.59,
+        "total": 47.77
+      },
+      "messageIds": [
+        5
+      ],
+      "messageTimesMs": [
+        1796611626919
+      ]
+    },
+    {
+      "channel": "chrome-first",
+      "method": "POST",
+      "status": 200,
+      "incremental": false,
+      "requestStartedMs": 1796611626914.649,
+      "responseStartedMs": 420.376,
+      "responseEndedMs": 423.65,
+      "serverTimeMs": 1796611626919,
+      "stagesMs": {
+        "auth": 2.07,
+        "decode": 0.22,
+        "advisory": 0.18,
+        "lease": 0.28,
+        "insert": 0.53,
+        "transaction": 1.95,
+        "snapshot_queue": 0,
+        "snapshot_export": 381.24,
+        "snapshot_file": 31.88,
+        "snapshot": 413.14,
+        "total": 417.45
+      },
+      "messageIds": [
+        5
+      ],
+      "messageTimesMs": [
+        1796611626919
+      ]
+    },
+    {
+      "channel": "chrome-first",
+      "method": "GET",
+      "status": 204,
+      "incremental": true,
+      "requestStartedMs": 1796611627340.26,
+      "responseStartedMs": 5.435,
+      "responseEndedMs": 8.434,
+      "stagesMs": {
+        "auth": 2.01,
+        "lease": 0.31,
+        "query": 0.32,
+        "total": 2.7
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-second",
+      "method": "GET",
+      "status": 204,
+      "incremental": true,
+      "requestStartedMs": 1796611628224.897,
+      "responseStartedMs": 6.627,
+      "responseEndedMs": 10.382,
+      "stagesMs": {
+        "auth": 1.89,
+        "lease": 0.26,
+        "query": 0.28,
+        "total": 2.51
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-first",
+      "method": "GET",
+      "status": 204,
+      "incremental": true,
+      "requestStartedMs": 1796611628255.9888,
+      "responseStartedMs": 6.976,
+      "responseEndedMs": 9.752,
+      "stagesMs": {
+        "auth": 3.07,
+        "lease": 0.5,
+        "query": 0.39,
+        "total": 4.08
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-second",
+      "method": "GET",
+      "status": 200,
+      "incremental": true,
+      "requestStartedMs": 1796611629141.875,
+      "responseStartedMs": 187.407,
+      "responseEndedMs": 200.087,
+      "serverTimeMs": 1796611629328,
+      "stagesMs": {
+        "auth": 181.92,
+        "lease": 0.49,
+        "query": 0.55,
+        "total": 183.04
+      },
+      "messageIds": [
+        6
+      ],
+      "messageTimesMs": [
+        1796611628920
+      ]
+    },
+    {
+      "channel": "chrome-first",
+      "method": "GET",
+      "status": 200,
+      "incremental": true,
+      "requestStartedMs": 1796611629172.669,
+      "responseStartedMs": 157.34,
+      "responseEndedMs": 169.801,
+      "serverTimeMs": 1796611629329,
+      "stagesMs": {
+        "auth": 153.14,
+        "lease": 0.52,
+        "query": 1.33,
+        "total": 155.04
+      },
+      "messageIds": [
+        6
+      ],
+      "messageTimesMs": [
+        1796611628920
+      ]
+    },
+    {
+      "channel": "chrome-second",
+      "method": "POST",
+      "status": 200,
+      "incremental": false,
+      "requestStartedMs": 1796611628915.013,
+      "responseStartedMs": 447.576,
+      "responseEndedMs": 450.488,
+      "serverTimeMs": 1796611628920,
+      "stagesMs": {
+        "auth": 2.57,
+        "decode": 0.37,
+        "advisory": 0.18,
+        "lease": 0.33,
+        "insert": 1.64,
+        "transaction": 4.31,
+        "snapshot_queue": 0.01,
+        "snapshot_export": 397.71,
+        "snapshot_file": 39.14,
+        "snapshot": 436.91,
+        "total": 444.22
+      },
+      "messageIds": [
+        6
+      ],
+      "messageTimesMs": [
+        1796611628920
+      ]
+    },
+    {
+      "channel": "chrome-second",
+      "method": "GET",
+      "status": 204,
+      "incremental": true,
+      "requestStartedMs": 1796611629367.943,
+      "responseStartedMs": 8.16,
+      "responseEndedMs": 11.306,
+      "stagesMs": {
+        "auth": 3.29,
+        "lease": 0.37,
+        "query": 0.41,
+        "total": 4.21
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-first",
+      "method": "GET",
+      "status": 204,
+      "incremental": true,
+      "requestStartedMs": 1796611630260.386,
+      "responseStartedMs": 8.724,
+      "responseEndedMs": 12.948,
+      "stagesMs": {
+        "auth": 3.93,
+        "lease": 0.54,
+        "query": 0.56,
+        "total": 5.14
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    },
+    {
+      "channel": "chrome-second",
+      "method": "GET",
+      "status": 204,
+      "incremental": true,
+      "requestStartedMs": 1796611630291.216,
+      "responseStartedMs": 6.916,
+      "responseEndedMs": 10.594,
+      "stagesMs": {
+        "auth": 2.87,
+        "lease": 0.38,
+        "query": 0.43,
+        "total": 3.78
+      },
+      "messageIds": [],
+      "messageTimesMs": []
+    }
+  ],
+  "offOrigin": [],
+  "pageErrors": [],
+  "deliveryTiming": {
+    "windows": {
+      "totalPolls": 30,
+      "noContent": 16,
+      "emptyJson": 2
+    },
+    "samples": [
+      {
+        "sendToPeerUi": 803.157958984375,
+        "peerBodyToUi": 4.23583984375,
+        "sendToPeerBody": 798.922119140625,
+        "senderAckBody": 443.001,
+        "peerPollBody": 7.876
+      },
+      {
+        "sendToPeerUi": 454.67431640625,
+        "peerBodyToUi": 0.92822265625,
+        "sendToPeerBody": 453.74609375,
+        "senderAckBody": 479.209,
+        "peerPollBody": 160.292
+      },
+      {
+        "sendToPeerUi": 411.23486328125,
+        "peerBodyToUi": 1.801025390625,
+        "sendToPeerBody": 409.433837890625,
+        "senderAckBody": 424.119,
+        "peerPollBody": 99.858
+      },
+      {
+        "sendToPeerUi": 517.114990234375,
+        "peerBodyToUi": -1.554931640625,
+        "sendToPeerBody": 518.669921875,
+        "senderAckBody": 541.322,
+        "peerPollBody": 239.526
+      },
+      {
+        "sendToPeerUi": 402.151123046875,
+        "peerBodyToUi": 0.03125,
+        "sendToPeerBody": 402.119873046875,
+        "senderAckBody": 423.65,
+        "peerPollBody": 26.7
+      },
+      {
+        "sendToPeerUi": 428.587158203125,
+        "peerBodyToUi": 1.130126953125,
+        "sendToPeerBody": 427.45703125,
+        "senderAckBody": 450.488,
+        "peerPollBody": 169.801
+      }
+    ],
+    "metrics": {
+      "peerBodyToUi": {
+        "count": 6,
+        "average": 1.095,
+        "median": 1.029,
+        "p95": 4.236,
+        "max": 4.236
+      },
+      "peerPollBody": {
+        "count": 6,
+        "average": 117.342,
+        "median": 130.075,
+        "p95": 239.526,
+        "max": 239.526
+      },
+      "sendToPeerBody": {
+        "count": 6,
+        "average": 501.725,
+        "median": 440.602,
+        "p95": 798.922,
+        "max": 798.922
+      },
+      "sendToPeerUi": {
+        "count": 6,
+        "average": 502.82,
+        "median": 441.631,
+        "p95": 803.158,
+        "max": 803.158
+      },
+      "senderAckBody": {
+        "count": 6,
+        "average": 460.298,
+        "median": 446.745,
+        "p95": 541.322,
+        "max": 541.322
+      }
+    },
+    "idleBeforeFirstSend": {
+      "chrome-first": {
+        "polls": 1,
+        "noContent": 0,
+        "intervalsMs": {}
+      },
+      "chrome-second": {
+        "polls": 1,
+        "noContent": 0,
+        "intervalsMs": {}
+      }
+    },
+    "note": "Actual venue with its adaptive poll timer. Peer UI is message-row DOM mutation; sender POST and rendered peer are matched by message ID. Browser/transport clock granularity can produce sub-ms jitter."
+  }
+}

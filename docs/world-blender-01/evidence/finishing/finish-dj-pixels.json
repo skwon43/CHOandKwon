@@ -1,0 +1,283 @@
+{
+  "crop": {
+    "left": 0.29,
+    "top": 0.52,
+    "width": 0.42,
+    "height": 0.2,
+    "nearWhiteMinRgb": 245
+  },
+  "baselineLive": {
+    "image": ".data/world-blender-01/refine/after/DJ-Live.png",
+    "pixels": 111585,
+    "nearWhitePixels": 9877,
+    "percent": 8.851548147152394
+  },
+  "finishing": [
+    {
+      "image": "DJ-Standby.png",
+      "phase": 3.2,
+      "preset": "STANDBY",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 193,
+      "sRgbLumaP99": 210,
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      }
+    },
+    {
+      "image": "DJ-Live-0.8.png",
+      "phase": 0.8,
+      "preset": "LIVE",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 180,
+      "sRgbLumaP99": 186,
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      }
+    },
+    {
+      "image": "DJ-Live-3.2.png",
+      "phase": 3.2,
+      "preset": "LIVE",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 184,
+      "sRgbLumaP99": 195,
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      }
+    },
+    {
+      "image": "DJ-Live-6.4.png",
+      "phase": 6.4,
+      "preset": "LIVE",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 195,
+      "sRgbLumaP99": 216,
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      }
+    },
+    {
+      "image": "DJ-Live-9.6.png",
+      "phase": 9.6,
+      "preset": "LIVE",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 196,
+      "sRgbLumaP99": 215,
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      }
+    },
+    {
+      "image": "DJ-Live-12.8.png",
+      "phase": 12.8,
+      "preset": "LIVE",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 194,
+      "sRgbLumaP99": 205,
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      }
+    },
+    {
+      "image": "DJ-Live-19.2.png",
+      "phase": 19.2,
+      "preset": "LIVE",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 185,
+      "sRgbLumaP99": 191,
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      }
+    },
+    {
+      "image": "DJ-Peak.png",
+      "phase": 3.2,
+      "preset": "PEAK",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 177,
+      "sRgbLumaP99": 192,
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      }
+    },
+    {
+      "image": "DJ-NoShafts.png",
+      "phase": 3.2,
+      "preset": "LIVE",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 197,
+      "sRgbLumaP99": 212,
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": false,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      }
+    },
+    {
+      "image": "DJ-NoReflection.png",
+      "phase": 3.2,
+      "preset": "LIVE",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 184,
+      "sRgbLumaP99": 195,
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": false,
+        "display": true
+      }
+    },
+    {
+      "image": "DJ-NoPools.png",
+      "phase": 3.2,
+      "preset": "LIVE",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 182,
+      "sRgbLumaP99": 186,
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": false,
+        "reflections": true,
+        "display": true
+      }
+    },
+    {
+      "image": "DJ-NoPhysicalSpots.png",
+      "phase": 3.2,
+      "preset": "LIVE",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 184,
+      "sRgbLumaP99": 195,
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": false,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      }
+    },
+    {
+      "image": "DJ-NoProceduralLED.png",
+      "phase": 3.2,
+      "preset": "LIVE",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 184,
+      "sRgbLumaP99": 196,
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": false
+      }
+    },
+    {
+      "image": "DJ-NoReflectionSpotsOrPools.png",
+      "phase": 3.2,
+      "preset": "LIVE",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 182,
+      "sRgbLumaP99": 186,
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": false,
+        "pools": false,
+        "reflections": false,
+        "display": true
+      }
+    }
+  ]
+}

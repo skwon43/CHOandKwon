@@ -1,0 +1,3087 @@
+{
+  "status": "PASS",
+  "route": "/venue?worldDiagnostics=1",
+  "scope": "Production Next.js on loopback, no app-source patch or external service",
+  "referenceSources": {
+    "polishBaseline": "4a15f1741b2e26bff897effeeba88e9f4483266d"
+  },
+  "method": {
+    "preset": [
+      "balanced",
+      "high"
+    ],
+    "dpr": 1,
+    "frameIntervals": 48,
+    "warmFrames": 24,
+    "profiled": true,
+    "warmFiftyOnly": false,
+    "syntheticRepeats": 3,
+    "realRepeats": 0,
+    "real": null,
+    "synthetic": "One authenticated Chrome page through /venue with deterministic positions and clips for 50 B-03s from a browser-intercepted world response",
+    "frames": "Rendered frame timestamps, nearest-rank p95, draw counts from ordinary production diagnostics"
+  },
+  "sizes": [
+    {
+      "viewport": {
+        "width": 1127,
+        "height": 724
+      },
+      "buffer": [
+        732,
+        470
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "buffer": [
+        936,
+        624
+      ]
+    }
+  ],
+  "results": {
+    "polish-baseline": {
+      "ref": "6114c2ba5abc93ce72ab79a1e62f08655970bff4",
+      "manifest": {
+        "schemaVersion": 1,
+        "venue": {
+          "model": {
+            "url": "/world/underground_club_art_03.glb",
+            "bytes": 12359516,
+            "sha256": "16fd4ebf18989c70553ddc9278b3f823edc3aabdc5f55538024c64a6fe58775a"
+          },
+          "plan": {
+            "url": "/world/art-03/club_plan.json",
+            "bytes": 33834,
+            "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+          },
+          "lightmap": {
+            "url": "/world/art-03/house-lightmap.png",
+            "bytes": 760223,
+            "sha256": "781ed99cf55353d5d24e888a0e7a878ebcd7dfebce2effc386f5e4294ef4d202"
+          },
+          "lightmapManifest": {
+            "url": "/world/art-03/house-bake.json",
+            "bytes": 29857,
+            "sha256": "5a9d32c9a7c779e61f4380734ded8d7cc30ea5036d2da426c74e6e7920fe4d21"
+          },
+          "seatAnchors": {
+            "url": "/world/art-03/seat-anchors.json",
+            "bytes": 14647,
+            "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+          },
+          "stageControls": {
+            "url": "/world/art-03/stage-controls.json",
+            "bytes": 4453,
+            "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+          }
+        },
+        "avatar": {
+          "id": "B-03",
+          "faceId": "B-03",
+          "model": {
+            "url": "/world/b03.glb",
+            "bytes": 5095008,
+            "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+          },
+          "rig": "KC Humanoid v1",
+          "joints": 53,
+          "forwardAxis": "+Z",
+          "runtimeYawCorrectionRadians": 3.141592653589793,
+          "clips": {
+            "Idle": 3.2,
+            "Walk": 1.0666666666666667
+          }
+        },
+        "licenses": "/world/LICENSES.txt"
+      },
+      "manifestSha256": "e9bf7d1c6a440a592842b8ebbc3ebab59f899af392113b8270cf909c3fe1183f",
+      "assets": [
+        {
+          "url": "/world/underground_club_art_03.glb",
+          "bytes": 12359516,
+          "sha256": "16fd4ebf18989c70553ddc9278b3f823edc3aabdc5f55538024c64a6fe58775a"
+        },
+        {
+          "url": "/world/art-03/club_plan.json",
+          "bytes": 33834,
+          "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+        },
+        {
+          "url": "/world/art-03/house-lightmap.png",
+          "bytes": 760223,
+          "sha256": "781ed99cf55353d5d24e888a0e7a878ebcd7dfebce2effc386f5e4294ef4d202"
+        },
+        {
+          "url": "/world/art-03/house-bake.json",
+          "bytes": 29857,
+          "sha256": "5a9d32c9a7c779e61f4380734ded8d7cc30ea5036d2da426c74e6e7920fe4d21"
+        },
+        {
+          "url": "/world/art-03/seat-anchors.json",
+          "bytes": 14647,
+          "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+        },
+        {
+          "url": "/world/art-03/stage-controls.json",
+          "bytes": 4453,
+          "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+        },
+        {
+          "url": "/world/b03.glb",
+          "bytes": 5095008,
+          "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+        }
+      ],
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "buffer": [
+        936,
+        624
+      ],
+      "stage": "LIVE",
+      "environmentScale": 0.8,
+      "real": [],
+      "synthetic": [],
+      "stagePhase": 3.2,
+      "effectAnimation": "Active avatar poses on base build",
+      "effects": [
+        {
+          "configuration": {
+            "name": "full"
+          },
+          "repeat": 1,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 11,
+            "spotlights": 2,
+            "pools": 5,
+            "ledBars": 2,
+            "shaftGlow": true,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "fps": 56.464,
+          "frameP95Ms": 33.3,
+          "drawCalls": 565,
+          "triangles": 1904190,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            33.4,
+            16.6,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.6,
+            16.7,
+            16.6,
+            16.9,
+            16.6,
+            16.7,
+            16.7,
+            16.5,
+            33.4,
+            16.8,
+            16.5,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.8,
+            16.5,
+            16.6,
+            16.7,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            33.3,
+            16.7,
+            16.7,
+            16.7
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 49,
+              "median": 7.1,
+              "p95": 8.3,
+              "max": 11.4
+            },
+            "gpuSubmissionMs": {
+              "samples": 49,
+              "median": 12.393,
+              "p95": 13.614,
+              "max": 13.955
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 80824604,
+              "allocations": 505,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "shafts off",
+            "beams": false
+          },
+          "repeat": 1,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 0,
+            "spotlights": 2,
+            "pools": 5,
+            "ledBars": 2,
+            "shaftGlow": false,
+            "effects": {
+              "beams": false,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "fps": 56.477,
+          "frameP95Ms": 33.3,
+          "drawCalls": 564,
+          "triangles": 1902738,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.5,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.7,
+            16.5,
+            16.7,
+            16.8,
+            16.6,
+            16.8,
+            16.5,
+            33.3,
+            16.7,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            33.3,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            33.4,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 49,
+              "median": 7.1,
+              "p95": 8.4,
+              "max": 9.7
+            },
+            "gpuSubmissionMs": {
+              "samples": 49,
+              "median": 12.789,
+              "p95": 13.695,
+              "max": 14.035
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 80824604,
+              "allocations": 505,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "LED procedural off",
+            "display": false
+          },
+          "repeat": 1,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 11,
+            "spotlights": 2,
+            "pools": 5,
+            "ledBars": 2,
+            "shaftGlow": true,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": false
+            }
+          },
+          "fps": 58.773,
+          "frameP95Ms": 16.9,
+          "drawCalls": 565,
+          "triangles": 1904190,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.5,
+            16.8,
+            16.6,
+            16.5,
+            16.9,
+            16.5,
+            16.9,
+            33.1,
+            16.8,
+            16.5,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.5,
+            16.8,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.8,
+            16.7,
+            16.5,
+            17.2,
+            16.3,
+            16.6,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.6,
+            16.8,
+            16.8,
+            16.4,
+            16.7,
+            16.7,
+            16.7,
+            16.7,
+            16.5,
+            16.8,
+            16.6,
+            16.9
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 49,
+              "median": 7.4,
+              "p95": 9.1,
+              "max": 10.2
+            },
+            "gpuSubmissionMs": {
+              "samples": 49,
+              "median": 12.742,
+              "p95": 13.482,
+              "max": 13.512
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84494584,
+              "allocations": 506,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "floor reflection off",
+            "reflection": false
+          },
+          "repeat": 1,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 11,
+            "spotlights": 2,
+            "pools": 5,
+            "ledBars": 2,
+            "shaftGlow": true,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "fps": 52.362,
+          "frameP95Ms": 33.3,
+          "drawCalls": 564,
+          "triangles": 1904188,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.7,
+            16.7,
+            33.2,
+            16.8,
+            16.6,
+            16.8,
+            16.7,
+            16.6,
+            33.3,
+            16.6,
+            16.9,
+            16.6,
+            16.6,
+            16.6,
+            16.8,
+            33.2,
+            16.7,
+            16.7,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.5,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            33.3,
+            16.8,
+            16.6,
+            16.6,
+            16.8,
+            16.5,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            33.3,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            33.3,
+            16.7,
+            16.6,
+            33.3,
+            16.7
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 49,
+              "median": 7.8,
+              "p95": 14,
+              "max": 16.1
+            },
+            "gpuSubmissionMs": {
+              "samples": 49,
+              "median": 13.15,
+              "p95": 14.351,
+              "max": 14.709
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84494584,
+              "allocations": 506,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "projected pools off",
+            "pools": false
+          },
+          "repeat": 1,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 11,
+            "spotlights": 2,
+            "pools": 0,
+            "ledBars": 2,
+            "shaftGlow": true,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "fps": 56.477,
+          "frameP95Ms": 33.2,
+          "drawCalls": 564,
+          "triangles": 1904180,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.5,
+            33.3,
+            16.8,
+            16.6,
+            16.6,
+            16.8,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.5,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            33.4,
+            16.6,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.5,
+            16.8,
+            16.6,
+            16.8,
+            16.6,
+            16.5,
+            16.9,
+            16.5,
+            16.8,
+            16.5,
+            16.8,
+            16.5,
+            16.9,
+            16.7,
+            33.2
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 49,
+              "median": 7,
+              "p95": 7.9,
+              "max": 8.2
+            },
+            "gpuSubmissionMs": {
+              "samples": 49,
+              "median": 12.177,
+              "p95": 12.823,
+              "max": 13.076
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84494584,
+              "allocations": 506,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "physical spots off",
+            "spots": false
+          },
+          "repeat": 1,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 11,
+            "spotlights": 0,
+            "pools": 5,
+            "ledBars": 2,
+            "shaftGlow": true,
+            "effects": {
+              "beams": true,
+              "spotlights": false,
+              "display": true
+            }
+          },
+          "fps": 56.471,
+          "frameP95Ms": 33.2,
+          "drawCalls": 565,
+          "triangles": 1904190,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            33.4,
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.9,
+            16.5,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            33.2,
+            16.6,
+            16.8,
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            33.4,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.7,
+            16.6,
+            16.6
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 50,
+              "median": 6.5,
+              "p95": 7.6,
+              "max": 11.6
+            },
+            "gpuSubmissionMs": {
+              "samples": 50,
+              "median": 12.845,
+              "p95": 13.598,
+              "max": 13.759
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84494584,
+              "allocations": 506,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "physical spots off",
+            "spots": false
+          },
+          "repeat": 2,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 11,
+            "spotlights": 0,
+            "pools": 5,
+            "ledBars": 2,
+            "shaftGlow": true,
+            "effects": {
+              "beams": true,
+              "spotlights": false,
+              "display": true
+            }
+          },
+          "fps": 57.602,
+          "frameP95Ms": 16.9,
+          "drawCalls": 565,
+          "triangles": 1904190,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.6,
+            16.8,
+            16.6,
+            16.9,
+            16.4,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            33.5,
+            16.4,
+            16.7,
+            16.6,
+            16.9,
+            16.5,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.8,
+            16.7,
+            16.6,
+            16.8,
+            16.5,
+            16.8,
+            16.7,
+            16.5,
+            16.7,
+            33.4,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.9,
+            16.4,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.5
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 49,
+              "median": 6.6,
+              "p95": 7.8,
+              "max": 11.6
+            },
+            "gpuSubmissionMs": {
+              "samples": 49,
+              "median": 12.175,
+              "p95": 13.011,
+              "max": 13.802
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84494584,
+              "allocations": 506,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "projected pools off",
+            "pools": false
+          },
+          "repeat": 2,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 11,
+            "spotlights": 2,
+            "pools": 0,
+            "ledBars": 2,
+            "shaftGlow": true,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "fps": 57.609,
+          "frameP95Ms": 16.9,
+          "drawCalls": 564,
+          "triangles": 1904180,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.5,
+            16.8,
+            16.6,
+            33.2,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.8,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.9,
+            16.5,
+            16.5,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.9,
+            16.5,
+            16.8,
+            33.3,
+            16.4,
+            16.7,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.5,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.5,
+            16.8,
+            16.6
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 49,
+              "median": 6.6,
+              "p95": 8.1,
+              "max": 8.3
+            },
+            "gpuSubmissionMs": {
+              "samples": 49,
+              "median": 12.538,
+              "p95": 13.114,
+              "max": 13.255
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84494584,
+              "allocations": 506,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "floor reflection off",
+            "reflection": false
+          },
+          "repeat": 2,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 11,
+            "spotlights": 2,
+            "pools": 5,
+            "ledBars": 2,
+            "shaftGlow": true,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "fps": 53.339,
+          "frameP95Ms": 33.3,
+          "drawCalls": 564,
+          "triangles": 1904188,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.6,
+            16.7,
+            16.7,
+            33.2,
+            16.8,
+            16.6,
+            16.8,
+            16.5,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.8,
+            16.6,
+            33.3,
+            16.6,
+            16.8,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            33.3,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.8,
+            33.1,
+            16.8,
+            16.6,
+            16.7,
+            16.8,
+            33.3,
+            16.6,
+            16.6,
+            16.8,
+            16.5,
+            16.8,
+            16.6,
+            33.3,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.8,
+            16.5
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 50,
+              "median": 7.5,
+              "p95": 9.5,
+              "max": 10.2
+            },
+            "gpuSubmissionMs": {
+              "samples": 50,
+              "median": 13.274,
+              "p95": 14.433,
+              "max": 14.939
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84494584,
+              "allocations": 506,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "LED procedural off",
+            "display": false
+          },
+          "repeat": 2,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 11,
+            "spotlights": 2,
+            "pools": 5,
+            "ledBars": 2,
+            "shaftGlow": true,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": false
+            }
+          },
+          "fps": 54.336,
+          "frameP95Ms": 33.3,
+          "drawCalls": 565,
+          "triangles": 1904190,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.7,
+            16.7,
+            33.3,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.8,
+            33.2,
+            16.7,
+            16.7,
+            16.7,
+            16.7,
+            16.5,
+            16.7,
+            33.3,
+            16.8,
+            16.6,
+            16.8,
+            16.7,
+            16.5,
+            16.6,
+            16.8,
+            16.7,
+            16.5,
+            16.8,
+            16.7,
+            33.6,
+            16.3,
+            16.8,
+            16.6,
+            16.8,
+            16.5,
+            16.7,
+            16.7,
+            16.7,
+            16.5,
+            16.8,
+            16.6,
+            16.8,
+            16.5,
+            16.7,
+            33.3,
+            16.7,
+            16.6,
+            16.6,
+            16.8
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 49,
+              "median": 7.2,
+              "p95": 9.7,
+              "max": 10.9
+            },
+            "gpuSubmissionMs": {
+              "samples": 49,
+              "median": 12.647,
+              "p95": 13.238,
+              "max": 14.881
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84494584,
+              "allocations": 506,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "shafts off",
+            "beams": false
+          },
+          "repeat": 2,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 0,
+            "spotlights": 2,
+            "pools": 5,
+            "ledBars": 2,
+            "shaftGlow": false,
+            "effects": {
+              "beams": false,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "fps": 55.382,
+          "frameP95Ms": 33.3,
+          "drawCalls": 564,
+          "triangles": 1902738,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.6,
+            33.4,
+            16.7,
+            16.6,
+            16.7,
+            16.8,
+            16.6,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.8,
+            16.5,
+            16.8,
+            16.8,
+            16.6,
+            33.3,
+            16.5,
+            16.8,
+            16.6,
+            16.8,
+            16.6,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.9,
+            33,
+            16.9,
+            16.5,
+            16.7,
+            16.8,
+            16.5,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.9,
+            16.8,
+            16.4,
+            33.3
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 49,
+              "median": 6.9,
+              "p95": 8.1,
+              "max": 11
+            },
+            "gpuSubmissionMs": {
+              "samples": 49,
+              "median": 12.773,
+              "p95": 13.333,
+              "max": 13.402
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84494584,
+              "allocations": 506,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "full"
+          },
+          "repeat": 2,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 11,
+            "spotlights": 2,
+            "pools": 5,
+            "ledBars": 2,
+            "shaftGlow": true,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "fps": 52.362,
+          "frameP95Ms": 33.3,
+          "drawCalls": 565,
+          "triangles": 1904190,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.6,
+            33.4,
+            16.5,
+            16.7,
+            16.8,
+            16.5,
+            16.7,
+            33.4,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            33.3,
+            16.8,
+            16.8,
+            16.5,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            33.2,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.6,
+            16.8,
+            33.3,
+            16.6,
+            17.1,
+            16.3,
+            16.7,
+            33.3,
+            16.6,
+            16.8,
+            16.6,
+            16.8,
+            16.5,
+            16.8,
+            33.3,
+            16.7
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 50,
+              "median": 7.8,
+              "p95": 10.2,
+              "max": 10.8
+            },
+            "gpuSubmissionMs": {
+              "samples": 50,
+              "median": 12.691,
+              "p95": 15.095,
+              "max": 15.27
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84494584,
+              "allocations": 506,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "full"
+          },
+          "repeat": 3,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 11,
+            "spotlights": 2,
+            "pools": 5,
+            "ledBars": 2,
+            "shaftGlow": true,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "fps": 52.356,
+          "frameP95Ms": 33.3,
+          "drawCalls": 565,
+          "triangles": 1904190,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.8,
+            33.2,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            33.4,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            33.3,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            33.3,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            33.3,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            33.3,
+            16.7,
+            16.7,
+            16.8,
+            16.5,
+            16.6,
+            33.4,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.7
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 49,
+              "median": 8.5,
+              "p95": 11.7,
+              "max": 15.1
+            },
+            "gpuSubmissionMs": {
+              "samples": 49,
+              "median": 12.984,
+              "p95": 13.599,
+              "max": 13.78
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84494584,
+              "allocations": 506,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "shafts off",
+            "beams": false
+          },
+          "repeat": 3,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 0,
+            "spotlights": 2,
+            "pools": 5,
+            "ledBars": 2,
+            "shaftGlow": false,
+            "effects": {
+              "beams": false,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "fps": 55.382,
+          "frameP95Ms": 33.3,
+          "drawCalls": 564,
+          "triangles": 1902738,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.7,
+            16.6,
+            16.8,
+            16.7,
+            16.5,
+            33.3,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.5,
+            16.8,
+            16.6,
+            16.7,
+            33.3,
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            16.8,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.6,
+            33.4,
+            16.7,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.8,
+            33.3
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 49,
+              "median": 7.8,
+              "p95": 9.8,
+              "max": 10.3
+            },
+            "gpuSubmissionMs": {
+              "samples": 49,
+              "median": 12.16,
+              "p95": 12.636,
+              "max": 12.978
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84494584,
+              "allocations": 506,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "LED procedural off",
+            "display": false
+          },
+          "repeat": 3,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 11,
+            "spotlights": 2,
+            "pools": 5,
+            "ledBars": 2,
+            "shaftGlow": true,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": false
+            }
+          },
+          "fps": 54.342,
+          "frameP95Ms": 33.4,
+          "drawCalls": 565,
+          "triangles": 1904190,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            33.4,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            33.4,
+            16.8,
+            16.5,
+            16.7,
+            16.5,
+            16.7,
+            16.8,
+            33.3,
+            16.6,
+            16.7,
+            16.8,
+            16.5,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.6,
+            16.7,
+            33.3,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            33.4,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.8,
+            16.5,
+            16.7,
+            16.6
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 49,
+              "median": 7.9,
+              "p95": 9.4,
+              "max": 11
+            },
+            "gpuSubmissionMs": {
+              "samples": 49,
+              "median": 13.008,
+              "p95": 13.606,
+              "max": 13.931
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84494584,
+              "allocations": 506,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "floor reflection off",
+            "reflection": false
+          },
+          "repeat": 3,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 11,
+            "spotlights": 2,
+            "pools": 5,
+            "ledBars": 2,
+            "shaftGlow": true,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "fps": 53.333,
+          "frameP95Ms": 33.3,
+          "drawCalls": 564,
+          "triangles": 1904188,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.6,
+            16.8,
+            16.7,
+            16.6,
+            16.7,
+            33.3,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            33.2,
+            16.7,
+            16.7,
+            16.7,
+            33.3,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            33.3,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            33.3,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            33.3,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.5,
+            16.8,
+            16.6,
+            16.7
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 49,
+              "median": 7.7,
+              "p95": 10.5,
+              "max": 14.6
+            },
+            "gpuSubmissionMs": {
+              "samples": 49,
+              "median": 12.626,
+              "p95": 13.246,
+              "max": 13.488
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84494584,
+              "allocations": 506,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "projected pools off",
+            "pools": false
+          },
+          "repeat": 3,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 11,
+            "spotlights": 2,
+            "pools": 0,
+            "ledBars": 2,
+            "shaftGlow": true,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "fps": 54.336,
+          "frameP95Ms": 33.4,
+          "drawCalls": 564,
+          "triangles": 1904180,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.8,
+            16.6,
+            33.3,
+            16.7,
+            16.6,
+            16.9,
+            16.5,
+            16.7,
+            16.7,
+            16.7,
+            16.5,
+            16.7,
+            33.4,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            33.4,
+            16.6,
+            16.7,
+            16.7,
+            16.5,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            33.3,
+            17,
+            16.3,
+            16.9,
+            16.5,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            33.4,
+            16.7,
+            16.6,
+            16.7
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 49,
+              "median": 8.2,
+              "p95": 9.4,
+              "max": 11.9
+            },
+            "gpuSubmissionMs": {
+              "samples": 49,
+              "median": 12.533,
+              "p95": 13.402,
+              "max": 13.522
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84494584,
+              "allocations": 506,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "configuration": {
+            "name": "physical spots off",
+            "spots": false
+          },
+          "repeat": 3,
+          "stage": {
+            "preset": "LIVE",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 3.2,
+            "quality": "high",
+            "reduced": false,
+            "beams": 11,
+            "spotlights": 0,
+            "pools": 5,
+            "ledBars": 2,
+            "shaftGlow": true,
+            "effects": {
+              "beams": true,
+              "spotlights": false,
+              "display": true
+            }
+          },
+          "fps": 57.595,
+          "frameP95Ms": 17.6,
+          "drawCalls": 565,
+          "triangles": 1904190,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 18,
+            "mid": 32
+          },
+          "frames": [
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            33.3,
+            16.7,
+            16.7,
+            16.7,
+            16.5,
+            16.7,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.8,
+            16.5,
+            16.7,
+            17,
+            17.5,
+            16.2,
+            17.6,
+            15.7,
+            17.5,
+            16,
+            32.4,
+            17,
+            16.4,
+            17.1,
+            16.2,
+            17.1,
+            16.2,
+            17.5,
+            15.9,
+            17.4,
+            15.8,
+            16.7,
+            16.8,
+            16.5,
+            17.1,
+            16.3,
+            16.8
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 49,
+              "median": 6.6,
+              "p95": 8.1,
+              "max": 10.9
+            },
+            "gpuSubmissionMs": {
+              "samples": 49,
+              "median": 12.067,
+              "p95": 12.693,
+              "max": 12.792
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84494584,
+              "allocations": 506,
+              "unknownFormats": 0
+            }
+          }
+        }
+      ],
+      "historicalPose": [
+        {
+          "fps": 59.992,
+          "frameP95Ms": 16.9,
+          "drawCalls": 421,
+          "triangles": 1100524,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 8,
+            "mid": 42
+          },
+          "frames": [
+            16.9,
+            16.5,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.5,
+            16.7,
+            16.7,
+            17,
+            16.4,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.5,
+            16.8,
+            16.6,
+            16.8,
+            16.5,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.9,
+            16.5,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.9,
+            16.5,
+            16.6,
+            16.9,
+            16.5,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.5,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.5,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.7
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 91,
+              "median": 5.4,
+              "p95": 8.4,
+              "max": 14.6
+            },
+            "gpuSubmissionMs": {
+              "samples": 91,
+              "median": 9.429,
+              "p95": 10.956,
+              "max": 11.565
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84531448,
+              "allocations": 515,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "fps": 60,
+          "frameP95Ms": 16.8,
+          "drawCalls": 421,
+          "triangles": 1100524,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 8,
+            "mid": 42
+          },
+          "frames": [
+            16.7,
+            17,
+            16.4,
+            16.6,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.9,
+            16.4,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.5,
+            16.9,
+            16.5,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.5,
+            16.6,
+            16.7,
+            16.8,
+            16.6,
+            16.6,
+            16.9,
+            16.5,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.8,
+            16.5,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.5,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.6,
+            16.7,
+            16.8,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.7,
+            16.6
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 92,
+              "median": 6.1,
+              "p95": 8,
+              "max": 12
+            },
+            "gpuSubmissionMs": {
+              "samples": 92,
+              "median": 10.926,
+              "p95": 11.457,
+              "max": 11.726
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84531448,
+              "allocations": 515,
+              "unknownFormats": 0
+            }
+          }
+        },
+        {
+          "fps": 60.004,
+          "frameP95Ms": 16.8,
+          "drawCalls": 421,
+          "triangles": 1100524,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            936,
+            624
+          ],
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "interior": {
+            "batches": 46,
+            "sourceMeshes": 102
+          },
+          "building": {
+            "batches": 8,
+            "sourceMeshes": 32
+          },
+          "actorTiers": {
+            "near": 8,
+            "mid": 42
+          },
+          "frames": [
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            16.8,
+            16.5,
+            17.5,
+            15.9,
+            16.8,
+            16.4,
+            16.7,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.5,
+            16.9,
+            16.5,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            18.1,
+            15.2,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.8,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.5,
+            16.8,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.5,
+            16.8,
+            16.7,
+            16.5,
+            16.7,
+            16.7,
+            16.6
+          ],
+          "telemetry": {
+            "cpuRenderCallbackMs": {
+              "samples": 91,
+              "median": 5.5,
+              "p95": 6.4,
+              "max": 11.3
+            },
+            "gpuSubmissionMs": {
+              "samples": 91,
+              "median": 8.831,
+              "p95": 10.674,
+              "max": 11.885
+            },
+            "timerQueryAvailable": true,
+            "disjoints": 0,
+            "textureStorage": {
+              "estimatedBytes": 84531448,
+              "allocations": 515,
+              "unknownFormats": 0
+            }
+          }
+        }
+      ],
+      "historicalConditions": {
+        "camera": "Follow camera at spawn",
+        "stage": "STANDBY",
+        "quality": "balanced",
+        "environmentScale": 1,
+        "warmFrames": 45,
+        "frameIntervals": 90
+      }
+    }
+  }
+}

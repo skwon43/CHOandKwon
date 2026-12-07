@@ -385,3 +385,4 @@ Chrome 158과 Edge 158을 동일한 Windows·격리 로컬 서버에서 순차 �
 - 원본 경로와 현재 공연장 계약을 문서화하고 WestSofa3 시범 구역을 Blender에서 제작했다.
 - 국소 Cycles 베이크와 환경광 4종을 촬영했다. Gate D의 범위는 Gate B·C 검수로 결정한다.
 - B 80%에서 서쪽 가구의 UV1·국소 간접광과 착석을 재검증했다. 72.5%와 65% 비교, 무대 하이라이트 분리 결과와 시범 구역의 중간 성능을 검수 자료로 제공한다. [Gate B/C 재검수](docs/world-blender-01/REFINE_KO.md)
+- B 80%를 기준으로 WestSofa3의 웹 베이크 합성과 무대 빔 중첩을 보정했다. 대표 라운지와 DJ 시점의 화면 및 실제 효과 비용을 확인한 뒤 사용자 검수에서 Gate D 착수를 결정한다. [렌더링 마감 검수](docs/world-blender-01/FINISH_KO.md)
