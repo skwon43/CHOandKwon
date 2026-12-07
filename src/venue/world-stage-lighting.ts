@@ -1,10 +1,12 @@
 import {
   Color,
   Group,
+  type Intersection,
   Matrix4,
   Mesh,
   type Object3D,
   Quaternion,
+  Raycaster,
   type Scene,
   SpotLight,
   Vector3,
@@ -53,6 +55,7 @@ const colors = {
 const up = new Vector3(0, 1, 0);
 const one = new Vector3(1, 1, 1);
 const stageDeckHeight = 0.75;
+const beamSurfaceClearance = 0.018;
 const defaultEffects = { beams: true, spotlights: true, display: true };
 type StageEffects = typeof defaultEffects;
 
@@ -87,6 +90,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
     index: number;
     violet: boolean;
   }> = [];
+  const opaqueStructure: Mesh[] = [];
   root.updateWorldMatrix(true, true);
   root.traverse((object) => {
     if (object instanceof Mesh) {
@@ -99,6 +103,20 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
       if (animated) {
         displayMeshes.push({ mesh: object, material: object.material, animated });
         object.material = animated;
+      }
+      // The static surface batches keep their source meshes. These authored
+      // silhouettes also provide the centerline stop without tracing the crowd.
+      if (
+        !Array.isArray(object.material) &&
+        !object.material.transparent &&
+        !object.userData.collision_id
+      ) {
+        for (let part: Object3D | null = object; part && part !== root; part = part.parent) {
+          const name = String(part.userData.name ?? part.name);
+          if (!/^(Walk|Solid|Ceiling)_/.test(name)) continue;
+          opaqueStructure.push(object);
+          break;
+        }
       }
     }
     const { objectId, art_beam_opacity: opacity } = object.userData;
@@ -141,6 +159,10 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
   const rotation = new Quaternion();
   const spin = new Quaternion();
   const matrix = new Matrix4();
+  const surfaceNormal = new Vector3();
+  const ray = new Raycaster();
+  const hits: Intersection[] = [];
+  ray.near = 0.055;
   const current = { ...presets.STANDBY };
   const color = new Color();
   let initialized = false;
@@ -256,10 +278,27 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
         aim.x += Math.sin(phase) * (source ? 1.26 : 0.84) * movement;
         aim.z += Math.cos(phase * 0.83 + index) * (source ? 1.04 : 0.62) * movement;
         axis.copy(aim).sub(origin);
-        const length = axis.length();
-        axis.divideScalar(length);
+        const authoredLength = axis.length();
+        axis.divideScalar(authoredLength);
         rotation.setFromUnitVectors(up, axis.negate());
         axis.negate();
+        let end = authoredLength;
+        let poolOnFloor = true;
+        if ((beamVisible || showPool) && opaqueStructure.length) {
+          ray.set(origin, axis);
+          // A moving aim can slip over the edge of a raised platform. Keep
+          // tracing to the hall floor when that target stops being solid.
+          ray.far = authoredLength + (source ? 0.86 / Math.max(-axis.y, 0.25) : 0.03);
+          hits.length = 0;
+          ray.intersectObjects(opaqueStructure, false, hits);
+          const hit = hits[0];
+          if (hit?.face) {
+            end = Math.max(ray.near, hit.distance - beamSurfaceClearance);
+            surfaceNormal.copy(hit.face.normal).transformDirection(hit.object.matrixWorld);
+            poolOnFloor = surfaceNormal.y > 0.72;
+            if (poolOnFloor) aim.copy(hit.point).addScaledVector(up, 0.011);
+          }
+        }
         const tint = 0.5 + 0.5 * Math.sin(time * 0.21 + index * 0.74);
         if (violet) color.copy(colors.violet).lerp(colors.lavender, reduced ? 0 : tint);
         else color.copy(colors.teal).lerp(colors.blue, reduced ? 0 : tint);
@@ -273,15 +312,15 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
           spotlights += 1;
         }
         if (beamVisible) {
-          position.copy(origin).addScaledVector(axis, length / 2);
-          const beamWidth = length * (source ? 0.133 : 0.109);
-          matrix.compose(position, rotation, scale.set(beamWidth, length, beamWidth));
+          position.copy(origin).addScaledVector(axis, end / 2);
+          const beamWidth = end * (source ? 0.133 : 0.109);
+          matrix.compose(position, rotation, scale.set(beamWidth, end, beamWidth));
           shafts.setMatrixAt(beams, matrix);
           shafts.setColorAt(beams, color);
-          opacity.setX(beams, Math.min(0.43, fixture.opacity * current.haze * 0.6));
+          opacity.setX(beams, Math.min(0.48, fixture.opacity * current.haze * 0.65));
           beams += 1;
         }
-        if (showPool) {
+        if (showPool && poolOnFloor) {
           const yaw = Math.atan2(axis.x, axis.z);
           spin.setFromAxisAngle(up, yaw);
           position.copy(aim);

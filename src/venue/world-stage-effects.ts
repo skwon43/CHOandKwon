@@ -9,6 +9,7 @@ import {
   InstancedMesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  NormalBlending,
   PlaneGeometry,
   ShaderMaterial,
 } from "three";
@@ -48,15 +49,22 @@ varying float axial;
 varying float opacity;
 
 void main() {
-  float face = max(0.0, dot(normalize(worldNormal), normalize(cameraPosition - worldPoint)));
+  vec3 toEye = cameraPosition - worldPoint;
+  float eyeDistance = length(toEye);
+  float face = max(0.0, dot(normalize(worldNormal), toEye / max(eyeDistance, 0.0001)));
   float core = face * face * face;
   float lengthFalloff = smoothstep(0.0, 0.026, axial)
     * (1.0 - smoothstep(0.68, 1.0, axial)) * (1.0 - 0.45 * axial);
   float shoulder = edgeGlow * face * (1.0 - core);
   float falloff = lengthFalloff * (core * 0.84 + face * 0.16 + shoulder);
-  gl_FragColor = vec4(mix(beamColor, vec3(0.8, 0.84, 1.0), 0.08 * core), opacity * falloff);
+  float nearFade = smoothstep(0.12, 0.62, eyeDistance);
+  gl_FragColor = vec4(mix(beamColor, vec3(0.8, 0.84, 1.0), 0.05 * core), opacity * falloff * nearFade);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+  // With premultiplied source-over, every layer remains between its color and
+  // the existing destination. Crossing shafts cannot accumulate to white.
+  gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(0.93));
+  #include <premultiplied_alpha_fragment>
 }
 `;
 
@@ -123,8 +131,10 @@ export function createWorldStageEffects(fixtures: number, floorFixtures: number)
       uniforms: { edgeGlow: { value: 0 } },
       vertexShader: shaftVertex,
       fragmentShader: shaftFragment,
-      blending: AdditiveBlending,
+      blending: NormalBlending,
+      premultipliedAlpha: true,
       transparent: true,
+      depthTest: true,
       depthWrite: false,
       name: "Instanced volumetric stage shafts",
     }),

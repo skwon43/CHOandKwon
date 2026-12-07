@@ -1,12 +1,15 @@
 import {
   Group,
   InstancedMesh,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
+  NormalBlending,
   PlaneGeometry,
   Scene,
   ShaderMaterial,
   SpotLight,
+  Vector3,
 } from "three";
 import { expect, it } from "vitest";
 import { createWorldStageLighting } from "../src/venue/world-stage-lighting";
@@ -88,4 +91,61 @@ it("animates the main and side screens and batches moving fixtures by quality", 
     originalScreenMaterial.dispose();
   }
   expect(effects.children).toHaveLength(0);
+});
+
+it("keeps one depth-tested premultiplied shaft from its lens to the actual floor", () => {
+  const root = new Group();
+  const room = new Scene().add(root);
+  const effects = new Scene();
+  const fixture = new SpotLight("white", 100);
+  fixture.userData.objectId = "stage.light.spot-01";
+  fixture.position.set(-4.8, 4.46, -5.02);
+  fixture.add(fixture.target);
+  const floor = new Mesh(new PlaneGeometry(24, 32), new MeshBasicMaterial());
+  floor.name = "Walk_VerificationDeck";
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = 0.5;
+  root.add(fixture, floor);
+  const stage = createWorldStageLighting(root, room, effects);
+
+  try {
+    stage.update(
+      readWorldStageCue(3200, 3200, null, { preset: "LIVE", startedAtMs: 0 }),
+      3200,
+      1 / 60,
+      "balanced",
+      false,
+    );
+    const shafts = effects.children[0].children.find(
+      (object) => object instanceof InstancedMesh && object.material.name.includes("shafts"),
+    );
+    const pools = effects.children[0].children.find(
+      (object) => object instanceof InstancedMesh && object.material.name === "Stage light pools",
+    );
+    if (!(shafts instanceof InstancedMesh) || !(pools instanceof InstancedMesh)) {
+      throw new Error("Missing stage effect batch.");
+    }
+    expect(shafts.material).toMatchObject({
+      blending: NormalBlending,
+      premultipliedAlpha: true,
+      transparent: true,
+      depthTest: true,
+      depthWrite: false,
+    });
+    const transform = new Matrix4();
+    shafts.getMatrixAt(0, transform);
+    const start = new Vector3(0, 0.5, 0).applyMatrix4(transform);
+    const stop = new Vector3(0, -0.5, 0).applyMatrix4(transform);
+    expect(start.distanceTo(fixture.position)).toBeLessThan(1e-6);
+    expect(stop.y).toBeGreaterThan(0.5);
+    expect(stop.y).toBeLessThan(0.525);
+    pools.getMatrixAt(0, transform);
+    const pool = new Vector3().setFromMatrixPosition(transform);
+    expect(pool.y).toBeCloseTo(0.511);
+    expect(Math.hypot(pool.x - stop.x, pool.z - stop.z)).toBeLessThan(0.02);
+  } finally {
+    stage.dispose();
+    floor.geometry.dispose();
+    floor.material.dispose();
+  }
 });
