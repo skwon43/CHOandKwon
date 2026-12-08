@@ -1265,12 +1265,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         building = mergeWorldStaticSurfaces(loaded.model.root, Boolean(loaded.lightmap.probes));
       }
       art.apply(loaded.model, true, !art03);
-      if (loaded.lightmap.probes) {
+      if (loaded.lightmap.probes && scene.environment) {
         loaded.model.root.traverse((object) => {
           if (object.userData.name !== "Gate D | Deck and mixer finishing") return;
           deckDetail = { mesh: object, center: new Box3().setFromObject(object).getCenter(new Vector3()) };
         });
-        zoneReflections = await createWorldZoneReflections(loaded.model.root, renderer, avatarSky, signal, loaded.lightmap.probes)
+        zoneReflections = await createWorldZoneReflections(loaded.model.root, renderer, scene.environment, avatarSky, signal, loaded.lightmap.probes)
           .catch(() => null);
         if (disposed || unavailable) {
           zoneReflections?.dispose();
