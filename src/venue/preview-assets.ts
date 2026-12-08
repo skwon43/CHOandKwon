@@ -1,6 +1,9 @@
 import {
   Box3,
+  DataTexture,
   Light,
+  LinearFilter,
+  LinearSRGBColorSpace,
   LoadingManager,
   type Material,
   Mesh,
@@ -19,6 +22,7 @@ import {
 } from "../../docs/world-02-a/studio/assets";
 import { readVenueArtContracts } from "./preview-art-contracts";
 import { WORLD_ART_03_MANIFEST, WORLD_BASE_MANIFEST } from "./world-art-release";
+import { venueProbeZones } from "./world-zone-reflections";
 
 type AssetReference = { url: string };
 type ReleaseManifest = {
@@ -45,6 +49,8 @@ type LightmapManifest = {
   atlasIntensity: number;
   receiverNodes: string[];
   replacedLights: string[];
+  hdrAtlas?: string;
+  probes?: Record<(typeof venueProbeZones)[number], string>;
 };
 
 type LightmapFinish = Readonly<{
@@ -80,7 +86,7 @@ function lightmapFinish(
 }
 
 function localAsset({ url }: AssetReference) {
-  if (!/^\/world\/(?:art-03\/)?[A-Za-z0-9_-]+\.(glb|png|json)$/.test(url)) {
+  if (!/^\/world\/(?:art-03\/)?[A-Za-z0-9_-]+\.(glb|png|json|exr)$/.test(url)) {
     throw new Error("Invalid preview asset location.");
   }
   return url;
@@ -234,16 +240,91 @@ async function applyLightmap(
   }
   for (const light of lights) light.visible = false;
   const size = [atlas.image.width as number, atlas.image.height as number];
+  let hdr: DataTexture | undefined;
+  let hdrLoading: Promise<DataTexture> | undefined;
+  let requestedHdr = false;
+  let displayingHdr = false;
+  let disposed = false;
+  const probes = manifest.probes;
+  if (probes) for (const zone of venueProbeZones) localAsset({ url: probes[zone] });
+
+  async function loadHdr() {
+    const url = localAsset({ url: `/world/${manifest.hdrAtlas}` });
+    const [bytes, { EXRLoader }] = await Promise.all([
+      request(url, signal).then((value) => value.arrayBuffer()),
+      import("three/addons/loaders/EXRLoader.js"),
+    ]);
+    const { data, width, height, format, type } = new EXRLoader().parse(bytes);
+    if (!data || width !== size[0] || height !== size[1]) throw new Error("HDR atlas data does not match the LDR atlas.");
+    signal.throwIfAborted();
+    // EXRLoader emits bottom-up scanlines. The glTF UV1 charts use the same top-down orientation as PNG.
+    const rowSize = data.length / height;
+    const reversed = data.slice();
+    for (let row = 0; row < height; row++) {
+      reversed.set(data.subarray(row * rowSize, (row + 1) * rowSize), (height - row - 1) * rowSize);
+    }
+    const texture = new DataTexture(reversed, width, height, format, type);
+    texture.channel = 1;
+    texture.colorSpace = LinearSRGBColorSpace;
+    texture.minFilter = LinearFilter;
+    texture.magFilter = LinearFilter;
+    texture.needsUpdate = true;
+    if (disposed || signal.aborted) {
+      texture.dispose();
+      throw new Error("Venue atlas request was interrupted.");
+    }
+    return texture;
+  }
+
   return {
     receivers: meshes.length,
     size,
     replacedLights: lights.length,
+    probes,
+    readAtlasMode: () => displayingHdr ? "HDR" : "LDR",
+    async setHDRPreview(useHdr: boolean) {
+      if (!manifest.hdrAtlas || disposed) return false;
+      requestedHdr = useHdr;
+      if (useHdr && !hdr) {
+        hdrLoading ??= loadHdr().catch((error) => {
+          hdrLoading = undefined;
+          throw error;
+        });
+        hdr = await hdrLoading;
+      }
+      if (requestedHdr !== useHdr || disposed) return false;
+      displayingHdr = useHdr;
+      const changed = new Set<MeshStandardMaterial>();
+      for (const variants of materials.values()) {
+        for (const [finish, baked] of variants) {
+          baked.lightMap = useHdr && hdr ? hdr : atlas;
+          baked.lightMapIntensity = (useHdr ? Math.PI : manifest.atlasIntensity) * finish.irradiance;
+          baked.needsUpdate = true;
+          changed.add(baked);
+        }
+      }
+      // Reflection zones can clone a baked material while keeping its atlas and UV1.
+      root.traverse((object) => {
+        if (!(object instanceof Mesh)) return;
+        for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+          if (!(material instanceof MeshStandardMaterial) || changed.has(material) ||
+              material.lightMap !== (useHdr ? atlas : hdr)) continue;
+          material.lightMap = useHdr && hdr ? hdr : atlas;
+          material.lightMapIntensity *= useHdr ? Math.PI / manifest.atlasIntensity : manifest.atlasIntensity / Math.PI;
+          material.needsUpdate = true;
+          changed.add(material);
+        }
+      });
+      return true;
+    },
     dispose() {
+      disposed = true;
       for (const { mesh, material } of originals) mesh.material = material;
       for (const variants of materials.values()) {
         for (const material of variants.values()) material.dispose();
       }
       atlas.dispose();
+      hdr?.dispose();
     },
   };
 }

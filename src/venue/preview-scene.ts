@@ -1,9 +1,11 @@
 import {
   type AnimationAction,
   AnimationMixer,
+  Box3,
   DirectionalLight,
   Group,
   HemisphereLight,
+  type Object3D,
   PerspectiveCamera,
   PointLight,
   Quaternion,
@@ -64,6 +66,7 @@ import { blocksReservedSeatWalk, type WorldSeatAnchor } from "./world-seats";
 import { mergeWorldStaticSurfaces } from "./world-static-surfaces";
 import { createWorldStageLighting, readStageEffectSelection } from "./world-stage-lighting";
 import { createWorldStageReflection } from "./world-stage-reflections";
+import { createWorldZoneReflections } from "./world-zone-reflections";
 import {
   readWorldStageCue,
   WORLD_STAGE_PATTERNS,
@@ -273,6 +276,7 @@ function addAvatarLighting(scene: Scene, art03: boolean) {
   if (art03) amber.position.set(0, 7.2, 3.5);
   else amber.position.set(0, 3.4, 11);
   scene.add(sky, key, rim, amber);
+  return sky;
 }
 
 function playGestureSound(context: AudioContext) {
@@ -330,7 +334,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   const avatarScene = new Scene();
   const actors = new Group();
   avatarScene.add(actors);
-  addAvatarLighting(avatarScene, art03);
+  const avatarSky = addAvatarLighting(avatarScene, art03);
   const art = createArtLighting(scene, renderer);
   renderer.info.autoReset = false;
   canvas.tabIndex = 0;
@@ -363,6 +367,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let camera: ReturnType<typeof createStudioCamera> | undefined;
   let stage: ReturnType<typeof createWorldStageLighting> | undefined;
   let reflection: ReturnType<typeof createWorldStageReflection>;
+  let zoneReflections: Awaited<ReturnType<typeof createWorldZoneReflections>>;
+  let deckDetail: { mesh: Object3D; center: Vector3 } | undefined;
+  let forceDeckDetail = false;
   let lightmapReview: ReturnType<typeof createWorldLightmapReview> | undefined;
   let lightmapOnly = false;
   let renderReview: WorldRenderReview | null = null;
@@ -766,6 +773,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     const reduced = stageMotionReduced || reducedMotion.matches;
     stage.update(cue, now, dt, stageQuality, reduced);
     reflection?.update(cue.preset, cue.elapsedSeconds, dt, floorReflectionsEnabled && stageQuality === "high", reduced);
+    if (pose) zoneReflections?.update(stageQuality, pose.x, -pose.y, dt);
   }
 
   function draw(now: number) {
@@ -830,6 +838,11 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       playGestureSound(audio);
     }
     const view = cameraPreview ?? camera.live;
+    if (deckDetail) {
+      const distance = quality === "low" ? 13 : 22;
+      const cutoff = distance + (deckDetail.mesh.visible ? 1 : 0);
+      deckDetail.mesh.visible = forceDeckDetail || view.position.distanceToSquared(deckDetail.center) <= cutoff * cutoff;
+    }
     updateStage(now, dt);
     const avatarsVisible = renderReview?.avatars !== false;
     actors.visible = avatarsVisible;
@@ -1135,12 +1148,15 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     gesture: latestGesture,
     stage: stage?.read(),
     roomEnvironmentIntensity: scene.environmentIntensity,
+    zoneReflections: zoneReflections?.read(),
+    stageDetailLod: deckDetail && { visible: deckDetail.mesh.visible, forced: forceDeckDetail },
     lightmapOnly,
     renderReview,
     lightmap: room && {
       receivers: room.lightmap.receivers,
       size: room.lightmap.size,
       replacedLights: room.lightmap.replacedLights,
+      atlasMode: room.lightmap.readAtlasMode(),
     },
     drawingBuffer: [canvas.width, canvas.height],
   });
@@ -1191,6 +1207,19 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     setVenueLightmapPreview(value: unknown) {
       if (typeof value === "boolean" && lightmapReview) lightmapOnly = value;
     },
+    setVenueReflectionPreview(value: { probes?: boolean; floor?: boolean } | null) {
+      zoneReflections?.setPreview(value?.probes, value?.floor);
+    },
+    setVenueStageDetailPreview(value: unknown) {
+      if (typeof value === "boolean") forceDeckDetail = value;
+    },
+    async setVenueHDRLightmapPreview(value: unknown) {
+      if (typeof value !== "boolean" || !room) return false;
+      lightmapOnly = false;
+      lightmapReview?.setComposite(null);
+      renderReview = null;
+      return room.lightmap.setHDRPreview(value);
+    },
     venueMaterialSnapshot: () => lightmapReview?.read(),
     setVenueRenderReview(value: unknown) {
       if (!lightmapReview) return;
@@ -1233,9 +1262,21 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       scene.add(loaded.model.root);
       if (art03) {
         interior = instanceInterior(loaded.model.root);
-        building = mergeWorldStaticSurfaces(loaded.model.root);
+        building = mergeWorldStaticSurfaces(loaded.model.root, Boolean(loaded.lightmap.probes));
       }
       art.apply(loaded.model, true, !art03);
+      if (loaded.lightmap.probes) {
+        loaded.model.root.traverse((object) => {
+          if (object.userData.name !== "Gate D | Deck and mixer finishing") return;
+          deckDetail = { mesh: object, center: new Box3().setFromObject(object).getCenter(new Vector3()) };
+        });
+        zoneReflections = await createWorldZoneReflections(loaded.model.root, renderer, avatarSky, signal, loaded.lightmap.probes)
+          .catch(() => null);
+        if (disposed || unavailable) {
+          zoneReflections?.dispose();
+          return;
+        }
+      }
       if (options.diagnostics) lightmapReview = createWorldLightmapReview(loaded.model.root, scene, renderer);
       avatarScene.fog = scene.fog;
       avatarScene.environment = scene.environment;
@@ -1297,6 +1338,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       stage?.dispose();
       reflection?.dispose();
       lightmapReview?.dispose();
+      zoneReflections?.dispose();
       contactShadows?.dispose();
       for (const { avatar } of guests.values()) avatar.dispose();
       guests.clear();

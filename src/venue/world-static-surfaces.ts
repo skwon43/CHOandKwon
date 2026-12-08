@@ -10,11 +10,13 @@ import {
   MeshStandardMaterial,
   Object3D,
   StaticDrawUsage,
+  Vector3,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const regionSize = 6;
 const architecture = /^(Solid|Walk|Ceiling)_/;
+const lounge = /^AR2 (?:(?:West|East)(Sofa|Table)\d|Lamp (?:West|East)Table\d)/;
 const supportedAttribute = /^(position|normal|tangent|color|uv[1-3]?)$/;
 
 type Surface = Mesh<BufferGeometry, MeshStandardMaterial>;
@@ -54,7 +56,7 @@ function mergeableMesh(object: Object3D): object is Surface {
   );
 }
 
-function surfaceKind(mesh: Surface, root: Object3D) {
+function surfaceKind(mesh: Surface, root: Object3D, mergeBakedFurniture: boolean) {
   let kind: string | undefined;
   for (
     let object: Object3D | null = mesh;
@@ -71,6 +73,11 @@ function surfaceKind(mesh: Surface, root: Object3D) {
       return undefined;
     }
     kind ??= architecture.exec(name)?.[1];
+    if (mergeBakedFurniture && mesh.material.lightMap && mesh.geometry.hasAttribute("uv1") &&
+        !/West(?:Sofa|Table)3$/.test(name)) {
+      const furniture = lounge.exec(name);
+      if (furniture) kind = `Lounge:${furniture[1] ?? "Lamp"}`;
+    }
   }
   return kind;
 }
@@ -119,24 +126,27 @@ function cellCoordinates(box: Box3) {
   return [west, east, front, back];
 }
 
-export function mergeWorldStaticSurfaces(root: Object3D) {
+export function mergeWorldStaticSurfaces(root: Object3D, mergeBakedFurniture = false) {
   root.updateWorldMatrix(true, true);
   const inverse = new Matrix4().copy(root.matrixWorld).invert();
   const boundingBox = new Box3();
+  const center = new Vector3();
   const groups = new Map<string, { mesh: Surface; transform: Matrix4 }[]>();
 
   root.traverseVisible((mesh) => {
     if (!mergeableMesh(mesh)) return;
     const position = mesh.geometry.getAttribute("position");
     if (!(position instanceof BufferAttribute)) return;
-    const kind = surfaceKind(mesh, root);
+    const kind = surfaceKind(mesh, root, mergeBakedFurniture);
     const layout = attributeLayout(mesh.geometry);
     if (!kind || !layout) return;
     const transform = new Matrix4().multiplyMatrices(inverse, mesh.matrixWorld);
     if (transform.determinant() <= 0) return;
-    const coordinates = cellCoordinates(
-      boundingBox.setFromBufferAttribute(position).applyMatrix4(transform),
-    );
+    const box = boundingBox.setFromBufferAttribute(position).applyMatrix4(transform);
+    box.getCenter(center);
+    const coordinates = kind.startsWith("Lounge:")
+      ? [Math.sign(center.x), center.z < 1]
+      : cellCoordinates(box);
     if (!coordinates) return;
     const key = JSON.stringify([kind, mesh.material.uuid, coordinates, layout]);
     const entry = { mesh, transform };

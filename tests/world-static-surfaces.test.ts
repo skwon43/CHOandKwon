@@ -45,6 +45,28 @@ function fixture(
 }
 
 describe("static building surfaces", () => {
+  it("batches the renewed lounge by side and bay while keeping its distinct atlas coordinates", () => {
+    const root = new Group();
+    const material = new MeshStandardMaterial({ lightMap: new Texture() });
+    const first = fixture(root, "AR2 WestSofa1", material, -11, 4);
+    const second = fixture(root, "AR2 WestSofa2", material, -11, 8);
+    const opposite = fixture(root, "AR2 EastSofa1", material, 11, 4);
+    const hero = fixture(root, "AR2 WestSofa3", material, -11, 2);
+    const otherBay = fixture(root, "AR2 WestSofa4", material, -11, -3);
+    const uv = [0.125, 0.125, 0.25, 0.125, 0.125, 0.25];
+    second.mesh.geometry.setAttribute("uv1", new Float32BufferAttribute(uv, 2));
+
+    expect(mergeWorldStaticSurfaces(root).batches).toBe(0);
+    const result = mergeWorldStaticSurfaces(root, true);
+    expect(result).toMatchObject({ batches: 1, sourceMeshes: 2 });
+    const merged = root.children.at(-1)?.children[0] as Mesh;
+    expect([...merged.geometry.getAttribute("uv1").array]).toEqual([
+      ...first.mesh.geometry.getAttribute("uv1").array, ...uv,
+    ]);
+    expect([opposite, hero, otherBay].every(({ mesh }) => mesh.visible)).toBe(true);
+    result.dispose();
+  });
+
   it("merges neighboring opaque surfaces with both UV sets and keeps the original walk nodes", () => {
     const root = new Group();
     root.position.set(20, 2, -8);
