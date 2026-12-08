@@ -171,7 +171,7 @@ def assemble_receivers(glb, scene, zone_for=receiver_zone):
             if primitive.get("mode", 4) != 4:
                 raise ValueError(f"Non-triangle receivers are unsupported: {name}")
             offset = len(verts)
-            triangles = vertices.reshape((-1, 3))
+            triangles = vertices.reshape((-1, 3)).astype(np.int64, copy=False)
             primitives.append((primitive, len(faces), triangles, len(positions)))
             verts.extend(positions.tolist())
             normals.extend(directions.tolist())
