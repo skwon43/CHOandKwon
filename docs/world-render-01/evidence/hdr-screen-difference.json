@@ -1,0 +1,29 @@
+{
+  "size": [
+    1536,
+    864
+  ],
+  "environment": 0.8,
+  "preset": "STANDBY",
+  "phase": 3.2,
+  "results": [
+    {
+      "id": "Lounge-Cushions",
+      "srgbAbsoluteChannelDifferenceMean": 0.579,
+      "p95": 1,
+      "pixels": 1327104
+    },
+    {
+      "id": "Lounge-Table",
+      "srgbAbsoluteChannelDifferenceMean": 0.796,
+      "p95": 1,
+      "pixels": 1327104
+    },
+    {
+      "id": "REF-04",
+      "srgbAbsoluteChannelDifferenceMean": 0.194,
+      "p95": 0,
+      "pixels": 1327104
+    }
+  ]
+}

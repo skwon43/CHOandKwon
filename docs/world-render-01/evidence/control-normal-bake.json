@@ -1,0 +1,33 @@
+{
+  "engine": "Blender Cycles",
+  "normalEncoding": "Tangent RGB +X/+Y/+Z, Non-Color",
+  "selectedToActive": true,
+  "highVertices": 103041,
+  "highQuads": 102400,
+  "lowQuads": 1,
+  "cageExtrusionMetres": 0.012,
+  "maxRayDistanceMetres": 0.024,
+  "width": 256,
+  "height": 256,
+  "coveredPixels": 65536,
+  "nonflatPixels": 44055,
+  "encodedChannelRanges": [
+    [
+      0.490196,
+      0.509804
+    ],
+    [
+      0.435294,
+      0.576471
+    ],
+    [
+      0.996078,
+      1.0
+    ]
+  ],
+  "normalLengthRmsError": 0.0008703146738736053,
+  "pngBitDepth": 8,
+  "pngColorType": 6,
+  "bytes": 19291,
+  "sha256": "412bac4557bc409f2c324b84dab1c19a224686f7d6ce7a8ed96cfc3309fc573e"
+}

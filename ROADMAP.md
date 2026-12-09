@@ -386,3 +386,8 @@ Chrome 158과 Edge 158을 동일한 Windows·격리 로컬 서버에서 순차 �
 - 국소 Cycles 베이크와 환경광 4종을 촬영했다. Gate D의 범위는 Gate B·C 검수로 결정한다.
 - B 80%에서 서쪽 가구의 UV1·국소 간접광과 착석을 재검증했다. 72.5%와 65% 비교, 무대 하이라이트 분리 결과와 시범 구역의 중간 성능을 검수 자료로 제공한다. [Gate B/C 재검수](docs/world-blender-01/REFINE_KO.md)
 - B 80%를 기준으로 WestSofa3의 웹 베이크 합성과 무대 빔 중첩을 보정했다. 대표 라운지와 DJ 시점의 화면 및 실제 효과 비용을 확인한 뒤 사용자 검수에서 Gate D 착수를 결정한다. [렌더링 마감 검수](docs/world-blender-01/FINISH_KO.md)
+
+## WORLD-RENDER-01 · Gate D/E 전체 공연장 검수
+
+- 기존 홀·라운지·바·무대에 자체 제작 가구와 장비, Cycles UV1 베이크, 구역별 반사를 적용했다. 대표 라운지에서 모델 교체 효과와 조명 합성을 같은 카메라로 검증했다.
+- Figma 마스터, 기준 웹, 개선 Cycles와 개선 웹을 비교하고, 실제 착석과 공연 영상, Iris Xe 성능 측정을 사용자 검수에 제공한다. [Gate D/E 검수 보고서](docs/world-render-01/REPORT_KO.md)

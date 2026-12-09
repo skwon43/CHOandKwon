@@ -1,0 +1,42 @@
+{
+  "camera": "Lounge-Cushions",
+  "preset": "STANDBY",
+  "phase": 3.2,
+  "environment": 0.8,
+  "viewport": [
+    1536,
+    864
+  ],
+  "box": {
+    "left": 360,
+    "top": 400,
+    "width": 550,
+    "height": 250
+  },
+  "results": {
+    "A": {
+      "median": 16,
+      "p90": 27,
+      "lumaAtMost10Percent": 30.97890909090909,
+      "imageSha256": "6a6347e9f12184e36ec0eb03e23a7d2abdd0741c490a67c3a5a0b98acb7b8ff5"
+    },
+    "B": {
+      "median": 16,
+      "p90": 27,
+      "lumaAtMost10Percent": 30.700363636363637,
+      "imageSha256": "7b8d41913d76b9ebe975ceefaf3cd3b9b94412830195aa4f5d7abd9eb7695871"
+    },
+    "firstC": {
+      "median": 1,
+      "p90": 2,
+      "lumaAtMost10Percent": 100,
+      "imageSha256": "be9c59b7035ad1bb2754b1eff050728d337a2cd8a83c15b95eb87026f2572955"
+    },
+    "finalC": {
+      "median": 22,
+      "p90": 34,
+      "lumaAtMost10Percent": 3.9803636363636365,
+      "imageSha256": "d649c0869cb13ab8629bad1d1a608983a4a4f635386ae3082f6e86559449faee"
+    }
+  }
+}

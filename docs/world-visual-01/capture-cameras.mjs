@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 import { recordStage } from "./record-stage.mjs";
+import { finishSeatRecording, startSeatRecording } from "./record-seat.mjs";
 import { verifySeatedView } from "./verify-seated-view.mjs";
 
 const directory = dirname(fileURLToPath(import.meta.url));
@@ -23,6 +24,7 @@ const { values } = parseArgs({
     channel: { type: "string", default: "chrome" },
     "verify-seat": { type: "boolean" },
     "record-stage": { type: "boolean" },
+    "record-seat": { type: "boolean" },
     "camera-pack": { type: "string" },
     "camera-ids": { type: "string" },
     "stage-preset": { type: "string" },
@@ -36,13 +38,15 @@ const { values } = parseArgs({
     "strict-rendering": { type: "boolean" },
     "refine-diagnostics": { type: "string" },
     "finish-diagnostics": { type: "boolean" },
+    "world-render-variants": { type: "boolean" },
     "diagnostics-only": { type: "boolean" },
   },
 });
 assert.ok(["low", "balanced", "high", "auto"].includes(values.quality));
 assert.ok(!values["expected-commit"] || !values["expected-manifest"]);
 assert.ok(!values["refine-diagnostics"] || ["dj", "full", "lightmap"].includes(values["refine-diagnostics"]));
-assert.ok(!values["diagnostics-only"] || values["refine-diagnostics"] || values["finish-diagnostics"]);
+assert.ok(!values["world-render-variants"] || values.quality === "high");
+assert.ok(!values["diagnostics-only"] || values["refine-diagnostics"] || values["finish-diagnostics"] || values["world-render-variants"]);
 assert.ok(!values["asset-ref"] || values["diagnostics-only"], "Archived assets are limited to isolated diagnostics.");
 const origin = new URL(values.origin);
 assert.equal(origin.protocol, "http:");
@@ -65,6 +69,7 @@ const cameras = requested.map((id) => {
 });
 assert.ok(!values["seat-only"] || values["west-sofa"] || values["verify-seat"]);
 assert.ok(!values["seated-pov"] || values["west-sofa"]);
+assert.ok(!values["record-seat"] || values["west-sofa"]);
 if (values["stage-preset"]) {
   assert.ok(["STANDBY", "LIVE", "PEAK"].includes(values["stage-preset"]));
   config.stage.preset = values["stage-preset"];
@@ -86,7 +91,7 @@ async function servedAsset(path) {
 }
 
 async function asset(path, expected) {
-  assert.match(path, /^\/world\/(?:art-03\/)?[a-z0-9_-]+\.(glb|png|json)$/i);
+  assert.match(path, /^\/world\/(?:art-03\/)?[a-z0-9_-]+\.(glb|png|json|exr)$/i);
   if (!values["asset-ref"]) return servedAsset(path);
   if (!archivedAssets.has(path)) {
     const content = revisionFile(values["asset-ref"], path);
@@ -123,7 +128,9 @@ const verifiedAssets = await Promise.all(
   [
     manifest.venue.model, manifest.venue.plan, manifest.venue.lightmap, manifest.venue.lightmapManifest,
     manifest.venue.seatAnchors, manifest.venue.stageControls, manifest.avatar.model,
+    manifest.renderFinish?.hdrLightmap, ...Object.values(manifest.renderFinish?.reflectionProbes ?? {}),
   ]
+    .filter(Boolean)
     .map(async ({ url, sha256: expected, bytes }) => {
       const data = await asset(url, { sha256: expected, bytes });
       assert.equal(data.length, bytes, url);
@@ -131,6 +138,16 @@ const verifiedAssets = await Promise.all(
       return { url, bytes, sha256: expected };
     }),
 );
+if (values["world-render-variants"]) {
+  const bake = JSON.parse(await asset(manifest.venue.lightmapManifest.url, manifest.venue.lightmapManifest));
+  const paths = [bake.hdrAtlas && (bake.hdrAtlas.startsWith("/") ? bake.hdrAtlas : "/world/" + bake.hdrAtlas),
+    ...Object.values(bake.probes ?? {})].filter(Boolean);
+  for (const url of new Set(paths)) {
+    if (verifiedAssets.some((item) => item.url === url)) continue;
+    const data = await asset(url);
+    verifiedAssets.push({ url, bytes: data.length, sha256: sha256(data), hashPinnedInRelease: false });
+  }
+}
 
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
@@ -148,7 +165,7 @@ try {
   await context.route("**/*", (route) => {
     const target = new URL(route.request().url());
     if (target.origin === origin.origin && archivedAssets.has(target.pathname)) {
-      const types = { ".json": "application/json", ".glb": "model/gltf-binary", ".png": "image/png" };
+      const types = { ".json": "application/json", ".glb": "model/gltf-binary", ".png": "image/png", ".exr": "image/x-exr" };
       const type = types[target.pathname.slice(target.pathname.lastIndexOf("."))];
       return route.fulfill({ body: archivedAssets.get(target.pathname), contentType: type });
     }
@@ -240,6 +257,9 @@ try {
       sha256: sha256(bytes),
       buffer: after.drawingBuffer,
       stageElapsedSeconds: [before.stage.elapsedSeconds, after.stage.elapsedSeconds],
+      ...(after.zoneReflections && { zoneReflections: after.zoneReflections }),
+      ...(after.lightmap?.atlasMode && { atlasMode: after.lightmap.atlasMode }),
+      ...(after.stageDetailLod && { stageDetailLod: after.stageDetailLod }),
       ...(lightingLevel && { lightingLevel, scale }),
       ...(shotEnvironment !== undefined && {
         environmentScale: shotEnvironment, roomEnvironmentIntensity: after.roomEnvironmentIntensity,
@@ -261,6 +281,10 @@ try {
     const extension = gl.getExtension("WEBGL_debug_renderer_info");
     return gl.getParameter(extension?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
   });
+  const loadedBundles = await page.evaluate(() => [...new Set(performance.getEntriesByType("resource")
+    .map(({ name }) => new URL(name))
+    .filter(({ origin, pathname }) => origin === location.origin && /^\/_next\/static\/.*\.js$/.test(pathname))
+    .map(({ pathname }) => pathname))].sort());
   const evidence = {
     route: "/venue?worldDiagnostics=1",
     authentication: "One real local Better Auth account",
@@ -280,6 +304,8 @@ try {
     ...(environmentScale !== undefined && { environmentScale }),
     browser: values.channel + " " + browser.version(),
     gpu,
+    loadedBundles,
+    loadedBundlesSha256: sha256(loadedBundles.join("\n")),
     stage: config.stage,
     frozenStagePhase: fixedStage,
     shaderErrors,
@@ -299,6 +325,12 @@ try {
     await captureFinishDiagnostics({ page, canvas, canvasOnly, output, available, evidence });
     assert.deepEqual(errors, [], "The finishing diagnostic route should not report uncaught errors.");
     if (values["strict-rendering"]) assert.deepEqual(shaderErrors, [], "The finishing diagnostic shaders must compile.");
+  }
+  if (values["world-render-variants"]) {
+    const { captureRenderVariants } = await import("../world-render-01/capture-render-variants.mjs");
+    await captureRenderVariants({ page, canvas, canvasOnly, output, available, evidence });
+    assert.deepEqual(errors, [], "The renderer variants should not report uncaught page errors.");
+    if (values["strict-rendering"]) assert.deepEqual(shaderErrors, [], "The renderer variants must compile.");
   }
   if (values["record-stage"]) {
     if (environmentScale !== undefined) {
@@ -322,8 +354,18 @@ try {
     const anchors = JSON.parse(await asset(manifest.venue.seatAnchors.url));
     const camera = available.find(({ id }) => id === "Lounge-Seated");
     assert.ok(camera, "Pass the pilot camera pack for the WestSofa3 seat capture.");
+    const seatId = "WestSofa3-01";
+    let video;
     const seat = await verifySeatedView(page, identity.identity.publicId, anchors, {
-      seatId: "WestSofa3-01", waypoints: [["y", -1.075], ["x", -5.0], ["x", -6.6], ["x", -7.5], ["x", -8.35], ["x", -9.0]],
+      seatId, waypoints: [["y", -1.075], ["x", -5.0], ["x", -6.6], ["x", -7.5], ["x", -8.35], ["x", -9.0]],
+      async beforeSit() {
+        if (!values["record-seat"]) return;
+        await page.evaluate(({ stage, scale, fixed }) => {
+          if (scale !== undefined) window.setVenueEnvironmentPreview(scale);
+          window.setVenueStagePreview(stage.preset, stage.pattern, fixed ? stage.sampleSeconds : undefined);
+        }, { stage: config.stage, scale: environmentScale, fixed: fixedStage });
+        await startSeatRecording(page, camera, seatId);
+      },
       async capture() {
         const scheduledFrame = await page.evaluate(({ position, target, fov, stage, environmentScale, fixedStage }) => {
           if (environmentScale !== undefined) window.setVenueEnvironmentPreview(environmentScale);
@@ -341,10 +383,12 @@ try {
           environmentScale, roomEnvironmentIntensity: state.roomEnvironmentIntensity,
         };
         const capture = { ...camera, image, sha256: sha256(bytes), stageElapsedSeconds: state.stage.elapsedSeconds, ...lighting };
+        if (values["record-seat"]) await page.waitForTimeout(1100);
         if (values["seated-pov"]) {
           const original = config.cameras.find(({ id }) => id === "REF-06");
           const pov = { ...original, id: "Lounge-Seated-POV" };
           const seatedFrame = await page.evaluate(({ position, target, fov }) => {
+            window.pauseVenueSeatRecording?.(true);
             window.setVenueCameraPreview(position, target, fov);
             return window.venueRenderSnapshot().frames;
           }, pov);
@@ -358,10 +402,25 @@ try {
           const phase = await page.evaluate(() => window.venueRenderSnapshot().stage.elapsedSeconds);
           if (fixedStage) assert.equal(phase, config.stage.sampleSeconds);
           capture.seatedPov = { ...pov, image, sha256: sha256(data), stageElapsedSeconds: phase, ...lighting };
+          if (values["record-seat"]) {
+            const restoredFrame = await page.evaluate(({ position, target, fov }) => {
+              window.setVenueCameraPreview(position, target, fov);
+              return window.venueRenderSnapshot().frames;
+            }, camera);
+            await page.waitForFunction((frame) => window.venueRenderSnapshot().frames > frame + 1, restoredFrame);
+            await page.evaluate(() => window.pauseVenueSeatRecording(false));
+          }
         }
         return capture;
       },
+      async afterStand() {
+        if (values["record-seat"]) video = await finishSeatRecording(page, output, seatId, camera);
+      },
     });
+    if (video) {
+      await writeFile(join(output, "seated-motion.json"), JSON.stringify({ ...video, serverPhases: seat.serverPhases }, null, 2) + "\n");
+      console.log(video.image + " " + video.seconds.toFixed(3) + " seconds");
+    }
     await writeFile(join(output, "west-sofa-seat.json"), JSON.stringify(seat, null, 2) + "\n");
     console.log(seat.seatId + " native E sit and stand");
   }

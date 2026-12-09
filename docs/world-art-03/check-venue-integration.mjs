@@ -23,11 +23,13 @@ const { values } = parseArgs({ options: {
   "skip-traversal": { type: "boolean" },
   "pilot-origin": { type: "string" }, "pilot-ref": { type: "string" }, "pilot-manifest": { type: "string" },
   "finish-effects": { type: "boolean" },
+  "world-render-core": { type: "boolean" },
 } });
 assert.ok(["reference", "final", "all", "polish-baseline", "polish-candidate", "polish"].includes(values.only));
 const polish = values.only.startsWith("polish");
 const pilotOrigin = values["pilot-origin"] ? new URL(values["pilot-origin"]) : null;
 assert.ok(!values["finish-effects"] || (pilotOrigin && !values.quick));
+assert.ok(!values["world-render-core"] || (pilotOrigin && !values["finish-effects"]));
 if (pilotOrigin) {
   assert.ok(polish && values.only !== "polish" && values.output);
   assert.equal(pilotOrigin.href, `http://127.0.0.1:${pilotOrigin.port}/`);
@@ -66,9 +68,9 @@ const sizes = [
   { viewport: { width: 1440, height: 960 }, buffer: [936, 624] },
 ];
 const counts = [0, 2, 10, 30, 50];
-const frameIntervals = values["finish-effects"] ? 48 : values.quick || values["entry-only"] ? 30 : 90;
+const frameIntervals = values["finish-effects"] || values["world-render-core"] ? 48 : values.quick || values["entry-only"] ? 30 : 90;
 const repeats = values.quick || values["entry-only"] ? 1 : 3;
-const warmFrames = values["finish-effects"] ? 24 : values.quick ? 12 : 45;
+const warmFrames = values["finish-effects"] || values["world-render-core"] ? 24 : values.quick ? 12 : 45;
 const browserFlags = ["--enable-unsafe-swiftshader", "--disable-background-networking"];
 const evidence = {
   status: "FAIL",
@@ -79,9 +81,9 @@ const evidence = {
     preset: pilotOrigin ? ["balanced", "high"] : "balanced", dpr: 1, frameIntervals, warmFrames,
     profiled: profile,
     warmFiftyOnly: Boolean(values["warm-50-only"]),
-    syntheticRepeats: repeats, realRepeats: values["finish-effects"] ? 0 : repeats,
-    real: values["finish-effects"] ? null : "Two simultaneous Better Auth clients in separate browsers, local HTTP polling and real local world and chat endpoints",
-    synthetic: values["finish-effects"]
+    syntheticRepeats: repeats, realRepeats: values["finish-effects"] || values["world-render-core"] ? 0 : repeats,
+    real: values["finish-effects"] || values["world-render-core"] ? null : "Two simultaneous Better Auth clients in separate browsers, local HTTP polling and real local world and chat endpoints",
+    synthetic: values["finish-effects"] || values["world-render-core"]
       ? "One authenticated Chrome page through /venue with deterministic positions and clips for 50 B-03s from a browser-intercepted world response"
       : "One authenticated Chrome page through the same /venue UI and renderer, browser-intercepted world and empty chat transport, deterministic 0/2/10/30/50 B-03 positions",
     frames: "Rendered frame timestamps, nearest-rank p95, draw counts from ordinary production diagnostics",
@@ -208,9 +210,10 @@ async function prepareBuilds() {
 
 async function validateAssets(origin, manifest) {
   const references = Object.values(manifest.venue).filter((item) => item?.url);
+  if (manifest.renderFinish) references.push(manifest.renderFinish.hdrLightmap, ...Object.values(manifest.renderFinish.reflectionProbes));
   references.push(manifest.avatar.model);
   return Promise.all(references.map(async ({ url, bytes: expectedBytes, sha256 }) => {
-    assert.match(url, /^\/world\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(glb|png|json)$/);
+    assert.match(url, /^\/world\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(glb|png|json|exr)$/);
     const response = await fetch(origin + url);
     assert.equal(response.status, 200, "Venue asset did not resolve: " + url);
     const bytes = Buffer.from(await response.arrayBuffer());
@@ -298,7 +301,7 @@ async function measure(page, count, buffer, quality = "balanced", intervals = fr
 
 async function browserContext(browser, origin, viewport, { manifest, synthetic, errors, external }) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1, serviceWorkers: "block" });
-  if (profile) await context.addInitScript(review.installVenueProfiler, { traceCold: values["entry-only"] });
+  if (profile) await context.addInitScript(review.installVenueProfiler, { traceCold: values["entry-only"] || values["world-render-core"] });
   await context.route("**/*", (route) => {
     const target = new URL(route.request().url());
     if (target.origin !== origin && !["blob:", "data:"].includes(target.protocol)) {
@@ -699,6 +702,91 @@ async function measurePilot(browserPair) {
       return state.quality === quality && state.drawingBuffer.every((n, index) => n === buffer[index]);
     }, { buffer, quality });
   }
+  if (values["world-render-core"]) {
+    try {
+      const { page } = await open(browserPair[0], "Local cold render");
+      await waitReady(page, 1, 45);
+      result.initialEntry = await page.evaluate(() => {
+        const state = window.venueRenderSnapshot();
+        const navigation = performance.getEntriesByType("navigation")[0];
+        return { ...window.worldProfile.entry(), navigation: navigation?.toJSON(),
+          quality: state.quality, shaderWarmupMs: state.shaderWarmupMs, lightmap: state.lightmap,
+          zoneReflections: state.zoneReflections };
+      });
+      result.textureCompression = await canvas(page).evaluate((element) => {
+        const gl = element.getContext("webgl2");
+        const formats = ["EXT_texture_compression_bptc", "WEBGL_compressed_texture_s3tc",
+          "WEBGL_compressed_texture_astc", "WEBGL_compressed_texture_etc"];
+        const supported = new Set(gl.getSupportedExtensions());
+        return Object.fromEntries(formats.map((format) => [format, supported.has(format)]));
+      });
+      await checkpoint();
+    } finally {
+      await Promise.all(contexts.splice(0).map((context) => context.close()));
+    }
+    try {
+      const synthetic = { id: null, guests: [] };
+      const { page } = await open(browserPair[0], "Local controlled render review", synthetic);
+      await waitReady(page, 0, 3);
+      synthetic.guests = crowdGuests(synthetic.id, 50);
+      const cameraPack = await readFile(join(root, "docs/world-visual-01/cameras.json"), "utf8").then(JSON.parse);
+      const dj = cameraPack.cameras.find(({ id }) => id === "REF-07");
+      const hooks = await page.evaluate(() => ({
+        features: typeof window.setVenueReflectionPreview === "function",
+        hdr: typeof window.setVenueHDRLightmapPreview === "function",
+        defaultAtlas: window.venueRenderSnapshot().lightmap?.atlasMode,
+        stageDetail: typeof window.setVenueStageDetailPreview === "function",
+      }));
+      result.controls = hooks;
+      result.core = [];
+      for (const quality of ["balanced", "high"]) {
+        await configure(page, quality);
+        await page.evaluate(({ quality, dj }) => {
+          if (quality === "high") window.setVenueCameraPreview(dj.position, dj.target, dj.fov);
+          else window.setVenueCameraPreview(null);
+          window.setVenueStagePreview(quality === "high" ? "LIVE" : "STANDBY", "Energy Flow", 3.2);
+          window.setVenueRenderReview?.({ freezeAnimations: false });
+        }, { quality, dj });
+        await pause(3200);
+        const effects = [{ name: "full" }];
+        if (quality === "balanced" && hooks.stageDetail) effects.push({ name: "stage detail forced", stageDetail: true });
+        if (quality === "high" && hooks.features) {
+          effects.push({ name: "zone probes off", preview: { probes: false } }, { name: "floor zone probe off", preview: { floor: false } },
+            { name: "LED floor pass off", ledFloor: false });
+        }
+        if (quality === "high" && hooks.hdr && assets.some(({ url }) => url.endsWith(".exr"))) {
+          effects.push(hooks.defaultAtlas === "HDR" ? { name: "LDR fallback", hdr: false } : { name: "HDR preview", hdr: true });
+        }
+        for (let repeat = 1; repeat <= repeats; repeat += 1) {
+          for (const effect of repeat % 2 ? effects : effects.toReversed()) {
+            await page.evaluate(async ({ effect, defaultAtlas }) => {
+              window.setVenueReflectionPreview?.(effect.preview ?? {});
+              window.setVenueFloorReflections(effect.ledFloor ?? true);
+              window.setVenueStageDetailPreview?.(effect.stageDetail ?? false);
+              if (defaultAtlas) await window.setVenueHDRLightmapPreview(effect.hdr ?? (defaultAtlas === "HDR"));
+            }, { effect, defaultAtlas: hooks.hdr ? hooks.defaultAtlas : null });
+            await waitReady(page, 50);
+            const state = await snapshot(page);
+            assert.equal(state.stage.elapsedSeconds, 3.2);
+            if (effect.preview?.probes === false) assert.equal(state.zoneReflections?.active, false);
+            if (effect.preview?.floor === false) assert.equal(state.zoneReflections?.floor, false);
+            if (effect.hdr !== undefined) assert.equal(state.lightmap?.atlasMode, effect.hdr ? "HDR" : "LDR");
+            if (effect.stageDetail) assert.deepEqual(state.stageDetailLod, { visible: true, forced: true });
+            const timing = await measure(page, 50, buffer, quality);
+            result.core.push({ quality, repeat, effect: effect.name, stage: state.stage,
+              lightmap: state.lightmap, zoneReflections: state.zoneReflections, stageDetailLod: state.stageDetailLod, ...timing });
+            console.log(variant, "core", quality, effect.name, repeat, timing.fps);
+          }
+          await checkpoint();
+        }
+      }
+      assert.deepEqual(errors, []);
+      assert.deepEqual([...external], []);
+      return;
+    } finally {
+      await Promise.all(contexts.splice(0).map((context) => context.close()));
+    }
+  }
   if (values["finish-effects"]) {
     try {
       const synthetic = { id: null, guests: [] };
@@ -842,7 +930,7 @@ const browsers = [];
 try {
   const builds = pilotOrigin ? [] : await prepareBuilds();
   async function launchBrowsers() {
-    for (const channel of values["warm-50-only"] ? ["chrome"] : ["chrome", "msedge"]) {
+    for (const channel of values["warm-50-only"] || values["world-render-core"] ? ["chrome"] : ["chrome", "msedge"]) {
       browsers.push(await chromium.launch({ channel, headless: !values.headed, args: browserFlags }));
     }
   }

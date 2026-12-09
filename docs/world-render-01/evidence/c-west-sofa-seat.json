@@ -1,0 +1,70 @@
+{
+  "seatId": "WestSofa3-01",
+  "inputs": [
+    "WASD",
+    "E",
+    "E"
+  ],
+  "serverPhases": [
+    "sitting",
+    "seated",
+    "standing",
+    "released"
+  ],
+  "animation": "Sofa Sit Idle",
+  "renderedSeated": [
+    -11.24,
+    0.9,
+    0.06
+  ],
+  "expectedExit": [
+    -10.6,
+    0.45,
+    0.06
+  ],
+  "renderedExit": [
+    -10.6,
+    0.45,
+    0.06
+  ],
+  "capture": {
+    "id": "Lounge-Seated",
+    "position": [
+      -9.57,
+      1.61,
+      1.92
+    ],
+    "target": [
+      -11.19,
+      1.16,
+      0.3
+    ],
+    "fov": 43,
+    "view": "B-03 on WestSofa3-01",
+    "image": "Lounge-Seated.png",
+    "sha256": "88a7b411fbc4d0cba05f06c86193bb2ce3162b4b3d7e746f9e386763193bbc23",
+    "stageElapsedSeconds": 3.2,
+    "environmentScale": 0.8,
+    "roomEnvironmentIntensity": 0.17920000000000003,
+    "seatedPov": {
+      "id": "Lounge-Seated-POV",
+      "position": [
+        -11.06,
+        1.59,
+        0.06
+      ],
+      "target": [
+        -0.95,
+        1.85,
+        -10.96
+      ],
+      "fov": 61,
+      "view": "Seated eye level at WestSofa3-01",
+      "image": "Lounge-Seated-POV.png",
+      "sha256": "bed4d346e3455a48782a043316151c1cd3f3900cb9d48d548039d86f65139cb4",
+      "stageElapsedSeconds": 3.2,
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    }
+  }
+}

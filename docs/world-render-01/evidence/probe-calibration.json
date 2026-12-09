@@ -1,0 +1,59 @@
+{
+  "table": {
+    "region": {
+      "left": 1100,
+      "top": 300,
+      "width": 335,
+      "height": 135
+    },
+    "a": {
+      "sRgbLumaP50": 11,
+      "sRgbLumaP90": 21,
+      "fractionAtOrBelow10": 0.4786511885019348
+    },
+    "initialCProbe": {
+      "sRgbLumaP50": 3,
+      "sRgbLumaP90": 5,
+      "fractionAtOrBelow10": 0.9993808734107241
+    },
+    "initialCProbeOff": {
+      "sRgbLumaP50": 21,
+      "sRgbLumaP90": 31,
+      "fractionAtOrBelow10": 0.05749032614704257
+    },
+    "finalCProbe": {
+      "sRgbLumaP50": 24,
+      "sRgbLumaP90": 36,
+      "fractionAtOrBelow10": 0.0028524046434494194
+    }
+  },
+  "cushions": {
+    "region": {
+      "left": 360,
+      "top": 400,
+      "width": 550,
+      "height": 250
+    },
+    "a": {
+      "sRgbLumaP50": 16,
+      "sRgbLumaP90": 27,
+      "fractionAtOrBelow10": 0.3097890909090909
+    },
+    "b": {
+      "sRgbLumaP50": 16,
+      "sRgbLumaP90": 27,
+      "fractionAtOrBelow10": 0.30700363636363637
+    },
+    "initialC": {
+      "sRgbLumaP50": 1,
+      "sRgbLumaP90": 2,
+      "fractionAtOrBelow10": 1
+    },
+    "finalC": {
+      "sRgbLumaP50": 22,
+      "sRgbLumaP90": 34,
+      "fractionAtOrBelow10": 0.03980363636363636
+    }
+  },
+  "candidateManifestSha256": "bb892e12071dd50e4812c156c63e1eb613f8d9b8aebf0101dc98c2bc9f51b4dd"
+}

@@ -45,7 +45,7 @@ async function seatCommand(page, type, account) {
 }
 
 export async function verifySeatedView(page, id, anchors, {
-  seatId = "FrontLoungeRear-05", waypoints = [], capture,
+  seatId = "FrontLoungeRear-05", waypoints = [], beforeSit, capture, afterStand,
 } = {}) {
   const seat = anchors.seats.find((entry) => entry.seatId === seatId);
   assert.ok(seat, "Expected retained entry lounge seat");
@@ -83,6 +83,7 @@ export async function verifySeatedView(page, id, anchors, {
     throw new Error("The authoritative approach did not settle: " + JSON.stringify({ x, y, floor, target }), { cause: error });
   });
 
+  await beforeSit?.();
   const sitting = await seatCommand(page, "sit", id);
   assert.equal(sitting?.seatId, seatId);
   assert.equal(sitting.phase, "sitting");
@@ -107,6 +108,7 @@ export async function verifySeatedView(page, id, anchors, {
       && Math.abs(player.floor - exitPosition[1]) < 0.06 && player;
   }, seat, { timeout: 9_000 });
   const { x, y, floor } = await stood.jsonValue();
+  await afterStand?.();
   return {
     seatId,
     inputs: ["WASD", "E", "E"],

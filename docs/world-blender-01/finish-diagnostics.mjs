@@ -28,10 +28,10 @@ const loungeCases = [
   { id: "Lounge-MinusToneMapping", review: { toneMapping: false } },
   { id: "Lounge-MinusAvatars", review: { avatars: false } },
 ];
-const floorRegion = { left: .29, top: .52, width: .42, height: .20, nearWhiteMinRgb: 245 };
+export const floorRegion = { left: .29, top: .52, width: .42, height: .20, nearWhiteMinRgb: 245 };
 const hash = (data) => createHash("sha256").update(data).digest("hex");
 
-async function floorMeasure(bytes) {
+export async function floorMeasure(bytes) {
   const frame = sharp(bytes);
   const { width, height } = await frame.metadata();
   const region = {
