@@ -13,7 +13,7 @@ import {
 } from "three";
 import type { StudioQuality } from "../../docs/world-02-a/studio/quality";
 import { createWorldStageBar, createWorldStageDisplay } from "./world-stage-display";
-import { createWorldStageEffects } from "./world-stage-effects";
+import { createWorldStageEffects, stageBeamAperture } from "./world-stage-effects";
 import type { readWorldStageCue } from "./world-stage-timeline";
 
 const order = [1, 2, 3, 4, 8, 9, 5, 6, 7, 10, 11];
@@ -56,6 +56,8 @@ const up = new Vector3(0, 1, 0);
 const one = new Vector3(1, 1, 1);
 const stageDeckHeight = 0.75;
 const beamSurfaceClearance = 0.018;
+const physicalSpotHalfAngle = 0.145;
+const maximumShaftOpacity = 0.48;
 const defaultEffects = { beams: true, spotlights: true, display: true };
 type StageEffects = typeof defaultEffects;
 
@@ -82,7 +84,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
     animated: typeof display.material;
   }> = [];
   const fixtures: Array<{
-    source?: { light: SpotLight; intensity: number; targetSpace: Matrix4 };
+    source?: { light: SpotLight; intensity: number; angle: number; targetSpace: Matrix4 };
     origin: Vector3;
     restAim: Vector3;
     opacity: number;
@@ -128,7 +130,7 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
     const targetSpace = new Matrix4();
     if (object.target.parent) targetSpace.copy(object.target.parent.matrixWorld).invert();
     fixtures.push({
-      source: { light: object, intensity: object.intensity, targetSpace },
+      source: { light: object, intensity: object.intensity, angle: object.angle, targetSpace },
       origin: object.getWorldPosition(new Vector3()),
       restAim: new Vector3(...aim),
       opacity: typeof opacity === "number" ? opacity : 0.11,
@@ -305,19 +307,20 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
         const gain = reduced ? 0.32 : current.power * (0.94 + 0.06 * Math.sin(phase * 0.7));
 
         if (source && lightVisible) {
-          const { light, targetSpace, intensity } = source;
+          const { light, targetSpace, intensity, angle } = source;
           light.target.position.copy(aim).applyMatrix4(targetSpace);
           light.color.copy(color);
-          light.intensity = intensity * gain * 0.34;
+          light.angle = Math.min(angle, physicalSpotHalfAngle);
+          light.intensity = intensity * gain * (violet ? 0.28 : 0.31);
           spotlights += 1;
         }
         if (beamVisible) {
           position.copy(origin).addScaledVector(axis, end / 2);
-          const beamWidth = end * (source ? 0.133 : 0.109);
+          const beamWidth = stageBeamAperture + end * (source ? 0.098 : 0.086);
           matrix.compose(position, rotation, scale.set(beamWidth, end, beamWidth));
           shafts.setMatrixAt(beams, matrix);
           shafts.setColorAt(beams, color);
-          opacity.setX(beams, Math.min(0.48, fixture.opacity * current.haze * 0.65));
+          opacity.setX(beams, Math.min(maximumShaftOpacity, fixture.opacity * current.haze * 0.74));
           beams += 1;
         }
         if (showPool && poolOnFloor) {
@@ -373,6 +376,9 @@ export function createWorldStageLighting(root: Object3D, scene: Scene, effectsSc
       };
     },
     dispose() {
+      for (const { source } of fixtures) {
+        if (source) source.light.angle = source.angle;
+      }
       for (const { mesh, material } of displayMeshes) mesh.material = material;
       display.material.dispose();
       bars.L.dispose();

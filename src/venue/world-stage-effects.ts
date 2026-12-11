@@ -2,7 +2,6 @@ import {
   AdditiveBlending,
   BoxGeometry,
   CircleGeometry,
-  ConeGeometry,
   CylinderGeometry,
   DynamicDrawUsage,
   InstancedBufferAttribute,
@@ -14,6 +13,8 @@ import {
   ShaderMaterial,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
+export const stageBeamAperture = 0.066;
 
 const shaftVertex = `
 attribute float beamOpacity;
@@ -27,15 +28,20 @@ void main() {
   axial = clamp(0.5 - position.y, 0.0, 1.0);
   opacity = beamOpacity;
   beamColor = instanceColor;
-  vec4 world = modelMatrix * instanceMatrix * vec4(position, 1.0);
-  worldPoint = world.xyz;
   mat3 instanceBasis = mat3(instanceMatrix);
   vec3 squaredScale = vec3(
     dot(instanceBasis[0], instanceBasis[0]),
     dot(instanceBasis[1], instanceBasis[1]),
     dot(instanceBasis[2], instanceBasis[2])
   );
-  worldNormal = normalize(mat3(modelMatrix) * instanceBasis * (normal / squaredScale));
+  // Keep the entrance at the glass aperture even as the far radius changes.
+  float aperture = ${stageBeamAperture} * inversesqrt(squaredScale.x);
+  float radius = mix(aperture, 1.0, axial);
+  vec3 tapered = vec3(position.x * radius, position.y, position.z * radius);
+  vec3 taperedNormal = vec3(normal.x, 1.0 - aperture, normal.z);
+  vec4 world = modelMatrix * instanceMatrix * vec4(tapered, 1.0);
+  worldPoint = world.xyz;
+  worldNormal = normalize(mat3(modelMatrix) * instanceBasis * (taperedNormal / squaredScale));
   gl_Position = projectionMatrix * viewMatrix * world;
 }
 `;
@@ -53,12 +59,13 @@ void main() {
   float eyeDistance = length(toEye);
   float face = max(0.0, dot(normalize(worldNormal), toEye / max(eyeDistance, 0.0001)));
   float core = face * face * face;
-  float lengthFalloff = smoothstep(0.0, 0.026, axial)
-    * (1.0 - smoothstep(0.68, 1.0, axial)) * (1.0 - 0.45 * axial);
+  float launch = mix(0.67, 1.0, smoothstep(0.0, 0.09, axial));
+  float lengthFalloff = launch * (1.0 - smoothstep(0.76, 1.0, axial)) * (1.0 - 0.34 * axial);
   float shoulder = edgeGlow * face * (1.0 - core);
-  float falloff = lengthFalloff * (core * 0.84 + face * 0.16 + shoulder);
+  float launchCore = 0.13 * core * (1.0 - smoothstep(0.05, 0.26, axial));
+  float falloff = min(1.0, lengthFalloff * (core * 0.86 + face * 0.14 + shoulder + launchCore));
   float nearFade = smoothstep(0.12, 0.62, eyeDistance);
-  gl_FragColor = vec4(mix(beamColor, vec3(0.8, 0.84, 1.0), 0.05 * core), opacity * falloff * nearFade);
+  gl_FragColor = vec4(mix(beamColor, vec3(0.72, 0.82, 1.0), 0.08 * core), opacity * falloff * nearFade);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   // With premultiplied source-over, every layer remains between its color and
@@ -120,7 +127,7 @@ function makeFloorBase() {
 }
 
 export function createWorldStageEffects(fixtures: number, floorFixtures: number) {
-  const shaftGeometry = new ConeGeometry(1, 1, 20, 1, true);
+  const shaftGeometry = new CylinderGeometry(1, 1, 1, 20, 1, true);
   const opacity = new InstancedBufferAttribute(new Float32Array(fixtures), 1).setUsage(
     DynamicDrawUsage,
   );
