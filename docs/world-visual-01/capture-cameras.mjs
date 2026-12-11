@@ -28,6 +28,7 @@ const { values } = parseArgs({
     "camera-pack": { type: "string" },
     "camera-ids": { type: "string" },
     "stage-preset": { type: "string" },
+    "paired-stage": { type: "boolean" },
     "freeze-stage-phase": { type: "boolean" },
     "lighting-levels": { type: "boolean" },
     "environment-scale": { type: "string" },
@@ -39,6 +40,7 @@ const { values } = parseArgs({
     "refine-diagnostics": { type: "string" },
     "finish-diagnostics": { type: "boolean" },
     "world-render-variants": { type: "boolean" },
+    "gate-f-sampling": { type: "boolean" },
     "diagnostics-only": { type: "boolean" },
   },
 });
@@ -46,7 +48,7 @@ assert.ok(["low", "balanced", "high", "auto"].includes(values.quality));
 assert.ok(!values["expected-commit"] || !values["expected-manifest"]);
 assert.ok(!values["refine-diagnostics"] || ["dj", "full", "lightmap"].includes(values["refine-diagnostics"]));
 assert.ok(!values["world-render-variants"] || values.quality === "high");
-assert.ok(!values["diagnostics-only"] || values["refine-diagnostics"] || values["finish-diagnostics"] || values["world-render-variants"]);
+assert.ok(!values["diagnostics-only"] || values["refine-diagnostics"] || values["finish-diagnostics"] || values["world-render-variants"] || values["gate-f-sampling"]);
 assert.ok(!values["asset-ref"] || values["diagnostics-only"], "Archived assets are limited to isolated diagnostics.");
 const origin = new URL(values.origin);
 assert.equal(origin.protocol, "http:");
@@ -74,6 +76,11 @@ if (values["stage-preset"]) {
   assert.ok(["STANDBY", "LIVE", "PEAK"].includes(values["stage-preset"]));
   config.stage.preset = values["stage-preset"];
 }
+if (values["paired-stage"]) {
+  assert.ok(!values["stage-preset"] || values["stage-preset"] === "STANDBY");
+  config.stage.preset = "STANDBY";
+}
+const stagePresets = values["paired-stage"] ? ["STANDBY", "LIVE"] : [config.stage.preset];
 const environmentScale = values["environment-scale"] === undefined ? undefined : Number(values["environment-scale"]);
 assert.ok(environmentScale === undefined || [1, 0.8, 0.725, 0.65, 0.5].includes(environmentScale));
 const lightingLevels = values["lighting-levels"] ? [["A", 1], ["B", .8], ["C", .65], ["D", .5]] : [[null, null]];
@@ -218,34 +225,37 @@ try {
 
   const canvas = page.getByTestId("world-play-canvas");
   const canvasOnly = { scale: "css", style: "body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; }" };
-  const fixedStage = Boolean(values["freeze-stage-phase"] || values["freeze-phase"]);
+  const fixedStage = Boolean(values["freeze-stage-phase"] || values["freeze-phase"] || values["paired-stage"]);
   if (fixedStage) assert.ok(await page.evaluate(() => window.setVenueStagePreview.length >= 3));
   const screenshots = [];
-  const frames = values["seat-only"] || values["diagnostics-only"] ? [] : lightingLevels.flatMap(([lightingLevel, scale]) =>
-    cameras.map((camera) => ({ lightingLevel, scale, camera })));
-  let needsInitialSettle = fixedStage;
-  for (const { lightingLevel, scale, camera } of frames) {
+  const frames = values["seat-only"] || values["diagnostics-only"] ? [] : stagePresets.flatMap((preset) =>
+    lightingLevels.flatMap(([lightingLevel, scale]) => cameras.map((camera) => ({ preset, lightingLevel, scale, camera }))));
+  let previousPreset;
+  for (const { preset, lightingLevel, scale, camera } of frames) {
+    const stage = { ...config.stage, preset };
     const shotEnvironment = scale ?? environmentScale;
     const startedFrame = await page.evaluate(({ camera, stage, scale, freezePhase }) => {
       if (scale !== undefined) window.setVenueEnvironmentPreview(scale);
       window.setVenueCameraPreview(camera.position, camera.target, camera.fov);
       window.setVenueStagePreview(stage.preset, stage.pattern, freezePhase ? stage.sampleSeconds : undefined);
       return window.venueRenderSnapshot().frames;
-    }, { camera, stage: config.stage, scale: shotEnvironment, freezePhase: fixedStage });
-    if (needsInitialSettle) {
+    }, { camera, stage, scale: shotEnvironment, freezePhase: fixedStage });
+    if (fixedStage && previousPreset !== preset) {
       await page.waitForTimeout(3200);
-      needsInitialSettle = false;
+      previousPreset = preset;
     }
     await page.waitForFunction(({ preset, pattern, sampleSeconds, startedFrame }) => {
       const state = window.venueRenderSnapshot();
       const stage = state.stage;
       return state.frames > startedFrame + 1 && stage?.preset === preset
         && stage.pattern === pattern && stage.elapsedSeconds >= sampleSeconds;
-    }, { ...config.stage, startedFrame }, { timeout: 12_000 });
+    }, { ...stage, startedFrame }, { timeout: 12_000 });
     const before = await page.evaluate(() => window.venueRenderSnapshot());
-    const filename = (lightingLevel ? lightingLevel + "-" : "") + camera.id + ".png";
+    const filename = (values["paired-stage"] ? preset + "-" : "") + (lightingLevel ? lightingLevel + "-" : "") + camera.id + ".png";
     const bytes = await canvas.screenshot({ ...canvasOnly, path: join(output, filename) });
     const after = await page.evaluate(() => window.venueRenderSnapshot());
+    assert.equal(after.stage.preset, preset);
+    assert.equal(after.stage.pattern, stage.pattern);
     if (fixedStage) assert.deepEqual([before.stage.elapsedSeconds, after.stage.elapsedSeconds],
       [config.stage.sampleSeconds, config.stage.sampleSeconds]);
     if (values.quality === "high") {
@@ -257,6 +267,7 @@ try {
       sha256: sha256(bytes),
       buffer: after.drawingBuffer,
       stageElapsedSeconds: [before.stage.elapsedSeconds, after.stage.elapsedSeconds],
+      ...(values["paired-stage"] && { stagePreset: after.stage.preset }),
       ...(after.zoneReflections && { zoneReflections: after.zoneReflections }),
       ...(after.lightmap?.atlasMode && { atlasMode: after.lightmap.atlasMode }),
       ...(after.stageDetailLod && { stageDetailLod: after.stageDetailLod }),
@@ -307,6 +318,7 @@ try {
     loadedBundles,
     loadedBundlesSha256: sha256(loadedBundles.join("\n")),
     stage: config.stage,
+    ...(values["paired-stage"] && { stagePresets }),
     frozenStagePhase: fixedStage,
     shaderErrors,
     screenshots,
@@ -331,6 +343,12 @@ try {
     await captureRenderVariants({ page, canvas, canvasOnly, output, available, evidence });
     assert.deepEqual(errors, [], "The renderer variants should not report uncaught page errors.");
     if (values["strict-rendering"]) assert.deepEqual(shaderErrors, [], "The renderer variants must compile.");
+  }
+  if (values["gate-f-sampling"]) {
+    const { captureGateFSampling } = await import("../world-render-01/capture-gate-f-sampling.mjs");
+    await captureGateFSampling({ page, canvas, canvasOnly, output, available, evidence });
+    assert.deepEqual(errors, [], "The sampling review should not report uncaught page errors.");
+    if (values["strict-rendering"]) assert.deepEqual(shaderErrors, [], "The sampling review shaders must compile.");
   }
   if (values["record-stage"]) {
     if (environmentScale !== undefined) {

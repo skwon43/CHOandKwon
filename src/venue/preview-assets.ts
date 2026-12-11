@@ -3,11 +3,13 @@ import {
   DataTexture,
   Light,
   LinearFilter,
+  LinearMipmapLinearFilter,
   LinearSRGBColorSpace,
   LoadingManager,
   type Material,
   Mesh,
   MeshStandardMaterial,
+  NearestFilter,
   type Object3D,
   SkinnedMesh,
   SRGBColorSpace,
@@ -244,6 +246,7 @@ async function applyLightmap(
   let hdrLoading: Promise<DataTexture> | undefined;
   let requestedHdr = false;
   let displayingHdr = false;
+  let sampling: "default" | "linear" | "nearest" = "default";
   let disposed = false;
   const probes = manifest.probes;
   if (probes) for (const zone of venueProbeZones) localAsset({ url: probes[zone] });
@@ -282,6 +285,17 @@ async function applyLightmap(
     replacedLights: lights.length,
     probes,
     readAtlasMode: () => displayingHdr ? "HDR" : "LDR",
+    readSampling: () => sampling,
+    setSampling(mode: typeof sampling) {
+      if (mode === sampling || disposed) return false;
+      sampling = mode;
+      atlas.minFilter = mode === "default" ? LinearMipmapLinearFilter
+        : mode === "linear" ? LinearFilter : NearestFilter;
+      atlas.magFilter = mode === "nearest" ? NearestFilter : LinearFilter;
+      atlas.anisotropy = mode === "default" ? 4 : 1;
+      atlas.needsUpdate = true;
+      return true;
+    },
     async setHDRPreview(useHdr: boolean) {
       if (!manifest.hdrAtlas || disposed) return false;
       requestedHdr = useHdr;

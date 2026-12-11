@@ -299,6 +299,15 @@ function playGestureSound(context: AudioContext) {
 }
 
 export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) {
+  const startup: Record<string, number> | undefined = options.diagnostics ? {} : undefined;
+  const startupBegan = startup ? performance.now() : 0;
+  let startupCheckpoint = startupBegan;
+  function measureStartup(phase: string) {
+    if (!startup) return;
+    const now = performance.now();
+    startup[phase] = now - startupCheckpoint;
+    startupCheckpoint = now;
+  }
   const art03 = options.assetManifest === WORLD_ART_03_MANIFEST;
   let unavailable = false;
   let loadError: string | null = null;
@@ -778,6 +787,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
 
   function draw(now: number) {
     if (disposed || unavailable || !pose || !camera || !room) return;
+    if (frames === 0) measureStartup("firstCallbackWaitMs");
     const elapsed = previousFrame ? Math.max(0, now - previousFrame) : 0;
     const dt = Math.min(elapsed / 1000, 0.075);
     previousFrame = now;
@@ -995,6 +1005,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     if (chatFrame) chat.endFrame(screenWidth, screenHeight);
     drawCalls = renderer.info.render.calls;
     triangles = renderer.info.render.triangles;
+    if (frames === 0 && startup) {
+      measureStartup("firstCallbackCpuMs");
+      startup.firstFramePreparedMs = startupCheckpoint - startupBegan;
+    }
     frames += 1;
     frameRequest = requestAnimationFrame(draw);
   }
@@ -1111,6 +1125,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     triangles,
     textures: renderer.info.memory.textures,
     shaderWarmupMs,
+    startup,
     frameMs,
     renderResolution,
     seatPrompt,
@@ -1157,6 +1172,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       size: room.lightmap.size,
       replacedLights: room.lightmap.replacedLights,
       atlasMode: room.lightmap.readAtlasMode(),
+      sampling: room.lightmap.readSampling(),
     },
     drawingBuffer: [canvas.width, canvas.height],
   });
@@ -1207,6 +1223,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     setVenueLightmapPreview(value: unknown) {
       if (typeof value === "boolean" && lightmapReview) lightmapOnly = value;
     },
+    setVenueLightmapSamplingPreview(value: unknown) {
+      if (value === "default" || value === "linear" || value === "nearest") {
+        return room?.lightmap.setSampling(value) ?? false;
+      }
+      return false;
+    },
     setVenueReflectionPreview(value: { probes?: boolean; floor?: boolean } | null) {
       zoneReflections?.setPreview(value?.probes, value?.floor);
     },
@@ -1243,6 +1265,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     }
   }
 
+  measureStartup("rendererSetupMs");
   void loadWorldPreviewAssets(signal, options.assetManifest)
     .then(async (loaded) => {
       if (disposed || unavailable) {
@@ -1251,6 +1274,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         disposeAsset(loaded.avatar.root);
         return;
       }
+      measureStartup("assetsMs");
       room = loaded;
       for (const seat of loaded.artContracts?.seatAnchors.seats ?? []) {
         anchors.set(seat.seatId, seat);
@@ -1264,7 +1288,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         interior = instanceInterior(loaded.model.root);
         building = mergeWorldStaticSurfaces(loaded.model.root, Boolean(loaded.lightmap.probes));
       }
+      measureStartup("geometrySetupMs");
       art.apply(loaded.model, true, !art03);
+      measureStartup("roomEnvironmentMs");
       if (loaded.lightmap.probes && scene.environment) {
         loaded.model.root.traverse((object) => {
           if (object.userData.name !== "Gate D | Deck and mixer finishing") return;
@@ -1277,6 +1303,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           return;
         }
       }
+      measureStartup("reflectionSetupMs");
       if (options.diagnostics) lightmapReview = createWorldLightmapReview(loaded.model.root, scene, renderer);
       avatarScene.fog = scene.fog;
       avatarScene.environment = scene.environment;
@@ -1291,6 +1318,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       applyQuality();
       syncGuests();
       refreshSeatPrompt();
+      measureStartup("sceneSetupMs");
       if (art03 && renderer.extensions.has("KHR_parallel_shader_compile")) {
         const start = performance.now();
         updateStage(start, 0);
@@ -1302,6 +1330,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         if (disposed || unavailable) return;
         shaderWarmupMs = performance.now() - start;
       }
+      measureStartup("shaderPreparationMs");
       options.onReady();
       frameRequest = requestAnimationFrame(draw);
     })

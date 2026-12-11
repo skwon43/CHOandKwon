@@ -24,12 +24,14 @@ const { values } = parseArgs({ options: {
   "pilot-origin": { type: "string" }, "pilot-ref": { type: "string" }, "pilot-manifest": { type: "string" },
   "finish-effects": { type: "boolean" },
   "world-render-core": { type: "boolean" },
+  "world-render-full-only": { type: "boolean" },
 } });
 assert.ok(["reference", "final", "all", "polish-baseline", "polish-candidate", "polish"].includes(values.only));
 const polish = values.only.startsWith("polish");
 const pilotOrigin = values["pilot-origin"] ? new URL(values["pilot-origin"]) : null;
 assert.ok(!values["finish-effects"] || (pilotOrigin && !values.quick));
 assert.ok(!values["world-render-core"] || (pilotOrigin && !values["finish-effects"]));
+assert.ok(!values["world-render-full-only"] || (values["world-render-core"] && !values.quick));
 if (pilotOrigin) {
   assert.ok(polish && values.only !== "polish" && values.output);
   assert.equal(pilotOrigin.href, `http://127.0.0.1:${pilotOrigin.port}/`);
@@ -710,7 +712,7 @@ async function measurePilot(browserPair) {
         const state = window.venueRenderSnapshot();
         const navigation = performance.getEntriesByType("navigation")[0];
         return { ...window.worldProfile.entry(), navigation: navigation?.toJSON(),
-          quality: state.quality, shaderWarmupMs: state.shaderWarmupMs, lightmap: state.lightmap,
+          quality: state.quality, shaderWarmupMs: state.shaderWarmupMs, startup: state.startup, lightmap: state.lightmap,
           zoneReflections: state.zoneReflections };
       });
       result.textureCompression = await canvas(page).evaluate((element) => {
@@ -749,12 +751,14 @@ async function measurePilot(browserPair) {
         }, { quality, dj });
         await pause(3200);
         const effects = [{ name: "full" }];
-        if (quality === "balanced" && hooks.stageDetail) effects.push({ name: "stage detail forced", stageDetail: true });
-        if (quality === "high" && hooks.features) {
+        if (!values["world-render-full-only"] && quality === "balanced" && hooks.stageDetail) {
+          effects.push({ name: "stage detail forced", stageDetail: true });
+        }
+        if (!values["world-render-full-only"] && quality === "high" && hooks.features) {
           effects.push({ name: "zone probes off", preview: { probes: false } }, { name: "floor zone probe off", preview: { floor: false } },
             { name: "LED floor pass off", ledFloor: false });
         }
-        if (quality === "high" && hooks.hdr && assets.some(({ url }) => url.endsWith(".exr"))) {
+        if (!values["world-render-full-only"] && quality === "high" && hooks.hdr && assets.some(({ url }) => url.endsWith(".exr"))) {
           effects.push(hooks.defaultAtlas === "HDR" ? { name: "LDR fallback", hdr: false } : { name: "HDR preview", hdr: true });
         }
         for (let repeat = 1; repeat <= repeats; repeat += 1) {

@@ -15,7 +15,7 @@ async function hold(page, key, action) {
   }
 }
 
-async function steer(page, axis, target) {
+export async function steer(page, axis, target) {
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const value = (await snapshot(page)).player[axis];
     const direction = Math.sign(target - value);

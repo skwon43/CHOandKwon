@@ -5,6 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import sharp from "sharp";
+import { verifyMatchedModel } from "./verify-matched-model.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
@@ -89,46 +90,9 @@ const cycles = await json(join(cyclesDir, "review-scene.json"));
 assert.equal(cycles.engine, "CYCLES");
 assert.deepEqual(cycles.canonicalCameras, reference.references.map(({ id }) => id));
 
-async function readGlb(path, expected) {
-  const file = await readFile(path);
-  assert.equal(hash(file), expected, path);
-  assert.equal(file.readUInt32LE(0), 0x46546c67);
-  const jsonLength = file.readUInt32LE(12);
-  return { model: JSON.parse(file.toString("utf8", 20, 20 + jsonLength)), binary: file.subarray(28 + jsonLength) };
-}
-
-function positionDigest({ model, binary }, node) {
-  const result = createHash("sha256");
-  for (const primitive of model.meshes[node.mesh]?.primitives ?? []) {
-    assert.equal(primitive.mode ?? 4, 4);
-    const position = model.accessors[primitive.attributes.POSITION];
-    assert.equal(position.componentType, 5126);
-    assert.equal(position.type, "VEC3");
-    const positionView = model.bufferViews[position.bufferView];
-    const indices = model.accessors[primitive.indices];
-    const indexView = indices && model.bufferViews[indices.bufferView];
-    const indexOffset = indices ? (indices.byteOffset ?? 0) + (indexView.byteOffset ?? 0) : 0;
-    const size = indices?.componentType === 5125 ? 4 : indices?.componentType === 5123 ? 2 : 1;
-    for (let index = 0; index < (indices?.count ?? position.count); index++) {
-      const vertex = indices ? binary.readUIntLE(indexOffset + index * size, size) : index;
-      const offset = (positionView.byteOffset ?? 0) + (position.byteOffset ?? 0) + vertex * (positionView.byteStride ?? 12);
-      result.update(binary.subarray(offset, offset + 12));
-    }
-  }
-  return result.digest("hex");
-}
-
 const runtimeSha256 = assets(final).get(modelUrl);
-const authored = await readGlb(values["authored-glb"] ?? join(input, "candidate/authored.glb"), cycles.modelSha256);
-const runtime = await readGlb(values["runtime-glb"] ?? join(input, "candidate/underground_club_art_03.glb"), runtimeSha256);
-assert.equal(authored.model.nodes.length, runtime.model.nodes.length);
-for (const [index, node] of authored.model.nodes.entries()) {
-  const live = runtime.model.nodes[index];
-  for (const field of ["name", "children", "translation", "rotation", "scale", "matrix"]) {
-    assert.deepEqual(node[field], live[field], node.name + " " + field);
-  }
-  assert.equal(positionDigest(authored, node), positionDigest(runtime, live), node.name + " mesh positions");
-}
+const matchedNodes = await verifyMatchedModel(values["authored-glb"] ?? join(input, "candidate/authored.glb"), cycles.modelSha256,
+  values["runtime-glb"] ?? join(input, "candidate/underground_club_art_03.glb"), runtimeSha256);
 const offline = new Map(Object.entries(cycles.views).map(([id, { file, sha256, camera }]) => {
   assert.equal(file, id + ".png");
   if (base.still.has(id)) for (const key of ["position", "target", "fov"]) assert.deepEqual(camera[key], base.still.get(id)[key], id);
@@ -298,5 +262,5 @@ await writeFile(join(output, "comparison-contract.json"), JSON.stringify({
   sharedAssetHashes: shared, assets: all.map(({ capture }) => capture.verifiedAssets),
   pilotChangedAsset: modelUrl,
   offlineModel: cycles.modelSha256, runtimeModel: runtimeSha256,
-  matchedHierarchyTransformsAndMeshPositions: runtime.model.nodes.length, matchedNativeSeatingAcrossAll: abcSeats.length > 0,
+  matchedHierarchyTransformsAndMeshPositions: matchedNodes, matchedNativeSeatingAcrossAll: abcSeats.length > 0,
 }, null, 2) + "\n");
