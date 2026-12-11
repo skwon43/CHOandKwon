@@ -146,7 +146,7 @@ def transform_vertices(positions, matrix):
     return (positions @ affine[:3, :3].T + affine[:3, 3]) @ AXES.T
 
 
-def assemble_receivers(glb, scene, zone_for=receiver_zone):
+def assemble_receivers(glb, scene, zone_for=receiver_zone, *, uv_margin=0.0025):
     usage = Counter(node.get("mesh") for _, node, _ in world_nodes(glb.model))
     baked_names = {}
     material_names = [entry["name"] for entry in glb.model["materials"]]
@@ -210,7 +210,7 @@ def assemble_receivers(glb, scene, zone_for=receiver_zone):
     bpy.context.view_layer.objects.active = obj
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
-    if bpy.ops.uv.smart_project(angle_limit=1.0471976, island_margin=0.0025, margin_method="FRACTION") != {"FINISHED"}:
+    if bpy.ops.uv.smart_project(angle_limit=1.0471976, island_margin=uv_margin, margin_method="FRACTION") != {"FINISHED"}:
         raise RuntimeError("Unable to pack UVs for the house atlas")
     bpy.ops.object.mode_set(mode="OBJECT")
     for uv in secondary.uv:

@@ -3,8 +3,8 @@
   "venue": {
     "model": {
       "url": "/world/underground_club_art_03.glb",
-      "bytes": 12897028,
-      "sha256": "40570eeaa5d6ba525506599ad7aeddf09506b020ca183eab9d99bfed39ae1acf"
+      "bytes": 13049312,
+      "sha256": "0c7550f6400e739a627f7d2c61c6f20bbb8a19b8e73b0612d4409b69f7994cb5"
     },
     "plan": {
       "url": "/world/art-03/club_plan.json",
@@ -13,13 +13,13 @@
     },
     "lightmap": {
       "url": "/world/art-03/house-lightmap.png",
-      "bytes": 778904,
-      "sha256": "766abe7d857d82c736c5ad473ddfeff370e40b1332662ea3838b629f3e9d855e"
+      "bytes": 1550078,
+      "sha256": "23bcb1a9a846ea6c3bc20e99ff442e35d7c35f958032fc8608d4bcd0b5f28a90"
     },
     "lightmapManifest": {
       "url": "/world/art-03/house-bake.json",
-      "bytes": 27897,
-      "sha256": "29b6503661b17e2871fd53ff7a9e3844a04c956965e668a363d3a2c5ded6eb61"
+      "bytes": 61855,
+      "sha256": "71f850166a9fa14f7c1bb0e6bad0a56cbabd3aac128b8861eb60278c7e2d3b37"
     },
     "seatAnchors": {
       "url": "/world/art-03/seat-anchors.json",
@@ -53,8 +53,8 @@
   "renderFinish": {
     "hdrLightmap": {
       "url": "/world/art-03/house-lightmap-source.exr",
-      "bytes": 2593438,
-      "sha256": "c1aee686253bfa6fdb095ea3f0df23e0e60d021f75216f384b6dbc52f9cd8d84"
+      "bytes": 5189865,
+      "sha256": "ecf732b33c9f5d28dda67753b85a454421943fcf71241eeb98beb9cf56ccbc90"
     },
     "reflectionProbes": {
       "stage": {
