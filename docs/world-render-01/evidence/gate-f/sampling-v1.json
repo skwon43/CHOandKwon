@@ -1,0 +1,456 @@
+{
+  "stage": {
+    "preset": "STANDBY",
+    "pattern": "Energy Flow",
+    "elapsedSeconds": 3.2
+  },
+  "environmentScale": 0.8,
+  "quality": "high",
+  "verifiedManifestSha256": "691135b3d7ba29079ab03fb80464d27d3bb01395237284462cb5db8648070da3",
+  "loadedBundlesSha256": "e32c0060ba494cb7b47641cae47bd15d1f87c7d2683ecbaeadc7310ea3cf740e",
+  "cameraConfigSha256": "8409bb5a3e463fd2a1c05f595e09abab1b94d201a648b3df6f491cbc3a827e9f",
+  "extraCameraConfigSha256": "0463a36882283ec76914396a7cc061445e95fb1ddcaa95bb3da3ee35f867d085",
+  "shaderErrors": [],
+  "views": [
+    "REF-04",
+    "REF-06",
+    "Lounge-Cushions",
+    "Lounge-Table"
+  ],
+  "cases": [
+    {
+      "id": "default",
+      "sampling": "default",
+      "review": null,
+      "screenshots": [
+        {
+          "image": "default-REF-04.png",
+          "camera": {
+            "id": "REF-04",
+            "position": [
+              -10.85,
+              2.05,
+              7.65
+            ],
+            "target": [
+              -1.1,
+              1.92,
+              -9.7
+            ],
+            "fov": 59,
+            "view": "Standing at the west lounge"
+          },
+          "sha256": "1177a3bd0736b5a010f8ca542a6f6e49d23c5a7ffb626c0cf711a04c9a34fc8e"
+        },
+        {
+          "image": "default-REF-06.png",
+          "camera": {
+            "id": "REF-06",
+            "position": [
+              -11.06,
+              1.59,
+              0.06
+            ],
+            "target": [
+              -0.95,
+              1.85,
+              -10.96
+            ],
+            "fov": 61,
+            "view": "Seated eye level at WestSofa3-01"
+          },
+          "sha256": "94f1cfc4b63ee55024f08be8ebf8e3a1673525b4f5df184653b48b9dc14405c8"
+        },
+        {
+          "image": "default-Lounge-Cushions.png",
+          "camera": {
+            "id": "Lounge-Cushions",
+            "position": [
+              -9.83,
+              1.49,
+              2.29
+            ],
+            "target": [
+              -11.3,
+              1.03,
+              0.48
+            ],
+            "fov": 43,
+            "view": "West sofa stitching and leather"
+          },
+          "sha256": "74c4c0cf21feb03a792a7cf85592b2f5b3c2b902bd48bd35250d8ab501a9e4ee"
+        },
+        {
+          "image": "default-Lounge-Table.png",
+          "camera": {
+            "id": "Lounge-Table",
+            "position": [
+              -9.15,
+              1.3,
+              -0.02
+            ],
+            "target": [
+              -10.53,
+              1.01,
+              -0.83
+            ],
+            "fov": 39,
+            "view": "Black stone and amber table practical"
+          },
+          "sha256": "b9c469d1ee4b971cb611602dcbf5b7c7f0269736c96339de87bf82c199199e0c"
+        }
+      ],
+      "atlas": {
+        "receivers": 237,
+        "size": [
+          1024,
+          2048
+        ],
+        "replacedLights": 10,
+        "atlasMode": "LDR",
+        "sampling": "default"
+      },
+      "receivers": {
+        "visibleBakedMeshes": 163,
+        "bakedMeshesWithoutUv1": 0,
+        "instancedBakedMeshes": 0,
+        "recordedAtlas": {
+          "name": "",
+          "colorSpace": "srgb",
+          "channel": 1,
+          "flipY": false,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        }
+      }
+    },
+    {
+      "id": "linear",
+      "sampling": "linear",
+      "review": null,
+      "screenshots": [
+        {
+          "image": "linear-REF-04.png",
+          "camera": {
+            "id": "REF-04",
+            "position": [
+              -10.85,
+              2.05,
+              7.65
+            ],
+            "target": [
+              -1.1,
+              1.92,
+              -9.7
+            ],
+            "fov": 59,
+            "view": "Standing at the west lounge"
+          },
+          "sha256": "28e1a0f86c0fcd778c39a08b81207c434430e430ebc34d598078e7813d0b7c3b"
+        },
+        {
+          "image": "linear-REF-06.png",
+          "camera": {
+            "id": "REF-06",
+            "position": [
+              -11.06,
+              1.59,
+              0.06
+            ],
+            "target": [
+              -0.95,
+              1.85,
+              -10.96
+            ],
+            "fov": 61,
+            "view": "Seated eye level at WestSofa3-01"
+          },
+          "sha256": "6c66c041fd5343f4cacc58dd1e9c01969d4dff006fe1ed77b0a382005ed0cdf0"
+        },
+        {
+          "image": "linear-Lounge-Cushions.png",
+          "camera": {
+            "id": "Lounge-Cushions",
+            "position": [
+              -9.83,
+              1.49,
+              2.29
+            ],
+            "target": [
+              -11.3,
+              1.03,
+              0.48
+            ],
+            "fov": 43,
+            "view": "West sofa stitching and leather"
+          },
+          "sha256": "8949b7d5c6638791f4a3bf66dc7a94de3ad6c2191780b7e455012227834a0736"
+        },
+        {
+          "image": "linear-Lounge-Table.png",
+          "camera": {
+            "id": "Lounge-Table",
+            "position": [
+              -9.15,
+              1.3,
+              -0.02
+            ],
+            "target": [
+              -10.53,
+              1.01,
+              -0.83
+            ],
+            "fov": 39,
+            "view": "Black stone and amber table practical"
+          },
+          "sha256": "76e40d77e0db48095e2c1bb6cf0a0df5412e4338d6d8b3c206cbc9f3e90104cf"
+        }
+      ],
+      "atlas": {
+        "receivers": 237,
+        "size": [
+          1024,
+          2048
+        ],
+        "replacedLights": 10,
+        "atlasMode": "LDR",
+        "sampling": "linear"
+      },
+      "receivers": {
+        "visibleBakedMeshes": 163,
+        "bakedMeshesWithoutUv1": 0,
+        "instancedBakedMeshes": 0,
+        "recordedAtlas": {
+          "name": "",
+          "colorSpace": "srgb",
+          "channel": 1,
+          "flipY": false,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        }
+      }
+    },
+    {
+      "id": "nearest",
+      "sampling": "nearest",
+      "review": null,
+      "screenshots": [
+        {
+          "image": "nearest-REF-04.png",
+          "camera": {
+            "id": "REF-04",
+            "position": [
+              -10.85,
+              2.05,
+              7.65
+            ],
+            "target": [
+              -1.1,
+              1.92,
+              -9.7
+            ],
+            "fov": 59,
+            "view": "Standing at the west lounge"
+          },
+          "sha256": "7c4408315c24a22c04ebdbfcc5eed33232b3151a3426705709a893c0f9026351"
+        },
+        {
+          "image": "nearest-REF-06.png",
+          "camera": {
+            "id": "REF-06",
+            "position": [
+              -11.06,
+              1.59,
+              0.06
+            ],
+            "target": [
+              -0.95,
+              1.85,
+              -10.96
+            ],
+            "fov": 61,
+            "view": "Seated eye level at WestSofa3-01"
+          },
+          "sha256": "e7860dde7bd4b19b6d5cd30d5124afb38797baa55c1b1471f4e6f96e6971e6f9"
+        },
+        {
+          "image": "nearest-Lounge-Cushions.png",
+          "camera": {
+            "id": "Lounge-Cushions",
+            "position": [
+              -9.83,
+              1.49,
+              2.29
+            ],
+            "target": [
+              -11.3,
+              1.03,
+              0.48
+            ],
+            "fov": 43,
+            "view": "West sofa stitching and leather"
+          },
+          "sha256": "471b624fa775f1e5bbe116f1ba5047eeea341d3930e13659ad1cf09a2f6495e4"
+        },
+        {
+          "image": "nearest-Lounge-Table.png",
+          "camera": {
+            "id": "Lounge-Table",
+            "position": [
+              -9.15,
+              1.3,
+              -0.02
+            ],
+            "target": [
+              -10.53,
+              1.01,
+              -0.83
+            ],
+            "fov": 39,
+            "view": "Black stone and amber table practical"
+          },
+          "sha256": "22af392e9fd2b3a6e2bc7c2ef9b5b3089c769c1e4f9a107c53adc20966457975"
+        }
+      ],
+      "atlas": {
+        "receivers": 237,
+        "size": [
+          1024,
+          2048
+        ],
+        "replacedLights": 10,
+        "atlasMode": "LDR",
+        "sampling": "nearest"
+      },
+      "receivers": {
+        "visibleBakedMeshes": 163,
+        "bakedMeshesWithoutUv1": 0,
+        "instancedBakedMeshes": 0,
+        "recordedAtlas": {
+          "name": "",
+          "colorSpace": "srgb",
+          "channel": 1,
+          "flipY": false,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        }
+      }
+    },
+    {
+      "id": "no-direct",
+      "sampling": "default",
+      "review": {
+        "directLights": false
+      },
+      "screenshots": [
+        {
+          "image": "no-direct-REF-04.png",
+          "camera": {
+            "id": "REF-04",
+            "position": [
+              -10.85,
+              2.05,
+              7.65
+            ],
+            "target": [
+              -1.1,
+              1.92,
+              -9.7
+            ],
+            "fov": 59,
+            "view": "Standing at the west lounge"
+          },
+          "sha256": "ccd609249320e00decca5c838c771796379dabdd4f134a903a80fb741ed58650"
+        },
+        {
+          "image": "no-direct-REF-06.png",
+          "camera": {
+            "id": "REF-06",
+            "position": [
+              -11.06,
+              1.59,
+              0.06
+            ],
+            "target": [
+              -0.95,
+              1.85,
+              -10.96
+            ],
+            "fov": 61,
+            "view": "Seated eye level at WestSofa3-01"
+          },
+          "sha256": "008fb7be75932fd4567c14e5fd4c7fd1b8afca26a5f05e5e9de9e26d50ac1f95"
+        },
+        {
+          "image": "no-direct-Lounge-Cushions.png",
+          "camera": {
+            "id": "Lounge-Cushions",
+            "position": [
+              -9.83,
+              1.49,
+              2.29
+            ],
+            "target": [
+              -11.3,
+              1.03,
+              0.48
+            ],
+            "fov": 43,
+            "view": "West sofa stitching and leather"
+          },
+          "sha256": "460bd09df506a975f675929d0e2967ccdc877dcccd88af37208f652fa8631f3f"
+        },
+        {
+          "image": "no-direct-Lounge-Table.png",
+          "camera": {
+            "id": "Lounge-Table",
+            "position": [
+              -9.15,
+              1.3,
+              -0.02
+            ],
+            "target": [
+              -10.53,
+              1.01,
+              -0.83
+            ],
+            "fov": 39,
+            "view": "Black stone and amber table practical"
+          },
+          "sha256": "7bb2df920fc4e5ccffc08d9c234e7ef1121f33ec08bb5a03141d9c83edb3eaf6"
+        }
+      ],
+      "atlas": {
+        "receivers": 237,
+        "size": [
+          1024,
+          2048
+        ],
+        "replacedLights": 10,
+        "atlasMode": "LDR",
+        "sampling": "default"
+      },
+      "receivers": {
+        "visibleBakedMeshes": 163,
+        "bakedMeshesWithoutUv1": 0,
+        "instancedBakedMeshes": 0,
+        "recordedAtlas": {
+          "name": "",
+          "colorSpace": "srgb",
+          "channel": 1,
+          "flipY": false,
+          "dimensions": [
+            1024,
+            2048
+          ]
+        }
+      }
+    }
+  ]
+}

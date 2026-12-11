@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "matched": {
+    "club_plan.json": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a",
+    "seat-anchors.json": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800",
+    "stage-controls.json": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+  },
+  "ids": [
+    "FrontLoungeRear-01",
+    "FrontLoungeRear-02",
+    "FrontLoungeRear-03",
+    "FrontLoungeRear-04",
+    "FrontLoungeRear-05",
+    "FrontLoungeEnd-01",
+    "FrontLoungeEnd-02",
+    "WestSofa1-01",
+    "WestSofa1-02",
+    "WestSofa2-01",
+    "WestSofa2-02",
+    "WestSofa3-01",
+    "WestSofa3-02",
+    "WestSofa4-01",
+    "WestSofa4-02",
+    "WestSofa5-01",
+    "WestSofa5-02",
+    "EastSofa1-01",
+    "EastSofa1-02",
+    "EastSofa2-01",
+    "EastSofa2-02",
+    "EastSofa3-01",
+    "EastSofa3-02",
+    "EastSofa4-01",
+    "EastSofa4-02",
+    "EastSofa5-01",
+    "EastSofa5-02",
+    "BarStool1-01",
+    "BarStool2-01",
+    "BarStool3-01",
+    "BarStool4-01"
+  ]
+}

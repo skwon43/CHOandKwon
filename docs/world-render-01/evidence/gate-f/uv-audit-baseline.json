@@ -1,0 +1,3152 @@
+{
+  "modelSha256": "40570eeaa5d6ba525506599ad7aeddf09506b020ca183eab9d99bfed39ae1acf",
+  "atlasSha256": "766abe7d857d82c736c5ad473ddfeff370e40b1332662ea3838b629f3e9d855e",
+  "metadataSha256": "29b6503661b17e2871fd53ff7a9e3844a04c956965e668a363d3a2c5ded6eb61",
+  "receiverCount": 98,
+  "primitiveCount": 237,
+  "chartCount": 15279,
+  "actualAtlasSize": [
+    1024,
+    1024
+  ],
+  "overall": {
+    "triangles": 59262,
+    "worldDegenerate": 0,
+    "uvDegenerate": 0,
+    "worldAreaM2": 6541.107029760952,
+    "normalizedUvArea": 0.22807341013303353,
+    "sizes": {
+      "1024": {
+        "areaEquivalentTexelsPerM": 6.046605809831581,
+        "areaWeightedMeanTexelsPerM": 6.046321494828931,
+        "areaWeightedTexelsPerM": {
+          "p5": 6.048744334830839,
+          "p10": 6.0487662229169645,
+          "p50": 6.053221384585936,
+          "p90": 6.05322265625,
+          "p95": 6.053231492470296
+        }
+      },
+      "2048": {
+        "areaEquivalentTexelsPerM": 12.093211619663162,
+        "areaWeightedMeanTexelsPerM": 12.092642989657863,
+        "areaWeightedTexelsPerM": {
+          "p5": 12.097488669661677,
+          "p10": 12.097532445833929,
+          "p50": 12.106442769171872,
+          "p90": 12.1064453125,
+          "p95": 12.106462984940592
+        }
+      }
+    }
+  },
+  "receivers": {
+    "AR2 Bar | Counter cabinet and stone worktop": {
+      "triangles": 800,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 32.615960701324816,
+      "normalizedUvArea": 0.0011297911165224495,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.026760689426975,
+          "areaWeightedMeanTexelsPerM": 6.024967689914763,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048216537209191,
+            "p10": 6.048769846080776,
+            "p50": 6.052582679871474,
+            "p90": 6.053319154845096,
+            "p95": 6.053337690675035
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.05352137885395,
+          "areaWeightedMeanTexelsPerM": 12.049935379829526,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.096433074418382,
+            "p10": 12.097539692161552,
+            "p50": 12.105165359742948,
+            "p90": 12.106638309690192,
+            "p95": 12.10667538135007
+          }
+        }
+      }
+    },
+    "AR2 Bar | Curated shelf bottles and glasses": {
+      "triangles": 11004,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 4.229212370608051,
+      "normalizedUvArea": 0.00013335966201670924,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.750193412463267,
+          "areaWeightedMeanTexelsPerM": 5.743924769742998,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.222987135410612,
+            "p10": 5.4292376714305215,
+            "p50": 5.817346564161769,
+            "p90": 6.052709256507278,
+            "p95": 6.053740475592321
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.500386824926535,
+          "areaWeightedMeanTexelsPerM": 11.487849539485996,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.445974270821225,
+            "p10": 10.858475342861043,
+            "p50": 11.634693128323539,
+            "p90": 12.105418513014556,
+            "p95": 12.107480951184643
+          }
+        }
+      }
+    },
+    "AR2 Bar | Framed back-bar cabinets and shelves": {
+      "triangles": 470,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 79.76790275621889,
+      "normalizedUvArea": 0.0027804440960753074,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.045649338521098,
+          "areaWeightedMeanTexelsPerM": 6.045248689071074,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048678199895719,
+            "p10": 6.048731899436289,
+            "p50": 6.04936414319439,
+            "p90": 6.053241712190969,
+            "p95": 6.053251795126668
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.091298677042197,
+          "areaWeightedMeanTexelsPerM": 12.090497378142148,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097356399791439,
+            "p10": 12.097463798872578,
+            "p50": 12.09872828638878,
+            "p90": 12.106483424381938,
+            "p95": 12.106503590253336
+          }
+        }
+      }
+    },
+    "AR2 Bar | Grouped counter service items and lamps": {
+      "triangles": 2074,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 0.8903042541141724,
+      "normalizedUvArea": 2.849325684667163e-05,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.792976661601021,
+          "areaWeightedMeanTexelsPerM": 5.785464448320069,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.239182502632888,
+            "p10": 5.311994480832421,
+            "p50": 5.8755805398435825,
+            "p90": 6.053505567027477,
+            "p95": 6.053912733562287
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.585953323202043,
+          "areaWeightedMeanTexelsPerM": 11.570928896640138,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.478365005265776,
+            "p10": 10.623988961664843,
+            "p50": 11.751161079687165,
+            "p90": 12.107011134054954,
+            "p95": 12.107825467124574
+          }
+        }
+      }
+    },
+    "AR2 EastSofa1": {
+      "triangles": 2144,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 14.001364119366002,
+      "normalizedUvArea": 0.00046847378241447746,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.923214049527816,
+          "areaWeightedMeanTexelsPerM": 5.917642121947287,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.212582102201052,
+            "p10": 5.498951738816969,
+            "p50": 6.047824616882862,
+            "p90": 6.053225173036804,
+            "p95": 6.053360285055834
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.846428099055633,
+          "areaWeightedMeanTexelsPerM": 11.835284243894574,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.425164204402105,
+            "p10": 10.997903477633939,
+            "p50": 12.095649233765725,
+            "p90": 12.106450346073608,
+            "p95": 12.106720570111667
+          }
+        }
+      }
+    },
+    "AR2 EastSofa2": {
+      "triangles": 2144,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 14.001364119366,
+      "normalizedUvArea": 0.0004684703132130791,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.923192117819707,
+          "areaWeightedMeanTexelsPerM": 5.91761910505146,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.210742745387796,
+            "p10": 5.498389330046506,
+            "p50": 6.04784355518952,
+            "p90": 6.053248182064335,
+            "p95": 6.053291741377383
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.846384235639414,
+          "areaWeightedMeanTexelsPerM": 11.83523821010292,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.421485490775591,
+            "p10": 10.996778660093012,
+            "p50": 12.09568711037904,
+            "p90": 12.10649636412867,
+            "p95": 12.106583482754766
+          }
+        }
+      }
+    },
+    "AR2 EastSofa3": {
+      "triangles": 2144,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 14.001364119366,
+      "normalizedUvArea": 0.000468469947677427,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.9231898069600275,
+          "areaWeightedMeanTexelsPerM": 5.917611191977821,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.212565756566161,
+            "p10": 5.498389330046506,
+            "p50": 6.04784355518952,
+            "p90": 6.053250967038247,
+            "p95": 6.053390695539539
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.846379613920055,
+          "areaWeightedMeanTexelsPerM": 11.835222383955642,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.425131513132323,
+            "p10": 10.996778660093012,
+            "p50": 12.09568711037904,
+            "p90": 12.106501934076494,
+            "p95": 12.106781391079078
+          }
+        }
+      }
+    },
+    "AR2 EastSofa4": {
+      "triangles": 2144,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 14.001364119366,
+      "normalizedUvArea": 0.00046847115837329867,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.923197460788036,
+          "areaWeightedMeanTexelsPerM": 5.917620526238151,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.2125821022010514,
+            "p10": 5.498951738816969,
+            "p50": 6.04784355518952,
+            "p90": 6.053259227934412,
+            "p95": 6.053274533449478
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.846394921576072,
+          "areaWeightedMeanTexelsPerM": 11.835241052476302,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.425164204402103,
+            "p10": 10.997903477633939,
+            "p50": 12.09568711037904,
+            "p90": 12.106518455868825,
+            "p95": 12.106549066898957
+          }
+        }
+      }
+    },
+    "AR2 EastSofa5": {
+      "triangles": 2144,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 14.001364119365999,
+      "normalizedUvArea": 0.00046847341720333835,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.923211740728208,
+          "areaWeightedMeanTexelsPerM": 5.917638664016601,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.212583610988866,
+            "p10": 5.498389330046506,
+            "p50": 6.047860204149321,
+            "p90": 6.053279530694988,
+            "p95": 6.0533382115287555
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.846423481456416,
+          "areaWeightedMeanTexelsPerM": 11.835277328033202,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.425167221977732,
+            "p10": 10.996778660093012,
+            "p50": 12.095720408298641,
+            "p90": 12.106559061389977,
+            "p95": 12.106676423057511
+          }
+        }
+      }
+    },
+    "AR2 EastTable1": {
+      "triangles": 236,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 1.467035112960803,
+      "normalizedUvArea": 5.0138684198701086e-05,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.9864060145866755,
+          "areaWeightedMeanTexelsPerM": 5.983968172952432,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.644611988126211,
+            "p10": 5.7115030756733844,
+            "p50": 6.053196862979312,
+            "p90": 6.053516985810345,
+            "p95": 6.054287954333022
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.972812029173351,
+          "areaWeightedMeanTexelsPerM": 11.967936345904864,
+          "areaWeightedTexelsPerM": {
+            "p5": 11.289223976252423,
+            "p10": 11.423006151346769,
+            "p50": 12.106393725958624,
+            "p90": 12.10703397162069,
+            "p95": 12.108575908666044
+          }
+        }
+      }
+    },
+    "AR2 EastTable2": {
+      "triangles": 236,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 1.467035112960803,
+      "normalizedUvArea": 5.013560030630096e-05,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.986221908080948,
+          "areaWeightedMeanTexelsPerM": 5.983782319552644,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.643957426520515,
+            "p10": 5.711504640150422,
+            "p50": 6.053164337386871,
+            "p90": 6.053224401607745,
+            "p95": 6.053872269193929
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.972443816161896,
+          "areaWeightedMeanTexelsPerM": 11.967564639105287,
+          "areaWeightedTexelsPerM": {
+            "p5": 11.28791485304103,
+            "p10": 11.423009280300844,
+            "p50": 12.106328674773742,
+            "p90": 12.10644880321549,
+            "p95": 12.107744538387857
+          }
+        }
+      }
+    },
+    "AR2 EastTable3": {
+      "triangles": 236,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 1.467035112960803,
+      "normalizedUvArea": 5.0135778050665325e-05,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.986232519465458,
+          "areaWeightedMeanTexelsPerM": 5.983797285525782,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.6425663665844175,
+            "p10": 5.711495619188274,
+            "p50": 6.053140032068529,
+            "p90": 6.053285269644401,
+            "p95": 6.053872630032851
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.972465038930917,
+          "areaWeightedMeanTexelsPerM": 11.967594571051563,
+          "areaWeightedTexelsPerM": {
+            "p5": 11.285132733168835,
+            "p10": 11.422991238376548,
+            "p50": 12.106280064137058,
+            "p90": 12.106570539288802,
+            "p95": 12.107745260065702
+          }
+        }
+      }
+    },
+    "AR2 EastTable4": {
+      "triangles": 236,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 1.467035112960803,
+      "normalizedUvArea": 5.013405605810983e-05,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.9861297152730275,
+          "areaWeightedMeanTexelsPerM": 5.983693285704936,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.643973705384679,
+            "p10": 5.7115030756733844,
+            "p50": 6.053164031027155,
+            "p90": 6.0532659906843,
+            "p95": 6.053872630032851
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.972259430546055,
+          "areaWeightedMeanTexelsPerM": 11.967386571409872,
+          "areaWeightedTexelsPerM": {
+            "p5": 11.287947410769357,
+            "p10": 11.423006151346769,
+            "p50": 12.10632806205431,
+            "p90": 12.1065319813686,
+            "p95": 12.107745260065702
+          }
+        }
+      }
+    },
+    "AR2 EastTable5": {
+      "triangles": 236,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 1.467035112960803,
+      "normalizedUvArea": 5.0135183420119134e-05,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.986197019794307,
+          "areaWeightedMeanTexelsPerM": 5.98375650759309,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.644609014416997,
+            "p10": 5.711504640150422,
+            "p50": 6.053161886508716,
+            "p90": 6.053312757791313,
+            "p95": 6.053942339371154
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.972394039588615,
+          "areaWeightedMeanTexelsPerM": 11.96751301518618,
+          "areaWeightedTexelsPerM": {
+            "p5": 11.289218028833995,
+            "p10": 11.423009280300844,
+            "p50": 12.106323773017431,
+            "p90": 12.106625515582627,
+            "p95": 12.107884678742307
+          }
+        }
+      }
+    },
+    "AR2 Front Oval Coffee Table": {
+      "triangles": 524,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 3.9632993862986146,
+      "normalizedUvArea": 0.0001366283764002163,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.012318379367395,
+          "areaWeightedMeanTexelsPerM": 6.010200664741372,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.766993104985142,
+            "p10": 5.984850640974642,
+            "p50": 6.053176343793675,
+            "p90": 6.053424834684767,
+            "p95": 6.053493096450825
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.02463675873479,
+          "areaWeightedMeanTexelsPerM": 12.020401329482745,
+          "areaWeightedTexelsPerM": {
+            "p5": 11.533986209970283,
+            "p10": 11.969701281949284,
+            "p50": 12.10635268758735,
+            "p90": 12.106849669369534,
+            "p95": 12.10698619290165
+          }
+        }
+      }
+    },
+    "AR2 Front Side Console Rubber Plant": {
+      "triangles": 220,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 0.14607634392392516,
+      "normalizedUvArea": 4.4269960303156e-06,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.637214724292553,
+          "areaWeightedMeanTexelsPerM": 5.622662560709564,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.038071210552628,
+            "p10": 5.0656668915071,
+            "p50": 5.874793993560067,
+            "p90": 6.053860179047374,
+            "p95": 6.053935283814533
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.274429448585106,
+          "areaWeightedMeanTexelsPerM": 11.245325121419128,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.076142421105256,
+            "p10": 10.1313337830142,
+            "p50": 11.749587987120133,
+            "p90": 12.107720358094747,
+            "p95": 12.107870567629066
+          }
+        }
+      }
+    },
+    "AR2 Front Table Plant": {
+      "triangles": 220,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 0.064449786347751,
+      "normalizedUvArea": 1.9536573119260936e-06,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.637848601933459,
+          "areaWeightedMeanTexelsPerM": 5.623257873565238,
+          "areaWeightedTexelsPerM": {
+            "p5": 4.997374970194939,
+            "p10": 5.065623516466975,
+            "p50": 5.876165308094701,
+            "p90": 6.053281501908522,
+            "p95": 6.05389851197168
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.275697203866917,
+          "areaWeightedMeanTexelsPerM": 11.246515747130475,
+          "areaWeightedTexelsPerM": {
+            "p5": 9.994749940389879,
+            "p10": 10.13124703293395,
+            "p50": 11.752330616189402,
+            "p90": 12.106563003817044,
+            "p95": 12.10779702394336
+          }
+        }
+      }
+    },
+    "AR2 FrontLoungeEnd": {
+      "triangles": 2156,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 17.380574743425033,
+      "normalizedUvArea": 0.0005835883946243067,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.933640266832652,
+          "areaWeightedMeanTexelsPerM": 5.928191234936765,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.151842636169175,
+            "p10": 5.601935314143488,
+            "p50": 6.048537535241427,
+            "p90": 6.053240228445748,
+            "p95": 6.053291808020693
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.867280533665305,
+          "areaWeightedMeanTexelsPerM": 11.85638246987353,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.30368527233835,
+            "p10": 11.203870628286976,
+            "p50": 12.097075070482854,
+            "p90": 12.106480456891497,
+            "p95": 12.106583616041386
+          }
+        }
+      }
+    },
+    "AR2 FrontLoungeRear": {
+      "triangles": 3754,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 39.788962469668995,
+      "normalizedUvArea": 0.001343397046639334,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.950053132492031,
+          "areaWeightedMeanTexelsPerM": 5.945485092224864,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.288953917262712,
+            "p10": 5.6654852690658,
+            "p50": 6.05108228984771,
+            "p90": 6.05328491671888,
+            "p95": 6.053306748082939
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.900106264984062,
+          "areaWeightedMeanTexelsPerM": 11.890970184449728,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.577907834525424,
+            "p10": 11.3309705381316,
+            "p50": 12.10216457969542,
+            "p90": 12.10656983343776,
+            "p95": 12.106613496165878
+          }
+        }
+      }
+    },
+    "AR2 Lamp EastTable1": {
+      "triangles": 632,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 0.18279687269611744,
+      "normalizedUvArea": 5.8881395877535825e-06,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.811719223311611,
+          "areaWeightedMeanTexelsPerM": 5.802896139141148,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.172431845313977,
+            "p10": 5.3086376802850195,
+            "p50": 6.024036262112896,
+            "p90": 6.053643197397815,
+            "p95": 6.053900687773735
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.623438446623222,
+          "areaWeightedMeanTexelsPerM": 11.605792278282296,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.344863690627953,
+            "p10": 10.617275360570039,
+            "p50": 12.048072524225791,
+            "p90": 12.10728639479563,
+            "p95": 12.10780137554747
+          }
+        }
+      }
+    },
+    "AR2 Lamp EastTable2": {
+      "triangles": 632,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 0.18279687269611744,
+      "normalizedUvArea": 5.888128460432296e-06,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.811713731857425,
+          "areaWeightedMeanTexelsPerM": 5.8028910811992604,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.174034132442878,
+            "p10": 5.30912096695813,
+            "p50": 6.023580612834959,
+            "p90": 6.053749904365454,
+            "p95": 6.0539622766933885
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.62342746371485,
+          "areaWeightedMeanTexelsPerM": 11.605782162398521,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.348068264885756,
+            "p10": 10.61824193391626,
+            "p50": 12.047161225669917,
+            "p90": 12.107499808730909,
+            "p95": 12.107924553386777
+          }
+        }
+      }
+    },
+    "AR2 Lamp EastTable3": {
+      "triangles": 632,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 0.18279687269611744,
+      "normalizedUvArea": 5.887897280093535e-06,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.8115996406698525,
+          "areaWeightedMeanTexelsPerM": 5.802778595262559,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.173303233855446,
+            "p10": 5.30859784863336,
+            "p50": 6.023464624863475,
+            "p90": 6.0537436495671715,
+            "p95": 6.0543703970921525
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.623199281339705,
+          "areaWeightedMeanTexelsPerM": 11.605557190525118,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.346606467710892,
+            "p10": 10.61719569726672,
+            "p50": 12.04692924972695,
+            "p90": 12.107487299134343,
+            "p95": 12.108740794184305
+          }
+        }
+      }
+    },
+    "AR2 Lamp EastTable4": {
+      "triangles": 632,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 0.18279687269611744,
+      "normalizedUvArea": 5.888254509256452e-06,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.811775938020781,
+          "areaWeightedMeanTexelsPerM": 5.802950992442224,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.173841039310544,
+            "p10": 5.3086376802850195,
+            "p50": 6.02449311516044,
+            "p90": 6.053462171732296,
+            "p95": 6.0546889318590384
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.623551876041562,
+          "areaWeightedMeanTexelsPerM": 11.605901984884447,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.347682078621087,
+            "p10": 10.617275360570039,
+            "p50": 12.04898623032088,
+            "p90": 12.106924343464591,
+            "p95": 12.109377863718077
+          }
+        }
+      }
+    },
+    "AR2 Lamp EastTable5": {
+      "triangles": 632,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 0.18279687269611744,
+      "normalizedUvArea": 5.888293656795829e-06,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.81179525752785,
+          "areaWeightedMeanTexelsPerM": 5.802978245681605,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.172154319029369,
+            "p10": 5.309645298720645,
+            "p50": 6.022532370413732,
+            "p90": 6.053749904365454,
+            "p95": 6.054199820995329
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.6235905150557,
+          "areaWeightedMeanTexelsPerM": 11.60595649136321,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.344308638058738,
+            "p10": 10.61929059744129,
+            "p50": 12.045064740827463,
+            "p90": 12.107499808730909,
+            "p95": 12.108399641990658
+          }
+        }
+      }
+    },
+    "AR2 Lamp FrontLoungeTable": {
+      "triangles": 632,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 0.3278802446267012,
+      "normalizedUvArea": 1.056173161650964e-05,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.811789756450058,
+          "areaWeightedMeanTexelsPerM": 5.802975890904362,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.172347947410895,
+            "p10": 5.31035911092268,
+            "p50": 6.023325758748883,
+            "p90": 6.053522248880058,
+            "p95": 6.053857759286305
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.623579512900116,
+          "areaWeightedMeanTexelsPerM": 11.605951781808724,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.34469589482179,
+            "p10": 10.62071822184536,
+            "p50": 12.046651517497766,
+            "p90": 12.107044497760116,
+            "p95": 12.10771551857261
+          }
+        }
+      }
+    },
+    "AR2 Lamp WestTable1": {
+      "triangles": 632,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 0.18279687269611744,
+      "normalizedUvArea": 5.888146083710133e-06,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.811722429134484,
+          "areaWeightedMeanTexelsPerM": 5.802903951969913,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.173965161663543,
+            "p10": 5.309146203251705,
+            "p50": 6.022867319728866,
+            "p90": 6.053406487439145,
+            "p95": 6.054032231994568
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.623444858268968,
+          "areaWeightedMeanTexelsPerM": 11.605807903939827,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.347930323327086,
+            "p10": 10.61829240650341,
+            "p50": 12.045734639457732,
+            "p90": 12.10681297487829,
+            "p95": 12.108064463989136
+          }
+        }
+      }
+    },
+    "AR2 Lamp WestTable2": {
+      "triangles": 632,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 0.18279687269611744,
+      "normalizedUvArea": 5.88816323084107e-06,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.811730891415438,
+          "areaWeightedMeanTexelsPerM": 5.802916883254228,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.174061349672685,
+            "p10": 5.3065734355107965,
+            "p50": 6.023084024023073,
+            "p90": 6.05377710442551,
+            "p95": 6.054151073354031
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.623461782830876,
+          "areaWeightedMeanTexelsPerM": 11.605833766508455,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.34812269934537,
+            "p10": 10.613146871021593,
+            "p50": 12.046168048046146,
+            "p90": 12.10755420885102,
+            "p95": 12.108302146708063
+          }
+        }
+      }
+    },
+    "AR2 Lamp WestTable3": {
+      "triangles": 632,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 0.18279687269611744,
+      "normalizedUvArea": 5.888570210929589e-06,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.811931736550893,
+          "areaWeightedMeanTexelsPerM": 5.8031157667478555,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.173957578177459,
+            "p10": 5.308638033995059,
+            "p50": 6.023451819277261,
+            "p90": 6.0538288498637565,
+            "p95": 6.0544298364362845
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.623863473101785,
+          "areaWeightedMeanTexelsPerM": 11.606231533495711,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.347915156354919,
+            "p10": 10.617276067990119,
+            "p50": 12.046903638554522,
+            "p90": 12.107657699727513,
+            "p95": 12.108859672872569
+          }
+        }
+      }
+    },
+    "AR2 Lamp WestTable4": {
+      "triangles": 632,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 0.18279687269611744,
+      "normalizedUvArea": 5.888084130075202e-06,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.811691854292108,
+          "areaWeightedMeanTexelsPerM": 5.802877811046218,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.172544365365991,
+            "p10": 5.3086376802850195,
+            "p50": 6.020445793054457,
+            "p90": 6.05377406536738,
+            "p95": 6.054026792612042
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.623383708584216,
+          "areaWeightedMeanTexelsPerM": 11.605755622092436,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.345088730731982,
+            "p10": 10.617275360570039,
+            "p50": 12.040891586108915,
+            "p90": 12.10754813073476,
+            "p95": 12.108053585224084
+          }
+        }
+      }
+    },
+    "AR2 Lamp WestTable5": {
+      "triangles": 632,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 0.18279687269611744,
+      "normalizedUvArea": 5.888320257441126e-06,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.811808385043103,
+          "areaWeightedMeanTexelsPerM": 5.802988159585064,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.174033551217728,
+            "p10": 5.3086376802850195,
+            "p50": 6.023909624778548,
+            "p90": 6.053681111247641,
+            "p95": 6.053907919885899
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.623616770086207,
+          "areaWeightedMeanTexelsPerM": 11.605976319170129,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.348067102435456,
+            "p10": 10.617275360570039,
+            "p50": 12.047819249557095,
+            "p90": 12.107362222495283,
+            "p95": 12.107815839771797
+          }
+        }
+      }
+    },
+    "AR2 WestSofa1": {
+      "triangles": 2144,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 14.001364119366,
+      "normalizedUvArea": 0.00046854520619658835,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.92366556062817,
+          "areaWeightedMeanTexelsPerM": 5.918089499342196,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.229142950755851,
+            "p10": 5.4983881985056975,
+            "p50": 6.0478410037110235,
+            "p90": 6.05324688831615,
+            "p95": 6.0533181229232795
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.84733112125634,
+          "areaWeightedMeanTexelsPerM": 11.836178998684392,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.458285901511703,
+            "p10": 10.996776397011395,
+            "p50": 12.095682007422047,
+            "p90": 12.1064937766323,
+            "p95": 12.106636245846559
+          }
+        }
+      }
+    },
+    "AR2 WestSofa2": {
+      "triangles": 2144,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 14.001364119366,
+      "normalizedUvArea": 0.00046854263691036013,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.923649319278341,
+          "areaWeightedMeanTexelsPerM": 5.918071899160946,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.228655189529017,
+            "p10": 5.498388198505697,
+            "p50": 6.047849747947123,
+            "p90": 6.0532714082489045,
+            "p95": 6.053323527642298
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.847298638556682,
+          "areaWeightedMeanTexelsPerM": 11.836143798321892,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.457310379058034,
+            "p10": 10.996776397011393,
+            "p50": 12.095699495894246,
+            "p90": 12.106542816497809,
+            "p95": 12.106647055284595
+          }
+        }
+      }
+    },
+    "AR2 WestSofa3": {
+      "triangles": 4628,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 14.474862078865382,
+      "normalizedUvArea": 0.000480200871886089,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.897992440902431,
+          "areaWeightedMeanTexelsPerM": 5.8910440529451185,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.157907042012036,
+            "p10": 5.311499898208919,
+            "p50": 6.045865724578364,
+            "p90": 6.053317854553849,
+            "p95": 6.053392953482186
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.795984881804863,
+          "areaWeightedMeanTexelsPerM": 11.782088105890237,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.315814084024073,
+            "p10": 10.622999796417838,
+            "p50": 12.091731449156727,
+            "p90": 12.106635709107698,
+            "p95": 12.106785906964372
+          }
+        }
+      }
+    },
+    "AR2 WestSofa4": {
+      "triangles": 2144,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 14.001364119365999,
+      "normalizedUvArea": 0.0004685442525188127,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.923659532105207,
+          "areaWeightedMeanTexelsPerM": 5.91808173453439,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.227814502138822,
+            "p10": 5.498933175761095,
+            "p50": 6.047588169120256,
+            "p90": 6.053301411182324,
+            "p95": 6.053309570294127
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.847319064210414,
+          "areaWeightedMeanTexelsPerM": 11.83616346906878,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.455629004277643,
+            "p10": 10.99786635152219,
+            "p50": 12.095176338240512,
+            "p90": 12.106602822364648,
+            "p95": 12.106619140588254
+          }
+        }
+      }
+    },
+    "AR2 WestSofa5": {
+      "triangles": 2144,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 14.001364119366,
+      "normalizedUvArea": 0.00046854400148917813,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.923657945260123,
+          "areaWeightedMeanTexelsPerM": 5.918081921288867,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.229128629558983,
+            "p10": 5.498388198505697,
+            "p50": 6.047580169405469,
+            "p90": 6.053278965278704,
+            "p95": 6.053309549455697
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.847315890520246,
+          "areaWeightedMeanTexelsPerM": 11.836163842577735,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.458257259117966,
+            "p10": 10.996776397011393,
+            "p50": 12.095160338810938,
+            "p90": 12.106557930557408,
+            "p95": 12.106619098911395
+          }
+        }
+      }
+    },
+    "AR2 WestTable1": {
+      "triangles": 236,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 1.467035112960803,
+      "normalizedUvArea": 5.013618409849263e-05,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.986256760555167,
+          "areaWeightedMeanTexelsPerM": 5.983824774804928,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.644630066407115,
+            "p10": 5.711495883311127,
+            "p50": 6.053146112680009,
+            "p90": 6.053285269644406,
+            "p95": 6.053666877217905
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.972513521110335,
+          "areaWeightedMeanTexelsPerM": 11.967649549609856,
+          "areaWeightedTexelsPerM": {
+            "p5": 11.28926013281423,
+            "p10": 11.422991766622253,
+            "p50": 12.106292225360018,
+            "p90": 12.106570539288812,
+            "p95": 12.10733375443581
+          }
+        }
+      }
+    },
+    "AR2 WestTable2": {
+      "triangles": 236,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 1.467035112960803,
+      "normalizedUvArea": 5.013866541945383e-05,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.986404893494139,
+          "areaWeightedMeanTexelsPerM": 5.9839721070785545,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.643975502704977,
+            "p10": 5.714082026021514,
+            "p50": 6.053113509374215,
+            "p90": 6.053446673911733,
+            "p95": 6.054081755639768
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.972809786988279,
+          "areaWeightedMeanTexelsPerM": 11.967944214157109,
+          "areaWeightedTexelsPerM": {
+            "p5": 11.287951005409955,
+            "p10": 11.428164052043028,
+            "p50": 12.10622701874843,
+            "p90": 12.106893347823465,
+            "p95": 12.108163511279535
+          }
+        }
+      }
+    },
+    "AR2 WestTable3": {
+      "triangles": 236,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 1.467035112960803,
+      "normalizedUvArea": 5.013516555823008e-05,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.98619595342944,
+          "areaWeightedMeanTexelsPerM": 5.983758875330815,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.6426661475075,
+            "p10": 5.710202372733225,
+            "p50": 6.053162192868544,
+            "p90": 6.0533180255113574,
+            "p95": 6.053941978528076
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.97239190685888,
+          "areaWeightedMeanTexelsPerM": 11.96751775066163,
+          "areaWeightedTexelsPerM": {
+            "p5": 11.285332295015,
+            "p10": 11.42040474546645,
+            "p50": 12.106324385737087,
+            "p90": 12.106636051022715,
+            "p95": 12.107883957056153
+          }
+        }
+      }
+    },
+    "AR2 WestTable4": {
+      "triangles": 236,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 1.467035112960803,
+      "normalizedUvArea": 5.013717981725008e-05,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.98631620463389,
+          "areaWeightedMeanTexelsPerM": 5.983881430247377,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.644525743988563,
+            "p10": 5.711516914448124,
+            "p50": 6.053164031027161,
+            "p90": 6.053267274116668,
+            "p95": 6.054081755639768
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.97263240926778,
+          "areaWeightedMeanTexelsPerM": 11.967762860494753,
+          "areaWeightedTexelsPerM": {
+            "p5": 11.289051487977126,
+            "p10": 11.423033828896248,
+            "p50": 12.106328062054322,
+            "p90": 12.106534548233336,
+            "p95": 12.108163511279535
+          }
+        }
+      }
+    },
+    "AR2 WestTable5": {
+      "triangles": 236,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 1.467035112960803,
+      "normalizedUvArea": 5.013762710243119e-05,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.986342907218336,
+          "areaWeightedMeanTexelsPerM": 5.983908229317708,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.644630066407115,
+            "p10": 5.709379389679229,
+            "p50": 6.053196862979323,
+            "p90": 6.053301364446329,
+            "p95": 6.053941978528076
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.972685814436671,
+          "areaWeightedMeanTexelsPerM": 11.967816458635417,
+          "areaWeightedTexelsPerM": {
+            "p5": 11.28926013281423,
+            "p10": 11.418758779358457,
+            "p50": 12.106393725958647,
+            "p90": 12.106602728892659,
+            "p95": 12.107883957056153
+          }
+        }
+      }
+    },
+    "ART DJ Booth": {
+      "triangles": 600,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 26.146661064887567,
+      "normalizedUvArea": 0.0008920258868330144,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 5.98109316068109,
+          "areaWeightedMeanTexelsPerM": 5.975637940984049,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.1224813646097695,
+            "p10": 6.048760078843855,
+            "p50": 6.0529781533017895,
+            "p90": 6.053245120691583,
+            "p95": 6.053293385893229
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 11.96218632136218,
+          "areaWeightedMeanTexelsPerM": 11.951275881968098,
+          "areaWeightedTexelsPerM": {
+            "p5": 10.244962729219539,
+            "p10": 12.09752015768771,
+            "p50": 12.105956306603579,
+            "p90": 12.106490241383167,
+            "p95": 12.106586771786459
+          }
+        }
+      }
+    },
+    "ART Stage Service Fascia": {
+      "triangles": 1034,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 18.035910396753977,
+      "normalizedUvArea": 0.0006263101538888823,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.034282642608707,
+          "areaWeightedMeanTexelsPerM": 6.03287994480752,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.052412341342482,
+            "p10": 6.052450595013712,
+            "p50": 6.0528018685983795,
+            "p90": 6.052980498427827,
+            "p95": 6.052989721107803
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.068565285217414,
+          "areaWeightedMeanTexelsPerM": 12.06575988961504,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.104824682684963,
+            "p10": 12.104901190027425,
+            "p50": 12.105603737196759,
+            "p90": 12.105960996855654,
+            "p95": 12.105979442215606
+          }
+        }
+      }
+    },
+    "Ceiling_FacadeEast_cap": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 82.50773137630279,
+      "normalizedUvArea": 0.002879905334443482,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.049810060666584,
+          "areaWeightedMeanTexelsPerM": 6.049753708039376,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.052463846224462,
+            "p10": 6.052463846224462,
+            "p50": 6.052945990666468,
+            "p90": 6.052952298338326,
+            "p95": 6.053151525415308
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.099620121333167,
+          "areaWeightedMeanTexelsPerM": 12.099507416078753,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.104927692448925,
+            "p10": 12.104927692448925,
+            "p50": 12.105891981332936,
+            "p90": 12.105904596676652,
+            "p95": 12.106303050830617
+          }
+        }
+      }
+    },
+    "Ceiling_FacadeHeader_cap": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 25.13754728829225,
+      "normalizedUvArea": 0.0008768324380040314,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.047791500627067,
+          "areaWeightedMeanTexelsPerM": 6.0476977487077255,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.049444399317197,
+            "p10": 6.052448556141998,
+            "p50": 6.052938185431375,
+            "p90": 6.053360395248607,
+            "p95": 6.053360395248607
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.095583001254134,
+          "areaWeightedMeanTexelsPerM": 12.095395497415451,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.098888798634395,
+            "p10": 12.104897112283997,
+            "p50": 12.10587637086275,
+            "p90": 12.106720790497214,
+            "p95": 12.106720790497214
+          }
+        }
+      }
+    },
+    "Ceiling_FacadeWest_cap": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 82.50773137610139,
+      "normalizedUvArea": 0.002879892568012384,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.049796651453885,
+          "areaWeightedMeanTexelsPerM": 6.04974026019926,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.052447891502017,
+            "p10": 6.052447891502017,
+            "p50": 6.052930535905838,
+            "p90": 6.052936843561589,
+            "p95": 6.053146794555623
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.09959330290777,
+          "areaWeightedMeanTexelsPerM": 12.09948052039852,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.104895783004034,
+            "p10": 12.104895783004034,
+            "p50": 12.105861071811676,
+            "p90": 12.105873687123179,
+            "p95": 12.106293589111246
+          }
+        }
+      }
+    },
+    "Ceiling_OuterEast_cap": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 272.0619541364994,
+      "normalizedUvArea": 0.00948772153256916,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.047098110664105,
+          "areaWeightedMeanTexelsPerM": 6.0470528926136105,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048744334830839,
+            "p10": 6.048744334830839,
+            "p50": 6.049390484862275,
+            "p90": 6.04939235895907,
+            "p95": 6.053267978240951
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.09419622132821,
+          "areaWeightedMeanTexelsPerM": 12.094105785227221,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097488669661677,
+            "p10": 12.097488669661677,
+            "p50": 12.09878096972455,
+            "p90": 12.09878471791814,
+            "p95": 12.106535956481903
+          }
+        }
+      }
+    },
+    "Ceiling_Service_ribs": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 226.5319544155118,
+      "normalizedUvArea": 0.007913747676327063,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.05238184950924,
+          "areaWeightedMeanTexelsPerM": 6.052381666526329,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.04885322416203,
+            "p10": 6.049201865263736,
+            "p50": 6.0529508257045155,
+            "p90": 6.05329929959217,
+            "p95": 6.053308836214185
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.10476369901848,
+          "areaWeightedMeanTexelsPerM": 12.104763333052658,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.09770644832406,
+            "p10": 12.098403730527473,
+            "p50": 12.105901651409031,
+            "p90": 12.10659859918434,
+            "p95": 12.10661767242837
+          }
+        }
+      }
+    },
+    "Ceiling_Slab": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 1633.642510011292,
+      "normalizedUvArea": 0.0570851119655435,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.053170017678064,
+          "areaWeightedMeanTexelsPerM": 6.0531700008485965,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.053221384585936,
+            "p10": 6.053221384585936,
+            "p50": 6.053221384585936,
+            "p90": 6.053222583174505,
+            "p95": 6.053222583174505
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.106340035356128,
+          "areaWeightedMeanTexelsPerM": 12.106340001697193,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.106442769171872,
+            "p10": 12.106442769171872,
+            "p50": 12.106442769171872,
+            "p90": 12.10644516634901,
+            "p95": 12.10644516634901
+          }
+        }
+      }
+    },
+    "Dance floor perimeter inlay": {
+      "triangles": 38,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 255.40071998526648,
+      "normalizedUvArea": 0.008924732319808726,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.05322054746754,
+          "areaWeightedMeanTexelsPerM": 6.053220539978446,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.05322265625,
+            "p10": 6.05322265625,
+            "p50": 6.05322592598963,
+            "p90": 6.05322592598963,
+            "p95": 6.05322592598963
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.10644109493508,
+          "areaWeightedMeanTexelsPerM": 12.106441079956891,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.1064453125,
+            "p10": 12.1064453125,
+            "p50": 12.10645185197926,
+            "p90": 12.10645185197926,
+            "p95": 12.10645185197926
+          }
+        }
+      }
+    },
+    "Solid_BackstageEastBay": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 38.48510700742589,
+      "normalizedUvArea": 0.0013428541815189293,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.048783429879156,
+          "areaWeightedMeanTexelsPerM": 6.048708079199302,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.049380376731205,
+            "p10": 6.052458408276315,
+            "p50": 6.052469242366446,
+            "p90": 6.052945776982524,
+            "p95": 6.052945776982524
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.097566859758311,
+          "areaWeightedMeanTexelsPerM": 12.097416158398604,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.09876075346241,
+            "p10": 12.10491681655263,
+            "p50": 12.104938484732893,
+            "p90": 12.105891553965048,
+            "p95": 12.105891553965048
+          }
+        }
+      }
+    },
+    "Solid_BackstagePartitionEast": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 20.749318066078825,
+      "normalizedUvArea": 0.0007229191318540718,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.044256717223215,
+          "areaWeightedMeanTexelsPerM": 6.044151089914737,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048726005480021,
+            "p10": 6.048726005480021,
+            "p50": 6.049383837978886,
+            "p90": 6.0526106051519575,
+            "p95": 6.053116156350617
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.08851343444643,
+          "areaWeightedMeanTexelsPerM": 12.088302179829475,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097452010960042,
+            "p10": 12.097452010960042,
+            "p50": 12.098767675957772,
+            "p90": 12.105221210303915,
+            "p95": 12.106232312701234
+          }
+        }
+      }
+    },
+    "Solid_BackstagePartitionWest": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 20.749318066078825,
+      "normalizedUvArea": 0.0007229170628973679,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.044248068043901,
+          "areaWeightedMeanTexelsPerM": 6.044142555407411,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048744322463326,
+            "p10": 6.048744322463326,
+            "p50": 6.049361782112292,
+            "p90": 6.0526106051519575,
+            "p95": 6.05309352903607
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.088496136087802,
+          "areaWeightedMeanTexelsPerM": 12.088285110814821,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097488644926653,
+            "p10": 12.097488644926653,
+            "p50": 12.098723564224583,
+            "p90": 12.105221210303915,
+            "p95": 12.10618705807214
+          }
+        }
+      }
+    },
+    "Solid_BackstageScreenWall": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 150.10924703010144,
+      "normalizedUvArea": 0.005240712768642242,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.050502047485482,
+          "areaWeightedMeanTexelsPerM": 6.050459120787452,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.052459248441399,
+            "p10": 6.052459248441399,
+            "p50": 6.052943131872807,
+            "p90": 6.052943132433615,
+            "p95": 6.052943132433615
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.101004094970964,
+          "areaWeightedMeanTexelsPerM": 12.100918241574904,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.104918496882798,
+            "p10": 12.104918496882798,
+            "p50": 12.105886263745614,
+            "p90": 12.10588626486723,
+            "p95": 12.10588626486723
+          }
+        }
+      }
+    },
+    "Solid_BackstageWestBay": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 38.48510468852726,
+      "normalizedUvArea": 0.0013428548548596597,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.0487851286178325,
+          "areaWeightedMeanTexelsPerM": 6.048709536593198,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.049380376731205,
+            "p10": 6.052471574387355,
+            "p50": 6.052482407167213,
+            "p90": 6.0529448365089475,
+            "p95": 6.0529448365089475
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.097570257235665,
+          "areaWeightedMeanTexelsPerM": 12.097419073186396,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.09876075346241,
+            "p10": 12.10494314877471,
+            "p50": 12.104964814334426,
+            "p90": 12.105889673017895,
+            "p95": 12.105889673017895
+          }
+        }
+      }
+    },
+    "Solid_EastColumn1": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 12.342095608921865,
+      "normalizedUvArea": 0.0004296041245330671,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.041429676688092,
+          "areaWeightedMeanTexelsPerM": 6.0412419858158835,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.04880437637764,
+            "p10": 6.04880437637764,
+            "p50": 6.04939734369478,
+            "p90": 6.052999251401765,
+            "p95": 6.052999251401765
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.082859353376184,
+          "areaWeightedMeanTexelsPerM": 12.082483971631767,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.09760875275528,
+            "p10": 12.09760875275528,
+            "p50": 12.09879468738956,
+            "p90": 12.10599850280353,
+            "p95": 12.10599850280353
+          }
+        }
+      }
+    },
+    "Solid_EastColumn2": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 12.342093688507441,
+      "normalizedUvArea": 0.00042960710479124364,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.041451102035181,
+          "areaWeightedMeanTexelsPerM": 6.041263340648737,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.0488130694074425,
+            "p10": 6.0488130694074425,
+            "p50": 6.04939072375728,
+            "p90": 6.052994144023587,
+            "p95": 6.052994144023587
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.082902204070361,
+          "areaWeightedMeanTexelsPerM": 12.082526681297473,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097626138814885,
+            "p10": 12.097626138814885,
+            "p50": 12.09878144751456,
+            "p90": 12.105988288047174,
+            "p95": 12.105988288047174
+          }
+        }
+      }
+    },
+    "Solid_EastColumn3": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 12.342089153341275,
+      "normalizedUvArea": 0.00042960618871305464,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.041445770729443,
+          "areaWeightedMeanTexelsPerM": 6.041259235459194,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048748921515826,
+            "p10": 6.048748921515826,
+            "p50": 6.0493907232859,
+            "p90": 6.052989037584421,
+            "p95": 6.052989037584421
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.082891541458887,
+          "areaWeightedMeanTexelsPerM": 12.082518470918387,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097497843031652,
+            "p10": 12.097497843031652,
+            "p50": 12.0987814465718,
+            "p90": 12.105978075168842,
+            "p95": 12.105978075168842
+          }
+        }
+      }
+    },
+    "Solid_EastColumn4": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 12.342088921860375,
+      "normalizedUvArea": 0.00042960605999465065,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.041444922316685,
+          "areaWeightedMeanTexelsPerM": 6.041259482212276,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048686288246297,
+            "p10": 6.048686288246297,
+            "p50": 6.049387133359782,
+            "p90": 6.052989037584421,
+            "p95": 6.052989037584421
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.08288984463337,
+          "areaWeightedMeanTexelsPerM": 12.082518964424551,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097372576492594,
+            "p10": 12.097372576492594,
+            "p50": 12.098774266719564,
+            "p90": 12.105978075168842,
+            "p95": 12.105978075168842
+          }
+        }
+      }
+    },
+    "Solid_FacadeEast": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 48.54603517687948,
+      "normalizedUvArea": 0.0016937162612754991,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.048440351873803,
+          "areaWeightedMeanTexelsPerM": 6.048357400956843,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.052441880094862,
+            "p10": 6.052441880094862,
+            "p50": 6.052946014743584,
+            "p90": 6.053151525415308,
+            "p95": 6.053258942404457
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.096880703747606,
+          "areaWeightedMeanTexelsPerM": 12.096714801913686,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.104883760189724,
+            "p10": 12.104883760189724,
+            "p50": 12.105892029487167,
+            "p90": 12.106303050830617,
+            "p95": 12.106517884808914
+          }
+        }
+      }
+    },
+    "Solid_FacadeWest": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 48.54603517676739,
+      "normalizedUvArea": 0.0016937172542995926,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.04844212497769,
+          "areaWeightedMeanTexelsPerM": 6.048359041155587,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.052438292345614,
+            "p10": 6.052438292345614,
+            "p50": 6.052946014743584,
+            "p90": 6.053146794555623,
+            "p95": 6.0532620963681145
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.09688424995538,
+          "areaWeightedMeanTexelsPerM": 12.096718082311174,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.104876584691228,
+            "p10": 12.104876584691228,
+            "p50": 12.105892029487167,
+            "p90": 12.106293589111246,
+            "p95": 12.106524192736229
+          }
+        }
+      }
+    },
+    "Solid_OuterEast": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 160.24026719156916,
+      "normalizedUvArea": 0.005585849768006745,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.045869267194526,
+          "areaWeightedMeanTexelsPerM": 6.0457963607981595,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.0487662229169645,
+            "p10": 6.0487662229169645,
+            "p50": 6.049383797888245,
+            "p90": 6.053157407180704,
+            "p95": 6.053157407180704
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.091738534389052,
+          "areaWeightedMeanTexelsPerM": 12.091592721596319,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097532445833929,
+            "p10": 12.097532445833929,
+            "p50": 12.09876759577649,
+            "p90": 12.106314814361408,
+            "p95": 12.106314814361408
+          }
+        }
+      }
+    },
+    "Solid_OuterRear": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 305.31714483488236,
+      "normalizedUvArea": 0.010661215635473661,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.051007959401314,
+          "areaWeightedMeanTexelsPerM": 6.050974373352599,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.052455551875092,
+            "p10": 6.052455551875092,
+            "p50": 6.052949748791325,
+            "p90": 6.05295102158459,
+            "p95": 6.05295102158459
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.102015918802628,
+          "areaWeightedMeanTexelsPerM": 12.101948746705197,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.104911103750185,
+            "p10": 12.104911103750185,
+            "p50": 12.10589949758265,
+            "p90": 12.10590204316918,
+            "p95": 12.10590204316918
+          }
+        }
+      }
+    },
+    "Solid_OuterWest": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 413.4835263827748,
+      "normalizedUvArea": 0.014422449769429274,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.047701794394608,
+          "areaWeightedMeanTexelsPerM": 6.047670833200332,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048747428636182,
+            "p10": 6.048747428636182,
+            "p50": 6.04938128943989,
+            "p90": 6.049383163533836,
+            "p95": 6.052404072883567
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.095403588789216,
+          "areaWeightedMeanTexelsPerM": 12.095341666400664,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097494857272364,
+            "p10": 12.097494857272364,
+            "p50": 12.09876257887978,
+            "p90": 12.098766327067672,
+            "p95": 12.104808145767134
+          }
+        }
+      }
+    },
+    "Solid_PortalEast": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 6.547279291135688,
+      "normalizedUvArea": 0.00022775103198590524,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.039482118590999,
+          "areaWeightedMeanTexelsPerM": 6.039256759444744,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.87764467290326,
+            "p10": 6.048727441803539,
+            "p50": 6.052529116849638,
+            "p90": 6.052984700086428,
+            "p95": 6.052984700086428
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.078964237181998,
+          "areaWeightedMeanTexelsPerM": 12.078513518889489,
+          "areaWeightedTexelsPerM": {
+            "p5": 11.75528934580652,
+            "p10": 12.097454883607078,
+            "p50": 12.105058233699276,
+            "p90": 12.105969400172857,
+            "p95": 12.105969400172857
+          }
+        }
+      }
+    },
+    "Solid_PortalHeader": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 9.684507226504152,
+      "normalizedUvArea": 0.0003371308939251888,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.041718256108444,
+          "areaWeightedMeanTexelsPerM": 6.041507928010627,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048774471914679,
+            "p10": 6.052329465127539,
+            "p50": 6.053001607948009,
+            "p90": 6.053209244127332,
+            "p95": 6.053209244127332
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.083436512216888,
+          "areaWeightedMeanTexelsPerM": 12.083015856021253,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097548943829358,
+            "p10": 12.104658930255079,
+            "p50": 12.106003215896019,
+            "p90": 12.106418488254665,
+            "p95": 12.106418488254665
+          }
+        }
+      }
+    },
+    "Solid_PortalWest": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 6.547279291135688,
+      "normalizedUvArea": 0.0002277498723821103,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.039466743434983,
+          "areaWeightedMeanTexelsPerM": 6.039240172888014,
+          "areaWeightedTexelsPerM": {
+            "p5": 5.874201346968041,
+            "p10": 6.048735739069244,
+            "p50": 6.052541571335067,
+            "p90": 6.052972246807533,
+            "p95": 6.052972246807533
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.078933486869966,
+          "areaWeightedMeanTexelsPerM": 12.078480345776027,
+          "areaWeightedTexelsPerM": {
+            "p5": 11.748402693936082,
+            "p10": 12.097471478138488,
+            "p50": 12.105083142670134,
+            "p90": 12.105944493615066,
+            "p95": 12.105944493615066
+          }
+        }
+      }
+    },
+    "Solid_WestColumn1": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 12.342095608921865,
+      "normalizedUvArea": 0.00042960478389863013,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.041434312943803,
+          "areaWeightedMeanTexelsPerM": 6.041246383001274,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048812031827655,
+            "p10": 6.048812031827655,
+            "p50": 6.049392238765126,
+            "p90": 6.052989037112761,
+            "p95": 6.052989037112761
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.082868625887606,
+          "areaWeightedMeanTexelsPerM": 12.082492766002549,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.09762406365531,
+            "p10": 12.09762406365531,
+            "p50": 12.098784477530252,
+            "p90": 12.105978074225522,
+            "p95": 12.105978074225522
+          }
+        }
+      }
+    },
+    "Solid_WestColumn2": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 12.342093688507441,
+      "normalizedUvArea": 0.0004296056883166602,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.041441142273236,
+          "areaWeightedMeanTexelsPerM": 6.0412535160405,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.0488130694074425,
+            "p10": 6.0488130694074425,
+            "p50": 6.049385618353215,
+            "p90": 6.052989037584421,
+            "p95": 6.052989037584421
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.082882284546471,
+          "areaWeightedMeanTexelsPerM": 12.082507032081,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097626138814885,
+            "p10": 12.097626138814885,
+            "p50": 12.09877123670643,
+            "p90": 12.105978075168842,
+            "p95": 12.105978075168842
+          }
+        }
+      }
+    },
+    "Solid_WestColumn3": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 12.342089153341275,
+      "normalizedUvArea": 0.00042960621079040154,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.041445925963581,
+          "areaWeightedMeanTexelsPerM": 6.041259130510546,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048748921515826,
+            "p10": 6.048748921515826,
+            "p50": 6.0493907232859,
+            "p90": 6.052989037112761,
+            "p95": 6.052989037112761
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.082891851927162,
+          "areaWeightedMeanTexelsPerM": 12.082518261021091,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097497843031652,
+            "p10": 12.097497843031652,
+            "p50": 12.0987814465718,
+            "p90": 12.105978074225522,
+            "p95": 12.105978074225522
+          }
+        }
+      }
+    },
+    "Solid_WestColumn4": {
+      "triangles": 108,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 12.342088921860375,
+      "normalizedUvArea": 0.00042960235538701264,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.041418873765072,
+          "areaWeightedMeanTexelsPerM": 6.041231412102062,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048750436362939,
+            "p10": 6.048750436362939,
+            "p50": 6.049387133359782,
+            "p90": 6.053117255787463,
+            "p95": 6.053117255787463
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.082837747530144,
+          "areaWeightedMeanTexelsPerM": 12.082462824204123,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097500872725877,
+            "p10": 12.097500872725877,
+            "p50": 12.098774266719564,
+            "p90": 12.106234511574925,
+            "p95": 12.106234511574925
+          }
+        }
+      }
+    },
+    "Walk_EastDeck": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 62.07201149272939,
+      "normalizedUvArea": 0.0021681847664059006,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.0520177261049115,
+          "areaWeightedMeanTexelsPerM": 6.052017436942271,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.0487803901929125,
+            "p10": 6.0487803901929125,
+            "p50": 6.053202737724394,
+            "p90": 6.053229180526623,
+            "p95": 6.053229180526623
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.104035452209823,
+          "areaWeightedMeanTexelsPerM": 12.104034873884542,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097560780385825,
+            "p10": 12.097560780385825,
+            "p50": 12.106405475448788,
+            "p90": 12.106458361053246,
+            "p95": 12.106458361053246
+          }
+        }
+      }
+    },
+    "Walk_EastHallRamp": {
+      "triangles": 6,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 16.15513952135764,
+      "normalizedUvArea": 0.0005594514301092701,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.025953752698461,
+          "areaWeightedMeanTexelsPerM": 6.025940713898876,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.019645652455034,
+            "p10": 6.019645652455034,
+            "p50": 6.019645652455034,
+            "p90": 6.049445531033559,
+            "p95": 6.052541136474596
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.051907505396922,
+          "areaWeightedMeanTexelsPerM": 12.051881427797753,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.039291304910067,
+            "p10": 12.039291304910067,
+            "p50": 12.039291304910067,
+            "p90": 12.098891062067118,
+            "p95": 12.105082272949192
+          }
+        }
+      }
+    },
+    "Walk_EastRamp": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 23.539952851057755,
+      "normalizedUvArea": 0.0008212642642657642,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.048373823904315,
+          "areaWeightedMeanTexelsPerM": 6.0483719583288424,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.042481463207133,
+            "p10": 6.042481463207133,
+            "p50": 6.049312465989932,
+            "p90": 6.053211002235903,
+            "p95": 6.053211002235903
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.09674764780863,
+          "areaWeightedMeanTexelsPerM": 12.096743916657685,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.084962926414265,
+            "p10": 12.084962926414265,
+            "p50": 12.098624931979865,
+            "p90": 12.106422004471806,
+            "p95": 12.106422004471806
+          }
+        }
+      }
+    },
+    "Walk_EastSeatingRibbon": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 102.00400149679183,
+      "normalizedUvArea": 0.0035632321884513374,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.05220198447971,
+          "areaWeightedMeanTexelsPerM": 6.05220172309747,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048780244477167,
+            "p10": 6.048780244477167,
+            "p50": 6.053223250468811,
+            "p90": 6.053224891198401,
+            "p95": 6.053224891198401
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.10440396895942,
+          "areaWeightedMeanTexelsPerM": 12.10440344619494,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097560488954334,
+            "p10": 12.097560488954334,
+            "p50": 12.106446500937622,
+            "p90": 12.106449782396801,
+            "p95": 12.106449782396801
+          }
+        }
+      }
+    },
+    "Walk_EastStageHallRamp": {
+      "triangles": 6,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 7.376562720991086,
+      "normalizedUvArea": 0.00025569460857965964,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.028839501713363,
+          "areaWeightedMeanTexelsPerM": 6.028822175277777,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.019625595184155,
+            "p10": 6.019625595184155,
+            "p50": 6.019645827349569,
+            "p90": 6.0525207937473064,
+            "p95": 6.052999485555292
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.057679003426726,
+          "areaWeightedMeanTexelsPerM": 12.057644350555554,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.03925119036831,
+            "p10": 12.03925119036831,
+            "p50": 12.039291654699138,
+            "p90": 12.105041587494613,
+            "p95": 12.105998971110584
+          }
+        }
+      }
+    },
+    "Walk_EastStep1": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 2.8509991946220907,
+      "normalizedUvArea": 9.956057885673886e-05,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.051250281027197,
+          "areaWeightedMeanTexelsPerM": 6.051249932345054,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048804328860486,
+            "p10": 6.048804328860486,
+            "p50": 6.052588540946704,
+            "p90": 6.053279184282041,
+            "p95": 6.053279184282041
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.102500562054393,
+          "areaWeightedMeanTexelsPerM": 12.102499864690108,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097608657720972,
+            "p10": 12.097608657720972,
+            "p50": 12.105177081893409,
+            "p90": 12.106558368564082,
+            "p95": 12.106558368564082
+          }
+        }
+      }
+    },
+    "Walk_EastStep2": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 3.4959991058111655,
+      "normalizedUvArea": 0.00012207432256694517,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.050990368478723,
+          "areaWeightedMeanTexelsPerM": 6.050990025623558,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048767369971192,
+            "p10": 6.048767369971192,
+            "p50": 6.049460596426207,
+            "p90": 6.053279184282041,
+            "p95": 6.053279184282041
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.101980736957445,
+          "areaWeightedMeanTexelsPerM": 12.101980051247116,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097534739942384,
+            "p10": 12.097534739942384,
+            "p50": 12.098921192852414,
+            "p90": 12.106558368564082,
+            "p95": 12.106558368564082
+          }
+        }
+      }
+    },
+    "Walk_EastStep3": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 4.140998888850277,
+      "normalizedUvArea": 0.00014458477120715685,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.050742563296871,
+          "areaWeightedMeanTexelsPerM": 6.050742222348116,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.0486810372781115,
+            "p10": 6.0486810372781115,
+            "p50": 6.049392690532678,
+            "p90": 6.0532452756782105,
+            "p95": 6.0532452756782105
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.101485126593742,
+          "areaWeightedMeanTexelsPerM": 12.101484444696233,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097362074556223,
+            "p10": 12.097362074556223,
+            "p50": 12.098785381065357,
+            "p90": 12.106490551356421,
+            "p95": 12.106490551356421
+          }
+        }
+      }
+    },
+    "Walk_Main": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 1560.6399998664856,
+      "normalizedUvArea": 0.0545343546940007,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.053181260992204,
+          "areaWeightedMeanTexelsPerM": 6.053181248414514,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.053221702575608,
+            "p10": 6.053221702575608,
+            "p50": 6.053221702575608,
+            "p90": 6.053222606579462,
+            "p95": 6.053222606579462
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.106362521984408,
+          "areaWeightedMeanTexelsPerM": 12.106362496829028,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.106443405151216,
+            "p10": 12.106443405151216,
+            "p50": 12.106443405151216,
+            "p90": 12.106445213158924,
+            "p95": 12.106445213158924
+          }
+        }
+      }
+    },
+    "Walk_Stage": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 176.85999995470047,
+      "normalizedUvArea": 0.0061795874436971765,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.052919350559527,
+          "areaWeightedMeanTexelsPerM": 6.05291927525468,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.049393866275373,
+            "p10": 6.05247525928288,
+            "p50": 6.053217458722744,
+            "p90": 6.053233119419391,
+            "p95": 6.053233119419391
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.105838701119055,
+          "areaWeightedMeanTexelsPerM": 12.10583855050936,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.098787732550745,
+            "p10": 12.10495051856576,
+            "p50": 12.106434917445489,
+            "p90": 12.106466238838783,
+            "p95": 12.106466238838783
+          }
+        }
+      }
+    },
+    "Walk_StageEastStep1": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 2.3735986770631143,
+      "normalizedUvArea": 8.292350904337553e-05,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.052504860240589,
+          "areaWeightedMeanTexelsPerM": 6.052504769525499,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.0493151508230785,
+            "p10": 6.052374782177704,
+            "p50": 6.052844278768949,
+            "p90": 6.053063261290295,
+            "p95": 6.053063261290295
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.105009720481178,
+          "areaWeightedMeanTexelsPerM": 12.105009539050998,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.098630301646157,
+            "p10": 12.104749564355409,
+            "p50": 12.105688557537897,
+            "p90": 12.10612652258059,
+            "p95": 12.10612652258059
+          }
+        }
+      }
+    },
+    "Walk_StageEastStep2": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 2.9856007594107155,
+      "normalizedUvArea": 0.00010430396604199643,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.052495866629097,
+          "areaWeightedMeanTexelsPerM": 6.0524957666779144,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.049187018262101,
+            "p10": 6.052416004168442,
+            "p50": 6.052985974186846,
+            "p90": 6.053065724997131,
+            "p95": 6.053065724997131
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.104991733258194,
+          "areaWeightedMeanTexelsPerM": 12.104991533355829,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.098374036524202,
+            "p10": 12.104832008336883,
+            "p50": 12.105971948373693,
+            "p90": 12.106131449994262,
+            "p95": 12.106131449994262
+          }
+        }
+      }
+    },
+    "Walk_StageEastStep3": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 3.597598295116569,
+      "normalizedUvArea": 0.00012568462392326119,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.052498594328859,
+          "areaWeightedMeanTexelsPerM": 6.0524984915875235,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.0493667515490035,
+            "p10": 6.0525270987374595,
+            "p50": 6.052954406030138,
+            "p90": 6.053088691925051,
+            "p95": 6.053088691925051
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.104997188657718,
+          "areaWeightedMeanTexelsPerM": 12.104996983175047,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.098733503098007,
+            "p10": 12.105054197474919,
+            "p50": 12.105908812060276,
+            "p90": 12.106177383850103,
+            "p95": 12.106177383850103
+          }
+        }
+      }
+    },
+    "Walk_StageEastStep4": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 4.209600785159921,
+      "normalizedUvArea": 0.00014706087068461215,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.052406196396526,
+          "areaWeightedMeanTexelsPerM": 6.052406090636648,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.0492070313857695,
+            "p10": 6.052453204259993,
+            "p50": 6.052845669520556,
+            "p90": 6.053082678724922,
+            "p95": 6.053082678724922
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.104812392793052,
+          "areaWeightedMeanTexelsPerM": 12.104812181273296,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.098414062771539,
+            "p10": 12.104906408519986,
+            "p50": 12.105691339041112,
+            "p90": 12.106165357449845,
+            "p95": 12.106165357449845
+          }
+        }
+      }
+    },
+    "Walk_StageEastStep5": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 4.821598034763468,
+      "normalizedUvArea": 0.00016844206212773827,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.052429378943028,
+          "areaWeightedMeanTexelsPerM": 6.0524292703632785,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.049480738803951,
+            "p10": 6.05246326835768,
+            "p50": 6.052964246259871,
+            "p90": 6.053063261290295,
+            "p95": 6.053088691925051
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.104858757886056,
+          "areaWeightedMeanTexelsPerM": 12.104858540726557,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.098961477607903,
+            "p10": 12.10492653671536,
+            "p50": 12.105928492519743,
+            "p90": 12.10612652258059,
+            "p95": 12.106177383850103
+          }
+        }
+      }
+    },
+    "Walk_StageWestStep1": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 2.3735986770631143,
+      "normalizedUvArea": 8.292363583528584e-05,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.052509487446847,
+          "areaWeightedMeanTexelsPerM": 6.052509397323256,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.04927392259285,
+            "p10": 6.052374782177704,
+            "p50": 6.052844278768949,
+            "p90": 6.053071738180418,
+            "p95": 6.053088691925051
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.105018974893694,
+          "areaWeightedMeanTexelsPerM": 12.105018794646512,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.0985478451857,
+            "p10": 12.104749564355409,
+            "p50": 12.105688557537897,
+            "p90": 12.106143476360836,
+            "p95": 12.106177383850103
+          }
+        }
+      }
+    },
+    "Walk_StageWestStep2": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 2.9856007594107155,
+      "normalizedUvArea": 0.00010430448730325281,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.052510990347675,
+          "areaWeightedMeanTexelsPerM": 6.052510891778904,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.049187018262101,
+            "p10": 6.052449908126923,
+            "p50": 6.052969020445,
+            "p90": 6.053082678724922,
+            "p95": 6.053082678724922
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.10502198069535,
+          "areaWeightedMeanTexelsPerM": 12.105021783557808,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.098374036524202,
+            "p10": 12.104899816253846,
+            "p50": 12.10593804089,
+            "p90": 12.106165357449845,
+            "p95": 12.106165357449845
+          }
+        }
+      }
+    },
+    "Walk_StageWestStep3": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 3.597598295116569,
+      "normalizedUvArea": 0.0001256833185054873,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.052467162243092,
+          "areaWeightedMeanTexelsPerM": 6.052467060135021,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.049298445618354,
+            "p10": 6.0524587676665895,
+            "p50": 6.052948712269471,
+            "p90": 6.053063261290295,
+            "p95": 6.053063261290295
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.104934324486184,
+          "areaWeightedMeanTexelsPerM": 12.104934120270041,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.098596891236708,
+            "p10": 12.104917535333179,
+            "p50": 12.105897424538941,
+            "p90": 12.10612652258059,
+            "p95": 12.10612652258059
+          }
+        }
+      }
+    },
+    "Walk_StageWestStep4": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 4.209600785159921,
+      "normalizedUvArea": 0.0001470621230419411,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.05243196721879,
+          "areaWeightedMeanTexelsPerM": 6.052431866461412,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.049411007726958,
+            "p10": 6.052453204259993,
+            "p50": 6.05292010607533,
+            "p90": 6.0530572481154294,
+            "p95": 6.0530572481154294
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.10486393443758,
+          "areaWeightedMeanTexelsPerM": 12.104863732922825,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.098822015453916,
+            "p10": 12.104906408519986,
+            "p50": 12.10584021215066,
+            "p90": 12.106114496230859,
+            "p95": 12.106114496230859
+          }
+        }
+      }
+    },
+    "Walk_StageWestStep5": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 4.821598034763468,
+      "normalizedUvArea": 0.00016844212926336866,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.0524305850955065,
+          "areaWeightedMeanTexelsPerM": 6.052430477224871,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.049226361210382,
+            "p10": 6.052480220493041,
+            "p50": 6.052964246259871,
+            "p90": 6.0530547843883005,
+            "p95": 6.0530547843883005
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.104861170191013,
+          "areaWeightedMeanTexelsPerM": 12.104860954449743,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.098452722420763,
+            "p10": 12.104960440986082,
+            "p50": 12.105928492519743,
+            "p90": 12.106109568776601,
+            "p95": 12.106109568776601
+          }
+        }
+      }
+    },
+    "Walk_WestDeck": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 62.07201149272939,
+      "normalizedUvArea": 0.002168175770656866,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.052005171250286,
+          "areaWeightedMeanTexelsPerM": 6.052004873350591,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048707478371092,
+            "p10": 6.048708634969107,
+            "p50": 6.053229180526623,
+            "p90": 6.053231492470296,
+            "p95": 6.053231492470296
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.104010342500573,
+          "areaWeightedMeanTexelsPerM": 12.104009746701182,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097414956742185,
+            "p10": 12.097417269938214,
+            "p50": 12.106458361053246,
+            "p90": 12.106462984940592,
+            "p95": 12.106462984940592
+          }
+        }
+      }
+    },
+    "Walk_WestHallRamp": {
+      "triangles": 6,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 16.15513952135764,
+      "normalizedUvArea": 0.0005594367675056944,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.0258747853876065,
+          "areaWeightedMeanTexelsPerM": 6.025862014301171,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.019635536364121,
+            "p10": 6.019635536364121,
+            "p50": 6.019635536364121,
+            "p90": 6.048902202328818,
+            "p95": 6.052405485541973
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.051749570775213,
+          "areaWeightedMeanTexelsPerM": 12.051724028602342,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.039271072728242,
+            "p10": 12.039271072728242,
+            "p50": 12.039271072728242,
+            "p90": 12.097804404657635,
+            "p95": 12.104810971083946
+          }
+        }
+      }
+    },
+    "Walk_WestRamp": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 23.539952851057755,
+      "normalizedUvArea": 0.0008212652521066843,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.048377461484585,
+          "areaWeightedMeanTexelsPerM": 6.048375587548623,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.042462423583914,
+            "p10": 6.042462423583914,
+            "p50": 6.049360829871548,
+            "p90": 6.05323007572758,
+            "p95": 6.05323007572758
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.09675492296917,
+          "areaWeightedMeanTexelsPerM": 12.096751175097246,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.084924847167828,
+            "p10": 12.084924847167828,
+            "p50": 12.098721659743097,
+            "p90": 12.10646015145516,
+            "p95": 12.10646015145516
+          }
+        }
+      }
+    },
+    "Walk_WestSeatingRibbon": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 102.00400149679183,
+      "normalizedUvArea": 0.0035632186734624316,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.052190506765671,
+          "areaWeightedMeanTexelsPerM": 6.052190234711793,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048711959047723,
+            "p10": 6.048711959047723,
+            "p50": 6.0532183282773735,
+            "p90": 6.053252127234699,
+            "p95": 6.053252127234699
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.104381013531341,
+          "areaWeightedMeanTexelsPerM": 12.104380469423585,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097423918095446,
+            "p10": 12.097423918095446,
+            "p50": 12.106436656554747,
+            "p90": 12.106504254469398,
+            "p95": 12.106504254469398
+          }
+        }
+      }
+    },
+    "Walk_WestStageHallRamp": {
+      "triangles": 6,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 7.376562720991086,
+      "normalizedUvArea": 0.00025568888264437817,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.0287719974780085,
+          "areaWeightedMeanTexelsPerM": 6.028754861383167,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.019625595184155,
+            "p10": 6.019625595184155,
+            "p50": 6.019625595184155,
+            "p90": 6.052385143270609,
+            "p95": 6.053110838426188
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.057543994956017,
+          "areaWeightedMeanTexelsPerM": 12.057509722766333,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.03925119036831,
+            "p10": 12.03925119036831,
+            "p50": 12.03925119036831,
+            "p90": 12.104770286541218,
+            "p95": 12.106221676852376
+          }
+        }
+      }
+    },
+    "Walk_WestStep1": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 4.140998888850277,
+      "normalizedUvArea": 0.00014458584459031698,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.050765023314843,
+          "areaWeightedMeanTexelsPerM": 6.050764693080058,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048774767866786,
+            "p10": 6.048774767866786,
+            "p50": 6.049392690532678,
+            "p90": 6.0532622300038685,
+            "p95": 6.0532622300038685
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.101530046629685,
+          "areaWeightedMeanTexelsPerM": 12.101529386160117,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097549535733572,
+            "p10": 12.097549535733572,
+            "p50": 12.098785381065357,
+            "p90": 12.106524460007737,
+            "p95": 12.106524460007737
+          }
+        }
+      }
+    },
+    "Walk_WestStep2": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 3.4959991058111655,
+      "normalizedUvArea": 0.00012207183739576521,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.050928775577397,
+          "areaWeightedMeanTexelsPerM": 6.0509284408051345,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048750406379198,
+            "p10": 6.048750406379198,
+            "p50": 6.049401923895678,
+            "p90": 6.0532452756782105,
+            "p95": 6.0532452756782105
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.101857551154794,
+          "areaWeightedMeanTexelsPerM": 12.101856881610269,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097500812758396,
+            "p10": 12.097500812758396,
+            "p50": 12.098803847791356,
+            "p90": 12.106490551356421,
+            "p95": 12.106490551356421
+          }
+        }
+      }
+    },
+    "Walk_WestStep3": {
+      "triangles": 12,
+      "worldDegenerate": 0,
+      "uvDegenerate": 0,
+      "worldAreaM2": 2.8509991946220907,
+      "normalizedUvArea": 9.956038895175823e-05,
+      "sizes": {
+        "1024": {
+          "areaEquivalentTexelsPerM": 6.0512445098518555,
+          "areaWeightedMeanTexelsPerM": 6.051244158731442,
+          "areaWeightedTexelsPerM": {
+            "p5": 6.048821292603706,
+            "p10": 6.048821292603706,
+            "p50": 6.052547296029135,
+            "p90": 6.0532622300038685,
+            "p95": 6.0532622300038685
+          }
+        },
+        "2048": {
+          "areaEquivalentTexelsPerM": 12.102489019703711,
+          "areaWeightedMeanTexelsPerM": 12.102488317462884,
+          "areaWeightedTexelsPerM": {
+            "p5": 12.097642585207412,
+            "p10": 12.097642585207412,
+            "p50": 12.10509459205827,
+            "p90": 12.106524460007737,
+            "p95": 12.106524460007737
+          }
+        }
+      }
+    }
+  },
+  "relativeSampling": "Top floor geometry only; idealized isotropic linear RGB filtering and fixed LOD, without runtime derivative or anisotropy estimates.",
+  "chartEvidence": "Charts inferred from shared world+UV edges within each GLB primitive. Interior pixel centres only; distances are between centres, without bake dilation. Does not rule out subtexel intersections.",
+  "packing": {
+    "1024": {
+      "pixelsCovered": 236557,
+      "coveredFraction": 0.22559833526611328,
+      "centresCoveredMoreThanOnce": 0,
+      "centresSharedBetweenCharts": 0,
+      "chartsWithInteriorTexel": 1765,
+      "edgeClearanceTexels": [
+        3,
+        54,
+        59,
+        3
+      ],
+      "scannedSeparationLimitTexels": 4,
+      "minimumCenterSeparationTexels": null,
+      "distinctChartPairsAtOrBelow": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0
+      }
+    },
+    "2048": {
+      "pixelsCovered": 957870,
+      "coveredFraction": 0.22837400436401367,
+      "centresCoveredMoreThanOnce": 0,
+      "centresSharedBetweenCharts": 0,
+      "chartsWithInteriorTexel": 2566,
+      "edgeClearanceTexels": [
+        5,
+        56,
+        95,
+        5
+      ],
+      "scannedSeparationLimitTexels": 4,
+      "minimumCenterSeparationTexels": null,
+      "distinctChartPairsAtOrBelow": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0
+      }
+    }
+  },
+  "pilotSamples": 115,
+  "pilotFilterAbsoluteLumaDifference": {
+    "bilinearLuma": {
+      "median": 0.03288792601835083,
+      "p95": 4.174706767629818,
+      "max": 6.685226235057936
+    },
+    "trilinearLod0.5Luma": {
+      "median": 0.04549590231414172,
+      "p95": 5.857535450262932,
+      "max": 8.264752592609835
+    },
+    "trilinearLod1.5Luma": {
+      "median": 0.07747616398596642,
+      "p95": 7.968188230873953,
+      "max": 9.898297109034946
+    },
+    "trilinearLod2.5Luma": {
+      "median": 0.10781129734677385,
+      "p95": 9.394061002410128,
+      "max": 11.069126067357123
+    }
+  }
+}

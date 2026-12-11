@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "route": "/venue?worldDiagnostics=1",
+  "origin": "http://127.0.0.1:3115",
+  "manifestSha256": "40c0956a8d3bf6dd80786647ad9820e72a52505ecf52a26e43b36e4d98bfce1a",
+  "browsers": [
+    {
+      "channel": "chrome",
+      "version": "158.0.8127.108"
+    },
+    {
+      "channel": "msedge",
+      "version": "158.0.4370.61"
+    }
+  ],
+  "checks": {
+    "chat": {
+      "pass": true,
+      "input": "Click",
+      "posted": 200,
+      "peerChat": true,
+      "peerAvatarBubble": true
+    }
+  },
+  "errors": []
+}

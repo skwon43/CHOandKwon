@@ -1,0 +1,59 @@
+{
+  "sameGlbSha": "0c7550f6400e739a627f7d2c61c6f20bbb8a19b8e73b0612d4409b69f7994cb5",
+  "pngPixelsIdenticalOutsideFloorBands": true,
+  "changedFloorTexels": 201226,
+  "maxPngRgbByChannel": [
+    [
+      255,
+      255,
+      238
+    ],
+    [
+      149,
+      112,
+      77
+    ]
+  ],
+  "selectedClippedChannelFraction": 0.0008340661199959012,
+  "rawProfileV1": {
+    "after": {
+      "-10.87": {
+        "median": 0.16201628532058865,
+        "p10ToMedian": 0.36054758549576166,
+        "localResidualRms": 0.10642815938666185
+      },
+      "-10.61": {
+        "median": 0.301064521620521,
+        "p10ToMedian": 0.34844115306056883,
+        "localResidualRms": 0.17530813611722268
+      }
+    },
+    "replayBefore": null
+  },
+  "rawProfileV2": {
+    "after": {
+      "-10.87": {
+        "median": 0.29597691499835066,
+        "p10ToMedian": 0.3879147664090531,
+        "localResidualRms": 0.0029453027285930144
+      },
+      "-10.61": {
+        "median": 0.3804178384963278,
+        "p10ToMedian": 0.419737569789329,
+        "localResidualRms": 0.002295188511222698
+      }
+    },
+    "replayBefore": {
+      "-10.87": {
+        "median": 0.16201644863735487,
+        "p10ToMedian": 0.36054780338919645,
+        "localResidualRms": 0.10642800340673034
+      },
+      "-10.61": {
+        "median": 0.301065329682867,
+        "p10ToMedian": 0.3484403143438531,
+        "localResidualRms": 0.17530811523799109
+      }
+    }
+  }
+}

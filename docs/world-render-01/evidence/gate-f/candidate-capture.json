@@ -1,0 +1,734 @@
+{
+  "route": "/venue?worldDiagnostics=1",
+  "authentication": "One real local Better Auth account",
+  "expectedCommit": null,
+  "verifiedManifestSha256": "afc4b596619af1e6e0e91b966d54193a7736af6242e6ba444e3d261a88c293be",
+  "verifiedAssets": [
+    {
+      "url": "/world/underground_club_art_03.glb",
+      "bytes": 13049312,
+      "sha256": "0c7550f6400e739a627f7d2c61c6f20bbb8a19b8e73b0612d4409b69f7994cb5"
+    },
+    {
+      "url": "/world/art-03/club_plan.json",
+      "bytes": 33834,
+      "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+    },
+    {
+      "url": "/world/art-03/house-lightmap.png",
+      "bytes": 1550078,
+      "sha256": "23bcb1a9a846ea6c3bc20e99ff442e35d7c35f958032fc8608d4bcd0b5f28a90"
+    },
+    {
+      "url": "/world/art-03/house-bake.json",
+      "bytes": 64704,
+      "sha256": "660f53d3255fa37f0977c2759f918834bd76c705699bf5c8c6730e16bb98abfc"
+    },
+    {
+      "url": "/world/art-03/seat-anchors.json",
+      "bytes": 14647,
+      "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+    },
+    {
+      "url": "/world/art-03/stage-controls.json",
+      "bytes": 4453,
+      "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+    },
+    {
+      "url": "/world/b03.glb",
+      "bytes": 5095008,
+      "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+    },
+    {
+      "url": "/world/art-03/house-lightmap-source.exr",
+      "bytes": 5189865,
+      "sha256": "ecf732b33c9f5d28dda67753b85a454421943fcf71241eeb98beb9cf56ccbc90"
+    },
+    {
+      "url": "/world/art-03/probe-stage.png",
+      "bytes": 40477,
+      "sha256": "c763ce7e358c31aa7fca089f82679e1a16b986c714d9bc89bb56b0e913b36082"
+    },
+    {
+      "url": "/world/art-03/probe-hall.png",
+      "bytes": 34687,
+      "sha256": "67b7fadd10e517950f465aa64aef8b71cbe917ff83c3720386e4226a4c935efb"
+    },
+    {
+      "url": "/world/art-03/probe-lounge.png",
+      "bytes": 35304,
+      "sha256": "829624acf35134abf66dd90b6a3ff8682e4cc47d38dbb8477269306046779470"
+    },
+    {
+      "url": "/world/art-03/probe-bar.png",
+      "bytes": 39092,
+      "sha256": "fa359b2bc0ff8979777c2be17db12f0b88816520ab22255368355410e611d209"
+    }
+  ],
+  "cameraConfigSha256": "8409bb5a3e463fd2a1c05f595e09abab1b94d201a648b3df6f491cbc3a827e9f",
+  "extraCameraConfigSha256": "0463a36882283ec76914396a7cc061445e95fb1ddcaa95bb3da3ee35f867d085",
+  "viewport": {
+    "width": 1536,
+    "height": 864
+  },
+  "quality": "high",
+  "environmentScale": 0.8,
+  "browser": "chrome 158.0.8127.108",
+  "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "loadedBundles": [
+    "/_next/static/chunks/27-1f27724406c59883.js",
+    "/_next/static/chunks/4447.5f337315c9e2ac9c.js",
+    "/_next/static/chunks/6438-1ec680fadc718512.js",
+    "/_next/static/chunks/6595.fb9c2c788806d006.js",
+    "/_next/static/chunks/8092-a3e0e6f779ca4cd1.js",
+    "/_next/static/chunks/8675-4924ce8ef31ce942.js",
+    "/_next/static/chunks/9111-ce9da8a33f5a3860.js",
+    "/_next/static/chunks/9730-2e53a6e7d54e79cf.js",
+    "/_next/static/chunks/9cfcbc7b-db9cc4242570016e.js",
+    "/_next/static/chunks/app/layout-012944453a9971d2.js",
+    "/_next/static/chunks/app/venue/page-106bbd5ee9a4bf4f.js",
+    "/_next/static/chunks/f4f8c60a-d71edb74a1c185d8.js",
+    "/_next/static/chunks/fa551f64.90fc98c49851c0e5.js",
+    "/_next/static/chunks/fdb04bf7.e4dfa89454a580b7.js",
+    "/_next/static/chunks/main-app-34b89c90eaf23c28.js",
+    "/_next/static/chunks/webpack-fb9d496661f22aeb.js"
+  ],
+  "loadedBundlesSha256": "e32c0060ba494cb7b47641cae47bd15d1f87c7d2683ecbaeadc7310ea3cf740e",
+  "stage": {
+    "preset": "STANDBY",
+    "pattern": "Energy Flow",
+    "sampleSeconds": 3.2
+  },
+  "stagePresets": [
+    "STANDBY",
+    "LIVE"
+  ],
+  "frozenStagePhase": true,
+  "shaderErrors": [],
+  "screenshots": [
+    {
+      "id": "REF-01",
+      "position": [
+        0,
+        1.73,
+        14.22
+      ],
+      "target": [
+        0,
+        1.8,
+        -10.55
+      ],
+      "fov": 50,
+      "view": "Centered from the entrance",
+      "image": "STANDBY-REF-01.png",
+      "sha256": "dee6d4cfd9b98fc68726ed46c975ddedf0e658f887f4ab483f4bd964bb9aab5e",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "stagePreset": "STANDBY",
+      "zoneReflections": {
+        "active": true,
+        "floor": true,
+        "zones": 4,
+        "materials": 97
+      },
+      "atlasMode": "LDR",
+      "stageDetailLod": {
+        "visible": false,
+        "forced": false
+      },
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-02",
+      "position": [
+        0,
+        1.55,
+        6.7
+      ],
+      "target": [
+        0,
+        1.65,
+        -10.55
+      ],
+      "fov": 55,
+      "view": "Centered from the dance floor",
+      "image": "STANDBY-REF-02.png",
+      "sha256": "a33ff600602b311c5235bd146382efc94da47bf6a99bada03596ffd9011034cc",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "stagePreset": "STANDBY",
+      "zoneReflections": {
+        "active": true,
+        "floor": true,
+        "zones": 4,
+        "materials": 97
+      },
+      "atlasMode": "LDR",
+      "stageDetailLod": {
+        "visible": true,
+        "forced": false
+      },
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-03",
+      "position": [
+        -4.05,
+        1.64,
+        -2.15
+      ],
+      "target": [
+        0.35,
+        2.2,
+        -10.18
+      ],
+      "fov": 56,
+      "view": "Front-left three-quarter stage",
+      "image": "STANDBY-REF-03.png",
+      "sha256": "29988f865124fa382ac877ea2cd639144b36cc1e50700dd75226abf32d03a48c",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "stagePreset": "STANDBY",
+      "zoneReflections": {
+        "active": true,
+        "floor": true,
+        "zones": 4,
+        "materials": 97
+      },
+      "atlasMode": "LDR",
+      "stageDetailLod": {
+        "visible": true,
+        "forced": false
+      },
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-04",
+      "position": [
+        -10.85,
+        2.05,
+        7.65
+      ],
+      "target": [
+        -1.1,
+        1.92,
+        -9.7
+      ],
+      "fov": 59,
+      "view": "Standing at the west lounge",
+      "image": "STANDBY-REF-04.png",
+      "sha256": "eb0e5ec581f1ac6ead8599b3b94998975494eff3d599513a1dfdf4e01a574287",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "stagePreset": "STANDBY",
+      "zoneReflections": {
+        "active": true,
+        "floor": true,
+        "zones": 4,
+        "materials": 97
+      },
+      "atlasMode": "LDR",
+      "stageDetailLod": {
+        "visible": true,
+        "forced": false
+      },
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-05",
+      "position": [
+        8.47,
+        1.75,
+        15.62
+      ],
+      "target": [
+        8.25,
+        1.8,
+        -4.2
+      ],
+      "fov": 59,
+      "view": "Bar counter and stage",
+      "image": "STANDBY-REF-05.png",
+      "sha256": "1132d0aa422e83779e4bb0a3d3d795be92fead17fe1568fb5aa76f644fb13209",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "stagePreset": "STANDBY",
+      "zoneReflections": {
+        "active": true,
+        "floor": true,
+        "zones": 4,
+        "materials": 97
+      },
+      "atlasMode": "LDR",
+      "stageDetailLod": {
+        "visible": false,
+        "forced": false
+      },
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-06",
+      "position": [
+        -11.06,
+        1.59,
+        0.06
+      ],
+      "target": [
+        -0.95,
+        1.85,
+        -10.96
+      ],
+      "fov": 61,
+      "view": "Seated eye level at WestSofa3-01",
+      "image": "STANDBY-REF-06.png",
+      "sha256": "65cc36b7e61c8557240f03ce246f082703cd2044dce9e06481b73eff88078723",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "stagePreset": "STANDBY",
+      "zoneReflections": {
+        "active": true,
+        "floor": true,
+        "zones": 4,
+        "materials": 97
+      },
+      "atlasMode": "LDR",
+      "stageDetailLod": {
+        "visible": true,
+        "forced": false
+      },
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-07",
+      "position": [
+        0,
+        2.29,
+        -11.075
+      ],
+      "target": [
+        0,
+        1.7,
+        12.7
+      ],
+      "fov": 61,
+      "view": "Behind the DJ console",
+      "image": "STANDBY-REF-07.png",
+      "sha256": "ca8469207a778704b29e4b198e8884afe720cf7d6260d650ca66bdee1adf2093",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "stagePreset": "STANDBY",
+      "zoneReflections": {
+        "active": true,
+        "floor": true,
+        "zones": 4,
+        "materials": 97
+      },
+      "atlasMode": "LDR",
+      "stageDetailLod": {
+        "visible": true,
+        "forced": false
+      },
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-08",
+      "position": [
+        0,
+        1.48,
+        3.8
+      ],
+      "target": [
+        0,
+        6.78,
+        -8.3
+      ],
+      "fov": 64,
+      "view": "Center hall, pitched up toward trusses",
+      "image": "STANDBY-REF-08.png",
+      "sha256": "ee4dbb7c1ed686f61033fb79c5511f6776fab06dfca2c3baed0be949e3ab49c1",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "stagePreset": "STANDBY",
+      "zoneReflections": {
+        "active": true,
+        "floor": true,
+        "zones": 4,
+        "materials": 97
+      },
+      "atlasMode": "LDR",
+      "stageDetailLod": {
+        "visible": true,
+        "forced": false
+      },
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-01",
+      "position": [
+        0,
+        1.73,
+        14.22
+      ],
+      "target": [
+        0,
+        1.8,
+        -10.55
+      ],
+      "fov": 50,
+      "view": "Centered from the entrance",
+      "image": "LIVE-REF-01.png",
+      "sha256": "1d481cf8bb34c6f00c3467e9b16cd7c717338ea83057ca8a3a1cf08067be4bf8",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "stagePreset": "LIVE",
+      "zoneReflections": {
+        "active": true,
+        "floor": true,
+        "zones": 4,
+        "materials": 97
+      },
+      "atlasMode": "LDR",
+      "stageDetailLod": {
+        "visible": false,
+        "forced": false
+      },
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-02",
+      "position": [
+        0,
+        1.55,
+        6.7
+      ],
+      "target": [
+        0,
+        1.65,
+        -10.55
+      ],
+      "fov": 55,
+      "view": "Centered from the dance floor",
+      "image": "LIVE-REF-02.png",
+      "sha256": "a5eddeb056b9fdca1ddaaf4e78c0fc0182431ca11e0bc9176728beaadaf9cd16",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "stagePreset": "LIVE",
+      "zoneReflections": {
+        "active": true,
+        "floor": true,
+        "zones": 4,
+        "materials": 97
+      },
+      "atlasMode": "LDR",
+      "stageDetailLod": {
+        "visible": true,
+        "forced": false
+      },
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-03",
+      "position": [
+        -4.05,
+        1.64,
+        -2.15
+      ],
+      "target": [
+        0.35,
+        2.2,
+        -10.18
+      ],
+      "fov": 56,
+      "view": "Front-left three-quarter stage",
+      "image": "LIVE-REF-03.png",
+      "sha256": "53214839ec80ee6c306d6f6fe79cf227f831c77821c806638af0fafdaf294c9f",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "stagePreset": "LIVE",
+      "zoneReflections": {
+        "active": true,
+        "floor": true,
+        "zones": 4,
+        "materials": 97
+      },
+      "atlasMode": "LDR",
+      "stageDetailLod": {
+        "visible": true,
+        "forced": false
+      },
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-04",
+      "position": [
+        -10.85,
+        2.05,
+        7.65
+      ],
+      "target": [
+        -1.1,
+        1.92,
+        -9.7
+      ],
+      "fov": 59,
+      "view": "Standing at the west lounge",
+      "image": "LIVE-REF-04.png",
+      "sha256": "69f153acbde10e489b7f0b8f50066f6498b63e1357d1710aa0ca19b9fc4162f3",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "stagePreset": "LIVE",
+      "zoneReflections": {
+        "active": true,
+        "floor": true,
+        "zones": 4,
+        "materials": 97
+      },
+      "atlasMode": "LDR",
+      "stageDetailLod": {
+        "visible": true,
+        "forced": false
+      },
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-05",
+      "position": [
+        8.47,
+        1.75,
+        15.62
+      ],
+      "target": [
+        8.25,
+        1.8,
+        -4.2
+      ],
+      "fov": 59,
+      "view": "Bar counter and stage",
+      "image": "LIVE-REF-05.png",
+      "sha256": "6eda8455828a9c3ae83568b9b48b2a72e9f2940ff0ab1ef5e6cecddb71333c91",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "stagePreset": "LIVE",
+      "zoneReflections": {
+        "active": true,
+        "floor": true,
+        "zones": 4,
+        "materials": 97
+      },
+      "atlasMode": "LDR",
+      "stageDetailLod": {
+        "visible": false,
+        "forced": false
+      },
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-06",
+      "position": [
+        -11.06,
+        1.59,
+        0.06
+      ],
+      "target": [
+        -0.95,
+        1.85,
+        -10.96
+      ],
+      "fov": 61,
+      "view": "Seated eye level at WestSofa3-01",
+      "image": "LIVE-REF-06.png",
+      "sha256": "7ad1f5caaae768118900a8b7f374b2ce33a2704597e9b6a65ad3102e19e092ec",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "stagePreset": "LIVE",
+      "zoneReflections": {
+        "active": true,
+        "floor": true,
+        "zones": 4,
+        "materials": 97
+      },
+      "atlasMode": "LDR",
+      "stageDetailLod": {
+        "visible": true,
+        "forced": false
+      },
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-07",
+      "position": [
+        0,
+        2.29,
+        -11.075
+      ],
+      "target": [
+        0,
+        1.7,
+        12.7
+      ],
+      "fov": 61,
+      "view": "Behind the DJ console",
+      "image": "LIVE-REF-07.png",
+      "sha256": "70ae8c9d6ff6c00ff84a357ecb7cc8d1559c3a2a84f84e91b4fa1db34758aed7",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "stagePreset": "LIVE",
+      "zoneReflections": {
+        "active": true,
+        "floor": true,
+        "zones": 4,
+        "materials": 97
+      },
+      "atlasMode": "LDR",
+      "stageDetailLod": {
+        "visible": true,
+        "forced": false
+      },
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-08",
+      "position": [
+        0,
+        1.48,
+        3.8
+      ],
+      "target": [
+        0,
+        6.78,
+        -8.3
+      ],
+      "fov": 64,
+      "view": "Center hall, pitched up toward trusses",
+      "image": "LIVE-REF-08.png",
+      "sha256": "3c1e897e1748d0632a0f0f63318cba032d3a4acbe097eaec25996173d0106f39",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "stagePreset": "LIVE",
+      "zoneReflections": {
+        "active": true,
+        "floor": true,
+        "zones": 4,
+        "materials": 97
+      },
+      "atlasMode": "LDR",
+      "stageDetailLod": {
+        "visible": true,
+        "forced": false
+      },
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    }
+  ]
+}

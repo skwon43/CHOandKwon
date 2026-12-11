@@ -1,0 +1,41 @@
+{
+  "phases": [
+    {
+      "phase": "ready",
+      "seconds": 0.00029999999701976776
+    },
+    {
+      "phase": "sitting",
+      "seconds": 0.9151999999880791
+    },
+    {
+      "phase": "seated",
+      "seconds": 1.6810999999940395
+    },
+    {
+      "phase": "standing",
+      "seconds": 5.875899999991059
+    },
+    {
+      "phase": "released",
+      "seconds": 6.56229999999702
+    }
+  ],
+  "seconds": 7.63729999999702,
+  "mimeType": "video/webm;codecs=vp8",
+  "buffer": [
+    1536,
+    864
+  ],
+  "camera": "Lounge-Seated",
+  "seatId": "WestSofa3-01",
+  "image": "seated-motion.webm",
+  "bytes": 2248736,
+  "sha256": "5057c813da4a56e92c8242802b6725fd0c58b912b8f9efe104e051a15b2a2708",
+  "serverPhases": [
+    "sitting",
+    "seated",
+    "standing",
+    "released"
+  ]
+}

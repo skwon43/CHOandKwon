@@ -1,0 +1,79 @@
+{
+  "baselineCommit": "8cadd46e2bb65c96eb2416479754bda237460ba9",
+  "baselineManifestSha256": "bb892e12071dd50e4812c156c63e1eb613f8d9b8aebf0101dc98c2bc9f51b4dd",
+  "candidateManifestSha256": "afc4b596619af1e6e0e91b966d54193a7736af6242e6ba444e3d261a88c293be",
+  "browser": "chrome 158.0.8127.108",
+  "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "cameras": [
+    "REF-01",
+    "REF-02",
+    "REF-03",
+    "REF-04",
+    "REF-05",
+    "REF-06",
+    "REF-07",
+    "REF-08"
+  ],
+  "presets": [
+    "STANDBY",
+    "LIVE"
+  ],
+  "exposure": 0.8,
+  "exactStageSeconds": 3.2,
+  "match": {
+    "/world/art-03/club_plan.json": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a",
+    "/world/art-03/seat-anchors.json": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800",
+    "/world/art-03/stage-controls.json": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79",
+    "/world/b03.glb": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+  },
+  "cycles": {
+    "authoredModelSha256": "f5e062d2b6744567e730b5c66a4310e15cafbfc09d29f7f06f2bb2440f04415e",
+    "runtimeModelSha256": "0c7550f6400e739a627f7d2c61c6f20bbb8a19b8e73b0612d4409b69f7994cb5",
+    "matchedHierarchyTransformsAndMeshPositions": 284
+  },
+  "djFloorRegion": {
+    "left": 0.29,
+    "top": 0.52,
+    "width": 0.42,
+    "height": 0.2,
+    "nearWhiteMinRgb": 245
+  },
+  "dj": [
+    {
+      "preset": "STANDBY",
+      "build": "Gate D",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 199,
+      "sRgbLumaP99": 212
+    },
+    {
+      "preset": "STANDBY",
+      "build": "Gate F",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 198,
+      "sRgbLumaP99": 212
+    },
+    {
+      "preset": "LIVE",
+      "build": "Gate D",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 188,
+      "sRgbLumaP99": 200
+    },
+    {
+      "preset": "LIVE",
+      "build": "Gate F",
+      "pixels": 111585,
+      "nearWhitePixels": 0,
+      "nearWhitePercent": 0,
+      "sRgbLumaP95": 185,
+      "sRgbLumaP99": 194
+    }
+  ]
+}
