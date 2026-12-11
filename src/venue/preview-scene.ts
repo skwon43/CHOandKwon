@@ -175,6 +175,8 @@ function createGuestAvatar(
   let effect: "gesture" | "stagger" | "recover" | null = null;
   let seatAnimation: string | null = null;
   let seatProgress: number | null = null;
+  let hitSeatAnchor: WorldSeatAnchor | undefined;
+  let hitBoundsStale = false;
 
   const label = selectLabel
     ? document.createElement("button")
@@ -230,7 +232,19 @@ function createGuestAvatar(
   return {
     root,
     label,
-    hitMeshes,
+    get hitMeshes() {
+      // Three caches the standing bounds used by SkinnedMesh.raycast. Refresh
+      // them for a changed seat pose only when a pointer needs the hit meshes.
+      if (hitBoundsStale) {
+        for (const mesh of hitMeshes) {
+          if (!(mesh instanceof SkinnedMesh)) continue;
+          mesh.computeBoundingSphere();
+          if (mesh.boundingBox) mesh.computeBoundingBox();
+        }
+        hitBoundsStale = false;
+      }
+      return hitMeshes;
+    },
     tick(
       clip: WorldPose["clip"],
       dt: number,
@@ -253,8 +267,14 @@ function createGuestAvatar(
       animateGesture(seat ? null : event, age);
       if (seat)
         seating?.apply(seat.anchor, seat.phase, seat.progress, seat.standingOrigin);
-      seatAnimation = seat && seating ? seat.animation : null;
-      seatProgress = seat && seating ? seat.progress : null;
+      const nextSeat = seating ? seat : undefined;
+      const nextAnimation = nextSeat?.animation ?? null;
+      const nextProgress = nextSeat?.progress ?? null;
+      hitBoundsStale ||= nextSeat?.anchor !== hitSeatAnchor ||
+        nextAnimation !== seatAnimation || nextProgress !== seatProgress;
+      hitSeatAnchor = nextSeat?.anchor;
+      seatAnimation = nextAnimation;
+      seatProgress = nextProgress;
     },
     setName(displayName: string) {
       label.textContent = displayName;
