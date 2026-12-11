@@ -1,0 +1,33 @@
+.target {
+  color: var(--stage-muted);
+  overflow-wrap: anywhere;
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.evidence,
+.history {
+  display: grid;
+  gap: var(--stage-space-1);
+  padding: var(--stage-space-2) var(--stage-space-3);
+  border: 1px solid var(--stage-border);
+  border-radius: var(--stage-radius);
+}
+
+.evidence figcaption {
+  color: var(--stage-muted);
+  font-size: 0.875rem;
+}
+
+.history summary {
+  cursor: pointer;
+}
+
+.history ol {
+  margin-block-start: var(--stage-space-1);
+  padding-inline-start: var(--stage-space-3);
+  list-style-type: decimal;
+}

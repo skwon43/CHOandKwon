@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "checks": [
+    "A private authenticated API request seeds the scenario; the receiving browser shows the badge and accepts it in the Friends window.",
+    "The remote 3D avatar displayed an allowed public bubble. After block, two viewer polls kept the sender’s fresh message absent from the log and the avatar overlay."
+  ],
+  "captures": {
+    "desktop-bubble-before": {
+      "file": "desktop-bubble-before.png",
+      "sha256": "c1666a9b38caee07c9fb0ba810d489df36aeda7319d4458980a7f962dcfcc69c"
+    }
+  },
+  "requests": {
+    "GET /api/venue/world": 2,
+    "POST /api/venue/world": 62,
+    "GET /api/venue/world/social?summary=<value>": 5,
+    "GET /api/venue/world/chat": 5,
+    "GET /api/venue/world/chat?after=<value>": 25,
+    "GET /api/venue/world/social": 2,
+    "POST /api/venue/world/social": 2,
+    "POST /api/venue/world/chat": 2,
+    "GET /api/venue/world/social?peer=<value>": 1
+  },
+  "relationshipResponses": [
+    {
+      "status": 200,
+      "relation": "friends"
+    }
+  ],
+  "pageErrors": [],
+  "blockedBubble": {
+    "observedBeforeBlock": true,
+    "observedAfterNewBlockedMessage": false
+  },
+  "offOrigin": []
+}

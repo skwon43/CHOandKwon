@@ -1,6 +1,6 @@
 # RELEASE-01 Storage 및 환경 변수 인수
 
-운영 Supabase 버킷, 정책, 키, Vercel 환경 변수는 `NOT_RUN`이다. 아래 규격은 저장소 소스와 공개 운영 문서를 대조한 인수 기준이다.
+2026-12-06에 `.env.local` 대상 Supabase의 `tracks`와 `artwork`가 비공개이고 아래 크기·MIME 제한과 일치함을 읽기 전용 점검으로 확인했다. Vercel Preview·Production 환경 변수의 실제 대상 일치와 Storage 객체 권한의 브라우저 종단 검증은 아직 별도 확인 대상이다.
 
 ## 버킷과 요청 권한
 

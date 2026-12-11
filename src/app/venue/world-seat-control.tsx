@@ -46,7 +46,7 @@ export default function WorldSeatControl({
   if (!prompt && !feedback) return null;
   const actionable = prompt?.state === "available" || prompt?.state === "seated";
   return (
-    <div className={styles.seatControl}>
+    <div className={styles.seatControl} data-world-user-menu-avoid>
       {feedback && (
         <span
           className={styles.seatFeedback}

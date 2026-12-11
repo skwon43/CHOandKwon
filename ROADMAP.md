@@ -401,3 +401,41 @@ Chrome 158과 Edge 158을 동일한 Windows·격리 로컬 서버에서 순차 �
 
 - `911cd17`의 그래픽과 공간 계약을 기준으로 프로덕션 빌드, 타입, 린트, 회귀 및 입장 셰이더를 확인한다.
 - 시각 검수에 기존 로컬 공연장을 제공한다. 최신 `main`의 소셜·권한과 AVATAR-02를 이후 승인된 통합에서 검증할 계약과 공연장·아바타 성능 예산을 기록했다. [안정화와 통합 검수 계획](docs/world-render-01/GATE_F_STABILIZATION_KO.md)
+
+## WORLD-SOCIAL-02-A 공연장 사용자 선택 · 2026-12-04
+
+- 다른 참가자의 아바타, 채팅 닉네임, 참가자 목록에서 간편 프로필을 연다. 선택 표시와 프로필 조회를 기존 공연장과 공개 사용자 정보에 연결한다. [구현 및 검증](docs/world-social-02-a/REPORT.md)
+
+## WORLD-SOCIAL-02-B 상세 음악 프로필 · 2026-12-04
+
+- 간편 프로필에서 공연장 안의 상세 창을 연다. 기존 공개 음원과 예정 공연을 표시하고 향후 다른 공연장 패널에 사용할 수 있는 공통 창 동작을 제공한다. [구현과 검증](docs/world-social-02-b/REPORT.md)
+
+## WORLD-UI-03 · SUBLEVEL 01 미니멀 HUD
+
+- 상세 음악 프로필 기준의 기존 공연장에 독립 상단 그룹, 컴팩트한 공연 카드와 퇴장 확인을 적용한다. [HUD 구현과 로컬 실행](docs/world-ui-03/REPORT_KO.md)
+
+## WORLD-SOCIAL-03 · 공연장 관계와 안전한 소통
+
+- 기존 공연장에서 친구 요청과 목록, 개인 대화, 차단, 신고와 운영 검토를 제공한다. [구현과 로컬 실행](docs/world-social-03/REPORT_KO.md)
+
+## WORLD-SOCIAL-03-A · 발행 검증
+
+기존 공연장의 연속 브라우저 흐름, 신고 처리 이력, 호환 마이그레이션을 검증하고 전용 GitHub 브랜치로 인수한다. [파트너 인수](docs/world-social-03/HANDOFF_KO.md)
+
+## MAIN 안정화 및 채팅 운영 확인 · 2026-12-05
+
+- `b22465b`에서 한글 IME 종료 뒤 일부 브라우저가 유지하는 `keyCode 229` 때문에 Enter 전송이 계속 차단될 수 있는 조건을 제거하고, 실제 조합 상태를 추적해 폼 제출로 통일했다. 이후 WORLD-SOCIAL-02-B까지 통합된 `main` 위에 회귀 검사를 유지한다.
+- `.env.local` 대상 Supabase에 누락됐던 `0017_world_chat_messages.sql`을 적용했다. `kc_migrations` 기록, `world_chat_messages` 테이블과 RLS 활성화를 읽기 전용 조회로 확인했다. 적용 전 채팅 GET 실패가 `Reconnecting to chat...`의 원인이었고, 적용 후 재시도에서 연결을 회복했다.
+- 채팅 관련 Vitest 16건, 변경 파일 Biome 검사와 전체 타입 검사가 통과했다. 최신 UI의 전체 브라우저 시나리오는 기존 검사가 `world-play-canvas`를 기다리는 동안 레거시·경량 공연장 화면이 열려 채팅 단계 전에 중단됐다. Production·Preview·로컬의 3D 활성화 조건을 명시한 뒤 이 회귀 검사를 갱신해야 한다.
+- 다음 우선순위는 Vercel Source SHA와 환경별 Supabase 대상 대조, 두 운영 계정의 채팅·공동 음악 스모크 테스트, Service 03-F 통합 검증과 RELEASE-SEC-01 Realtime 발신 권한 강화다. Stage Credits는 계속 별도 승인 대기다.
+
+## LIVE-VOCAL-CONTROLS-01 · 공연자 보컬 설정 · 2026-12-05
+
+- 기존 단방향 마이크에 입력 장치 선택, 음악·멘트 프리셋, 입력 게인, 로우컷, Warmth·Presence EQ, 컴프레서와 리버브를 추가한다. 음악 프리셋은 통화용 브라우저 처리를 기본 해제하고 Web Audio 처리 스트림을 기존 WebRTC 인가 경로에 전달한다.
+- DAW에서 Auto-Tune 등을 처리한 가상 오디오 입력을 선택하는 경로를 제공한다. 내장 음정 보정은 AudioWorklet DSP와 지연·CPU·음질 검증이 필요한 별도 후속 범위다. [구현 및 검증 범위](docs/live-vocal-controls-01/REPORT_KO.md)
+
+## RELEASE-READINESS-01 · Supabase 스키마 및 권한 사전점검 · 2026-12-06
+
+- `.env.local` 대상에서 누락된 `0018_world_social.sql`, `0019_world_venue_reports.sql`을 확인해 기존 트랜잭션 러너로 적용했다. `0020_secure_migration_ledger.sql`은 원장 자체의 RLS를 켜고 `anon`·`authenticated` 직접 접근을 회수한다.
+- `npm run release:check:supabase`는 20개 SQL 체크섬, 31개 예상 테이블과 RLS, 서버 전용 테이블의 클라이언트 CRUD 권한, `tracks`·`artwork` 버킷의 비공개·크기·MIME 제한을 읽기 전용으로 검사한다. 적용 후 전체 항목이 통과했다.
+- 아직 자동 확인하지 못한 범위는 Vercel 배포의 Source SHA와 환경별 Supabase 대상 일치, 실제 두 계정의 Production 종단 흐름, 백업 복원, 외부 네트워크·실물 기기·TURN·부하다. Realtime 라이브 신호의 서버 서명 발신 권한 강화도 후속 보안 작업으로 유지한다.

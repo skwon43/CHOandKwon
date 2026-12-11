@@ -698,7 +698,16 @@ async function verifyChat(first, second) {
     return send instanceof HTMLButtonElement && !send.disabled;
   });
   const imeAt = performance.now();
-  await input(left).press("Enter");
+  await input(left).evaluate((element) => {
+    const enter = new KeyboardEvent("keydown", {
+      key: "Enter",
+      code: "Enter",
+      bubbles: true,
+      cancelable: true,
+    });
+    Object.defineProperty(enter, "keyCode", { value: 229 });
+    element.dispatchEvent(enter);
+  });
   await messages(right, "안녕하세요 🎵").waitFor();
   evidence.latencyMs.ime = Math.round(performance.now() - imeAt);
   assert.equal(

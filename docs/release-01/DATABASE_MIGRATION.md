@@ -1,6 +1,6 @@
 # RELEASE-01 데이터베이스 인수
 
-대상은 Supabase PostgreSQL의 KC 스키마다. Better Auth 계정도 이 스키마에 저장된다. 운영 DB 조회, 운영 마이그레이션, 백업 복원은 `NOT_RUN`이다. 특히 0008·0009의 운영 적용 여부는 증거가 없으며 0010·0011도 운영 원장을 조회해 확인해야 한다.
+대상은 Supabase PostgreSQL의 KC 스키마다. Better Auth 계정도 이 스키마에 저장된다. 2026-12-06에 `.env.local` 대상 DB에서 0001~0020의 체크섬 원장, 예상 테이블과 RLS, 브라우저 역할 권한을 확인했다. 이 결과는 Vercel Preview·Production이 같은 DB를 사용한다는 증거가 아니며, 백업 복원 실습은 아직 `NOT_RUN`이다.
 
 ## 적용 순서
 
@@ -17,6 +17,15 @@
 | 0009 | 0008의 아티스트 중복 제한을 `scheduled`·`live`에만 적용하고 트랙 외래 키를 `ON DELETE CASCADE`로 변경 |
 | 0010 | 계정·프로필·트랙을 참조하는 `artist_follows`, `saved_tracks`, 복합 키·조회 인덱스·RLS·클라이언트 권한 회수 |
 | 0011 | 트랙 소유자 인덱스, `media_assets`, `media_upload_intents`, `media_cleanup_jobs`, 교체·삭제 트리거, RLS 및 클라이언트 권한 회수 |
+| 0012 | 공연 완료 이력 보존을 위한 트랙 참조와 스냅샷 계약 보강 |
+| 0013 | 쇼케이스 회차·슬롯·운영자·감사 기록과 RLS |
+| 0014 | 공연 예약과 상태 전환 제약, RLS 및 클라이언트 권한 회수 |
+| 0015 | 쇼케이스 운영 제어·콘텐츠 운영자·감사 액션과 권한 경계 |
+| 0016 | 공유 월드 Preview 룸 상태와 RLS |
+| 0017 | 인증 월드 채팅 메시지, 요청 제한용 인덱스와 직접 권한 회수 |
+| 0018 | 친구·차단·개인 대화·공개 위치 선호와 직접 권한 회수 |
+| 0019 | 공연장 신고·상태 이벤트·증거 스냅샷과 직접 권한 회수 |
+| 0020 | `kc_migrations` 원장 RLS와 `anon`·`authenticated` 직접 접근 차단 |
 
 SERVICE-01은 기존 프로필과 트랙을 조회한다. UI-01·02와 PLAYER-01에는 신규 마이그레이션이 없다. 0010과 0011은 기존 계정·트랙을 채우거나 재작성하는 작업 없이 관계와 미디어 자료를 추가한다. 새 앱이 이 테이블을 조회하므로 스키마와 비공개 버킷을 먼저 준비한다. 0009부터 트랙을 실제로 삭제하면 연관 공연 행도 삭제된다. 0010의 저장 관계와 0011의 트랙 아트워크 참조도 외래 키에 따라 정리되며, 0011 트리거는 제거된 미디어 객체를 별도 정리 대기열에 넣는다. 기존 공연 이력을 보존하는 변경은 별도 계약이다. [Phase 05 이력 보존 계약](../stabilize-01/phase05-history-contract.md)
 
@@ -53,7 +62,11 @@ FROM pg_indexes
 WHERE schemaname = 'public' AND indexname = 'performances_active_artist_unique';
 ```
 
-0010·0011의 RLS와 `anon`·`authenticated` 직접 읽기·쓰기 금지를 현재 대상의 실제 권한으로 확인한다. 기존 인증·트랙·공연 테이블의 정책과 `kc_migrations` 접근도 검토한다. 마이그레이션 스크립트의 원장 생성 구문에는 RLS나 권한 회수 SQL이 들어 있지 않으므로 원장이 클라이언트 API로 노출되지 않는지 별도로 확인한다.
+0010~0020의 RLS와 `anon`·`authenticated` 직접 읽기·쓰기 금지를 현재 대상의 실제 권한으로 확인한다. `0020`은 러너가 먼저 만드는 `kc_migrations` 원장에도 같은 경계를 적용한다. 아래 읽기 전용 명령은 체크섬, 테이블, RLS, 직접 권한과 Storage 제한을 한 번에 검사한다.
+
+```sh
+npm run release:check:supabase
+```
 
 ## 백업과 적용
 
@@ -66,7 +79,7 @@ WHERE schemaname = 'public' AND indexname = 'performances_active_artist_unique';
 npm run db:migrate:supabase
 ```
 
-적용 직후 번호 0001~0011, 0009의 부분 고유 인덱스 및 외래 키, 0010·0011의 RLS와 권한을 다시 확인한다. 운영 검증이 승인되면 기존 로그인이 유지되고 기존 트랙·공연이 열리는지, 업로드 객체가 연결되는지, 타 계정의 자료 조회가 차단되는지 검증한다. `npm run build`는 이 마이그레이션 명령을 실행하지 않는다. 운영 DB에서 `npm run db:migrate`를 사용할 경우 로컬 PGlite용 스크립트가 실행된다.
+적용 직후 번호 0001~0020, 0009의 부분 고유 인덱스 및 외래 키, 서버 전용 테이블의 RLS와 권한을 다시 확인한다. 운영 검증이 승인되면 기존 로그인, 트랙·공연, 채팅·친구·개인 대화·차단·신고와 업로드 객체 연결을 검증한다. `npm run build`는 이 마이그레이션 명령을 실행하지 않는다. 운영 DB에서 `npm run db:migrate`를 사용할 경우 로컬 PGlite용 스크립트가 실행된다.
 
 ## 장애 시 복구
 

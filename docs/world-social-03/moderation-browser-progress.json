@@ -1,0 +1,26 @@
+{
+  "status": "PARTIAL",
+  "source": "Read-only copy of isolated browser fixture snapshot",
+  "snapshotSha256": "a43fdab8369dfd09d2d172c35b83e4b521e8398864241cd1ce8c1955735cae9c",
+  "accounts": 3,
+  "contentOperators": 1,
+  "stageOperators": 1,
+  "report": {
+    "status": "reviewing",
+    "evidenceKind": "world-chat",
+    "history": [
+      "received",
+      "reviewing"
+    ]
+  },
+  "confirmedBeforeBrowserReview": [
+    "Authenticated global chat report accepted",
+    "Uppercase self-report rejected",
+    "Reported account denied queue access",
+    "Stage-only user denied report API and operator queue"
+  ],
+  "unverifiedInBrowser": [
+    "Resolve control",
+    "Resolved queue and full audit history"
+  ]
+}

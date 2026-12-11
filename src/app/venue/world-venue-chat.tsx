@@ -1,16 +1,20 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { defaultLocale } from "../../i18n/messages";
 import { worldChatMessages } from "../../i18n/world-chat-messages";
+import { worldSocialMessages } from "../../i18n/world-social-messages";
 import type { ChatSendResult, useWorldChat } from "../../venue/use-world-chat";
 import {
+  shouldSubmitWorldChatKey,
   WORLD_CHAT_MAX_LENGTH,
+  type WorldChatMessage,
   worldChatTextLength,
 } from "../../venue/world-chat-contract";
 import styles from "./world-venue-chat.module.css";
 
 const copy = worldChatMessages[defaultLocale];
+const reportMessage = worldSocialMessages[defaultLocale].reportMessage;
 const number = new Intl.NumberFormat(defaultLocale);
 const clock = new Intl.DateTimeFormat(defaultLocale, {
   hour: "numeric",
@@ -41,6 +45,10 @@ function Icon({ name }: { name: keyof typeof icons }) {
 }
 
 export type ChatView = "hidden" | "compact" | "expanded";
+export type WorldGuestTrigger = (
+  guestId: string,
+  event: MouseEvent<HTMLButtonElement>,
+) => void;
 
 function messageOffset(element: HTMLElement, id: number) {
   const row = element.querySelector(`[data-message-id="${id}"]`);
@@ -59,6 +67,9 @@ export default function WorldVenueChat({
   selfId,
   guestCount,
   panelOpen,
+  selectableGuests,
+  onSelectGuest,
+  onReportMessage,
   onOpen,
   onHide,
   onResize,
@@ -71,6 +82,9 @@ export default function WorldVenueChat({
   selfId?: string;
   guestCount: number | null;
   panelOpen: boolean;
+  selectableGuests: ReadonlySet<string>;
+  onSelectGuest: WorldGuestTrigger;
+  onReportMessage: (message: WorldChatMessage, trigger: HTMLButtonElement) => void;
   onOpen: () => void;
   onHide: () => void;
   onResize: () => void;
@@ -85,6 +99,8 @@ export default function WorldVenueChat({
   const [focusRequested, setFocusRequested] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const composing = useRef(false);
+  const compositionTimer = useRef<number | null>(null);
   const wasOpen = useRef(false);
   const following = useRef(true);
   const sentDraft = useRef<string | null>(null);
@@ -128,6 +144,15 @@ export default function WorldVenueChat({
     observer.observe(element);
     return () => observer.disconnect();
   }, [open]);
+
+  useEffect(
+    () => () => {
+      if (compositionTimer.current !== null) {
+        window.clearTimeout(compositionTimer.current);
+      }
+    },
+    [],
+  );
 
   useLayoutEffect(() => {
     if (open && focusRequested) {
@@ -204,6 +229,7 @@ export default function WorldVenueChat({
       hidden={!open}
       data-testid="world-chat"
       data-chat-view={view}
+      data-world-user-menu-avoid
     >
       <div className={styles.heading}>
         <span className={styles.mark}>
@@ -296,10 +322,46 @@ export default function WorldVenueChat({
                     </span>
                     <div className={styles.messageBody}>
                       <div className={styles.messageMeta}>
-                        <strong>{message.displayName}</strong>
+                        {selectableGuests.has(message.senderId) ? (
+                          <button
+                            type="button"
+                            className={styles.sender}
+                            aria-haspopup="dialog"
+                            data-testid="world-chat-sender"
+                            onClick={(event) => onSelectGuest(message.senderId, event)}
+                          >
+                            {message.displayName}
+                          </button>
+                        ) : (
+                          <strong>{message.displayName}</strong>
+                        )}
                         <time dateTime={sentAt.toISOString()}>
                           {clock.format(sentAt)}
                         </time>
+                        {message.senderId !== selfId && (
+                          <button
+                            type="button"
+                            className={styles.reportMessage}
+                            aria-label={reportMessage}
+                            title={reportMessage}
+                            data-testid="world-chat-report"
+                            onClick={(event) =>
+                              onReportMessage(message, event.currentTarget)
+                            }
+                          >
+                            <svg
+                              aria-hidden="true"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.7"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="M5 21V4m0 1c5-4 9 3 14-1v11c-5 4-9-3-14 1" />
+                            </svg>
+                          </button>
+                        )}
                       </div>
                       <p>{message.text}</p>
                     </div>
@@ -373,11 +435,30 @@ export default function WorldVenueChat({
             setText(event.currentTarget.value);
             setSendError(null);
           }}
+          onCompositionStart={() => {
+            if (compositionTimer.current !== null) {
+              window.clearTimeout(compositionTimer.current);
+              compositionTimer.current = null;
+            }
+            composing.current = true;
+          }}
+          onCompositionEnd={() => {
+            compositionTimer.current = window.setTimeout(() => {
+              composing.current = false;
+              compositionTimer.current = null;
+            }, 0);
+          }}
           onKeyDown={(event) => {
-            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-            if (event.key === "Enter" && !event.shiftKey) {
+            if (
+              shouldSubmitWorldChatKey({
+                key: event.key,
+                shiftKey: event.shiftKey,
+                repeat: event.repeat,
+                isComposing: event.nativeEvent.isComposing || composing.current,
+              })
+            ) {
               event.preventDefault();
-              if (!event.repeat) void submit();
+              event.currentTarget.form?.requestSubmit();
             }
           }}
         />

@@ -10,6 +10,7 @@ import {
   type WorldChatPage,
   worldChatTextLength,
 } from "./world-chat-contract";
+import { worldBlockedPeerIds } from "./world-social-privacy";
 
 const pageSize = 30;
 const rateWindowMs = 10_000;
@@ -65,7 +66,11 @@ type ChatAccess = {
 
 type ChatLease = { connectionId: string; expiresAt: number };
 
-async function hasActiveLease(db: Kysely<Database>, access: ChatAccess, lock = false) {
+export async function hasActiveWorldChatLease(
+  db: Kysely<Database>,
+  access: Pick<ChatAccess, "roomKey" | "publicId" | "connectionId">,
+  lock = false,
+) {
   const room = db
     .selectFrom("world_preview_rooms")
     .where("room_key", "=", access.roomKey)
@@ -101,14 +106,15 @@ export async function readWorldChatPage(
   record?: WorldChatTiming,
 ): Promise<WorldChatPage | null> {
   const leaseStart = record ? performance.now() : 0;
-  const active = await hasActiveLease(database, access);
+  const active = await hasActiveWorldChatLease(database, access);
   record?.("lease", performance.now() - leaseStart);
   if (!active) return null;
   let query = database
     .selectFrom("world_chat_messages")
     .select(messageColumns)
     .select(sql<Date>`clock_timestamp()`.as("serverTime"))
-    .where("room_key", "=", access.roomKey);
+    .where("room_key", "=", access.roomKey)
+    .where("sender_user_id", "not in", worldBlockedPeerIds(database, access.userId));
   const forward = cursor?.direction === "after";
   if (cursor) query = query.where("id", forward ? ">" : "<", cursor.id);
   const queryStart = record ? performance.now() : 0;
@@ -147,7 +153,7 @@ export async function sendWorldChatMessage(
       );
       record?.("advisory", performance.now() - advisoryStart);
       const leaseStart = record ? performance.now() : 0;
-      const active = await hasActiveLease(transaction, access, true);
+      const active = await hasActiveWorldChatLease(transaction, access, true);
       record?.("lease", performance.now() - leaseStart);
       if (!active) {
         return { status: "inactive" } as const;

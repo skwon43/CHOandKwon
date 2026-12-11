@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Two authenticated same-name accounts render the correct public artist and audience data, real artwork, one public recording and its upcoming appearance. Private fields and the hidden recording remain out of the profile.",
+    "Header dragging clamps to the screen and preserves camera angles. Keyboard movement and Escape, minimize/restore, reset, persisted position across reload, and resize clamping passed.",
+    "The profile stays within the native fullscreen element. The narrow layout fits 390px and closes with a trusted touch event.",
+    "Global Chat opens the same profile while WASD, the shared audio timeline and individual pause/resume remain functional.",
+    "A held real response for a same-nickname artist cannot overwrite the newer selected account's public content in the single detail window.",
+    "A guest departure updates the existing window's presence while keeping that account's public profile."
+  ],
+  "browser": "158.0.8127.108",
+  "viewport": {
+    "width": 1450,
+    "height": 820
+  },
+  "mobile": {
+    "width": 390,
+    "height": 844
+  },
+  "audioSyncMs": 17,
+  "offOrigin": [],
+  "pageErrors": []
+}

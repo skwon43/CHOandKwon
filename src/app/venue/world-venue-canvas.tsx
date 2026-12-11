@@ -32,6 +32,8 @@ export default function WorldVenueCanvas({
   diagnosticsAllowed,
   inputBlocked,
   chatBubbles,
+  selectedGuestId,
+  onSelectGuest,
   onUnavailable,
   onReady,
   onRenderResolution,
@@ -49,6 +51,8 @@ export default function WorldVenueCanvas({
   diagnosticsAllowed: boolean;
   inputBlocked: boolean;
   chatBubbles?: readonly WorldAvatarChatBubble[];
+  selectedGuestId: string | null;
+  onSelectGuest: (id: string, anchor: { x: number; y: number }) => void;
   onUnavailable: () => void;
   onReady: () => void;
   onRenderResolution: (resolution: WorldRenderResolution) => void;
@@ -76,6 +80,7 @@ export default function WorldVenueCanvas({
         onSeatPrompt,
         chatBubbleClassName: bubbleStyles.bubble,
         chatLabelClassName: bubbleStyles.nameplate,
+        onSelectGuest,
         diagnostics,
         getSharedClock,
       });
@@ -99,6 +104,7 @@ export default function WorldVenueCanvas({
     onGesture,
     onSeatAction,
     onSeatPrompt,
+    onSelectGuest,
   ]);
   useEffect(() => {
     renderer.current?.setQuality(quality);
@@ -115,5 +121,8 @@ export default function WorldVenueCanvas({
   useEffect(() => {
     renderer.current?.update(snapshot);
   }, [snapshot, renderer]);
+  useEffect(() => {
+    renderer.current?.setSelectedGuest(selectedGuestId);
+  }, [selectedGuestId, renderer]);
   return <div className={styles.canvas} ref={hostRef} />;
 }

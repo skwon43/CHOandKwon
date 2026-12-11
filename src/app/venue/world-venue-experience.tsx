@@ -1,24 +1,71 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { defaultLocale } from "../../i18n/messages";
 import { venueMessages } from "../../i18n/venue-messages";
+import { worldSocialMessages } from "../../i18n/world-social-messages";
+import { worldUserMenuMessages } from "../../i18n/world-user-menu-messages";
 import type { WorldRenderResolution } from "../../venue/preview-scene";
 import { useWorldChat } from "../../venue/use-world-chat";
 import { useWorldPresence } from "../../venue/use-world-presence";
-import { WORLD_ART_03_MANIFEST, type WorldArtManifestUrl } from "../../venue/world-art-release";
-import type { WorldSeatCommand, WorldSeatRejection } from "../../venue/world-contract";
+import { useWorldDirectMessages, useWorldSocial } from "../../venue/use-world-social";
+import {
+  WORLD_ART_03_MANIFEST,
+  type WorldArtManifestUrl,
+} from "../../venue/world-art-release";
+import {
+  WORLD_CHAT_CONNECTION_HEADER,
+  type WorldChatMessage,
+} from "../../venue/world-chat-contract";
+import type {
+  WorldGuest,
+  WorldSeatCommand,
+  WorldSeatRejection,
+  WorldSnapshot,
+} from "../../venue/world-contract";
+import type { WorldReportInput } from "../../venue/world-moderation-contract";
 import type { WorldQuality } from "../../venue/world-render-quality";
 import { activeSeatPrompt, type WorldSeatPrompt } from "../../venue/world-seat-render";
+import type {
+  WorldSocialPerson,
+  WorldSocialRelationAction,
+} from "../../venue/world-social-contract";
 import { useShowcasePlayer } from "../playback/showcase-player";
+import WorldFloatingWindow from "./world-floating-window";
+import WorldMusicProfile from "./world-music-profile";
 import WorldSeatControl from "./world-seat-control";
+import {
+  type SocialConfirmation,
+  type SocialPeer,
+  type SocialProfileActions,
+  WorldFriendsWindow,
+  WorldMessagesWindow,
+  WorldSocialConfirmation,
+} from "./world-social-windows";
+import WorldUserMenu from "./world-user-menu";
 import styles from "./world-venue.module.css";
 import type { WorldRendererRef } from "./world-venue-canvas";
-import WorldVenueHud from "./world-venue-hud";
+import WorldVenueHud, { type WorldSocialPanel } from "./world-venue-hud";
 
 const Canvas = dynamic(() => import("./world-venue-canvas"), { ssr: false });
 const copy = venueMessages[defaultLocale];
+const profileTitle = worldUserMenuMessages[defaultLocale].profileTitle;
+const socialCopy = worldSocialMessages[defaultLocale];
+const emptyPeople: SocialPeer[] = [];
+const selectionPresenceGraceMs = 1200;
+
+function socialPeer({ publicId, ...person }: WorldSocialPerson): SocialPeer {
+  return { id: publicId, ...person };
+}
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const bubblePreferenceKey = "world-venue-chat-bubbles";
 const stagePreferenceKey = "world-venue-reduced-stage-motion";
@@ -46,12 +93,12 @@ export default function WorldVenueExperience({
     publishSeat,
     seatPending,
   } = useWorldPresence();
-  const chat = useWorldChat(activeConnectionId, snapshot?.selfId);
   const { player, setVenueDockTarget } = useShowcasePlayer();
   const shell = useRef<HTMLElement>(null);
   const dockTarget = useRef<HTMLDivElement | null>(null);
   const renderer: WorldRendererRef = useRef(null);
   const seatFeedbackTimer = useRef<number | undefined>(undefined);
+  const latestSnapshot = useRef<WorldSnapshot | null>(null);
   const reducedMotion = useSyncExternalStore(
     subscribeToMotion,
     () => window.matchMedia(motionQuery).matches,
@@ -72,8 +119,62 @@ export default function WorldVenueExperience({
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
   const [fullscreenFailed, setFullscreenFailed] = useState(false);
+  const [selection, setSelection] = useState<{
+    guest: Pick<WorldGuest, "id" | "displayName" | "role">;
+    anchor: { x: number; y: number };
+  } | null>(null);
+  const selectionTrigger = useRef<HTMLElement | null>(null);
+  const profileTrigger = useRef<HTMLElement | null>(null);
+  const [profile, setProfile] = useState<{
+    guest: Pick<WorldGuest, "id" | "displayName"> & { role?: WorldGuest["role"] };
+    viewerId: string;
+    activation: number;
+  } | null>(null);
+  const [socialPanel, setSocialPanel] = useState<WorldSocialPanel | null>(null);
+  const [socialActivation, setSocialActivation] = useState(0);
+  const [messagePeer, setMessagePeer] = useState<SocialPeer | null>(null);
+  const [messageMinimized, setMessageMinimized] = useState(false);
+  const [confirmation, setConfirmation] = useState<SocialConfirmation | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [confirmFailed, setConfirmFailed] = useState(false);
+  const [reportReceived, setReportReceived] = useState(false);
+  const socialTrigger = useRef<HTMLElement | null>(null);
+  const confirmationTrigger = useRef<HTMLElement | null>(null);
+  const liveSelectedGuest =
+    connection === "connected" && selection && selection.guest.id !== snapshot?.selfId
+      ? snapshot?.guests.find((guest) => guest.id === selection.guest.id)
+      : undefined;
+  const selectedGuest =
+    connection === "replaced" || selection?.guest.id === snapshot?.selfId
+      ? undefined
+      : (liveSelectedGuest ?? selection?.guest);
+  const liveProfileGuest =
+    connection === "connected" && profile
+      ? snapshot?.guests.find((guest) => guest.id === profile.guest.id)
+      : undefined;
+  const profilePresence = liveProfileGuest
+    ? "online"
+    : connection === "connected" && snapshot
+      ? "offline"
+      : "unknown";
+  const selfId = snapshot?.selfId;
+  const relatedPeer = selectedGuest?.id ?? profile?.guest.id;
+  const social = useWorldSocial(selfId, socialPanel !== null, relatedPeer);
+  const chat = useWorldChat(activeConnectionId, selfId, social.summary?.visibilityKey);
+  const friends = social.people?.friends.map(socialPeer) ?? emptyPeople;
+  const canMessage = Boolean(
+    messagePeer && friends.some(({ id }) => id === messagePeer.id),
+  );
+  const direct = useWorldDirectMessages(
+    selfId,
+    socialPanel === "messages" ? messagePeer?.id : undefined,
+    messageMinimized,
+    canMessage,
+    social.refresh,
+  );
   const lite = unavailable || (preference ? preference === "lite" : reducedMotion);
   const reducedStageMotion = requestedStageReduction || reducedMotion;
+  const inputBlocked = panelOpen || chatFocused || confirmation !== null;
   const readyForPlay = ready && connection === "connected";
   const localSeat = snapshot?.guests.find(({ id }) => id === snapshot.selfId)?.seat;
   const currentSeatPrompt = localSeat
@@ -95,6 +196,223 @@ export default function WorldVenueExperience({
     () => shell.current?.focus({ preventScroll: true }),
     [],
   );
+  const restoreFocus = useCallback((trigger: HTMLElement | null) => {
+    (trigger?.isConnected && trigger.getClientRects().length
+      ? trigger
+      : shell.current
+    )?.focus({ preventScroll: true });
+  }, []);
+  useLayoutEffect(() => {
+    latestSnapshot.current = snapshot;
+  }, [snapshot]);
+  const selectGuest = useCallback(
+    (guestId: string, anchor: { x: number; y: number }, trigger?: HTMLElement) => {
+      const current = latestSnapshot.current;
+      const guest = current?.guests.find(
+        ({ id }) => id === guestId && id !== current.selfId,
+      );
+      if (!guest) return;
+      selectionTrigger.current =
+        trigger ??
+        (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+      setSocialPanel(null);
+      const { id, displayName, role } = guest;
+      setSelection({ guest: { id, displayName, role }, anchor });
+    },
+    [],
+  );
+  const closeSelection = useCallback(
+    (returnFocus: boolean) => {
+      setSelection(null);
+      const trigger = selectionTrigger.current;
+      selectionTrigger.current = null;
+      if (returnFocus) restoreFocus(trigger);
+    },
+    [restoreFocus],
+  );
+  const closeProfile = useCallback(() => {
+    setProfile(null);
+    restoreFocus(profileTrigger.current);
+    profileTrigger.current = null;
+  }, [restoreFocus]);
+
+  function openProfile() {
+    if (!selectedGuest || !snapshot?.selfId) return;
+    const { id, displayName, role } = selectedGuest;
+    const viewerId = snapshot.selfId;
+    profileTrigger.current = selectionTrigger.current;
+    setProfile((previous) => ({
+      guest: { id, displayName, role },
+      viewerId,
+      activation: (previous?.activation ?? 0) + 1,
+    }));
+    closeSelection(false);
+  }
+
+  function closeSocial(returnFocus = true) {
+    setSocialPanel(null);
+    setMessageMinimized(false);
+    if (returnFocus) restoreFocus(socialTrigger.current);
+    socialTrigger.current = null;
+  }
+
+  function openSocial(next: WorldSocialPanel, trigger?: HTMLElement | null) {
+    if (trigger) socialTrigger.current = trigger;
+    setProfile(null);
+    closeSelection(false);
+    setSocialPanel(next);
+    setSocialActivation((current) => current + 1);
+    setMessageMinimized(false);
+  }
+
+  function toggleSocial(next: WorldSocialPanel, trigger: HTMLButtonElement) {
+    if (socialPanel === next && !(next === "messages" && messageMinimized))
+      closeSocial();
+    else openSocial(next, trigger);
+  }
+
+  function openConversation(peer: SocialPeer, trigger?: HTMLElement | null) {
+    setMessagePeer(peer);
+    openSocial("messages", trigger);
+  }
+
+  function openFriendProfile(peer: SocialPeer) {
+    if (!selfId) return;
+    profileTrigger.current = socialTrigger.current;
+    closeSocial(false);
+    const live = snapshot?.guests.find(({ id }) => id === peer.id);
+    setProfile((current) => ({
+      guest: { id: peer.id, displayName: peer.displayName, role: live?.role },
+      viewerId: selfId,
+      activation: (current?.activation ?? 0) + 1,
+    }));
+  }
+
+  function startConfirmation(action: SocialConfirmation, trigger?: HTMLElement | null) {
+    const focused = document.activeElement;
+    confirmationTrigger.current =
+      trigger ?? (focused instanceof HTMLElement ? focused : null);
+    closeSelection(false);
+    setConfirmFailed(false);
+    setReportReceived(false);
+    setConfirmation(action);
+  }
+
+  function closeConfirmation() {
+    const trigger = confirmationTrigger.current;
+    confirmationTrigger.current = null;
+    setConfirmation(null);
+    window.requestAnimationFrame(() => restoreFocus(trigger));
+  }
+
+  async function changeRelationship(
+    action: WorldSocialRelationAction,
+    peer: SocialPeer,
+  ) {
+    return social.mutate({ action, peerId: peer.id });
+  }
+
+  function profileActions(
+    peer: SocialPeer,
+    fromQuickMenu = false,
+  ): SocialProfileActions {
+    const trigger = fromQuickMenu ? selectionTrigger.current : undefined;
+    return {
+      relationship: peer.id === relatedPeer ? social.relation : undefined,
+      pending: social.pending,
+      error:
+        social.mutationFailed || (peer.id === relatedPeer && social.relationFailed),
+      onRequest: () => void changeRelationship("request", peer),
+      onAccept: () => void changeRelationship("accept", peer),
+      onCancel: () => void changeRelationship("cancel", peer),
+      onDecline: () => void changeRelationship("decline", peer),
+      onMessage: () => openConversation(peer, trigger ?? profileTrigger.current),
+      onBlock: () => startConfirmation({ kind: "block", peer }, trigger),
+      onReport: () => startConfirmation({ kind: "report", peer }, trigger),
+    };
+  }
+
+  function reportChatMessage(message: WorldChatMessage, trigger: HTMLButtonElement) {
+    startConfirmation(
+      {
+        kind: "report",
+        peer: { id: message.senderId, displayName: message.displayName },
+        evidence: { kind: "world-chat", id: message.id },
+      },
+      trigger,
+    );
+  }
+
+  async function submitBlock(peer: SocialPeer) {
+    if (confirming) return;
+    setConfirming(true);
+    setConfirmFailed(false);
+    try {
+      if (!(await changeRelationship("block", peer))) {
+        setConfirmFailed(true);
+        return;
+      }
+      if (messagePeer?.id === peer.id) setMessagePeer(null);
+      closeConfirmation();
+    } finally {
+      setConfirming(false);
+    }
+  }
+
+  async function submitReport(input: WorldReportInput) {
+    if (confirming) return;
+    setConfirming(true);
+    setConfirmFailed(false);
+    try {
+      const headers = new Headers({ "Content-Type": "application/json" });
+      if (activeConnectionId)
+        headers.set(WORLD_CHAT_CONNECTION_HEADER, activeConnectionId);
+      const response = await fetch("/api/venue/world/reports", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(input),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!response.ok) throw new Error("Report rejected");
+      closeConfirmation();
+      setReportReceived(true);
+    } catch {
+      setConfirmFailed(true);
+    } finally {
+      setConfirming(false);
+    }
+  }
+
+  function selectFromControl(guestId: string, event: MouseEvent<HTMLButtonElement>) {
+    const trigger = event.currentTarget;
+    const rect = trigger.getBoundingClientRect();
+    const anchor =
+      event.detail === 0
+        ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+        : { x: event.clientX, y: event.clientY };
+    selectGuest(guestId, anchor, trigger);
+  }
+
+  useEffect(() => {
+    if (!reportReceived) return;
+    const timer = window.setTimeout(() => setReportReceived(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [reportReceived]);
+
+  useEffect(() => {
+    if (!selection) return;
+    if (!selectedGuest) {
+      closeSelection(false);
+      return;
+    }
+    if (connection !== "connected" || liveSelectedGuest) return;
+    // Leave the selected identity available while presence catches up to the room.
+    const timeout = window.setTimeout(
+      () => closeSelection(false),
+      selectionPresenceGraceMs,
+    );
+    return () => window.clearTimeout(timeout);
+  }, [selection, selectedGuest, liveSelectedGuest, connection, closeSelection]);
 
   useEffect(() => {
     try {
@@ -207,8 +525,10 @@ export default function WorldVenueExperience({
               reducedStageMotion={reducedStageMotion}
               getSharedClock={player.getSharedClock}
               diagnosticsAllowed={diagnosticsAllowed}
-              inputBlocked={panelOpen || chatFocused}
+              inputBlocked={inputBlocked}
               chatBubbles={showBubbles ? chat.bubbles : undefined}
+              selectedGuestId={liveSelectedGuest?.id ?? liveProfileGuest?.id ?? null}
+              onSelectGuest={selectGuest}
               onUnavailable={onUnavailable}
               onReady={onReady}
               onRenderResolution={setRenderResolution}
@@ -230,7 +550,7 @@ export default function WorldVenueExperience({
         connection={connection}
         lite={lite}
         unavailable={unavailable}
-        readyForPlay={readyForPlay && !chatFocused && !localSeat}
+        readyForPlay={readyForPlay && !inputBlocked && !localSeat}
         quality={quality}
         renderResolution={renderResolution}
         fullscreen={fullscreen}
@@ -250,6 +570,7 @@ export default function WorldVenueExperience({
         onToggleLite={() => {
           setReady(false);
           setRenderResolution(null);
+          setSeatPrompt(null);
           setPreference(lite ? "3d" : "lite");
         }}
         onConsent={publishConsent}
@@ -260,8 +581,17 @@ export default function WorldVenueExperience({
         onToggleBubbles={toggleBubbles}
         onChatFocus={setChatFocused}
         onExitChatInput={exitChatInput}
+        userMenuOpen={Boolean(selectedGuest || confirmation)}
+        onDismissUserMenu={() => closeSelection(false)}
+        onSelectGuest={selectFromControl}
+        socialPanel={socialPanel}
+        incomingCount={social.summary?.incomingCount ?? 0}
+        messageCount={social.summary?.unreadCount ?? 0}
+        onToggleSocial={toggleSocial}
+        onCloseSocial={() => closeSocial(false)}
+        onReportMessage={reportChatMessage}
       />
-      {snapshot?.active && snapshot.seatsEnabled && !panelOpen && !chatFocused && (
+      {snapshot?.active && snapshot.seatsEnabled && !inputBlocked && (
         <WorldSeatControl
           prompt={currentSeatPrompt}
           rejection={seatFeedback}
@@ -273,7 +603,116 @@ export default function WorldVenueExperience({
           }}
         />
       )}
-      <div className={styles.player} ref={placePlayer} />
+      <div className={styles.player} ref={placePlayer} data-world-user-menu-avoid />
+      {reportReceived && (
+        <p className={styles.socialNotice} role="status">
+          {socialCopy.reportReceived}
+        </p>
+      )}
+      {selfId && socialPanel === "friends" && (
+        <WorldFriendsWindow
+          storageKey={`world-friends-position:${selfId}`}
+          activation={socialActivation}
+          onClose={closeSocial}
+          status={
+            social.people
+              ? social.status
+              : social.status === "error"
+                ? "error"
+                : "loading"
+          }
+          pending={social.pending}
+          error={social.mutationFailed}
+          friends={friends}
+          incoming={social.people?.incoming.map(socialPeer) ?? emptyPeople}
+          outgoing={social.people?.outgoing.map(socialPeer) ?? emptyPeople}
+          blocked={social.people?.blocked.map(socialPeer) ?? emptyPeople}
+          shareVenue={social.people?.shareVenue ?? false}
+          onRetry={social.refresh}
+          onShareVenue={(enabled) =>
+            void social.mutate({ action: "share-venue", enabled })
+          }
+          onAccept={(peer) => void changeRelationship("accept", peer)}
+          onDecline={(peer) => void changeRelationship("decline", peer)}
+          onCancel={(peer) => void changeRelationship("cancel", peer)}
+          onRemove={(peer) => void changeRelationship("remove", peer)}
+          onMessage={openConversation}
+          onProfile={openFriendProfile}
+          onUnblock={(peer) => void changeRelationship("unblock", peer)}
+        />
+      )}
+      {selfId && socialPanel === "messages" && (
+        <WorldMessagesWindow
+          storageKey={`world-messages-position:${selfId}`}
+          activation={socialActivation}
+          onClose={closeSocial}
+          onMinimizedChange={setMessageMinimized}
+          threads={friends}
+          activePeer={messagePeer}
+          selfId={selfId}
+          messages={direct.messages}
+          status={
+            social.people
+              ? direct.status
+              : social.status === "error"
+                ? "error"
+                : "loading"
+          }
+          hasOlder={direct.hasOlder}
+          loadingOlder={direct.loadingOlder}
+          canSend={canMessage}
+          onSelectPeer={setMessagePeer}
+          onLoadOlder={direct.loadOlder}
+          onSend={direct.send}
+          onReport={(message) => {
+            if (messagePeer)
+              startConfirmation({
+                kind: "report",
+                peer: messagePeer,
+                evidence: { kind: "direct-message", id: message.id },
+              });
+          }}
+          onRetry={() => {
+            social.refresh();
+            direct.retry();
+          }}
+        />
+      )}
+      {confirmation && (
+        <WorldSocialConfirmation
+          action={confirmation}
+          pending={confirming}
+          error={confirmFailed}
+          onClose={closeConfirmation}
+          onBlock={(peer) => void submitBlock(peer)}
+          onReport={(input) => void submitReport(input)}
+        />
+      )}
+      {profile && (
+        <WorldFloatingWindow
+          title={profileTitle}
+          storageKey={`world-music-profile-position:${profile.viewerId}`}
+          activation={profile.activation}
+          onClose={closeProfile}
+        >
+          <WorldMusicProfile
+            guest={liveProfileGuest ?? profile.guest}
+            presence={profilePresence}
+            social={profileActions(profile.guest)}
+          />
+        </WorldFloatingWindow>
+      )}
+      {selection && selectedGuest && (
+        <WorldUserMenu
+          key={`${selectedGuest.id}:${selection.anchor.x}:${selection.anchor.y}`}
+          guest={selectedGuest}
+          online={Boolean(liveSelectedGuest)}
+          anchor={selection.anchor}
+          onClose={closeSelection}
+          onViewProfile={openProfile}
+          social={profileActions(selectedGuest, true)}
+        />
+      )}
     </main>
   );
 }

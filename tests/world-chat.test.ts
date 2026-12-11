@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, test, vi } from "vit
 import { GET, POST } from "../src/app/api/venue/world/chat/route";
 import { database } from "../src/db/database";
 import {
+  shouldSubmitWorldChatKey,
   WORLD_CHAT_CONNECTION_HEADER,
   worldChatPollDelay,
 } from "../src/venue/world-chat-contract";
@@ -28,6 +29,7 @@ vi.mock("../src/db/database", async () => {
     "0001_phase03_auth.sql",
     "0016_world_preview_rooms.sql",
     "0017_world_chat_messages.sql",
+    "0018_world_social.sql",
   ]) {
     await pglite.exec(await readFile(`src/db/migrations/${file}`, "utf8"));
   }
@@ -167,6 +169,25 @@ afterEach(() => vi.unstubAllEnvs());
 afterAll(() => database.destroy());
 
 describe("authenticated world chat", () => {
+  test("submits completed Enter input but preserves IME and multiline input", () => {
+    expect(
+      shouldSubmitWorldChatKey({
+        key: "Enter",
+        shiftKey: false,
+        repeat: false,
+        isComposing: false,
+      }),
+    ).toBe(true);
+    for (const input of [
+      { key: "Enter", shiftKey: true, repeat: false, isComposing: false },
+      { key: "Enter", shiftKey: false, repeat: true, isComposing: false },
+      { key: "Enter", shiftKey: false, repeat: false, isComposing: true },
+      { key: "a", shiftKey: false, repeat: false, isComposing: false },
+    ]) {
+      expect(shouldSubmitWorldChatKey(input)).toBe(false);
+    }
+  });
+
   test("rejects missing, expired, replaced, and cross-origin membership", async () => {
     const account = await addMember("Participant");
     expect((await GET(request(null))).status).toBe(401);

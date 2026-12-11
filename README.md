@@ -4,7 +4,9 @@
 
 ## 현재 상태
 
-**UI-02는 UI-01의 서비스 디자인을 음악·아티스트 탐색, 공개 아티스트 프로필, 개인 보관함, Studio로 확장한다. Stage Credits와 크레딧 예약 개발은 보류 중이다.**
+**현재 `main`에는 음악·아티스트 탐색, 보관함, Studio, 이미지, 전역 플레이어, 일정·무료 예약, 3D 공동 공연장과 인증 채팅이 통합돼 있다. Stage Credits 경제 구현은 별도 승인 전까지 보류한다.**
+
+2026-12-06에 `.env.local`이 가리키는 Supabase에 `0001`~`0020`이 모두 적용됐음을 체크섬 원장으로 확인했다. 소셜·신고용 `0018`·`0019`를 적용했고, `0020`으로 마이그레이션 원장의 RLS와 브라우저 역할 접근 차단을 추가했다. `tracks`·`artwork` 버킷의 비공개 여부, 크기와 MIME 제한도 자동 점검을 통과했다. Vercel 환경별 DB가 같은 프로젝트인지 여부는 배포마다 별도로 대조한다.
 
 MEDIA-01에서는 Profile에서 사진과 배너, Studio의 각 곡에서 커버를 선택해 크롭·등록·교체·삭제할 수 있다. 입력은 JPG·PNG·WebP, 10MiB, 24메가픽셀까지다. 등록 시 사용 권한을 확인한다. 개발 서버에서 `0011`이 적용되면 로컬 이미지 저장 기본 위치는 `.data/tracks/artwork`이며 `KC_MEDIA_STORAGE_DIR`로 변경할 수 있다.
 
@@ -44,9 +46,12 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 - `SUPABASE_PUBLISHABLE_KEY`: 브라우저 직접 업로드와 Realtime에 쓰는 공개 키
 - `SUPABASE_SECRET_KEY`: 서버 전용 Secret key. 기존 프로젝트는 `SUPABASE_SERVICE_ROLE_KEY`를 사용할 수 있다.
 - `SUPABASE_TRACK_BUCKET`: 비공개 버킷 이름. 기본값은 `tracks`
+- `SUPABASE_MEDIA_BUCKET`: 비공개 아트워크 버킷 이름. 기본값은 `artwork`
 - `WEBRTC_STUN_URLS`: 선택 항목. 쉼표로 구분한 `stun:` 또는 `stuns:` URL. 로컬 검증에는 필요 없으며 TURN 자격 증명은 지원하지 않는다.
 
 DB 주소와 Secret key는 서버 전용이며 Git이나 브라우저 코드에 넣지 않는다. Supabase Storage 설정 스크립트는 비공개 버킷, MP3/WAV 형식과 50MB 크기 제한을 설정한다. DB 마이그레이션과 버킷 설정은 배포 전에 로컬에서 실행한다. 두 스크립트는 `.env.local`을 자동으로 읽는다.
+
+배포 후에는 `kc_migrations`의 최신 파일, 실제 테이블과 RLS를 확인한 다음 인증 계정 두 개로 공연장 접속, 채팅 왕복·재접속과 공동 음악을 확인한다. Git SHA가 다른 Preview를 Production으로 승격하지 말고 Vercel Deployment의 Source SHA가 배포하려는 `main`과 일치하는지 먼저 대조한다.
 
 Supabase Dashboard의 **Database → Settings → SSL Configuration**에서 CA 인증서를 내려받아 PowerShell에서 Base64로 인코딩하는 방식을 권장한다. 결과를 `.env.local`과 Vercel의 Preview/Production에 `SUPABASE_DB_CA_CERT_BASE64`로 등록한다. 인증서 자체는 비밀 키가 아니지만 연결 대상 확인을 위한 신뢰 정보이므로 해당 프로젝트의 인증서만 사용한다. 값이 없으면 운영체제의 신뢰 저장소로 검증하고, 값을 제공했는데 올바르지 않으면 안전하지 않게 우회하지 않고 오류를 반환한다.
 
@@ -54,7 +59,11 @@ Supabase Dashboard의 **Database → Settings → SSL Configuration**에서 CA �
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\Downloads\prod-ca-2021.crt"))
 npm run db:migrate:supabase
 npm run storage:setup:supabase
+npm run storage:setup:media
+npm run release:check:supabase
 ```
+
+`release:check:supabase`는 데이터를 변경하지 않고 로컬 SQL 파일과 `kc_migrations` 체크섬, 예상 테이블과 RLS, `anon`·`authenticated`의 서버 전용 테이블 직접 권한, 두 Storage 버킷 설정을 검사한다. 실패하면 배포를 진행하지 말고 먼저 출력된 누락 마이그레이션이나 설정 차이를 해결한다. 비밀값과 연결 문자열은 출력하지 않는다.
 
 로컬과 Supabase 마이그레이션은 적용된 SHA-256을 새로 쓰지 않는다. SQL 원문이 일치하거나 UTF-8 파일의 전체 줄바꿈이 LF와 CRLF 사이에서만 바뀐 경우 재실행할 수 있다. Supabase는 전용 연결에서 마이그레이션마다 SQL과 체크섬 등록을 같은 트랜잭션으로 처리한다.
 
@@ -111,7 +120,9 @@ Supabase 모드에서 브라우저는 서명된 업로드 주소로 파일을 �
 4. 현재 공연자의 브라우저에서 `Start microphone`을 누르고 권한을 허용한다. 관객 브라우저의 별도 라이브 음성 플레이어에 마이크가 연결되며, 관객의 박수·하트·불꽃 반응은 공연자 화면에도 표시된다. 피드백 방지를 위해 헤드폰을 사용한다.
 5. `Leave venue`로 나가거나, 개발자 도구의 Offline을 켰다가 해제해 다른 브라우저의 참가자 표시를 확인한다.
 
-마이크는 녹음 트랙과 분리된 단방향 WebRTC PoC다. `localhost` 또는 HTTPS에서만 브라우저 권한을 정상적으로 사용할 수 있다. 기본 구성에는 TURN 서버가 없으므로 서로 다른 NAT의 인터넷 사용자 연결은 보장하지 않으며, Supabase Realtime Broadcast 신호도 권위 있는 인증 채널로 취급하지 않는다. 관객 음성, 녹음, 텍스트 채팅과 음성 신고·차단은 아직 구현하지 않았다.
+마이크는 녹음 트랙과 분리된 단방향 WebRTC PoC다. `localhost` 또는 HTTPS에서만 브라우저 권한을 정상적으로 사용할 수 있다. 기본 구성에는 TURN 서버가 없으므로 서로 다른 NAT의 인터넷 사용자 연결은 보장하지 않으며, Supabase Realtime Broadcast 신호도 권위 있는 인증 채널로 취급하지 않는다. 관객 음성, 녹음과 음성 신고·차단은 아직 구현하지 않았다.
+
+공연자는 **Live vocal controls**에서 입력 장치와 Natural·Warm·Bright·Speech 프리셋을 선택하고 게인, 로우컷, 음색, 컴프레서와 리버브를 조절할 수 있다. 입력 장치와 에코 제거·노이즈 억제·자동 게인은 마이크를 다시 시작할 때 적용되고 나머지 효과는 라이브 중 변경된다. GarageBand나 다른 DAW의 Auto-Tune을 사용하려면 DAW의 가상 오디오 출력을 입력 장치로 선택한다. 내장 음정 보정은 아직 제공하지 않는다. [보컬 체인 범위](docs/live-vocal-controls-01/REPORT_KO.md)
 
 ## 검사
 

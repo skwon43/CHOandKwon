@@ -1,0 +1,13 @@
+{
+  "status": "FAIL",
+  "scope": "Unpatched production build; actual desktop roster quick menu opened and relationship read returned none, then menu was absent before any mutating request.",
+  "relationshipResponses": [
+    {
+      "status": 200,
+      "relation": "none"
+    }
+  ],
+  "menuOnFailure": [],
+  "mutationRequests": 0,
+  "pageErrors": []
+}
