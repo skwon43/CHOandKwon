@@ -1,0 +1,5639 @@
+{
+  "status": "PASS",
+  "route": "/venue?worldDiagnostics=1",
+  "scope": "Production Next.js on loopback, no app-source patch or external service",
+  "referenceSources": {
+    "gateF": "911cd17cb8443ab049b5d78d9fdb01ef02f8bd42"
+  },
+  "method": {
+    "preset": [
+      "low",
+      "balanced",
+      "high",
+      "auto"
+    ],
+    "dpr": 1,
+    "repeats": 3,
+    "frameIntervals": 48,
+    "warmFrames": 24,
+    "scenes": {
+      "low": {
+        "camera": {
+          "id": "REF-01",
+          "position": [
+            0,
+            1.73,
+            14.22
+          ],
+          "target": [
+            0,
+            1.8,
+            -10.55
+          ],
+          "fov": 50,
+          "view": "Centered from the entrance"
+        },
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "seconds": 3.2
+      },
+      "balanced": {
+        "camera": {
+          "id": "REF-01",
+          "position": [
+            0,
+            1.73,
+            14.22
+          ],
+          "target": [
+            0,
+            1.8,
+            -10.55
+          ],
+          "fov": 50,
+          "view": "Centered from the entrance"
+        },
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "seconds": 3.2
+      },
+      "high": {
+        "camera": {
+          "id": "REF-07",
+          "position": [
+            0,
+            2.29,
+            -11.075
+          ],
+          "target": [
+            0,
+            1.7,
+            12.7
+          ],
+          "fov": 61,
+          "view": "Behind the DJ console"
+        },
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "seconds": 3.2
+      },
+      "auto": {
+        "camera": {
+          "id": "REF-01",
+          "position": [
+            0,
+            1.73,
+            14.22
+          ],
+          "target": [
+            0,
+            1.8,
+            -10.55
+          ],
+          "fov": 50,
+          "view": "Centered from the entrance"
+        },
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "seconds": 3.2
+      }
+    },
+    "crowd": {
+      "counts": [
+        0,
+        10,
+        30,
+        50
+      ],
+      "asset": "B-03",
+      "deterministicLayoutSha256": "3f18b39ac0c3dfce8d78458106c6a67743377ad67b824caa347df6e9dfa6a313"
+    },
+    "fixedScale": 0.65,
+    "nativeAuto": "Unforced supplemental 50-person run, with actual drawing buffers",
+    "environmentScale": 0.8,
+    "warm": "Authentic local session with intercepted synthetic world/chat, one render context at a time, alternating sides",
+    "cold": "New Chrome processes and browser profiles, unchanged OS driver cache, native AUTO and one unmocked authenticated actor",
+    "highSplit": "Fixed poses, avatars on versus hidden, keeping world and stage effects. The delta is incremental whole-render cost, not a separate GPU timer for the avatar pass.",
+    "gpu": "EXT_disjoint_timer_query_webgl2; disjoint results excluded by the shared profiler"
+  },
+  "sizes": [
+    {
+      "viewport": {
+        "width": 1127,
+        "height": 724
+      },
+      "buffer": [
+        732,
+        470
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "buffer": [
+        936,
+        624
+      ]
+    }
+  ],
+  "results": {
+    "gate-f": {
+      "origin": "http://127.0.0.1:3114",
+      "manifestSha256": "40c0956a8d3bf6dd80786647ad9820e72a52505ecf52a26e43b36e4d98bfce1a",
+      "assets": [
+        {
+          "url": "/world/underground_club_art_03.glb",
+          "bytes": 13049312,
+          "sha256": "0c7550f6400e739a627f7d2c61c6f20bbb8a19b8e73b0612d4409b69f7994cb5"
+        },
+        {
+          "url": "/world/art-03/club_plan.json",
+          "bytes": 33834,
+          "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+        },
+        {
+          "url": "/world/art-03/house-lightmap.png",
+          "bytes": 1550078,
+          "sha256": "23bcb1a9a846ea6c3bc20e99ff442e35d7c35f958032fc8608d4bcd0b5f28a90"
+        },
+        {
+          "url": "/world/art-03/house-bake.json",
+          "bytes": 61855,
+          "sha256": "71f850166a9fa14f7c1bb0e6bad0a56cbabd3aac128b8861eb60278c7e2d3b37"
+        },
+        {
+          "url": "/world/art-03/seat-anchors.json",
+          "bytes": 14647,
+          "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+        },
+        {
+          "url": "/world/art-03/stage-controls.json",
+          "bytes": 4453,
+          "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+        },
+        {
+          "url": "/world/art-03/house-lightmap-source.exr",
+          "bytes": 5189865,
+          "sha256": "ecf732b33c9f5d28dda67753b85a454421943fcf71241eeb98beb9cf56ccbc90"
+        },
+        {
+          "url": "/world/art-03/probe-stage.png",
+          "bytes": 40477,
+          "sha256": "c763ce7e358c31aa7fca089f82679e1a16b986c714d9bc89bb56b0e913b36082"
+        },
+        {
+          "url": "/world/art-03/probe-hall.png",
+          "bytes": 34687,
+          "sha256": "67b7fadd10e517950f465aa64aef8b71cbe917ff83c3720386e4226a4c935efb"
+        },
+        {
+          "url": "/world/art-03/probe-lounge.png",
+          "bytes": 35304,
+          "sha256": "829624acf35134abf66dd90b6a3ff8682e4cc47d38dbb8477269306046779470"
+        },
+        {
+          "url": "/world/art-03/probe-bar.png",
+          "bytes": 39092,
+          "sha256": "fa359b2bc0ff8979777c2be17db12f0b88816520ab22255368355410e611d209"
+        },
+        {
+          "url": "/world/b03.glb",
+          "bytes": 5095008,
+          "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+        }
+      ],
+      "real": [],
+      "synthetic": [],
+      "nativeAuto": [],
+      "cold": [
+        {
+          "config": {
+            "viewport": {
+              "width": 1127,
+              "height": 724
+            },
+            "buffer": [
+              732,
+              470
+            ]
+          },
+          "repeat": 1,
+          "chrome": "158.0.8127.108",
+          "navigationToFirstSceneFrameMs": 2936.3,
+          "firstBuffer": [
+            732,
+            470
+          ],
+          "firstIntervalsMs": [
+            649.9,
+            16.7,
+            16.7,
+            16.7,
+            50,
+            16.7,
+            16.7,
+            16.7,
+            16.5,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7
+          ],
+          "frameIntervalMs": {
+            "samples": 45,
+            "median": 16.7,
+            "p95": 16.8,
+            "max": 649.9
+          },
+          "cpuRenderCallbackMs": {
+            "samples": 46,
+            "median": 6.9,
+            "p95": 10.6,
+            "max": 651.6
+          },
+          "resources": [
+            {
+              "path": "/_next/static/css/d195ee160efe8a88.css",
+              "world": false,
+              "transferBytes": 16323,
+              "bodyBytes": 16023,
+              "durationMs": 27.4,
+              "responseEndMs": 80.1
+            },
+            {
+              "path": "/_next/static/css/a4ad1c4db99da032.css",
+              "world": false,
+              "transferBytes": 11444,
+              "bodyBytes": 11144,
+              "durationMs": 28.6,
+              "responseEndMs": 82
+            },
+            {
+              "path": "/_next/static/chunks/webpack-fb9d496661f22aeb.js",
+              "world": false,
+              "transferBytes": 2685,
+              "bodyBytes": 2385,
+              "durationMs": 27,
+              "responseEndMs": 81.3
+            },
+            {
+              "path": "/_next/static/chunks/f4f8c60a-d71edb74a1c185d8.js",
+              "world": false,
+              "transferBytes": 64356,
+              "bodyBytes": 64056,
+              "durationMs": 41.2,
+              "responseEndMs": 95.6
+            },
+            {
+              "path": "/_next/static/chunks/main-app-34b89c90eaf23c28.js",
+              "world": false,
+              "transferBytes": 816,
+              "bodyBytes": 516,
+              "durationMs": 27.6,
+              "responseEndMs": 82.1
+            },
+            {
+              "path": "/_next/static/chunks/8675-4924ce8ef31ce942.js",
+              "world": false,
+              "transferBytes": 8572,
+              "bodyBytes": 8272,
+              "durationMs": 36.2,
+              "responseEndMs": 90.7
+            },
+            {
+              "path": "/_next/static/chunks/9cfcbc7b-db9cc4242570016e.js",
+              "world": false,
+              "transferBytes": 14664,
+              "bodyBytes": 14364,
+              "durationMs": 37.2,
+              "responseEndMs": 91.7
+            },
+            {
+              "path": "/_next/static/chunks/9730-2e53a6e7d54e79cf.js",
+              "world": false,
+              "transferBytes": 66700,
+              "bodyBytes": 66400,
+              "durationMs": 42.2,
+              "responseEndMs": 96.7
+            },
+            {
+              "path": "/_next/static/chunks/6438-1ec680fadc718512.js",
+              "world": false,
+              "transferBytes": 87092,
+              "bodyBytes": 86792,
+              "durationMs": 52.1,
+              "responseEndMs": 106.6
+            },
+            {
+              "path": "/_next/static/chunks/9111-ce9da8a33f5a3860.js",
+              "world": false,
+              "transferBytes": 12169,
+              "bodyBytes": 11869,
+              "durationMs": 38.4,
+              "responseEndMs": 93
+            },
+            {
+              "path": "/_next/static/chunks/app/layout-012944453a9971d2.js",
+              "world": false,
+              "transferBytes": 563,
+              "bodyBytes": 263,
+              "durationMs": 46,
+              "responseEndMs": 100.7
+            },
+            {
+              "path": "/_next/static/chunks/8092-a3e0e6f779ca4cd1.js",
+              "world": false,
+              "transferBytes": 6595,
+              "bodyBytes": 6295,
+              "durationMs": 15.4,
+              "responseEndMs": 205.2
+            },
+            {
+              "path": "/_next/static/chunks/27-1f27724406c59883.js",
+              "world": false,
+              "transferBytes": 5778,
+              "bodyBytes": 5478,
+              "durationMs": 15.4,
+              "responseEndMs": 205.5
+            },
+            {
+              "path": "/_next/static/chunks/app/venue/page-106bbd5ee9a4bf4f.js",
+              "world": false,
+              "transferBytes": 22100,
+              "bodyBytes": 21800,
+              "durationMs": 16.7,
+              "responseEndMs": 207
+            },
+            {
+              "path": "/_next/static/chunks/fdb04bf7.e4dfa89454a580b7.js",
+              "world": false,
+              "transferBytes": 68328,
+              "bodyBytes": 68028,
+              "durationMs": 57.3,
+              "responseEndMs": 349.8
+            },
+            {
+              "path": "/_next/static/chunks/fa551f64.90fc98c49851c0e5.js",
+              "world": false,
+              "transferBytes": 84710,
+              "bodyBytes": 84410,
+              "durationMs": 60.3,
+              "responseEndMs": 353.1
+            },
+            {
+              "path": "/_next/static/chunks/6595.fb9c2c788806d006.js",
+              "world": false,
+              "transferBytes": 15536,
+              "bodyBytes": 15236,
+              "durationMs": 48.8,
+              "responseEndMs": 342.1
+            },
+            {
+              "path": "/_next/static/chunks/4447.5f337315c9e2ac9c.js",
+              "world": false,
+              "transferBytes": 35301,
+              "bodyBytes": 35001,
+              "durationMs": 51.4,
+              "responseEndMs": 345
+            },
+            {
+              "path": "/_next/static/css/64fdf85bae6934fd.css",
+              "world": false,
+              "transferBytes": 1188,
+              "bodyBytes": 888,
+              "durationMs": 40.1,
+              "responseEndMs": 337.7
+            },
+            {
+              "path": "/world/art-03/manifest.json",
+              "world": true,
+              "transferBytes": 1344,
+              "bodyBytes": 1044,
+              "durationMs": 9.8,
+              "responseEndMs": 503.4
+            },
+            {
+              "path": "/world/art-03/club_plan.json",
+              "world": true,
+              "transferBytes": 4091,
+              "bodyBytes": 3791,
+              "durationMs": 17.2,
+              "responseEndMs": 523.2
+            },
+            {
+              "path": "/world/underground_club_art_03.glb",
+              "world": true,
+              "transferBytes": 7771421,
+              "bodyBytes": 7771121,
+              "durationMs": 430.7,
+              "responseEndMs": 937
+            },
+            {
+              "path": "/world/b03.glb",
+              "world": true,
+              "transferBytes": 4518692,
+              "bodyBytes": 4518392,
+              "durationMs": 257.2,
+              "responseEndMs": 763.6
+            },
+            {
+              "path": "/world/art-03/house-bake.json",
+              "world": true,
+              "transferBytes": 6154,
+              "bodyBytes": 5854,
+              "durationMs": 18,
+              "responseEndMs": 524.6
+            },
+            {
+              "path": "/world/art-03/seat-anchors.json",
+              "world": true,
+              "transferBytes": 1437,
+              "bodyBytes": 1137,
+              "durationMs": 16.8,
+              "responseEndMs": 523.8
+            },
+            {
+              "path": "/world/art-03/stage-controls.json",
+              "world": true,
+              "transferBytes": 1323,
+              "bodyBytes": 1023,
+              "durationMs": 17.9,
+              "responseEndMs": 525.1
+            },
+            {
+              "path": "/world/art-03/house-lightmap.png",
+              "world": true,
+              "transferBytes": 1550378,
+              "bodyBytes": 1550078,
+              "durationMs": 11.1,
+              "responseEndMs": 1162.8
+            },
+            {
+              "path": "/world/art-03/probe-stage.png",
+              "world": true,
+              "transferBytes": 40777,
+              "bodyBytes": 40477,
+              "durationMs": 8.8,
+              "responseEndMs": 1538
+            },
+            {
+              "path": "/world/art-03/probe-hall.png",
+              "world": true,
+              "transferBytes": 34987,
+              "bodyBytes": 34687,
+              "durationMs": 9.4,
+              "responseEndMs": 1538.6
+            },
+            {
+              "path": "/world/art-03/probe-lounge.png",
+              "world": true,
+              "transferBytes": 35604,
+              "bodyBytes": 35304,
+              "durationMs": 10.4,
+              "responseEndMs": 1539.7
+            },
+            {
+              "path": "/world/art-03/probe-bar.png",
+              "world": true,
+              "transferBytes": 39392,
+              "bodyBytes": 39092,
+              "durationMs": 10.7,
+              "responseEndMs": 1540
+            }
+          ],
+          "coldGl": {
+            "bufferData": {
+              "calls": 1099,
+              "totalMs": 14.000000059604645,
+              "maxMs": 1
+            },
+            "getProgramInfoLog": {
+              "calls": 24,
+              "totalMs": 483.49999994039536,
+              "maxMs": 65.69999998807907
+            },
+            "getShaderInfoLog": {
+              "calls": 48,
+              "totalMs": 8.700000017881393,
+              "maxMs": 0.5
+            },
+            "getProgramParameter": {
+              "calls": 72,
+              "totalMs": 0.4999999701976776,
+              "maxMs": 0.19999998807907104
+            },
+            "getActiveUniform": {
+              "calls": 719,
+              "totalMs": 1.2000000178813934,
+              "maxMs": 0.10000002384185791
+            },
+            "getUniformLocation": {
+              "calls": 719,
+              "totalMs": 0.6000000536441803,
+              "maxMs": 0.10000002384185791
+            },
+            "getActiveAttrib": {
+              "calls": 84,
+              "totalMs": 0.09999999403953552,
+              "maxMs": 0.09999999403953552
+            },
+            "drawElements": {
+              "calls": 849,
+              "totalMs": 1.2000000476837158,
+              "maxMs": 0.10000002384185791
+            },
+            "texStorage2D": {
+              "calls": 39,
+              "totalMs": 0.4999999701976776,
+              "maxMs": 0.09999999403953552
+            },
+            "texSubImage2D": {
+              "calls": 61,
+              "totalMs": 69.09999996423721,
+              "maxMs": 30
+            },
+            "generateMipmap": {
+              "calls": 28,
+              "totalMs": 0.09999999403953552,
+              "maxMs": 0.09999999403953552
+            },
+            "compileShader": {
+              "calls": 2,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "linkProgram": {
+              "calls": 1,
+              "totalMs": 0,
+              "maxMs": 0
+            }
+          },
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "quality": "auto",
+          "stage": {
+            "preset": "STANDBY",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 16.54609990119934,
+            "quality": "balanced",
+            "reduced": false,
+            "beams": 6,
+            "spotlights": 0,
+            "pools": 3,
+            "ledBars": 2,
+            "shaftGlow": false,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "shaderWarmupMs": 653.1000000238419,
+          "startup": {
+            "rendererSetupMs": 6.299999982118607,
+            "assetsMs": 683.0999999940395,
+            "geometrySetupMs": 25.5,
+            "roomEnvironmentMs": 329.40000000596046,
+            "reflectionSetupMs": 83.5,
+            "sceneSetupMs": 8.5,
+            "shaderPreparationMs": 653.2000000178814,
+            "firstCallbackWaitMs": 12.599999994039536,
+            "firstCallbackCpuMs": 650.7999999821186,
+            "firstFramePreparedMs": 2452.899999976158
+          },
+          "atlas": {
+            "receivers": 237,
+            "size": [
+              1024,
+              2048
+            ],
+            "replacedLights": 10,
+            "atlasMode": "LDR",
+            "sampling": "default"
+          },
+          "resolution": {
+            "scale": 0.65,
+            "nativeDpr": 1,
+            "pixelRatio": 0.65,
+            "width": 732,
+            "height": 470,
+            "cssWidth": 1127,
+            "cssHeight": 724
+          },
+          "glError": 0
+        },
+        {
+          "config": {
+            "viewport": {
+              "width": 1127,
+              "height": 724
+            },
+            "buffer": [
+              732,
+              470
+            ]
+          },
+          "repeat": 2,
+          "chrome": "158.0.8127.108",
+          "navigationToFirstSceneFrameMs": 2938.5,
+          "firstBuffer": [
+            732,
+            470
+          ],
+          "firstIntervalsMs": [
+            599.9,
+            16.6,
+            16.7,
+            16.7,
+            66.8,
+            16.5,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.8,
+            16.5,
+            16.9,
+            16.5,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7
+          ],
+          "frameIntervalMs": {
+            "samples": 45,
+            "median": 16.7,
+            "p95": 16.9,
+            "max": 599.9
+          },
+          "cpuRenderCallbackMs": {
+            "samples": 46,
+            "median": 5.6,
+            "p95": 12.4,
+            "max": 598.4
+          },
+          "resources": [
+            {
+              "path": "/_next/static/css/d195ee160efe8a88.css",
+              "world": false,
+              "transferBytes": 16323,
+              "bodyBytes": 16023,
+              "durationMs": 42.5,
+              "responseEndMs": 107.7
+            },
+            {
+              "path": "/_next/static/css/a4ad1c4db99da032.css",
+              "world": false,
+              "transferBytes": 11444,
+              "bodyBytes": 11144,
+              "durationMs": 44.5,
+              "responseEndMs": 110.5
+            },
+            {
+              "path": "/_next/static/chunks/webpack-fb9d496661f22aeb.js",
+              "world": false,
+              "transferBytes": 2685,
+              "bodyBytes": 2385,
+              "durationMs": 43.9,
+              "responseEndMs": 111.8
+            },
+            {
+              "path": "/_next/static/chunks/f4f8c60a-d71edb74a1c185d8.js",
+              "world": false,
+              "transferBytes": 64356,
+              "bodyBytes": 64056,
+              "durationMs": 59.9,
+              "responseEndMs": 128.1
+            },
+            {
+              "path": "/_next/static/chunks/9730-2e53a6e7d54e79cf.js",
+              "world": false,
+              "transferBytes": 66700,
+              "bodyBytes": 66400,
+              "durationMs": 60.6,
+              "responseEndMs": 128.9
+            },
+            {
+              "path": "/_next/static/chunks/main-app-34b89c90eaf23c28.js",
+              "world": false,
+              "transferBytes": 816,
+              "bodyBytes": 516,
+              "durationMs": 46,
+              "responseEndMs": 114.4
+            },
+            {
+              "path": "/_next/static/chunks/9cfcbc7b-db9cc4242570016e.js",
+              "world": false,
+              "transferBytes": 14664,
+              "bodyBytes": 14364,
+              "durationMs": 52.5,
+              "responseEndMs": 121.1
+            },
+            {
+              "path": "/_next/static/chunks/8675-4924ce8ef31ce942.js",
+              "world": false,
+              "transferBytes": 8572,
+              "bodyBytes": 8272,
+              "durationMs": 51.4,
+              "responseEndMs": 120.2
+            },
+            {
+              "path": "/_next/static/chunks/6438-1ec680fadc718512.js",
+              "world": false,
+              "transferBytes": 87092,
+              "bodyBytes": 86792,
+              "durationMs": 69.1,
+              "responseEndMs": 138
+            },
+            {
+              "path": "/_next/static/chunks/9111-ce9da8a33f5a3860.js",
+              "world": false,
+              "transferBytes": 12169,
+              "bodyBytes": 11869,
+              "durationMs": 55.6,
+              "responseEndMs": 124.6
+            },
+            {
+              "path": "/_next/static/chunks/app/layout-012944453a9971d2.js",
+              "world": false,
+              "transferBytes": 563,
+              "bodyBytes": 263,
+              "durationMs": 60.4,
+              "responseEndMs": 129.5
+            },
+            {
+              "path": "/_next/static/chunks/8092-a3e0e6f779ca4cd1.js",
+              "world": false,
+              "transferBytes": 6595,
+              "bodyBytes": 6295,
+              "durationMs": 13.3,
+              "responseEndMs": 237.7
+            },
+            {
+              "path": "/_next/static/chunks/27-1f27724406c59883.js",
+              "world": false,
+              "transferBytes": 5778,
+              "bodyBytes": 5478,
+              "durationMs": 13.3,
+              "responseEndMs": 238.3
+            },
+            {
+              "path": "/_next/static/chunks/app/venue/page-106bbd5ee9a4bf4f.js",
+              "world": false,
+              "transferBytes": 22100,
+              "bodyBytes": 21800,
+              "durationMs": 14.9,
+              "responseEndMs": 240.3
+            },
+            {
+              "path": "/_next/static/chunks/fdb04bf7.e4dfa89454a580b7.js",
+              "world": false,
+              "transferBytes": 68328,
+              "bodyBytes": 68028,
+              "durationMs": 62.4,
+              "responseEndMs": 399.5
+            },
+            {
+              "path": "/_next/static/chunks/fa551f64.90fc98c49851c0e5.js",
+              "world": false,
+              "transferBytes": 84710,
+              "bodyBytes": 84410,
+              "durationMs": 77.6,
+              "responseEndMs": 414.9
+            },
+            {
+              "path": "/_next/static/chunks/6595.fb9c2c788806d006.js",
+              "world": false,
+              "transferBytes": 15536,
+              "bodyBytes": 15236,
+              "durationMs": 55.5,
+              "responseEndMs": 392.9
+            },
+            {
+              "path": "/_next/static/chunks/4447.5f337315c9e2ac9c.js",
+              "world": false,
+              "transferBytes": 35301,
+              "bodyBytes": 35001,
+              "durationMs": 60,
+              "responseEndMs": 397.7
+            },
+            {
+              "path": "/_next/static/css/64fdf85bae6934fd.css",
+              "world": false,
+              "transferBytes": 1188,
+              "bodyBytes": 888,
+              "durationMs": 42.3,
+              "responseEndMs": 384.4
+            },
+            {
+              "path": "/world/art-03/manifest.json",
+              "world": true,
+              "transferBytes": 1344,
+              "bodyBytes": 1044,
+              "durationMs": 12,
+              "responseEndMs": 561.4
+            },
+            {
+              "path": "/world/art-03/club_plan.json",
+              "world": true,
+              "transferBytes": 4091,
+              "bodyBytes": 3791,
+              "durationMs": 21.8,
+              "responseEndMs": 587.2
+            },
+            {
+              "path": "/world/underground_club_art_03.glb",
+              "world": true,
+              "transferBytes": 7771421,
+              "bodyBytes": 7771121,
+              "durationMs": 461.7,
+              "responseEndMs": 1027.4
+            },
+            {
+              "path": "/world/b03.glb",
+              "world": true,
+              "transferBytes": 4518692,
+              "bodyBytes": 4518392,
+              "durationMs": 276,
+              "responseEndMs": 842
+            },
+            {
+              "path": "/world/art-03/house-bake.json",
+              "world": true,
+              "transferBytes": 6154,
+              "bodyBytes": 5854,
+              "durationMs": 33.2,
+              "responseEndMs": 599.5
+            },
+            {
+              "path": "/world/art-03/seat-anchors.json",
+              "world": true,
+              "transferBytes": 1437,
+              "bodyBytes": 1137,
+              "durationMs": 31.2,
+              "responseEndMs": 598
+            },
+            {
+              "path": "/world/art-03/stage-controls.json",
+              "world": true,
+              "transferBytes": 1323,
+              "bodyBytes": 1023,
+              "durationMs": 32.3,
+              "responseEndMs": 599.2
+            },
+            {
+              "path": "/world/art-03/house-lightmap.png",
+              "world": true,
+              "transferBytes": 1550378,
+              "bodyBytes": 1550078,
+              "durationMs": 8.8,
+              "responseEndMs": 1221.2
+            },
+            {
+              "path": "/world/art-03/probe-stage.png",
+              "world": true,
+              "transferBytes": 40777,
+              "bodyBytes": 40477,
+              "durationMs": 7.8,
+              "responseEndMs": 1601.4
+            },
+            {
+              "path": "/world/art-03/probe-hall.png",
+              "world": true,
+              "transferBytes": 34987,
+              "bodyBytes": 34687,
+              "durationMs": 21.2,
+              "responseEndMs": 1615
+            },
+            {
+              "path": "/world/art-03/probe-lounge.png",
+              "world": true,
+              "transferBytes": 35604,
+              "bodyBytes": 35304,
+              "durationMs": 21.6,
+              "responseEndMs": 1615.4
+            },
+            {
+              "path": "/world/art-03/probe-bar.png",
+              "world": true,
+              "transferBytes": 39392,
+              "bodyBytes": 39092,
+              "durationMs": 21.4,
+              "responseEndMs": 1615.4
+            }
+          ],
+          "coldGl": {
+            "bufferData": {
+              "calls": 1099,
+              "totalMs": 6.799999982118607,
+              "maxMs": 0.5999999940395355
+            },
+            "getProgramInfoLog": {
+              "calls": 24,
+              "totalMs": 447.4000000357628,
+              "maxMs": 50.599999994039536
+            },
+            "getShaderInfoLog": {
+              "calls": 48,
+              "totalMs": 6.299999922513962,
+              "maxMs": 0.3999999761581421
+            },
+            "getProgramParameter": {
+              "calls": 72,
+              "totalMs": 0.3999999761581421,
+              "maxMs": 0.19999998807907104
+            },
+            "getActiveUniform": {
+              "calls": 719,
+              "totalMs": 0.6999999582767487,
+              "maxMs": 0.09999999403953552
+            },
+            "getUniformLocation": {
+              "calls": 719,
+              "totalMs": 1.0999999642372131,
+              "maxMs": 0.10000002384185791
+            },
+            "getActiveAttrib": {
+              "calls": 84,
+              "totalMs": 0.09999999403953552,
+              "maxMs": 0.09999999403953552
+            },
+            "drawElements": {
+              "calls": 849,
+              "totalMs": 1.5,
+              "maxMs": 0.10000002384185791
+            },
+            "texStorage2D": {
+              "calls": 39,
+              "totalMs": 0.29999998211860657,
+              "maxMs": 0.09999999403953552
+            },
+            "texSubImage2D": {
+              "calls": 61,
+              "totalMs": 73.90000003576279,
+              "maxMs": 30.30000001192093
+            },
+            "generateMipmap": {
+              "calls": 28,
+              "totalMs": 0.20000001788139343,
+              "maxMs": 0.10000002384185791
+            },
+            "compileShader": {
+              "calls": 2,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "linkProgram": {
+              "calls": 1,
+              "totalMs": 0,
+              "maxMs": 0
+            }
+          },
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "quality": "auto",
+          "stage": {
+            "preset": "STANDBY",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 32.52190017700195,
+            "quality": "balanced",
+            "reduced": false,
+            "beams": 6,
+            "spotlights": 0,
+            "pools": 3,
+            "ledBars": 2,
+            "shaftGlow": false,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "shaderWarmupMs": 640,
+          "startup": {
+            "rendererSetupMs": 6.299999982118607,
+            "assetsMs": 684.4000000059605,
+            "geometrySetupMs": 24.80000001192093,
+            "roomEnvironmentMs": 338.09999999403954,
+            "reflectionSetupMs": 90.69999998807907,
+            "sceneSetupMs": 7,
+            "shaderPreparationMs": 640,
+            "firstCallbackWaitMs": 11.100000023841858,
+            "firstCallbackCpuMs": 597.5999999940395,
+            "firstFramePreparedMs": 2400
+          },
+          "atlas": {
+            "receivers": 237,
+            "size": [
+              1024,
+              2048
+            ],
+            "replacedLights": 10,
+            "atlasMode": "LDR",
+            "sampling": "default"
+          },
+          "resolution": {
+            "scale": 0.65,
+            "nativeDpr": 1,
+            "pixelRatio": 0.65,
+            "width": 732,
+            "height": 470,
+            "cssWidth": 1127,
+            "cssHeight": 724
+          },
+          "glError": 0
+        },
+        {
+          "config": {
+            "viewport": {
+              "width": 1127,
+              "height": 724
+            },
+            "buffer": [
+              732,
+              470
+            ]
+          },
+          "repeat": 3,
+          "chrome": "158.0.8127.108",
+          "navigationToFirstSceneFrameMs": 3023.2,
+          "firstBuffer": [
+            732,
+            470
+          ],
+          "firstIntervalsMs": [
+            666.7,
+            16.7,
+            16.6,
+            16.7,
+            83.4,
+            16.6,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.8,
+            16.6,
+            17.2,
+            16,
+            16.7,
+            16.8,
+            16.4,
+            16.9,
+            16.6,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.9,
+            16.5,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7
+          ],
+          "frameIntervalMs": {
+            "samples": 45,
+            "median": 16.7,
+            "p95": 17.2,
+            "max": 666.7
+          },
+          "cpuRenderCallbackMs": {
+            "samples": 46,
+            "median": 8.7,
+            "p95": 15.7,
+            "max": 672.9
+          },
+          "resources": [
+            {
+              "path": "/_next/static/css/d195ee160efe8a88.css",
+              "world": false,
+              "transferBytes": 16323,
+              "bodyBytes": 16023,
+              "durationMs": 25.6,
+              "responseEndMs": 73.4
+            },
+            {
+              "path": "/_next/static/css/a4ad1c4db99da032.css",
+              "world": false,
+              "transferBytes": 11444,
+              "bodyBytes": 11144,
+              "durationMs": 28.1,
+              "responseEndMs": 76.2
+            },
+            {
+              "path": "/_next/static/chunks/webpack-fb9d496661f22aeb.js",
+              "world": false,
+              "transferBytes": 2685,
+              "bodyBytes": 2385,
+              "durationMs": 26.5,
+              "responseEndMs": 75.6
+            },
+            {
+              "path": "/_next/static/chunks/f4f8c60a-d71edb74a1c185d8.js",
+              "world": false,
+              "transferBytes": 64356,
+              "bodyBytes": 64056,
+              "durationMs": 43.3,
+              "responseEndMs": 92.6
+            },
+            {
+              "path": "/_next/static/chunks/main-app-34b89c90eaf23c28.js",
+              "world": false,
+              "transferBytes": 816,
+              "bodyBytes": 516,
+              "durationMs": 29.7,
+              "responseEndMs": 79.1
+            },
+            {
+              "path": "/_next/static/chunks/9730-2e53a6e7d54e79cf.js",
+              "world": false,
+              "transferBytes": 66700,
+              "bodyBytes": 66400,
+              "durationMs": 43.7,
+              "responseEndMs": 93.1
+            },
+            {
+              "path": "/_next/static/chunks/9cfcbc7b-db9cc4242570016e.js",
+              "world": false,
+              "transferBytes": 14664,
+              "bodyBytes": 14364,
+              "durationMs": 36.6,
+              "responseEndMs": 86.1
+            },
+            {
+              "path": "/_next/static/chunks/8675-4924ce8ef31ce942.js",
+              "world": false,
+              "transferBytes": 8572,
+              "bodyBytes": 8272,
+              "durationMs": 34.6,
+              "responseEndMs": 84.2
+            },
+            {
+              "path": "/_next/static/chunks/6438-1ec680fadc718512.js",
+              "world": false,
+              "transferBytes": 87092,
+              "bodyBytes": 86792,
+              "durationMs": 52.7,
+              "responseEndMs": 102.4
+            },
+            {
+              "path": "/_next/static/chunks/9111-ce9da8a33f5a3860.js",
+              "world": false,
+              "transferBytes": 12169,
+              "bodyBytes": 11869,
+              "durationMs": 40.2,
+              "responseEndMs": 90
+            },
+            {
+              "path": "/_next/static/chunks/app/layout-012944453a9971d2.js",
+              "world": false,
+              "transferBytes": 563,
+              "bodyBytes": 263,
+              "durationMs": 42.9,
+              "responseEndMs": 92.7
+            },
+            {
+              "path": "/_next/static/chunks/8092-a3e0e6f779ca4cd1.js",
+              "world": false,
+              "transferBytes": 6595,
+              "bodyBytes": 6295,
+              "durationMs": 16.9,
+              "responseEndMs": 233.1
+            },
+            {
+              "path": "/_next/static/chunks/27-1f27724406c59883.js",
+              "world": false,
+              "transferBytes": 5778,
+              "bodyBytes": 5478,
+              "durationMs": 19.3,
+              "responseEndMs": 235.9
+            },
+            {
+              "path": "/_next/static/chunks/app/venue/page-106bbd5ee9a4bf4f.js",
+              "world": false,
+              "transferBytes": 22100,
+              "bodyBytes": 21800,
+              "durationMs": 21.2,
+              "responseEndMs": 238
+            },
+            {
+              "path": "/_next/static/chunks/fdb04bf7.e4dfa89454a580b7.js",
+              "world": false,
+              "transferBytes": 68328,
+              "bodyBytes": 68028,
+              "durationMs": 83.4,
+              "responseEndMs": 440.8
+            },
+            {
+              "path": "/_next/static/chunks/fa551f64.90fc98c49851c0e5.js",
+              "world": false,
+              "transferBytes": 84710,
+              "bodyBytes": 84410,
+              "durationMs": 86.2,
+              "responseEndMs": 444
+            },
+            {
+              "path": "/_next/static/chunks/6595.fb9c2c788806d006.js",
+              "world": false,
+              "transferBytes": 15536,
+              "bodyBytes": 15236,
+              "durationMs": 70.6,
+              "responseEndMs": 428.8
+            },
+            {
+              "path": "/_next/static/chunks/4447.5f337315c9e2ac9c.js",
+              "world": false,
+              "transferBytes": 35301,
+              "bodyBytes": 35001,
+              "durationMs": 78.7,
+              "responseEndMs": 437.4
+            },
+            {
+              "path": "/_next/static/css/64fdf85bae6934fd.css",
+              "world": false,
+              "transferBytes": 1188,
+              "bodyBytes": 888,
+              "durationMs": 55.8,
+              "responseEndMs": 419.9
+            },
+            {
+              "path": "/world/art-03/manifest.json",
+              "world": true,
+              "transferBytes": 1344,
+              "bodyBytes": 1044,
+              "durationMs": 13.5,
+              "responseEndMs": 658.5
+            },
+            {
+              "path": "/world/art-03/club_plan.json",
+              "world": true,
+              "transferBytes": 4091,
+              "bodyBytes": 3791,
+              "durationMs": 15.2,
+              "responseEndMs": 675.3
+            },
+            {
+              "path": "/world/underground_club_art_03.glb",
+              "world": true,
+              "transferBytes": 7771421,
+              "bodyBytes": 7771121,
+              "durationMs": 424.4,
+              "responseEndMs": 1084.6
+            },
+            {
+              "path": "/world/art-03/house-bake.json",
+              "world": true,
+              "transferBytes": 6154,
+              "bodyBytes": 5854,
+              "durationMs": 24.2,
+              "responseEndMs": 684.5
+            },
+            {
+              "path": "/world/b03.glb",
+              "world": true,
+              "transferBytes": 4518692,
+              "bodyBytes": 4518392,
+              "durationMs": 260.3,
+              "responseEndMs": 920.6
+            },
+            {
+              "path": "/world/art-03/seat-anchors.json",
+              "world": true,
+              "transferBytes": 1437,
+              "bodyBytes": 1137,
+              "durationMs": 20.2,
+              "responseEndMs": 680.6
+            },
+            {
+              "path": "/world/art-03/stage-controls.json",
+              "world": true,
+              "transferBytes": 1323,
+              "bodyBytes": 1023,
+              "durationMs": 19.3,
+              "responseEndMs": 679.8
+            },
+            {
+              "path": "/world/art-03/house-lightmap.png",
+              "world": true,
+              "transferBytes": 1550378,
+              "bodyBytes": 1550078,
+              "durationMs": 7.8,
+              "responseEndMs": 1281.3
+            },
+            {
+              "path": "/world/art-03/probe-stage.png",
+              "world": true,
+              "transferBytes": 40777,
+              "bodyBytes": 40477,
+              "durationMs": 15.8,
+              "responseEndMs": 1653.4
+            },
+            {
+              "path": "/world/art-03/probe-hall.png",
+              "world": true,
+              "transferBytes": 34987,
+              "bodyBytes": 34687,
+              "durationMs": 14.5,
+              "responseEndMs": 1652.2
+            },
+            {
+              "path": "/world/art-03/probe-lounge.png",
+              "world": true,
+              "transferBytes": 35604,
+              "bodyBytes": 35304,
+              "durationMs": 15.8,
+              "responseEndMs": 1653.6
+            },
+            {
+              "path": "/world/art-03/probe-bar.png",
+              "world": true,
+              "transferBytes": 39392,
+              "bodyBytes": 39092,
+              "durationMs": 16.2,
+              "responseEndMs": 1654.2
+            }
+          ],
+          "coldGl": {
+            "bufferData": {
+              "calls": 1099,
+              "totalMs": 7.800000011920929,
+              "maxMs": 0.4000000059604645
+            },
+            "getProgramInfoLog": {
+              "calls": 24,
+              "totalMs": 525.5000000298023,
+              "maxMs": 117
+            },
+            "getShaderInfoLog": {
+              "calls": 48,
+              "totalMs": 7.799999952316284,
+              "maxMs": 0.3999999761581421
+            },
+            "getProgramParameter": {
+              "calls": 72,
+              "totalMs": 0.20000001788139343,
+              "maxMs": 0.10000002384185791
+            },
+            "getActiveUniform": {
+              "calls": 719,
+              "totalMs": 0.5999999642372131,
+              "maxMs": 0.09999999403953552
+            },
+            "getUniformLocation": {
+              "calls": 719,
+              "totalMs": 1.2000000178813934,
+              "maxMs": 0.10000002384185791
+            },
+            "getActiveAttrib": {
+              "calls": 84,
+              "totalMs": 0.09999999403953552,
+              "maxMs": 0.09999999403953552
+            },
+            "drawElements": {
+              "calls": 849,
+              "totalMs": 1.2999999523162842,
+              "maxMs": 0.10000002384185791
+            },
+            "texStorage2D": {
+              "calls": 39,
+              "totalMs": 0.5,
+              "maxMs": 0.10000002384185791
+            },
+            "texSubImage2D": {
+              "calls": 61,
+              "totalMs": 71.40000000596046,
+              "maxMs": 29.299999982118607
+            },
+            "generateMipmap": {
+              "calls": 28,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "compileShader": {
+              "calls": 2,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "linkProgram": {
+              "calls": 1,
+              "totalMs": 0,
+              "maxMs": 0
+            }
+          },
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "quality": "auto",
+          "stage": {
+            "preset": "STANDBY",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 37.74300003051758,
+            "quality": "balanced",
+            "reduced": false,
+            "beams": 6,
+            "spotlights": 0,
+            "pools": 3,
+            "ledBars": 2,
+            "shaftGlow": false,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "shaderWarmupMs": 616.5,
+          "startup": {
+            "rendererSetupMs": 5.9000000059604645,
+            "assetsMs": 648.3000000119209,
+            "geometrySetupMs": 23.599999994039536,
+            "roomEnvironmentMs": 322.80000001192093,
+            "reflectionSetupMs": 89.89999997615814,
+            "sceneSetupMs": 6.200000017881393,
+            "shaderPreparationMs": 616.5,
+            "firstCallbackWaitMs": 2.0999999940395355,
+            "firstCallbackCpuMs": 672.5,
+            "firstFramePreparedMs": 2387.800000011921
+          },
+          "atlas": {
+            "receivers": 237,
+            "size": [
+              1024,
+              2048
+            ],
+            "replacedLights": 10,
+            "atlasMode": "LDR",
+            "sampling": "default"
+          },
+          "resolution": {
+            "scale": 0.65,
+            "nativeDpr": 1,
+            "pixelRatio": 0.65,
+            "width": 732,
+            "height": 470,
+            "cssWidth": 1127,
+            "cssHeight": 724
+          },
+          "glError": 0
+        },
+        {
+          "config": {
+            "viewport": {
+              "width": 1440,
+              "height": 960
+            },
+            "buffer": [
+              936,
+              624
+            ]
+          },
+          "repeat": 1,
+          "chrome": "158.0.8127.108",
+          "navigationToFirstSceneFrameMs": 2907.6,
+          "firstBuffer": [
+            936,
+            624
+          ],
+          "firstIntervalsMs": [
+            600,
+            16.7,
+            16.6,
+            16.7,
+            50,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.5,
+            16.7,
+            16.7,
+            16.8,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            17.1,
+            16.2,
+            16.9,
+            16.7,
+            16.6,
+            16.5,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.8,
+            16.5,
+            16.7,
+            16.7,
+            16.7,
+            16.7
+          ],
+          "frameIntervalMs": {
+            "samples": 45,
+            "median": 16.7,
+            "p95": 17.1,
+            "max": 600
+          },
+          "cpuRenderCallbackMs": {
+            "samples": 46,
+            "median": 6.2,
+            "p95": 11.6,
+            "max": 599.5
+          },
+          "resources": [
+            {
+              "path": "/_next/static/css/d195ee160efe8a88.css",
+              "world": false,
+              "transferBytes": 16323,
+              "bodyBytes": 16023,
+              "durationMs": 28.5,
+              "responseEndMs": 88.6
+            },
+            {
+              "path": "/_next/static/css/a4ad1c4db99da032.css",
+              "world": false,
+              "transferBytes": 11444,
+              "bodyBytes": 11144,
+              "durationMs": 32.1,
+              "responseEndMs": 92.7
+            },
+            {
+              "path": "/_next/static/chunks/webpack-fb9d496661f22aeb.js",
+              "world": false,
+              "transferBytes": 2685,
+              "bodyBytes": 2385,
+              "durationMs": 31.4,
+              "responseEndMs": 93
+            },
+            {
+              "path": "/_next/static/chunks/f4f8c60a-d71edb74a1c185d8.js",
+              "world": false,
+              "transferBytes": 64356,
+              "bodyBytes": 64056,
+              "durationMs": 42.2,
+              "responseEndMs": 103.9
+            },
+            {
+              "path": "/_next/static/chunks/main-app-34b89c90eaf23c28.js",
+              "world": false,
+              "transferBytes": 816,
+              "bodyBytes": 516,
+              "durationMs": 33.3,
+              "responseEndMs": 95.1
+            },
+            {
+              "path": "/_next/static/chunks/9cfcbc7b-db9cc4242570016e.js",
+              "world": false,
+              "transferBytes": 14664,
+              "bodyBytes": 14364,
+              "durationMs": 38.8,
+              "responseEndMs": 100.6
+            },
+            {
+              "path": "/_next/static/chunks/9730-2e53a6e7d54e79cf.js",
+              "world": false,
+              "transferBytes": 66700,
+              "bodyBytes": 66400,
+              "durationMs": 43.8,
+              "responseEndMs": 105.6
+            },
+            {
+              "path": "/_next/static/chunks/app/layout-012944453a9971d2.js",
+              "world": false,
+              "transferBytes": 563,
+              "bodyBytes": 263,
+              "durationMs": 46.2,
+              "responseEndMs": 108.1
+            },
+            {
+              "path": "/_next/static/chunks/8675-4924ce8ef31ce942.js",
+              "world": false,
+              "transferBytes": 8572,
+              "bodyBytes": 8272,
+              "durationMs": 41.5,
+              "responseEndMs": 103.4
+            },
+            {
+              "path": "/_next/static/chunks/9111-ce9da8a33f5a3860.js",
+              "world": false,
+              "transferBytes": 12169,
+              "bodyBytes": 11869,
+              "durationMs": 44.8,
+              "responseEndMs": 106.7
+            },
+            {
+              "path": "/_next/static/chunks/6438-1ec680fadc718512.js",
+              "world": false,
+              "transferBytes": 87092,
+              "bodyBytes": 86792,
+              "durationMs": 54.6,
+              "responseEndMs": 116.5
+            },
+            {
+              "path": "/_next/static/chunks/8092-a3e0e6f779ca4cd1.js",
+              "world": false,
+              "transferBytes": 6595,
+              "bodyBytes": 6295,
+              "durationMs": 15.3,
+              "responseEndMs": 218.8
+            },
+            {
+              "path": "/_next/static/chunks/27-1f27724406c59883.js",
+              "world": false,
+              "transferBytes": 5778,
+              "bodyBytes": 5478,
+              "durationMs": 15.4,
+              "responseEndMs": 219.1
+            },
+            {
+              "path": "/_next/static/chunks/app/venue/page-106bbd5ee9a4bf4f.js",
+              "world": false,
+              "transferBytes": 22100,
+              "bodyBytes": 21800,
+              "durationMs": 16.8,
+              "responseEndMs": 220.8
+            },
+            {
+              "path": "/_next/static/chunks/fdb04bf7.e4dfa89454a580b7.js",
+              "world": false,
+              "transferBytes": 68328,
+              "bodyBytes": 68028,
+              "durationMs": 50.3,
+              "responseEndMs": 372.7
+            },
+            {
+              "path": "/_next/static/chunks/fa551f64.90fc98c49851c0e5.js",
+              "world": false,
+              "transferBytes": 84710,
+              "bodyBytes": 84410,
+              "durationMs": 55.2,
+              "responseEndMs": 377.8
+            },
+            {
+              "path": "/_next/static/chunks/6595.fb9c2c788806d006.js",
+              "world": false,
+              "transferBytes": 15536,
+              "bodyBytes": 15236,
+              "durationMs": 45.7,
+              "responseEndMs": 368.4
+            },
+            {
+              "path": "/_next/static/chunks/4447.5f337315c9e2ac9c.js",
+              "world": false,
+              "transferBytes": 35301,
+              "bodyBytes": 35001,
+              "durationMs": 46.4,
+              "responseEndMs": 369.3
+            },
+            {
+              "path": "/_next/static/css/64fdf85bae6934fd.css",
+              "world": false,
+              "transferBytes": 1188,
+              "bodyBytes": 888,
+              "durationMs": 36.3,
+              "responseEndMs": 362.6
+            },
+            {
+              "path": "/world/art-03/manifest.json",
+              "world": true,
+              "transferBytes": 1344,
+              "bodyBytes": 1044,
+              "durationMs": 10.7,
+              "responseEndMs": 547.8
+            },
+            {
+              "path": "/world/art-03/club_plan.json",
+              "world": true,
+              "transferBytes": 4091,
+              "bodyBytes": 3791,
+              "durationMs": 16.1,
+              "responseEndMs": 570.3
+            },
+            {
+              "path": "/world/underground_club_art_03.glb",
+              "world": true,
+              "transferBytes": 7771421,
+              "bodyBytes": 7771121,
+              "durationMs": 422.9,
+              "responseEndMs": 977.3
+            },
+            {
+              "path": "/world/b03.glb",
+              "world": true,
+              "transferBytes": 4518692,
+              "bodyBytes": 4518392,
+              "durationMs": 256.3,
+              "responseEndMs": 811.1
+            },
+            {
+              "path": "/world/art-03/house-bake.json",
+              "world": true,
+              "transferBytes": 6154,
+              "bodyBytes": 5854,
+              "durationMs": 27.6,
+              "responseEndMs": 582.8
+            },
+            {
+              "path": "/world/art-03/seat-anchors.json",
+              "world": true,
+              "transferBytes": 1437,
+              "bodyBytes": 1137,
+              "durationMs": 26.3,
+              "responseEndMs": 582
+            },
+            {
+              "path": "/world/art-03/stage-controls.json",
+              "world": true,
+              "transferBytes": 1323,
+              "bodyBytes": 1023,
+              "durationMs": 30.4,
+              "responseEndMs": 586.4
+            },
+            {
+              "path": "/world/art-03/house-lightmap.png",
+              "world": true,
+              "transferBytes": 1550378,
+              "bodyBytes": 1550078,
+              "durationMs": 8.9,
+              "responseEndMs": 1176.3
+            },
+            {
+              "path": "/world/art-03/probe-stage.png",
+              "world": true,
+              "transferBytes": 40777,
+              "bodyBytes": 40477,
+              "durationMs": 10.6,
+              "responseEndMs": 1553.6
+            },
+            {
+              "path": "/world/art-03/probe-hall.png",
+              "world": true,
+              "transferBytes": 34987,
+              "bodyBytes": 34687,
+              "durationMs": 10.9,
+              "responseEndMs": 1554
+            },
+            {
+              "path": "/world/art-03/probe-lounge.png",
+              "world": true,
+              "transferBytes": 35604,
+              "bodyBytes": 35304,
+              "durationMs": 12.6,
+              "responseEndMs": 1555.9
+            },
+            {
+              "path": "/world/art-03/probe-bar.png",
+              "world": true,
+              "transferBytes": 39392,
+              "bodyBytes": 39092,
+              "durationMs": 11.4,
+              "responseEndMs": 1554.8
+            }
+          ],
+          "coldGl": {
+            "bufferData": {
+              "calls": 1099,
+              "totalMs": 5.999999940395355,
+              "maxMs": 0.699999988079071
+            },
+            "getProgramInfoLog": {
+              "calls": 24,
+              "totalMs": 458.2000000178814,
+              "maxMs": 56.5
+            },
+            "getShaderInfoLog": {
+              "calls": 48,
+              "totalMs": 6.699999958276749,
+              "maxMs": 0.4000000059604645
+            },
+            "getProgramParameter": {
+              "calls": 72,
+              "totalMs": 0.19999998807907104,
+              "maxMs": 0.19999998807907104
+            },
+            "getActiveUniform": {
+              "calls": 719,
+              "totalMs": 0.6000000238418579,
+              "maxMs": 0.10000002384185791
+            },
+            "getUniformLocation": {
+              "calls": 719,
+              "totalMs": 0.5000000596046448,
+              "maxMs": 0.10000002384185791
+            },
+            "getActiveAttrib": {
+              "calls": 84,
+              "totalMs": 0.10000002384185791,
+              "maxMs": 0.10000002384185791
+            },
+            "drawElements": {
+              "calls": 849,
+              "totalMs": 1.6999999284744263,
+              "maxMs": 0.10000002384185791
+            },
+            "texStorage2D": {
+              "calls": 39,
+              "totalMs": 0.4999999701976776,
+              "maxMs": 0.09999999403953552
+            },
+            "texSubImage2D": {
+              "calls": 61,
+              "totalMs": 73.60000005364418,
+              "maxMs": 32.19999998807907
+            },
+            "generateMipmap": {
+              "calls": 28,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "compileShader": {
+              "calls": 2,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "linkProgram": {
+              "calls": 1,
+              "totalMs": 0,
+              "maxMs": 0
+            }
+          },
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "quality": "auto",
+          "stage": {
+            "preset": "STANDBY",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 47.875099897384644,
+            "quality": "balanced",
+            "reduced": false,
+            "beams": 6,
+            "spotlights": 0,
+            "pools": 3,
+            "ledBars": 2,
+            "shaftGlow": false,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "shaderWarmupMs": 666.7999999821186,
+          "startup": {
+            "rendererSetupMs": 5.600000023841858,
+            "assetsMs": 652.3999999761581,
+            "geometrySetupMs": 25.5,
+            "roomEnvironmentMs": 330.2000000178814,
+            "reflectionSetupMs": 93,
+            "sceneSetupMs": 6,
+            "shaderPreparationMs": 666.7999999821186,
+            "firstCallbackWaitMs": 1.600000023841858,
+            "firstCallbackCpuMs": 599,
+            "firstFramePreparedMs": 2380.100000023842
+          },
+          "atlas": {
+            "receivers": 237,
+            "size": [
+              1024,
+              2048
+            ],
+            "replacedLights": 10,
+            "atlasMode": "LDR",
+            "sampling": "default"
+          },
+          "resolution": {
+            "scale": 0.65,
+            "nativeDpr": 1,
+            "pixelRatio": 0.65,
+            "width": 936,
+            "height": 624,
+            "cssWidth": 1440,
+            "cssHeight": 960
+          },
+          "glError": 0
+        },
+        {
+          "config": {
+            "viewport": {
+              "width": 1440,
+              "height": 960
+            },
+            "buffer": [
+              936,
+              624
+            ]
+          },
+          "repeat": 2,
+          "chrome": "158.0.8127.108",
+          "navigationToFirstSceneFrameMs": 3103.4,
+          "firstBuffer": [
+            936,
+            624
+          ],
+          "firstIntervalsMs": [
+            666.7,
+            16.7,
+            16.6,
+            16.7,
+            116.6,
+            16.7,
+            16.7,
+            17.5,
+            15.9,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.5,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.6,
+            16.7,
+            16.8,
+            16.5,
+            16.7,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            16.7
+          ],
+          "frameIntervalMs": {
+            "samples": 45,
+            "median": 16.7,
+            "p95": 17.5,
+            "max": 666.7
+          },
+          "cpuRenderCallbackMs": {
+            "samples": 46,
+            "median": 7.5,
+            "p95": 11.8,
+            "max": 670.5
+          },
+          "resources": [
+            {
+              "path": "/_next/static/css/d195ee160efe8a88.css",
+              "world": false,
+              "transferBytes": 16323,
+              "bodyBytes": 16023,
+              "durationMs": 39.7,
+              "responseEndMs": 101.6
+            },
+            {
+              "path": "/_next/static/css/a4ad1c4db99da032.css",
+              "world": false,
+              "transferBytes": 11444,
+              "bodyBytes": 11144,
+              "durationMs": 41.4,
+              "responseEndMs": 103.7
+            },
+            {
+              "path": "/_next/static/chunks/webpack-fb9d496661f22aeb.js",
+              "world": false,
+              "transferBytes": 2685,
+              "bodyBytes": 2385,
+              "durationMs": 37.7,
+              "responseEndMs": 100.8
+            },
+            {
+              "path": "/_next/static/chunks/f4f8c60a-d71edb74a1c185d8.js",
+              "world": false,
+              "transferBytes": 64356,
+              "bodyBytes": 64056,
+              "durationMs": 53.7,
+              "responseEndMs": 116.8
+            },
+            {
+              "path": "/_next/static/chunks/main-app-34b89c90eaf23c28.js",
+              "world": false,
+              "transferBytes": 816,
+              "bodyBytes": 516,
+              "durationMs": 40.6,
+              "responseEndMs": 103.8
+            },
+            {
+              "path": "/_next/static/chunks/9730-2e53a6e7d54e79cf.js",
+              "world": false,
+              "transferBytes": 66700,
+              "bodyBytes": 66400,
+              "durationMs": 53,
+              "responseEndMs": 116.2
+            },
+            {
+              "path": "/_next/static/chunks/8675-4924ce8ef31ce942.js",
+              "world": false,
+              "transferBytes": 8572,
+              "bodyBytes": 8272,
+              "durationMs": 46.3,
+              "responseEndMs": 109.6
+            },
+            {
+              "path": "/_next/static/chunks/9cfcbc7b-db9cc4242570016e.js",
+              "world": false,
+              "transferBytes": 14664,
+              "bodyBytes": 14364,
+              "durationMs": 47,
+              "responseEndMs": 110.3
+            },
+            {
+              "path": "/_next/static/chunks/6438-1ec680fadc718512.js",
+              "world": false,
+              "transferBytes": 87092,
+              "bodyBytes": 86792,
+              "durationMs": 63.6,
+              "responseEndMs": 126.9
+            },
+            {
+              "path": "/_next/static/chunks/9111-ce9da8a33f5a3860.js",
+              "world": false,
+              "transferBytes": 12169,
+              "bodyBytes": 11869,
+              "durationMs": 49.9,
+              "responseEndMs": 113.3
+            },
+            {
+              "path": "/_next/static/chunks/app/layout-012944453a9971d2.js",
+              "world": false,
+              "transferBytes": 563,
+              "bodyBytes": 263,
+              "durationMs": 53,
+              "responseEndMs": 116.4
+            },
+            {
+              "path": "/_next/static/chunks/8092-a3e0e6f779ca4cd1.js",
+              "world": false,
+              "transferBytes": 6595,
+              "bodyBytes": 6295,
+              "durationMs": 16.3,
+              "responseEndMs": 292.9
+            },
+            {
+              "path": "/_next/static/chunks/27-1f27724406c59883.js",
+              "world": false,
+              "transferBytes": 5778,
+              "bodyBytes": 5478,
+              "durationMs": 15.8,
+              "responseEndMs": 292.9
+            },
+            {
+              "path": "/_next/static/chunks/app/venue/page-106bbd5ee9a4bf4f.js",
+              "world": false,
+              "transferBytes": 22100,
+              "bodyBytes": 21800,
+              "durationMs": 16,
+              "responseEndMs": 293.4
+            },
+            {
+              "path": "/_next/static/chunks/fdb04bf7.e4dfa89454a580b7.js",
+              "world": false,
+              "transferBytes": 68328,
+              "bodyBytes": 68028,
+              "durationMs": 91.9,
+              "responseEndMs": 463.3
+            },
+            {
+              "path": "/_next/static/chunks/fa551f64.90fc98c49851c0e5.js",
+              "world": false,
+              "transferBytes": 84710,
+              "bodyBytes": 84410,
+              "durationMs": 93.8,
+              "responseEndMs": 465.7
+            },
+            {
+              "path": "/_next/static/chunks/6595.fb9c2c788806d006.js",
+              "world": false,
+              "transferBytes": 15536,
+              "bodyBytes": 15236,
+              "durationMs": 60.7,
+              "responseEndMs": 432.9
+            },
+            {
+              "path": "/_next/static/chunks/4447.5f337315c9e2ac9c.js",
+              "world": false,
+              "transferBytes": 35301,
+              "bodyBytes": 35001,
+              "durationMs": 83.9,
+              "responseEndMs": 456.5
+            },
+            {
+              "path": "/_next/static/css/64fdf85bae6934fd.css",
+              "world": false,
+              "transferBytes": 1188,
+              "bodyBytes": 888,
+              "durationMs": 49.3,
+              "responseEndMs": 427.6
+            },
+            {
+              "path": "/world/art-03/manifest.json",
+              "world": true,
+              "transferBytes": 1344,
+              "bodyBytes": 1044,
+              "durationMs": 8.4,
+              "responseEndMs": 676.8
+            },
+            {
+              "path": "/world/art-03/club_plan.json",
+              "world": true,
+              "transferBytes": 4091,
+              "bodyBytes": 3791,
+              "durationMs": 9.5,
+              "responseEndMs": 688.5
+            },
+            {
+              "path": "/world/underground_club_art_03.glb",
+              "world": true,
+              "transferBytes": 7771421,
+              "bodyBytes": 7771121,
+              "durationMs": 437.6,
+              "responseEndMs": 1116.7
+            },
+            {
+              "path": "/world/b03.glb",
+              "world": true,
+              "transferBytes": 4518692,
+              "bodyBytes": 4518392,
+              "durationMs": 262.3,
+              "responseEndMs": 941.5
+            },
+            {
+              "path": "/world/art-03/house-bake.json",
+              "world": true,
+              "transferBytes": 6154,
+              "bodyBytes": 5854,
+              "durationMs": 12.5,
+              "responseEndMs": 692
+            },
+            {
+              "path": "/world/art-03/seat-anchors.json",
+              "world": true,
+              "transferBytes": 1437,
+              "bodyBytes": 1137,
+              "durationMs": 14.1,
+              "responseEndMs": 693.9
+            },
+            {
+              "path": "/world/art-03/stage-controls.json",
+              "world": true,
+              "transferBytes": 1323,
+              "bodyBytes": 1023,
+              "durationMs": 14,
+              "responseEndMs": 694
+            },
+            {
+              "path": "/world/art-03/house-lightmap.png",
+              "world": true,
+              "transferBytes": 1550378,
+              "bodyBytes": 1550078,
+              "durationMs": 7.6,
+              "responseEndMs": 1303.6
+            },
+            {
+              "path": "/world/art-03/probe-stage.png",
+              "world": true,
+              "transferBytes": 40777,
+              "bodyBytes": 40477,
+              "durationMs": 36.2,
+              "responseEndMs": 1689.9
+            },
+            {
+              "path": "/world/art-03/probe-hall.png",
+              "world": true,
+              "transferBytes": 34987,
+              "bodyBytes": 34687,
+              "durationMs": 36.4,
+              "responseEndMs": 1690.1
+            },
+            {
+              "path": "/world/art-03/probe-lounge.png",
+              "world": true,
+              "transferBytes": 35604,
+              "bodyBytes": 35304,
+              "durationMs": 36.9,
+              "responseEndMs": 1690.7
+            },
+            {
+              "path": "/world/art-03/probe-bar.png",
+              "world": true,
+              "transferBytes": 39392,
+              "bodyBytes": 39092,
+              "durationMs": 36.9,
+              "responseEndMs": 1690.8
+            }
+          ],
+          "coldGl": {
+            "bufferData": {
+              "calls": 1099,
+              "totalMs": 8.90000006556511,
+              "maxMs": 0.8999999761581421
+            },
+            "getProgramInfoLog": {
+              "calls": 24,
+              "totalMs": 511.9000000655651,
+              "maxMs": 78.69999998807907
+            },
+            "getShaderInfoLog": {
+              "calls": 48,
+              "totalMs": 8.699999898672104,
+              "maxMs": 0.5
+            },
+            "getProgramParameter": {
+              "calls": 72,
+              "totalMs": 0.19999998807907104,
+              "maxMs": 0.09999999403953552
+            },
+            "getActiveUniform": {
+              "calls": 719,
+              "totalMs": 0.6999999582767487,
+              "maxMs": 0.09999999403953552
+            },
+            "getUniformLocation": {
+              "calls": 719,
+              "totalMs": 1.3000000715255737,
+              "maxMs": 0.10000002384185791
+            },
+            "getActiveAttrib": {
+              "calls": 84,
+              "totalMs": 0.19999998807907104,
+              "maxMs": 0.09999999403953552
+            },
+            "drawElements": {
+              "calls": 849,
+              "totalMs": 1.2000000476837158,
+              "maxMs": 0.20000001788139343
+            },
+            "texStorage2D": {
+              "calls": 39,
+              "totalMs": 0.4000000059604645,
+              "maxMs": 0.10000002384185791
+            },
+            "texSubImage2D": {
+              "calls": 61,
+              "totalMs": 77.40000003576279,
+              "maxMs": 29.80000001192093
+            },
+            "generateMipmap": {
+              "calls": 28,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "compileShader": {
+              "calls": 2,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "linkProgram": {
+              "calls": 1,
+              "totalMs": 0,
+              "maxMs": 0
+            }
+          },
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "quality": "auto",
+          "stage": {
+            "preset": "STANDBY",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 62.90350008010864,
+            "quality": "balanced",
+            "reduced": false,
+            "beams": 6,
+            "spotlights": 0,
+            "pools": 3,
+            "ledBars": 2,
+            "shaftGlow": false,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "shaderWarmupMs": 637.2000000178814,
+          "startup": {
+            "rendererSetupMs": 7.399999976158142,
+            "assetsMs": 648.6000000238419,
+            "geometrySetupMs": 25.899999976158142,
+            "roomEnvironmentMs": 313.7000000178814,
+            "reflectionSetupMs": 132.2999999821186,
+            "sceneSetupMs": 4.5,
+            "shaderPreparationMs": 637.2000000178814,
+            "firstCallbackWaitMs": 7.699999988079071,
+            "firstCallbackCpuMs": 669.5999999940395,
+            "firstFramePreparedMs": 2446.899999976158
+          },
+          "atlas": {
+            "receivers": 237,
+            "size": [
+              1024,
+              2048
+            ],
+            "replacedLights": 10,
+            "atlasMode": "LDR",
+            "sampling": "default"
+          },
+          "resolution": {
+            "scale": 0.65,
+            "nativeDpr": 1,
+            "pixelRatio": 0.65,
+            "width": 936,
+            "height": 624,
+            "cssWidth": 1440,
+            "cssHeight": 960
+          },
+          "glError": 0
+        },
+        {
+          "config": {
+            "viewport": {
+              "width": 1440,
+              "height": 960
+            },
+            "buffer": [
+              936,
+              624
+            ]
+          },
+          "repeat": 3,
+          "chrome": "158.0.8127.108",
+          "navigationToFirstSceneFrameMs": 2857.5,
+          "firstBuffer": [
+            936,
+            624
+          ],
+          "firstIntervalsMs": [
+            600,
+            16.7,
+            16.6,
+            16.7,
+            133.4,
+            33.4,
+            16.6,
+            16.6,
+            16.9,
+            16.5,
+            16.7,
+            16.5,
+            16.8,
+            16.6,
+            16.7,
+            16.8,
+            16.5,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.7
+          ],
+          "frameIntervalMs": {
+            "samples": 45,
+            "median": 16.7,
+            "p95": 33.4,
+            "max": 600
+          },
+          "cpuRenderCallbackMs": {
+            "samples": 46,
+            "median": 7.6,
+            "p95": 12.7,
+            "max": 610.5
+          },
+          "resources": [
+            {
+              "path": "/_next/static/css/d195ee160efe8a88.css",
+              "world": false,
+              "transferBytes": 16323,
+              "bodyBytes": 16023,
+              "durationMs": 34,
+              "responseEndMs": 102
+            },
+            {
+              "path": "/_next/static/css/a4ad1c4db99da032.css",
+              "world": false,
+              "transferBytes": 11444,
+              "bodyBytes": 11144,
+              "durationMs": 32.9,
+              "responseEndMs": 101.6
+            },
+            {
+              "path": "/_next/static/chunks/webpack-fb9d496661f22aeb.js",
+              "world": false,
+              "transferBytes": 2685,
+              "bodyBytes": 2385,
+              "durationMs": 34.4,
+              "responseEndMs": 104.6
+            },
+            {
+              "path": "/_next/static/chunks/f4f8c60a-d71edb74a1c185d8.js",
+              "world": false,
+              "transferBytes": 64356,
+              "bodyBytes": 64056,
+              "durationMs": 42.4,
+              "responseEndMs": 112.7
+            },
+            {
+              "path": "/_next/static/chunks/9730-2e53a6e7d54e79cf.js",
+              "world": false,
+              "transferBytes": 66700,
+              "bodyBytes": 66400,
+              "durationMs": 47.1,
+              "responseEndMs": 117.6
+            },
+            {
+              "path": "/_next/static/chunks/main-app-34b89c90eaf23c28.js",
+              "world": false,
+              "transferBytes": 816,
+              "bodyBytes": 516,
+              "durationMs": 37.2,
+              "responseEndMs": 107.8
+            },
+            {
+              "path": "/_next/static/chunks/8675-4924ce8ef31ce942.js",
+              "world": false,
+              "transferBytes": 8572,
+              "bodyBytes": 8272,
+              "durationMs": 39.7,
+              "responseEndMs": 110.4
+            },
+            {
+              "path": "/_next/static/chunks/9cfcbc7b-db9cc4242570016e.js",
+              "world": false,
+              "transferBytes": 14664,
+              "bodyBytes": 14364,
+              "durationMs": 41.6,
+              "responseEndMs": 112.3
+            },
+            {
+              "path": "/_next/static/chunks/6438-1ec680fadc718512.js",
+              "world": false,
+              "transferBytes": 87092,
+              "bodyBytes": 86792,
+              "durationMs": 56.2,
+              "responseEndMs": 127
+            },
+            {
+              "path": "/_next/static/chunks/9111-ce9da8a33f5a3860.js",
+              "world": false,
+              "transferBytes": 12169,
+              "bodyBytes": 11869,
+              "durationMs": 45.3,
+              "responseEndMs": 116.2
+            },
+            {
+              "path": "/_next/static/chunks/app/layout-012944453a9971d2.js",
+              "world": false,
+              "transferBytes": 563,
+              "bodyBytes": 263,
+              "durationMs": 47.6,
+              "responseEndMs": 118.7
+            },
+            {
+              "path": "/_next/static/chunks/8092-a3e0e6f779ca4cd1.js",
+              "world": false,
+              "transferBytes": 6595,
+              "bodyBytes": 6295,
+              "durationMs": 15.2,
+              "responseEndMs": 241.2
+            },
+            {
+              "path": "/_next/static/chunks/27-1f27724406c59883.js",
+              "world": false,
+              "transferBytes": 5778,
+              "bodyBytes": 5478,
+              "durationMs": 15.7,
+              "responseEndMs": 242
+            },
+            {
+              "path": "/_next/static/chunks/app/venue/page-106bbd5ee9a4bf4f.js",
+              "world": false,
+              "transferBytes": 22100,
+              "bodyBytes": 21800,
+              "durationMs": 17.1,
+              "responseEndMs": 243.5
+            },
+            {
+              "path": "/_next/static/chunks/fdb04bf7.e4dfa89454a580b7.js",
+              "world": false,
+              "transferBytes": 68328,
+              "bodyBytes": 68028,
+              "durationMs": 55.4,
+              "responseEndMs": 384.8
+            },
+            {
+              "path": "/_next/static/chunks/fa551f64.90fc98c49851c0e5.js",
+              "world": false,
+              "transferBytes": 84710,
+              "bodyBytes": 84410,
+              "durationMs": 55.4,
+              "responseEndMs": 385.8
+            },
+            {
+              "path": "/_next/static/chunks/6595.fb9c2c788806d006.js",
+              "world": false,
+              "transferBytes": 15536,
+              "bodyBytes": 15236,
+              "durationMs": 46.6,
+              "responseEndMs": 377.4
+            },
+            {
+              "path": "/_next/static/chunks/4447.5f337315c9e2ac9c.js",
+              "world": false,
+              "transferBytes": 35301,
+              "bodyBytes": 35001,
+              "durationMs": 48.7,
+              "responseEndMs": 380.1
+            },
+            {
+              "path": "/_next/static/css/64fdf85bae6934fd.css",
+              "world": false,
+              "transferBytes": 1188,
+              "bodyBytes": 888,
+              "durationMs": 36.2,
+              "responseEndMs": 372.4
+            },
+            {
+              "path": "/world/art-03/manifest.json",
+              "world": true,
+              "transferBytes": 1344,
+              "bodyBytes": 1044,
+              "durationMs": 11.9,
+              "responseEndMs": 552
+            },
+            {
+              "path": "/world/art-03/club_plan.json",
+              "world": true,
+              "transferBytes": 4091,
+              "bodyBytes": 3791,
+              "durationMs": 17,
+              "responseEndMs": 571.9
+            },
+            {
+              "path": "/world/underground_club_art_03.glb",
+              "world": true,
+              "transferBytes": 7771421,
+              "bodyBytes": 7771121,
+              "durationMs": 423.4,
+              "responseEndMs": 978.4
+            },
+            {
+              "path": "/world/b03.glb",
+              "world": true,
+              "transferBytes": 4518692,
+              "bodyBytes": 4518392,
+              "durationMs": 251.9,
+              "responseEndMs": 807.1
+            },
+            {
+              "path": "/world/art-03/house-bake.json",
+              "world": true,
+              "transferBytes": 6154,
+              "bodyBytes": 5854,
+              "durationMs": 18.6,
+              "responseEndMs": 574
+            },
+            {
+              "path": "/world/art-03/seat-anchors.json",
+              "world": true,
+              "transferBytes": 1437,
+              "bodyBytes": 1137,
+              "durationMs": 14.7,
+              "responseEndMs": 570.8
+            },
+            {
+              "path": "/world/art-03/stage-controls.json",
+              "world": true,
+              "transferBytes": 1323,
+              "bodyBytes": 1023,
+              "durationMs": 17.9,
+              "responseEndMs": 574.2
+            },
+            {
+              "path": "/world/art-03/house-lightmap.png",
+              "world": true,
+              "transferBytes": 1550378,
+              "bodyBytes": 1550078,
+              "durationMs": 9.3,
+              "responseEndMs": 1145.3
+            },
+            {
+              "path": "/world/art-03/probe-stage.png",
+              "world": true,
+              "transferBytes": 40777,
+              "bodyBytes": 40477,
+              "durationMs": 16.5,
+              "responseEndMs": 1518
+            },
+            {
+              "path": "/world/art-03/probe-hall.png",
+              "world": true,
+              "transferBytes": 34987,
+              "bodyBytes": 34687,
+              "durationMs": 23.7,
+              "responseEndMs": 1525.3
+            },
+            {
+              "path": "/world/art-03/probe-lounge.png",
+              "world": true,
+              "transferBytes": 35604,
+              "bodyBytes": 35304,
+              "durationMs": 25.3,
+              "responseEndMs": 1526.9
+            },
+            {
+              "path": "/world/art-03/probe-bar.png",
+              "world": true,
+              "transferBytes": 39392,
+              "bodyBytes": 39092,
+              "durationMs": 24.9,
+              "responseEndMs": 1526.6
+            }
+          ],
+          "coldGl": {
+            "bufferData": {
+              "calls": 1099,
+              "totalMs": 9,
+              "maxMs": 0.5
+            },
+            "getProgramInfoLog": {
+              "calls": 24,
+              "totalMs": 446.2000000476837,
+              "maxMs": 49.89999997615814
+            },
+            "getShaderInfoLog": {
+              "calls": 48,
+              "totalMs": 7.39999994635582,
+              "maxMs": 0.5
+            },
+            "getProgramParameter": {
+              "calls": 72,
+              "totalMs": 0.7000000178813934,
+              "maxMs": 0.10000002384185791
+            },
+            "getActiveUniform": {
+              "calls": 719,
+              "totalMs": 0.9000000357627869,
+              "maxMs": 0.10000002384185791
+            },
+            "getUniformLocation": {
+              "calls": 719,
+              "totalMs": 1.0999999940395355,
+              "maxMs": 0.10000002384185791
+            },
+            "getActiveAttrib": {
+              "calls": 84,
+              "totalMs": 0.19999998807907104,
+              "maxMs": 0.09999999403953552
+            },
+            "drawElements": {
+              "calls": 849,
+              "totalMs": 1.9999999403953552,
+              "maxMs": 0.29999998211860657
+            },
+            "texStorage2D": {
+              "calls": 39,
+              "totalMs": 0.5999999642372131,
+              "maxMs": 0.09999999403953552
+            },
+            "texSubImage2D": {
+              "calls": 61,
+              "totalMs": 69.90000003576279,
+              "maxMs": 30.80000001192093
+            },
+            "generateMipmap": {
+              "calls": 28,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "compileShader": {
+              "calls": 2,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "linkProgram": {
+              "calls": 1,
+              "totalMs": 0,
+              "maxMs": 0
+            }
+          },
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "quality": "auto",
+          "stage": {
+            "preset": "STANDBY",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 67.9961998462677,
+            "quality": "balanced",
+            "reduced": false,
+            "beams": 6,
+            "spotlights": 0,
+            "pools": 3,
+            "ledBars": 2,
+            "shaftGlow": false,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "shaderWarmupMs": 623.8999999761581,
+          "startup": {
+            "rendererSetupMs": 8,
+            "assetsMs": 617.5,
+            "geometrySetupMs": 24.400000005960464,
+            "roomEnvironmentMs": 321.90000000596046,
+            "reflectionSetupMs": 99.90000000596046,
+            "sceneSetupMs": 6.4000000059604645,
+            "shaderPreparationMs": 623.8999999761581,
+            "firstCallbackWaitMs": 17.30000001192093,
+            "firstCallbackCpuMs": 610,
+            "firstFramePreparedMs": 2329.300000011921
+          },
+          "atlas": {
+            "receivers": 237,
+            "size": [
+              1024,
+              2048
+            ],
+            "replacedLights": 10,
+            "atlasMode": "LDR",
+            "sampling": "default"
+          },
+          "resolution": {
+            "scale": 0.65,
+            "nativeDpr": 1,
+            "pixelRatio": 0.65,
+            "width": 936,
+            "height": 624,
+            "cssWidth": 1440,
+            "cssHeight": 960
+          },
+          "glError": 0
+        }
+      ],
+      "highSplit": []
+    },
+    "integrated": {
+      "origin": "http://127.0.0.1:3120",
+      "manifestSha256": "40c0956a8d3bf6dd80786647ad9820e72a52505ecf52a26e43b36e4d98bfce1a",
+      "assets": [
+        {
+          "url": "/world/underground_club_art_03.glb",
+          "bytes": 13049312,
+          "sha256": "0c7550f6400e739a627f7d2c61c6f20bbb8a19b8e73b0612d4409b69f7994cb5"
+        },
+        {
+          "url": "/world/art-03/club_plan.json",
+          "bytes": 33834,
+          "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+        },
+        {
+          "url": "/world/art-03/house-lightmap.png",
+          "bytes": 1550078,
+          "sha256": "23bcb1a9a846ea6c3bc20e99ff442e35d7c35f958032fc8608d4bcd0b5f28a90"
+        },
+        {
+          "url": "/world/art-03/house-bake.json",
+          "bytes": 61855,
+          "sha256": "71f850166a9fa14f7c1bb0e6bad0a56cbabd3aac128b8861eb60278c7e2d3b37"
+        },
+        {
+          "url": "/world/art-03/seat-anchors.json",
+          "bytes": 14647,
+          "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+        },
+        {
+          "url": "/world/art-03/stage-controls.json",
+          "bytes": 4453,
+          "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+        },
+        {
+          "url": "/world/art-03/house-lightmap-source.exr",
+          "bytes": 5189865,
+          "sha256": "ecf732b33c9f5d28dda67753b85a454421943fcf71241eeb98beb9cf56ccbc90"
+        },
+        {
+          "url": "/world/art-03/probe-stage.png",
+          "bytes": 40477,
+          "sha256": "c763ce7e358c31aa7fca089f82679e1a16b986c714d9bc89bb56b0e913b36082"
+        },
+        {
+          "url": "/world/art-03/probe-hall.png",
+          "bytes": 34687,
+          "sha256": "67b7fadd10e517950f465aa64aef8b71cbe917ff83c3720386e4226a4c935efb"
+        },
+        {
+          "url": "/world/art-03/probe-lounge.png",
+          "bytes": 35304,
+          "sha256": "829624acf35134abf66dd90b6a3ff8682e4cc47d38dbb8477269306046779470"
+        },
+        {
+          "url": "/world/art-03/probe-bar.png",
+          "bytes": 39092,
+          "sha256": "fa359b2bc0ff8979777c2be17db12f0b88816520ab22255368355410e611d209"
+        },
+        {
+          "url": "/world/b03.glb",
+          "bytes": 5095008,
+          "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+        }
+      ],
+      "real": [],
+      "synthetic": [],
+      "nativeAuto": [],
+      "cold": [
+        {
+          "config": {
+            "viewport": {
+              "width": 1127,
+              "height": 724
+            },
+            "buffer": [
+              732,
+              470
+            ]
+          },
+          "repeat": 1,
+          "chrome": "158.0.8127.108",
+          "navigationToFirstSceneFrameMs": 3215.6,
+          "firstBuffer": [
+            732,
+            470
+          ],
+          "firstIntervalsMs": [
+            616.7,
+            16.7,
+            16.6,
+            16.6,
+            66.8,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.8,
+            16.5,
+            16.6,
+            16.8,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.5,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.9
+          ],
+          "frameIntervalMs": {
+            "samples": 45,
+            "median": 16.7,
+            "p95": 16.9,
+            "max": 616.7
+          },
+          "cpuRenderCallbackMs": {
+            "samples": 46,
+            "median": 5.5,
+            "p95": 12.5,
+            "max": 617
+          },
+          "resources": [
+            {
+              "path": "/_next/static/chunks/12l-op0f4i7s1.css",
+              "world": false,
+              "transferBytes": 18030,
+              "bodyBytes": 17730,
+              "durationMs": 32,
+              "responseEndMs": 104.3
+            },
+            {
+              "path": "/_next/static/chunks/0so6btow684kp.css",
+              "world": false,
+              "transferBytes": 5019,
+              "bodyBytes": 4719,
+              "durationMs": 32.7,
+              "responseEndMs": 105.5
+            },
+            {
+              "path": "/_next/static/chunks/3kq_ssi0wzhgk.js",
+              "world": false,
+              "transferBytes": 9624,
+              "bodyBytes": 9324,
+              "durationMs": 35.4,
+              "responseEndMs": 109.2
+            },
+            {
+              "path": "/_next/static/chunks/12_vqgd8-xwmz.js",
+              "world": false,
+              "transferBytes": 46738,
+              "bodyBytes": 46438,
+              "durationMs": 40.8,
+              "responseEndMs": 114.6
+            },
+            {
+              "path": "/_next/static/chunks/turbopack-077hmtqrhcoji.js",
+              "world": false,
+              "transferBytes": 4654,
+              "bodyBytes": 4354,
+              "durationMs": 34.9,
+              "responseEndMs": 108.8
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "world": false,
+              "transferBytes": 71981,
+              "bodyBytes": 71681,
+              "durationMs": 46.9,
+              "responseEndMs": 120.8
+            },
+            {
+              "path": "/_next/static/chunks/3qfy96eoyh-ek.js",
+              "world": false,
+              "transferBytes": 3815,
+              "bodyBytes": 3515,
+              "durationMs": 38.7,
+              "responseEndMs": 112.7
+            },
+            {
+              "path": "/_next/static/chunks/3qz9djq8x9c4m.js",
+              "world": false,
+              "transferBytes": 10714,
+              "bodyBytes": 10414,
+              "durationMs": 43.4,
+              "responseEndMs": 117.5
+            },
+            {
+              "path": "/_next/static/chunks/0m1fd7hu9fxyn.js",
+              "world": false,
+              "transferBytes": 10023,
+              "bodyBytes": 9723,
+              "durationMs": 50.4,
+              "responseEndMs": 124.5
+            },
+            {
+              "path": "/_next/static/chunks/3jgntybgu8ftn.js",
+              "world": false,
+              "transferBytes": 53894,
+              "bodyBytes": 53594,
+              "durationMs": 52.6,
+              "responseEndMs": 126.7
+            },
+            {
+              "path": "/_next/static/chunks/2bulpe-f0u6g4.js",
+              "world": false,
+              "transferBytes": 65297,
+              "bodyBytes": 64997,
+              "durationMs": 56.3,
+              "responseEndMs": 130.4
+            },
+            {
+              "path": "/_next/static/chunks/24kbvweh42v2i.js",
+              "world": false,
+              "transferBytes": 14587,
+              "bodyBytes": 14287,
+              "durationMs": 54.8,
+              "responseEndMs": 129
+            },
+            {
+              "path": "/_next/static/chunks/1uflypa37lxw1.js",
+              "world": false,
+              "transferBytes": 34932,
+              "bodyBytes": 34632,
+              "durationMs": 54.4,
+              "responseEndMs": 128.6
+            },
+            {
+              "path": "/_next/static/chunks/0uwzug7395uts.js",
+              "world": false,
+              "transferBytes": 515,
+              "bodyBytes": 215,
+              "durationMs": 78.2,
+              "responseEndMs": 447.8
+            },
+            {
+              "path": "/_next/static/chunks/1-4vyqw30_1c-.js",
+              "world": false,
+              "transferBytes": 51553,
+              "bodyBytes": 51253,
+              "durationMs": 149.6,
+              "responseEndMs": 519.7
+            },
+            {
+              "path": "/_next/static/chunks/13r6sn2bittdd.js",
+              "world": false,
+              "transferBytes": 68960,
+              "bodyBytes": 68660,
+              "durationMs": 154.3,
+              "responseEndMs": 524.8
+            },
+            {
+              "path": "/_next/static/chunks/36allzyn_shqm.js",
+              "world": false,
+              "transferBytes": 84730,
+              "bodyBytes": 84430,
+              "durationMs": 171,
+              "responseEndMs": 541.9
+            },
+            {
+              "path": "/world/art-03/manifest.json",
+              "world": true,
+              "transferBytes": 1344,
+              "bodyBytes": 1044,
+              "durationMs": 6.5,
+              "responseEndMs": 664.3
+            },
+            {
+              "path": "/world/art-03/club_plan.json",
+              "world": true,
+              "transferBytes": 4091,
+              "bodyBytes": 3791,
+              "durationMs": 12.4,
+              "responseEndMs": 678.8
+            },
+            {
+              "path": "/world/underground_club_art_03.glb",
+              "world": true,
+              "transferBytes": 7771421,
+              "bodyBytes": 7771121,
+              "durationMs": 567.9,
+              "responseEndMs": 1234.5
+            },
+            {
+              "path": "/world/b03.glb",
+              "world": true,
+              "transferBytes": 4518692,
+              "bodyBytes": 4518392,
+              "durationMs": 299.2,
+              "responseEndMs": 966
+            },
+            {
+              "path": "/world/art-03/house-bake.json",
+              "world": true,
+              "transferBytes": 6154,
+              "bodyBytes": 5854,
+              "durationMs": 17.3,
+              "responseEndMs": 684.3
+            },
+            {
+              "path": "/world/art-03/seat-anchors.json",
+              "world": true,
+              "transferBytes": 1437,
+              "bodyBytes": 1137,
+              "durationMs": 15.8,
+              "responseEndMs": 683.2
+            },
+            {
+              "path": "/world/art-03/stage-controls.json",
+              "world": true,
+              "transferBytes": 1323,
+              "bodyBytes": 1023,
+              "durationMs": 13.3,
+              "responseEndMs": 680.9
+            },
+            {
+              "path": "/world/art-03/house-lightmap.png",
+              "world": true,
+              "transferBytes": 1550378,
+              "bodyBytes": 1550078,
+              "durationMs": 18.3,
+              "responseEndMs": 1432.4
+            },
+            {
+              "path": "/world/art-03/probe-stage.png",
+              "world": true,
+              "transferBytes": 40777,
+              "bodyBytes": 40477,
+              "durationMs": 23.2,
+              "responseEndMs": 1871
+            },
+            {
+              "path": "/world/art-03/probe-hall.png",
+              "world": true,
+              "transferBytes": 34987,
+              "bodyBytes": 34687,
+              "durationMs": 24.6,
+              "responseEndMs": 1872.5
+            },
+            {
+              "path": "/world/art-03/probe-lounge.png",
+              "world": true,
+              "transferBytes": 35604,
+              "bodyBytes": 35304,
+              "durationMs": 25.5,
+              "responseEndMs": 1873.5
+            },
+            {
+              "path": "/world/art-03/probe-bar.png",
+              "world": true,
+              "transferBytes": 39392,
+              "bodyBytes": 39092,
+              "durationMs": 25.2,
+              "responseEndMs": 1873.3
+            }
+          ],
+          "coldGl": {
+            "bufferData": {
+              "calls": 1099,
+              "totalMs": 7.39999994635582,
+              "maxMs": 0.5999999940395355
+            },
+            "getProgramInfoLog": {
+              "calls": 24,
+              "totalMs": 481.90000000596046,
+              "maxMs": 64.80000001192093
+            },
+            "getShaderInfoLog": {
+              "calls": 48,
+              "totalMs": 9.200000017881393,
+              "maxMs": 0.4000000059604645
+            },
+            "getProgramParameter": {
+              "calls": 72,
+              "totalMs": 0.40000003576278687,
+              "maxMs": 0.20000001788139343
+            },
+            "getActiveUniform": {
+              "calls": 719,
+              "totalMs": 0.4999999701976776,
+              "maxMs": 0.09999999403953552
+            },
+            "getUniformLocation": {
+              "calls": 719,
+              "totalMs": 1.3000001013278961,
+              "maxMs": 0.10000002384185791
+            },
+            "getActiveAttrib": {
+              "calls": 84,
+              "totalMs": 0.09999999403953552,
+              "maxMs": 0.09999999403953552
+            },
+            "drawElements": {
+              "calls": 849,
+              "totalMs": 1.1999999582767487,
+              "maxMs": 0.10000002384185791
+            },
+            "texStorage2D": {
+              "calls": 39,
+              "totalMs": 0.5,
+              "maxMs": 0.10000002384185791
+            },
+            "texSubImage2D": {
+              "calls": 61,
+              "totalMs": 69.29999992251396,
+              "maxMs": 29.599999994039536
+            },
+            "generateMipmap": {
+              "calls": 28,
+              "totalMs": 0.09999999403953552,
+              "maxMs": 0.09999999403953552
+            },
+            "compileShader": {
+              "calls": 2,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "linkProgram": {
+              "calls": 1,
+              "totalMs": 0,
+              "maxMs": 0
+            }
+          },
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "quality": "auto",
+          "stage": {
+            "preset": "STANDBY",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 21.91849994659424,
+            "quality": "balanced",
+            "reduced": false,
+            "beams": 6,
+            "spotlights": 0,
+            "pools": 3,
+            "ledBars": 2,
+            "shaftGlow": false,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "shaderWarmupMs": 632.9000000059605,
+          "startup": {
+            "rendererSetupMs": 63.70000001788139,
+            "assetsMs": 792.7999999821186,
+            "geometrySetupMs": 29.80000001192093,
+            "roomEnvironmentMs": 371.59999999403954,
+            "reflectionSetupMs": 109.09999999403954,
+            "sceneSetupMs": 4.5,
+            "shaderPreparationMs": 632.9000000059605,
+            "firstCallbackWaitMs": 6.699999988079071,
+            "firstCallbackCpuMs": 616.1000000238419,
+            "firstFramePreparedMs": 2627.2000000178814
+          },
+          "atlas": {
+            "receivers": 237,
+            "size": [
+              1024,
+              2048
+            ],
+            "replacedLights": 10,
+            "atlasMode": "LDR",
+            "sampling": "default"
+          },
+          "resolution": {
+            "scale": 0.65,
+            "nativeDpr": 1,
+            "pixelRatio": 0.65,
+            "width": 732,
+            "height": 470,
+            "cssWidth": 1127,
+            "cssHeight": 724
+          },
+          "glError": 0
+        },
+        {
+          "config": {
+            "viewport": {
+              "width": 1127,
+              "height": 724
+            },
+            "buffer": [
+              732,
+              470
+            ]
+          },
+          "repeat": 2,
+          "chrome": "158.0.8127.108",
+          "navigationToFirstSceneFrameMs": 3112.4,
+          "firstBuffer": [
+            732,
+            470
+          ],
+          "firstIntervalsMs": [
+            583.5,
+            16.7,
+            16.5,
+            16.7,
+            66.7,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.5,
+            16.8,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.8,
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.9,
+            16.5,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7
+          ],
+          "frameIntervalMs": {
+            "samples": 45,
+            "median": 16.7,
+            "p95": 16.9,
+            "max": 583.5
+          },
+          "cpuRenderCallbackMs": {
+            "samples": 46,
+            "median": 7.4,
+            "p95": 12.9,
+            "max": 586.2
+          },
+          "resources": [
+            {
+              "path": "/_next/static/chunks/12l-op0f4i7s1.css",
+              "world": false,
+              "transferBytes": 18030,
+              "bodyBytes": 17730,
+              "durationMs": 25.7,
+              "responseEndMs": 74.3
+            },
+            {
+              "path": "/_next/static/chunks/0so6btow684kp.css",
+              "world": false,
+              "transferBytes": 5019,
+              "bodyBytes": 4719,
+              "durationMs": 33,
+              "responseEndMs": 81.9
+            },
+            {
+              "path": "/_next/static/chunks/3kq_ssi0wzhgk.js",
+              "world": false,
+              "transferBytes": 9624,
+              "bodyBytes": 9324,
+              "durationMs": 32.6,
+              "responseEndMs": 82.6
+            },
+            {
+              "path": "/_next/static/chunks/12_vqgd8-xwmz.js",
+              "world": false,
+              "transferBytes": 46738,
+              "bodyBytes": 46438,
+              "durationMs": 46.3,
+              "responseEndMs": 96.4
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "world": false,
+              "transferBytes": 71981,
+              "bodyBytes": 71681,
+              "durationMs": 52.9,
+              "responseEndMs": 103.1
+            },
+            {
+              "path": "/_next/static/chunks/3qfy96eoyh-ek.js",
+              "world": false,
+              "transferBytes": 3815,
+              "bodyBytes": 3515,
+              "durationMs": 35.8,
+              "responseEndMs": 86.1
+            },
+            {
+              "path": "/_next/static/chunks/turbopack-077hmtqrhcoji.js",
+              "world": false,
+              "transferBytes": 4654,
+              "bodyBytes": 4354,
+              "durationMs": 36.7,
+              "responseEndMs": 87
+            },
+            {
+              "path": "/_next/static/chunks/3qz9djq8x9c4m.js",
+              "world": false,
+              "transferBytes": 10714,
+              "bodyBytes": 10414,
+              "durationMs": 40.6,
+              "responseEndMs": 90.9
+            },
+            {
+              "path": "/_next/static/chunks/3jgntybgu8ftn.js",
+              "world": false,
+              "transferBytes": 53894,
+              "bodyBytes": 53594,
+              "durationMs": 51.6,
+              "responseEndMs": 102
+            },
+            {
+              "path": "/_next/static/chunks/2bulpe-f0u6g4.js",
+              "world": false,
+              "transferBytes": 65297,
+              "bodyBytes": 64997,
+              "durationMs": 59.4,
+              "responseEndMs": 109.8
+            },
+            {
+              "path": "/_next/static/chunks/0m1fd7hu9fxyn.js",
+              "world": false,
+              "transferBytes": 10023,
+              "bodyBytes": 9723,
+              "durationMs": 48.7,
+              "responseEndMs": 99.2
+            },
+            {
+              "path": "/_next/static/chunks/1uflypa37lxw1.js",
+              "world": false,
+              "transferBytes": 34932,
+              "bodyBytes": 34632,
+              "durationMs": 54.5,
+              "responseEndMs": 105.1
+            },
+            {
+              "path": "/_next/static/chunks/24kbvweh42v2i.js",
+              "world": false,
+              "transferBytes": 14587,
+              "bodyBytes": 14287,
+              "durationMs": 56,
+              "responseEndMs": 106.7
+            },
+            {
+              "path": "/_next/static/chunks/0uwzug7395uts.js",
+              "world": false,
+              "transferBytes": 515,
+              "bodyBytes": 215,
+              "durationMs": 80,
+              "responseEndMs": 430.8
+            },
+            {
+              "path": "/_next/static/chunks/1-4vyqw30_1c-.js",
+              "world": false,
+              "transferBytes": 51553,
+              "bodyBytes": 51253,
+              "durationMs": 119.2,
+              "responseEndMs": 470.4
+            },
+            {
+              "path": "/_next/static/chunks/13r6sn2bittdd.js",
+              "world": false,
+              "transferBytes": 68960,
+              "bodyBytes": 68660,
+              "durationMs": 124.7,
+              "responseEndMs": 476.2
+            },
+            {
+              "path": "/_next/static/chunks/36allzyn_shqm.js",
+              "world": false,
+              "transferBytes": 84730,
+              "bodyBytes": 84430,
+              "durationMs": 126.8,
+              "responseEndMs": 478.7
+            },
+            {
+              "path": "/world/art-03/manifest.json",
+              "world": true,
+              "transferBytes": 1344,
+              "bodyBytes": 1044,
+              "durationMs": 9.4,
+              "responseEndMs": 717.4
+            },
+            {
+              "path": "/world/art-03/club_plan.json",
+              "world": true,
+              "transferBytes": 4091,
+              "bodyBytes": 3791,
+              "durationMs": 14.5,
+              "responseEndMs": 734.1
+            },
+            {
+              "path": "/world/underground_club_art_03.glb",
+              "world": true,
+              "transferBytes": 7771421,
+              "bodyBytes": 7771121,
+              "durationMs": 494.6,
+              "responseEndMs": 1214.4
+            },
+            {
+              "path": "/world/b03.glb",
+              "world": true,
+              "transferBytes": 4518692,
+              "bodyBytes": 4518392,
+              "durationMs": 280.3,
+              "responseEndMs": 1000.3
+            },
+            {
+              "path": "/world/art-03/house-bake.json",
+              "world": true,
+              "transferBytes": 6154,
+              "bodyBytes": 5854,
+              "durationMs": 15.9,
+              "responseEndMs": 736.4
+            },
+            {
+              "path": "/world/art-03/seat-anchors.json",
+              "world": true,
+              "transferBytes": 1437,
+              "bodyBytes": 1137,
+              "durationMs": 14.6,
+              "responseEndMs": 735.5
+            },
+            {
+              "path": "/world/art-03/stage-controls.json",
+              "world": true,
+              "transferBytes": 1323,
+              "bodyBytes": 1023,
+              "durationMs": 14.7,
+              "responseEndMs": 735.7
+            },
+            {
+              "path": "/world/art-03/house-lightmap.png",
+              "world": true,
+              "transferBytes": 1550378,
+              "bodyBytes": 1550078,
+              "durationMs": 8.7,
+              "responseEndMs": 1407.1
+            },
+            {
+              "path": "/world/art-03/probe-stage.png",
+              "world": true,
+              "transferBytes": 40777,
+              "bodyBytes": 40477,
+              "durationMs": 25.6,
+              "responseEndMs": 1801.5
+            },
+            {
+              "path": "/world/art-03/probe-hall.png",
+              "world": true,
+              "transferBytes": 34987,
+              "bodyBytes": 34687,
+              "durationMs": 26.1,
+              "responseEndMs": 1802.1
+            },
+            {
+              "path": "/world/art-03/probe-lounge.png",
+              "world": true,
+              "transferBytes": 35604,
+              "bodyBytes": 35304,
+              "durationMs": 27.2,
+              "responseEndMs": 1803.3
+            },
+            {
+              "path": "/world/art-03/probe-bar.png",
+              "world": true,
+              "transferBytes": 39392,
+              "bodyBytes": 39092,
+              "durationMs": 27.3,
+              "responseEndMs": 1803.5
+            }
+          ],
+          "coldGl": {
+            "bufferData": {
+              "calls": 1099,
+              "totalMs": 4.999999970197678,
+              "maxMs": 0.5999999940395355
+            },
+            "getProgramInfoLog": {
+              "calls": 24,
+              "totalMs": 464.0999999642372,
+              "maxMs": 66.5
+            },
+            "getShaderInfoLog": {
+              "calls": 48,
+              "totalMs": 6.500000089406967,
+              "maxMs": 0.30000001192092896
+            },
+            "getProgramParameter": {
+              "calls": 72,
+              "totalMs": 0.3999999761581421,
+              "maxMs": 0.09999999403953552
+            },
+            "getActiveUniform": {
+              "calls": 719,
+              "totalMs": 0.7999999821186066,
+              "maxMs": 0.10000002384185791
+            },
+            "getUniformLocation": {
+              "calls": 719,
+              "totalMs": 1.7999999523162842,
+              "maxMs": 0.10000002384185791
+            },
+            "getActiveAttrib": {
+              "calls": 84,
+              "totalMs": 0.09999999403953552,
+              "maxMs": 0.09999999403953552
+            },
+            "drawElements": {
+              "calls": 849,
+              "totalMs": 1.1000000536441803,
+              "maxMs": 0.10000002384185791
+            },
+            "texStorage2D": {
+              "calls": 39,
+              "totalMs": 0.3999999761581421,
+              "maxMs": 0.09999999403953552
+            },
+            "texSubImage2D": {
+              "calls": 61,
+              "totalMs": 65.50000002980232,
+              "maxMs": 30.200000017881393
+            },
+            "generateMipmap": {
+              "calls": 28,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "compileShader": {
+              "calls": 2,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "linkProgram": {
+              "calls": 1,
+              "totalMs": 0,
+              "maxMs": 0
+            }
+          },
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "quality": "auto",
+          "stage": {
+            "preset": "STANDBY",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 27.372699975967407,
+            "quality": "balanced",
+            "reduced": false,
+            "beams": 6,
+            "spotlights": 0,
+            "pools": 3,
+            "ledBars": 2,
+            "shaftGlow": false,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "shaderWarmupMs": 626.8999999761581,
+          "startup": {
+            "rendererSetupMs": 26.19999998807907,
+            "assetsMs": 716.2000000178814,
+            "geometrySetupMs": 24.599999994039536,
+            "roomEnvironmentMs": 330.30000001192093,
+            "reflectionSetupMs": 114.5,
+            "sceneSetupMs": 9,
+            "shaderPreparationMs": 627,
+            "firstCallbackWaitMs": 2,
+            "firstCallbackCpuMs": 585.6999999880791,
+            "firstFramePreparedMs": 2435.5
+          },
+          "atlas": {
+            "receivers": 237,
+            "size": [
+              1024,
+              2048
+            ],
+            "replacedLights": 10,
+            "atlasMode": "LDR",
+            "sampling": "default"
+          },
+          "resolution": {
+            "scale": 0.65,
+            "nativeDpr": 1,
+            "pixelRatio": 0.65,
+            "width": 732,
+            "height": 470,
+            "cssWidth": 1127,
+            "cssHeight": 724
+          },
+          "glError": 0
+        },
+        {
+          "config": {
+            "viewport": {
+              "width": 1127,
+              "height": 724
+            },
+            "buffer": [
+              732,
+              470
+            ]
+          },
+          "repeat": 3,
+          "chrome": "158.0.8127.108",
+          "navigationToFirstSceneFrameMs": 3094.4,
+          "firstBuffer": [
+            732,
+            470
+          ],
+          "firstIntervalsMs": [
+            566.6,
+            17,
+            16.4,
+            16.8,
+            100,
+            16.5,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.8,
+            16.7,
+            16.5,
+            16.8,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.8,
+            16.6,
+            16.6,
+            16.7
+          ],
+          "frameIntervalMs": {
+            "samples": 45,
+            "median": 16.7,
+            "p95": 17,
+            "max": 566.6
+          },
+          "cpuRenderCallbackMs": {
+            "samples": 46,
+            "median": 6.6,
+            "p95": 11.6,
+            "max": 568.4
+          },
+          "resources": [
+            {
+              "path": "/_next/static/chunks/12l-op0f4i7s1.css",
+              "world": false,
+              "transferBytes": 18030,
+              "bodyBytes": 17730,
+              "durationMs": 29.2,
+              "responseEndMs": 72.2
+            },
+            {
+              "path": "/_next/static/chunks/0so6btow684kp.css",
+              "world": false,
+              "transferBytes": 5019,
+              "bodyBytes": 4719,
+              "durationMs": 32.9,
+              "responseEndMs": 76.7
+            },
+            {
+              "path": "/_next/static/chunks/3kq_ssi0wzhgk.js",
+              "world": false,
+              "transferBytes": 9624,
+              "bodyBytes": 9324,
+              "durationMs": 41.1,
+              "responseEndMs": 86.2
+            },
+            {
+              "path": "/_next/static/chunks/12_vqgd8-xwmz.js",
+              "world": false,
+              "transferBytes": 46738,
+              "bodyBytes": 46438,
+              "durationMs": 51.9,
+              "responseEndMs": 97.2
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "world": false,
+              "transferBytes": 71981,
+              "bodyBytes": 71681,
+              "durationMs": 61.2,
+              "responseEndMs": 106.6
+            },
+            {
+              "path": "/_next/static/chunks/turbopack-077hmtqrhcoji.js",
+              "world": false,
+              "transferBytes": 4654,
+              "bodyBytes": 4354,
+              "durationMs": 44.9,
+              "responseEndMs": 90.4
+            },
+            {
+              "path": "/_next/static/chunks/3qfy96eoyh-ek.js",
+              "world": false,
+              "transferBytes": 3815,
+              "bodyBytes": 3515,
+              "durationMs": 49.8,
+              "responseEndMs": 95.4
+            },
+            {
+              "path": "/_next/static/chunks/3qz9djq8x9c4m.js",
+              "world": false,
+              "transferBytes": 10714,
+              "bodyBytes": 10414,
+              "durationMs": 54.8,
+              "responseEndMs": 100.4
+            },
+            {
+              "path": "/_next/static/chunks/3jgntybgu8ftn.js",
+              "world": false,
+              "transferBytes": 53894,
+              "bodyBytes": 53594,
+              "durationMs": 62.6,
+              "responseEndMs": 108.3
+            },
+            {
+              "path": "/_next/static/chunks/2bulpe-f0u6g4.js",
+              "world": false,
+              "transferBytes": 65297,
+              "bodyBytes": 64997,
+              "durationMs": 71.5,
+              "responseEndMs": 117.3
+            },
+            {
+              "path": "/_next/static/chunks/0m1fd7hu9fxyn.js",
+              "world": false,
+              "transferBytes": 10023,
+              "bodyBytes": 9723,
+              "durationMs": 60.4,
+              "responseEndMs": 106.3
+            },
+            {
+              "path": "/_next/static/chunks/1uflypa37lxw1.js",
+              "world": false,
+              "transferBytes": 34932,
+              "bodyBytes": 34632,
+              "durationMs": 65.2,
+              "responseEndMs": 111.2
+            },
+            {
+              "path": "/_next/static/chunks/24kbvweh42v2i.js",
+              "world": false,
+              "transferBytes": 14587,
+              "bodyBytes": 14287,
+              "durationMs": 65.3,
+              "responseEndMs": 111.4
+            },
+            {
+              "path": "/_next/static/chunks/0uwzug7395uts.js",
+              "world": false,
+              "transferBytes": 515,
+              "bodyBytes": 215,
+              "durationMs": 69.8,
+              "responseEndMs": 401.5
+            },
+            {
+              "path": "/_next/static/chunks/1-4vyqw30_1c-.js",
+              "world": false,
+              "transferBytes": 51553,
+              "bodyBytes": 51253,
+              "durationMs": 86.3,
+              "responseEndMs": 418.5
+            },
+            {
+              "path": "/_next/static/chunks/13r6sn2bittdd.js",
+              "world": false,
+              "transferBytes": 68960,
+              "bodyBytes": 68660,
+              "durationMs": 106.1,
+              "responseEndMs": 438.6
+            },
+            {
+              "path": "/_next/static/chunks/36allzyn_shqm.js",
+              "world": false,
+              "transferBytes": 84730,
+              "bodyBytes": 84430,
+              "durationMs": 113.1,
+              "responseEndMs": 445.9
+            },
+            {
+              "path": "/world/art-03/manifest.json",
+              "world": true,
+              "transferBytes": 1344,
+              "bodyBytes": 1044,
+              "durationMs": 9,
+              "responseEndMs": 691.5
+            },
+            {
+              "path": "/world/art-03/club_plan.json",
+              "world": true,
+              "transferBytes": 4091,
+              "bodyBytes": 3791,
+              "durationMs": 11.2,
+              "responseEndMs": 704.9
+            },
+            {
+              "path": "/world/underground_club_art_03.glb",
+              "world": true,
+              "transferBytes": 7771421,
+              "bodyBytes": 7771121,
+              "durationMs": 517.8,
+              "responseEndMs": 1211.5
+            },
+            {
+              "path": "/world/b03.glb",
+              "world": true,
+              "transferBytes": 4518692,
+              "bodyBytes": 4518392,
+              "durationMs": 290,
+              "responseEndMs": 983.8
+            },
+            {
+              "path": "/world/art-03/house-bake.json",
+              "world": true,
+              "transferBytes": 6154,
+              "bodyBytes": 5854,
+              "durationMs": 16.7,
+              "responseEndMs": 710.6
+            },
+            {
+              "path": "/world/art-03/seat-anchors.json",
+              "world": true,
+              "transferBytes": 1437,
+              "bodyBytes": 1137,
+              "durationMs": 18.2,
+              "responseEndMs": 712.6
+            },
+            {
+              "path": "/world/art-03/stage-controls.json",
+              "world": true,
+              "transferBytes": 1323,
+              "bodyBytes": 1023,
+              "durationMs": 18.9,
+              "responseEndMs": 713.3
+            },
+            {
+              "path": "/world/art-03/house-lightmap.png",
+              "world": true,
+              "transferBytes": 1550378,
+              "bodyBytes": 1550078,
+              "durationMs": 10.1,
+              "responseEndMs": 1386.3
+            },
+            {
+              "path": "/world/art-03/probe-stage.png",
+              "world": true,
+              "transferBytes": 40777,
+              "bodyBytes": 40477,
+              "durationMs": 7.2,
+              "responseEndMs": 1774.6
+            },
+            {
+              "path": "/world/art-03/probe-hall.png",
+              "world": true,
+              "transferBytes": 34987,
+              "bodyBytes": 34687,
+              "durationMs": 7.4,
+              "responseEndMs": 1774.9
+            },
+            {
+              "path": "/world/art-03/probe-lounge.png",
+              "world": true,
+              "transferBytes": 35604,
+              "bodyBytes": 35304,
+              "durationMs": 18.6,
+              "responseEndMs": 1786.1
+            },
+            {
+              "path": "/world/art-03/probe-bar.png",
+              "world": true,
+              "transferBytes": 39392,
+              "bodyBytes": 39092,
+              "durationMs": 24.2,
+              "responseEndMs": 1791.8
+            }
+          ],
+          "coldGl": {
+            "bufferData": {
+              "calls": 1099,
+              "totalMs": 7.199999988079071,
+              "maxMs": 0.4000000059604645
+            },
+            "getProgramInfoLog": {
+              "calls": 24,
+              "totalMs": 433.7999999523163,
+              "maxMs": 57.79999998211861
+            },
+            "getShaderInfoLog": {
+              "calls": 48,
+              "totalMs": 6.0000001192092896,
+              "maxMs": 0.5
+            },
+            "getProgramParameter": {
+              "calls": 72,
+              "totalMs": 0.29999998211860657,
+              "maxMs": 0.09999999403953552
+            },
+            "getActiveUniform": {
+              "calls": 719,
+              "totalMs": 0.6000000238418579,
+              "maxMs": 0.10000002384185791
+            },
+            "getUniformLocation": {
+              "calls": 719,
+              "totalMs": 0.5999999642372131,
+              "maxMs": 0.09999999403953552
+            },
+            "getActiveAttrib": {
+              "calls": 84,
+              "totalMs": 0.09999999403953552,
+              "maxMs": 0.09999999403953552
+            },
+            "drawElements": {
+              "calls": 849,
+              "totalMs": 0.800000011920929,
+              "maxMs": 0.10000002384185791
+            },
+            "texStorage2D": {
+              "calls": 39,
+              "totalMs": 0.800000011920929,
+              "maxMs": 0.19999998807907104
+            },
+            "texSubImage2D": {
+              "calls": 61,
+              "totalMs": 68.69999995827675,
+              "maxMs": 29.200000017881393
+            },
+            "generateMipmap": {
+              "calls": 28,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "compileShader": {
+              "calls": 2,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "linkProgram": {
+              "calls": 1,
+              "totalMs": 0.09999999403953552,
+              "maxMs": 0.09999999403953552
+            }
+          },
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "quality": "auto",
+          "stage": {
+            "preset": "STANDBY",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 42.76209998130798,
+            "quality": "balanced",
+            "reduced": false,
+            "beams": 6,
+            "spotlights": 0,
+            "pools": 3,
+            "ledBars": 2,
+            "shaftGlow": false,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "shaderWarmupMs": 649.8000000119209,
+          "startup": {
+            "rendererSetupMs": 163.10000002384186,
+            "assetsMs": 722.1999999880791,
+            "geometrySetupMs": 25.19999998807907,
+            "roomEnvironmentMs": 343.60000002384186,
+            "reflectionSetupMs": 95.19999998807907,
+            "sceneSetupMs": 4.199999988079071,
+            "shaderPreparationMs": 649.8000000119209,
+            "firstCallbackWaitMs": 12,
+            "firstCallbackCpuMs": 567.6999999880791,
+            "firstFramePreparedMs": 2583
+          },
+          "atlas": {
+            "receivers": 237,
+            "size": [
+              1024,
+              2048
+            ],
+            "replacedLights": 10,
+            "atlasMode": "LDR",
+            "sampling": "default"
+          },
+          "resolution": {
+            "scale": 0.65,
+            "nativeDpr": 1,
+            "pixelRatio": 0.65,
+            "width": 732,
+            "height": 470,
+            "cssWidth": 1127,
+            "cssHeight": 724
+          },
+          "glError": 0
+        },
+        {
+          "config": {
+            "viewport": {
+              "width": 1440,
+              "height": 960
+            },
+            "buffer": [
+              936,
+              624
+            ]
+          },
+          "repeat": 1,
+          "chrome": "158.0.8127.108",
+          "navigationToFirstSceneFrameMs": 2980.2,
+          "firstBuffer": [
+            936,
+            624
+          ],
+          "firstIntervalsMs": [
+            566.7,
+            33.2,
+            16.8,
+            16.6,
+            66.7,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.5,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.7,
+            16.7
+          ],
+          "frameIntervalMs": {
+            "samples": 45,
+            "median": 16.7,
+            "p95": 33.2,
+            "max": 566.7
+          },
+          "cpuRenderCallbackMs": {
+            "samples": 46,
+            "median": 8.1,
+            "p95": 26,
+            "max": 577.3
+          },
+          "resources": [
+            {
+              "path": "/_next/static/chunks/12l-op0f4i7s1.css",
+              "world": false,
+              "transferBytes": 18030,
+              "bodyBytes": 17730,
+              "durationMs": 34.9,
+              "responseEndMs": 86.1
+            },
+            {
+              "path": "/_next/static/chunks/0so6btow684kp.css",
+              "world": false,
+              "transferBytes": 5019,
+              "bodyBytes": 4719,
+              "durationMs": 37.2,
+              "responseEndMs": 88.8
+            },
+            {
+              "path": "/_next/static/chunks/3kq_ssi0wzhgk.js",
+              "world": false,
+              "transferBytes": 9624,
+              "bodyBytes": 9324,
+              "durationMs": 37.5,
+              "responseEndMs": 90.5
+            },
+            {
+              "path": "/_next/static/chunks/12_vqgd8-xwmz.js",
+              "world": false,
+              "transferBytes": 46738,
+              "bodyBytes": 46438,
+              "durationMs": 48,
+              "responseEndMs": 101.2
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "world": false,
+              "transferBytes": 71981,
+              "bodyBytes": 71681,
+              "durationMs": 52.6,
+              "responseEndMs": 105.8
+            },
+            {
+              "path": "/_next/static/chunks/turbopack-077hmtqrhcoji.js",
+              "world": false,
+              "transferBytes": 4654,
+              "bodyBytes": 4354,
+              "durationMs": 38.4,
+              "responseEndMs": 91.8
+            },
+            {
+              "path": "/_next/static/chunks/3qfy96eoyh-ek.js",
+              "world": false,
+              "transferBytes": 3815,
+              "bodyBytes": 3515,
+              "durationMs": 42.6,
+              "responseEndMs": 96
+            },
+            {
+              "path": "/_next/static/chunks/3qz9djq8x9c4m.js",
+              "world": false,
+              "transferBytes": 10714,
+              "bodyBytes": 10414,
+              "durationMs": 48,
+              "responseEndMs": 101.5
+            },
+            {
+              "path": "/_next/static/chunks/3jgntybgu8ftn.js",
+              "world": false,
+              "transferBytes": 53894,
+              "bodyBytes": 53594,
+              "durationMs": 55.4,
+              "responseEndMs": 109
+            },
+            {
+              "path": "/_next/static/chunks/2bulpe-f0u6g4.js",
+              "world": false,
+              "transferBytes": 65297,
+              "bodyBytes": 64997,
+              "durationMs": 61.4,
+              "responseEndMs": 115.1
+            },
+            {
+              "path": "/_next/static/chunks/0m1fd7hu9fxyn.js",
+              "world": false,
+              "transferBytes": 10023,
+              "bodyBytes": 9723,
+              "durationMs": 53.6,
+              "responseEndMs": 107.4
+            },
+            {
+              "path": "/_next/static/chunks/1uflypa37lxw1.js",
+              "world": false,
+              "transferBytes": 34932,
+              "bodyBytes": 34632,
+              "durationMs": 58.6,
+              "responseEndMs": 112.5
+            },
+            {
+              "path": "/_next/static/chunks/24kbvweh42v2i.js",
+              "world": false,
+              "transferBytes": 14587,
+              "bodyBytes": 14287,
+              "durationMs": 56.5,
+              "responseEndMs": 110.5
+            },
+            {
+              "path": "/_next/static/chunks/0uwzug7395uts.js",
+              "world": false,
+              "transferBytes": 515,
+              "bodyBytes": 215,
+              "durationMs": 69.4,
+              "responseEndMs": 383.1
+            },
+            {
+              "path": "/_next/static/chunks/1-4vyqw30_1c-.js",
+              "world": false,
+              "transferBytes": 51553,
+              "bodyBytes": 51253,
+              "durationMs": 108.3,
+              "responseEndMs": 422.4
+            },
+            {
+              "path": "/_next/static/chunks/13r6sn2bittdd.js",
+              "world": false,
+              "transferBytes": 68960,
+              "bodyBytes": 68660,
+              "durationMs": 111.2,
+              "responseEndMs": 425.7
+            },
+            {
+              "path": "/_next/static/chunks/36allzyn_shqm.js",
+              "world": false,
+              "transferBytes": 84730,
+              "bodyBytes": 84430,
+              "durationMs": 119.7,
+              "responseEndMs": 434.4
+            },
+            {
+              "path": "/world/art-03/manifest.json",
+              "world": true,
+              "transferBytes": 1344,
+              "bodyBytes": 1044,
+              "durationMs": 8.2,
+              "responseEndMs": 671.6
+            },
+            {
+              "path": "/world/art-03/club_plan.json",
+              "world": true,
+              "transferBytes": 4091,
+              "bodyBytes": 3791,
+              "durationMs": 10.1,
+              "responseEndMs": 684.9
+            },
+            {
+              "path": "/world/underground_club_art_03.glb",
+              "world": true,
+              "transferBytes": 7771421,
+              "bodyBytes": 7771121,
+              "durationMs": 454.7,
+              "responseEndMs": 1129.7
+            },
+            {
+              "path": "/world/b03.glb",
+              "world": true,
+              "transferBytes": 4518692,
+              "bodyBytes": 4518392,
+              "durationMs": 256.2,
+              "responseEndMs": 931.5
+            },
+            {
+              "path": "/world/art-03/house-bake.json",
+              "world": true,
+              "transferBytes": 6154,
+              "bodyBytes": 5854,
+              "durationMs": 13,
+              "responseEndMs": 688.5
+            },
+            {
+              "path": "/world/art-03/seat-anchors.json",
+              "world": true,
+              "transferBytes": 1437,
+              "bodyBytes": 1137,
+              "durationMs": 11,
+              "responseEndMs": 687
+            },
+            {
+              "path": "/world/art-03/stage-controls.json",
+              "world": true,
+              "transferBytes": 1323,
+              "bodyBytes": 1023,
+              "durationMs": 12.3,
+              "responseEndMs": 688.4
+            },
+            {
+              "path": "/world/art-03/house-lightmap.png",
+              "world": true,
+              "transferBytes": 1550378,
+              "bodyBytes": 1550078,
+              "durationMs": 8.2,
+              "responseEndMs": 1291.8
+            },
+            {
+              "path": "/world/art-03/probe-stage.png",
+              "world": true,
+              "transferBytes": 40777,
+              "bodyBytes": 40477,
+              "durationMs": 8.8,
+              "responseEndMs": 1676.2
+            },
+            {
+              "path": "/world/art-03/probe-lounge.png",
+              "world": true,
+              "transferBytes": 35604,
+              "bodyBytes": 35304,
+              "durationMs": 9.4,
+              "responseEndMs": 1676.9
+            },
+            {
+              "path": "/world/art-03/probe-hall.png",
+              "world": true,
+              "transferBytes": 34987,
+              "bodyBytes": 34687,
+              "durationMs": 9.4,
+              "responseEndMs": 1676.9
+            },
+            {
+              "path": "/world/art-03/probe-bar.png",
+              "world": true,
+              "transferBytes": 39392,
+              "bodyBytes": 39092,
+              "durationMs": 19.4,
+              "responseEndMs": 1686.9
+            }
+          ],
+          "coldGl": {
+            "bufferData": {
+              "calls": 1099,
+              "totalMs": 6.900000184774399,
+              "maxMs": 0.4000000059604645
+            },
+            "getProgramInfoLog": {
+              "calls": 24,
+              "totalMs": 443.4000000357628,
+              "maxMs": 52.80000001192093
+            },
+            "getShaderInfoLog": {
+              "calls": 48,
+              "totalMs": 6.4000000059604645,
+              "maxMs": 0.5
+            },
+            "getProgramParameter": {
+              "calls": 72,
+              "totalMs": 0.29999998211860657,
+              "maxMs": 0.09999999403953552
+            },
+            "getActiveUniform": {
+              "calls": 719,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "getUniformLocation": {
+              "calls": 719,
+              "totalMs": 1.600000023841858,
+              "maxMs": 0.10000002384185791
+            },
+            "getActiveAttrib": {
+              "calls": 84,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "drawElements": {
+              "calls": 849,
+              "totalMs": 0.699999988079071,
+              "maxMs": 0.10000002384185791
+            },
+            "texStorage2D": {
+              "calls": 39,
+              "totalMs": 0.6000000238418579,
+              "maxMs": 0.10000002384185791
+            },
+            "texSubImage2D": {
+              "calls": 61,
+              "totalMs": 68.90000009536743,
+              "maxMs": 29.200000017881393
+            },
+            "generateMipmap": {
+              "calls": 28,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "compileShader": {
+              "calls": 2,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "linkProgram": {
+              "calls": 1,
+              "totalMs": 0,
+              "maxMs": 0
+            }
+          },
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "quality": "auto",
+          "stage": {
+            "preset": "STANDBY",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 52.73290014266968,
+            "quality": "balanced",
+            "reduced": false,
+            "beams": 6,
+            "spotlights": 0,
+            "pools": 3,
+            "ledBars": 2,
+            "shaftGlow": false,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "shaderWarmupMs": 634.5,
+          "startup": {
+            "rendererSetupMs": 28.900000005960464,
+            "assetsMs": 641.8000000119209,
+            "geometrySetupMs": 23.69999998807907,
+            "roomEnvironmentMs": 341.30000001192093,
+            "reflectionSetupMs": 86.5,
+            "sceneSetupMs": 7.799999982118607,
+            "shaderPreparationMs": 634.5,
+            "firstCallbackWaitMs": 8.700000017881393,
+            "firstCallbackCpuMs": 576.6999999880791,
+            "firstFramePreparedMs": 2349.9000000059605
+          },
+          "atlas": {
+            "receivers": 237,
+            "size": [
+              1024,
+              2048
+            ],
+            "replacedLights": 10,
+            "atlasMode": "LDR",
+            "sampling": "default"
+          },
+          "resolution": {
+            "scale": 0.65,
+            "nativeDpr": 1,
+            "pixelRatio": 0.65,
+            "width": 936,
+            "height": 624,
+            "cssWidth": 1440,
+            "cssHeight": 960
+          },
+          "glError": 0
+        },
+        {
+          "config": {
+            "viewport": {
+              "width": 1440,
+              "height": 960
+            },
+            "buffer": [
+              936,
+              624
+            ]
+          },
+          "repeat": 2,
+          "chrome": "158.0.8127.108",
+          "navigationToFirstSceneFrameMs": 2882.9,
+          "firstBuffer": [
+            936,
+            624
+          ],
+          "firstIntervalsMs": [
+            583.4,
+            16.5,
+            33.4,
+            16.7,
+            50,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.9,
+            16.4,
+            16.7,
+            16.8,
+            16.6,
+            16.6,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.7,
+            16.6,
+            16.7,
+            16.5,
+            16.7,
+            16.7,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.8,
+            16.4,
+            16.7,
+            16.8,
+            16.5,
+            16.7,
+            16.8,
+            16.6,
+            16.6,
+            16.7
+          ],
+          "frameIntervalMs": {
+            "samples": 45,
+            "median": 16.7,
+            "p95": 33.4,
+            "max": 583.4
+          },
+          "cpuRenderCallbackMs": {
+            "samples": 46,
+            "median": 6.8,
+            "p95": 18.8,
+            "max": 593.4
+          },
+          "resources": [
+            {
+              "path": "/_next/static/chunks/12l-op0f4i7s1.css",
+              "world": false,
+              "transferBytes": 18030,
+              "bodyBytes": 17730,
+              "durationMs": 26.4,
+              "responseEndMs": 59.6
+            },
+            {
+              "path": "/_next/static/chunks/0so6btow684kp.css",
+              "world": false,
+              "transferBytes": 5019,
+              "bodyBytes": 4719,
+              "durationMs": 27.8,
+              "responseEndMs": 61.5
+            },
+            {
+              "path": "/_next/static/chunks/3kq_ssi0wzhgk.js",
+              "world": false,
+              "transferBytes": 9624,
+              "bodyBytes": 9324,
+              "durationMs": 29.7,
+              "responseEndMs": 64.2
+            },
+            {
+              "path": "/_next/static/chunks/turbopack-077hmtqrhcoji.js",
+              "world": false,
+              "transferBytes": 4654,
+              "bodyBytes": 4354,
+              "durationMs": 31.4,
+              "responseEndMs": 65.9
+            },
+            {
+              "path": "/_next/static/chunks/12_vqgd8-xwmz.js",
+              "world": false,
+              "transferBytes": 46738,
+              "bodyBytes": 46438,
+              "durationMs": 35.7,
+              "responseEndMs": 70.2
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "world": false,
+              "transferBytes": 71981,
+              "bodyBytes": 71681,
+              "durationMs": 41.9,
+              "responseEndMs": 76.4
+            },
+            {
+              "path": "/_next/static/chunks/3qfy96eoyh-ek.js",
+              "world": false,
+              "transferBytes": 3815,
+              "bodyBytes": 3515,
+              "durationMs": 34.5,
+              "responseEndMs": 69.1
+            },
+            {
+              "path": "/_next/static/chunks/3qz9djq8x9c4m.js",
+              "world": false,
+              "transferBytes": 10714,
+              "bodyBytes": 10414,
+              "durationMs": 38,
+              "responseEndMs": 72.6
+            },
+            {
+              "path": "/_next/static/chunks/3jgntybgu8ftn.js",
+              "world": false,
+              "transferBytes": 53894,
+              "bodyBytes": 53594,
+              "durationMs": 47.3,
+              "responseEndMs": 81.9
+            },
+            {
+              "path": "/_next/static/chunks/0m1fd7hu9fxyn.js",
+              "world": false,
+              "transferBytes": 10023,
+              "bodyBytes": 9723,
+              "durationMs": 46.1,
+              "responseEndMs": 80.8
+            },
+            {
+              "path": "/_next/static/chunks/24kbvweh42v2i.js",
+              "world": false,
+              "transferBytes": 14587,
+              "bodyBytes": 14287,
+              "durationMs": 50.7,
+              "responseEndMs": 85.4
+            },
+            {
+              "path": "/_next/static/chunks/1uflypa37lxw1.js",
+              "world": false,
+              "transferBytes": 34932,
+              "bodyBytes": 34632,
+              "durationMs": 50.2,
+              "responseEndMs": 84.9
+            },
+            {
+              "path": "/_next/static/chunks/2bulpe-f0u6g4.js",
+              "world": false,
+              "transferBytes": 65297,
+              "bodyBytes": 64997,
+              "durationMs": 54,
+              "responseEndMs": 88.7
+            },
+            {
+              "path": "/_next/static/chunks/0uwzug7395uts.js",
+              "world": false,
+              "transferBytes": 515,
+              "bodyBytes": 215,
+              "durationMs": 72.5,
+              "responseEndMs": 402.3
+            },
+            {
+              "path": "/_next/static/chunks/1-4vyqw30_1c-.js",
+              "world": false,
+              "transferBytes": 51553,
+              "bodyBytes": 51253,
+              "durationMs": 112.9,
+              "responseEndMs": 442.9
+            },
+            {
+              "path": "/_next/static/chunks/13r6sn2bittdd.js",
+              "world": false,
+              "transferBytes": 68960,
+              "bodyBytes": 68660,
+              "durationMs": 114.2,
+              "responseEndMs": 444.5
+            },
+            {
+              "path": "/_next/static/chunks/36allzyn_shqm.js",
+              "world": false,
+              "transferBytes": 84730,
+              "bodyBytes": 84430,
+              "durationMs": 120.1,
+              "responseEndMs": 450.8
+            },
+            {
+              "path": "/world/art-03/manifest.json",
+              "world": true,
+              "transferBytes": 1344,
+              "bodyBytes": 1044,
+              "durationMs": 6.4,
+              "responseEndMs": 601.8
+            },
+            {
+              "path": "/world/art-03/club_plan.json",
+              "world": true,
+              "transferBytes": 4091,
+              "bodyBytes": 3791,
+              "durationMs": 9.2,
+              "responseEndMs": 612.5
+            },
+            {
+              "path": "/world/underground_club_art_03.glb",
+              "world": true,
+              "transferBytes": 7771421,
+              "bodyBytes": 7771121,
+              "durationMs": 430.4,
+              "responseEndMs": 1033.8
+            },
+            {
+              "path": "/world/art-03/house-bake.json",
+              "world": true,
+              "transferBytes": 6154,
+              "bodyBytes": 5854,
+              "durationMs": 13.7,
+              "responseEndMs": 617.2
+            },
+            {
+              "path": "/world/b03.glb",
+              "world": true,
+              "transferBytes": 4518692,
+              "bodyBytes": 4518392,
+              "durationMs": 244.9,
+              "responseEndMs": 848.4
+            },
+            {
+              "path": "/world/art-03/seat-anchors.json",
+              "world": true,
+              "transferBytes": 1437,
+              "bodyBytes": 1137,
+              "durationMs": 11.9,
+              "responseEndMs": 615.7
+            },
+            {
+              "path": "/world/art-03/stage-controls.json",
+              "world": true,
+              "transferBytes": 1323,
+              "bodyBytes": 1023,
+              "durationMs": 13.8,
+              "responseEndMs": 617.7
+            },
+            {
+              "path": "/world/art-03/house-lightmap.png",
+              "world": true,
+              "transferBytes": 1550378,
+              "bodyBytes": 1550078,
+              "durationMs": 9.1,
+              "responseEndMs": 1214
+            },
+            {
+              "path": "/world/art-03/probe-stage.png",
+              "world": true,
+              "transferBytes": 40777,
+              "bodyBytes": 40477,
+              "durationMs": 6.7,
+              "responseEndMs": 1565.9
+            },
+            {
+              "path": "/world/art-03/probe-hall.png",
+              "world": true,
+              "transferBytes": 34987,
+              "bodyBytes": 34687,
+              "durationMs": 27.6,
+              "responseEndMs": 1587
+            },
+            {
+              "path": "/world/art-03/probe-lounge.png",
+              "world": true,
+              "transferBytes": 35604,
+              "bodyBytes": 35304,
+              "durationMs": 28.6,
+              "responseEndMs": 1588
+            },
+            {
+              "path": "/world/art-03/probe-bar.png",
+              "world": true,
+              "transferBytes": 39392,
+              "bodyBytes": 39092,
+              "durationMs": 28.6,
+              "responseEndMs": 1588.1
+            }
+          ],
+          "coldGl": {
+            "bufferData": {
+              "calls": 1099,
+              "totalMs": 6.699999988079071,
+              "maxMs": 0.4000000059604645
+            },
+            "getProgramInfoLog": {
+              "calls": 24,
+              "totalMs": 454.7999999821186,
+              "maxMs": 56.599999994039536
+            },
+            "getShaderInfoLog": {
+              "calls": 48,
+              "totalMs": 7.600000023841858,
+              "maxMs": 0.4000000059604645
+            },
+            "getProgramParameter": {
+              "calls": 72,
+              "totalMs": 0.29999998211860657,
+              "maxMs": 0.09999999403953552
+            },
+            "getActiveUniform": {
+              "calls": 719,
+              "totalMs": 0.5999999642372131,
+              "maxMs": 0.09999999403953552
+            },
+            "getUniformLocation": {
+              "calls": 719,
+              "totalMs": 0.5,
+              "maxMs": 0.10000002384185791
+            },
+            "getActiveAttrib": {
+              "calls": 84,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "drawElements": {
+              "calls": 849,
+              "totalMs": 1.0999999940395355,
+              "maxMs": 0.10000002384185791
+            },
+            "texStorage2D": {
+              "calls": 39,
+              "totalMs": 0.5,
+              "maxMs": 0.10000002384185791
+            },
+            "texSubImage2D": {
+              "calls": 61,
+              "totalMs": 71.89999994635582,
+              "maxMs": 31.099999994039536
+            },
+            "generateMipmap": {
+              "calls": 28,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "compileShader": {
+              "calls": 2,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "linkProgram": {
+              "calls": 1,
+              "totalMs": 0,
+              "maxMs": 0
+            }
+          },
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "quality": "auto",
+          "stage": {
+            "preset": "STANDBY",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 57.6868999004364,
+            "quality": "balanced",
+            "reduced": false,
+            "beams": 6,
+            "spotlights": 0,
+            "pools": 3,
+            "ledBars": 2,
+            "shaftGlow": false,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "shaderWarmupMs": 625.2000000178814,
+          "startup": {
+            "rendererSetupMs": 96.90000000596046,
+            "assetsMs": 631.0999999940395,
+            "geometrySetupMs": 23.900000005960464,
+            "roomEnvironmentMs": 311.59999999403954,
+            "reflectionSetupMs": 101.5,
+            "sceneSetupMs": 3.5999999940395355,
+            "shaderPreparationMs": 625.2000000178814,
+            "firstCallbackWaitMs": 2,
+            "firstCallbackCpuMs": 592.8999999761581,
+            "firstFramePreparedMs": 2388.699999988079
+          },
+          "atlas": {
+            "receivers": 237,
+            "size": [
+              1024,
+              2048
+            ],
+            "replacedLights": 10,
+            "atlasMode": "LDR",
+            "sampling": "default"
+          },
+          "resolution": {
+            "scale": 0.65,
+            "nativeDpr": 1,
+            "pixelRatio": 0.65,
+            "width": 936,
+            "height": 624,
+            "cssWidth": 1440,
+            "cssHeight": 960
+          },
+          "glError": 0
+        },
+        {
+          "config": {
+            "viewport": {
+              "width": 1440,
+              "height": 960
+            },
+            "buffer": [
+              936,
+              624
+            ]
+          },
+          "repeat": 3,
+          "chrome": "158.0.8127.108",
+          "navigationToFirstSceneFrameMs": 3015.9,
+          "firstBuffer": [
+            936,
+            624
+          ],
+          "firstIntervalsMs": [
+            650.1,
+            16.6,
+            16.7,
+            16.7,
+            83.3,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            16.8,
+            16.6,
+            16.8,
+            16.7,
+            16.6,
+            16.6,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.6,
+            16.7,
+            16.8,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.6,
+            16.8,
+            16.6
+          ],
+          "frameIntervalMs": {
+            "samples": 45,
+            "median": 16.7,
+            "p95": 16.8,
+            "max": 650.1
+          },
+          "cpuRenderCallbackMs": {
+            "samples": 46,
+            "median": 5.7,
+            "p95": 8.5,
+            "max": 656
+          },
+          "resources": [
+            {
+              "path": "/_next/static/chunks/12l-op0f4i7s1.css",
+              "world": false,
+              "transferBytes": 18030,
+              "bodyBytes": 17730,
+              "durationMs": 28.2,
+              "responseEndMs": 70.6
+            },
+            {
+              "path": "/_next/static/chunks/0so6btow684kp.css",
+              "world": false,
+              "transferBytes": 5019,
+              "bodyBytes": 4719,
+              "durationMs": 32,
+              "responseEndMs": 74.6
+            },
+            {
+              "path": "/_next/static/chunks/3kq_ssi0wzhgk.js",
+              "world": false,
+              "transferBytes": 9624,
+              "bodyBytes": 9324,
+              "durationMs": 33.1,
+              "responseEndMs": 76.7
+            },
+            {
+              "path": "/_next/static/chunks/12_vqgd8-xwmz.js",
+              "world": false,
+              "transferBytes": 46738,
+              "bodyBytes": 46438,
+              "durationMs": 39,
+              "responseEndMs": 82.7
+            },
+            {
+              "path": "/_next/static/chunks/turbopack-077hmtqrhcoji.js",
+              "world": false,
+              "transferBytes": 4654,
+              "bodyBytes": 4354,
+              "durationMs": 35.1,
+              "responseEndMs": 78.9
+            },
+            {
+              "path": "/_next/static/chunks/3qfy96eoyh-ek.js",
+              "world": false,
+              "transferBytes": 3815,
+              "bodyBytes": 3515,
+              "durationMs": 37.3,
+              "responseEndMs": 81.1
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "world": false,
+              "transferBytes": 71981,
+              "bodyBytes": 71681,
+              "durationMs": 46.8,
+              "responseEndMs": 90.6
+            },
+            {
+              "path": "/_next/static/chunks/3qz9djq8x9c4m.js",
+              "world": false,
+              "transferBytes": 10714,
+              "bodyBytes": 10414,
+              "durationMs": 40.2,
+              "responseEndMs": 84.1
+            },
+            {
+              "path": "/_next/static/chunks/3jgntybgu8ftn.js",
+              "world": false,
+              "transferBytes": 53894,
+              "bodyBytes": 53594,
+              "durationMs": 47.3,
+              "responseEndMs": 91.2
+            },
+            {
+              "path": "/_next/static/chunks/0m1fd7hu9fxyn.js",
+              "world": false,
+              "transferBytes": 10023,
+              "bodyBytes": 9723,
+              "durationMs": 50,
+              "responseEndMs": 94
+            },
+            {
+              "path": "/_next/static/chunks/2bulpe-f0u6g4.js",
+              "world": false,
+              "transferBytes": 65297,
+              "bodyBytes": 64997,
+              "durationMs": 53.1,
+              "responseEndMs": 97.1
+            },
+            {
+              "path": "/_next/static/chunks/24kbvweh42v2i.js",
+              "world": false,
+              "transferBytes": 14587,
+              "bodyBytes": 14287,
+              "durationMs": 53.3,
+              "responseEndMs": 97.4
+            },
+            {
+              "path": "/_next/static/chunks/1uflypa37lxw1.js",
+              "world": false,
+              "transferBytes": 34932,
+              "bodyBytes": 34632,
+              "durationMs": 53.7,
+              "responseEndMs": 97.8
+            },
+            {
+              "path": "/_next/static/chunks/0uwzug7395uts.js",
+              "world": false,
+              "transferBytes": 515,
+              "bodyBytes": 215,
+              "durationMs": 74,
+              "responseEndMs": 377.1
+            },
+            {
+              "path": "/_next/static/chunks/1-4vyqw30_1c-.js",
+              "world": false,
+              "transferBytes": 51553,
+              "bodyBytes": 51253,
+              "durationMs": 110.5,
+              "responseEndMs": 414
+            },
+            {
+              "path": "/_next/static/chunks/13r6sn2bittdd.js",
+              "world": false,
+              "transferBytes": 68960,
+              "bodyBytes": 68660,
+              "durationMs": 114.8,
+              "responseEndMs": 418.9
+            },
+            {
+              "path": "/_next/static/chunks/36allzyn_shqm.js",
+              "world": false,
+              "transferBytes": 84730,
+              "bodyBytes": 84430,
+              "durationMs": 120,
+              "responseEndMs": 424.4
+            },
+            {
+              "path": "/world/art-03/manifest.json",
+              "world": true,
+              "transferBytes": 1344,
+              "bodyBytes": 1044,
+              "durationMs": 8,
+              "responseEndMs": 598.3
+            },
+            {
+              "path": "/world/art-03/club_plan.json",
+              "world": true,
+              "transferBytes": 4091,
+              "bodyBytes": 3791,
+              "durationMs": 9,
+              "responseEndMs": 609.2
+            },
+            {
+              "path": "/world/underground_club_art_03.glb",
+              "world": true,
+              "transferBytes": 7771421,
+              "bodyBytes": 7771121,
+              "durationMs": 503.8,
+              "responseEndMs": 1104.1
+            },
+            {
+              "path": "/world/b03.glb",
+              "world": true,
+              "transferBytes": 4518692,
+              "bodyBytes": 4518392,
+              "durationMs": 279.3,
+              "responseEndMs": 879.8
+            },
+            {
+              "path": "/world/art-03/house-bake.json",
+              "world": true,
+              "transferBytes": 6154,
+              "bodyBytes": 5854,
+              "durationMs": 11.8,
+              "responseEndMs": 612.5
+            },
+            {
+              "path": "/world/art-03/seat-anchors.json",
+              "world": true,
+              "transferBytes": 1437,
+              "bodyBytes": 1137,
+              "durationMs": 12.6,
+              "responseEndMs": 613.8
+            },
+            {
+              "path": "/world/art-03/stage-controls.json",
+              "world": true,
+              "transferBytes": 1323,
+              "bodyBytes": 1023,
+              "durationMs": 14.1,
+              "responseEndMs": 615.4
+            },
+            {
+              "path": "/world/art-03/house-lightmap.png",
+              "world": true,
+              "transferBytes": 1550378,
+              "bodyBytes": 1550078,
+              "durationMs": 10.1,
+              "responseEndMs": 1264.8
+            },
+            {
+              "path": "/world/art-03/probe-stage.png",
+              "world": true,
+              "transferBytes": 40777,
+              "bodyBytes": 40477,
+              "durationMs": 16.3,
+              "responseEndMs": 1638.2
+            },
+            {
+              "path": "/world/art-03/probe-hall.png",
+              "world": true,
+              "transferBytes": 34987,
+              "bodyBytes": 34687,
+              "durationMs": 17.4,
+              "responseEndMs": 1639.3
+            },
+            {
+              "path": "/world/art-03/probe-lounge.png",
+              "world": true,
+              "transferBytes": 35604,
+              "bodyBytes": 35304,
+              "durationMs": 17.4,
+              "responseEndMs": 1639.3
+            },
+            {
+              "path": "/world/art-03/probe-bar.png",
+              "world": true,
+              "transferBytes": 39392,
+              "bodyBytes": 39092,
+              "durationMs": 25.1,
+              "responseEndMs": 1647.1
+            }
+          ],
+          "coldGl": {
+            "bufferData": {
+              "calls": 1099,
+              "totalMs": 14.100000113248825,
+              "maxMs": 0.5999999940395355
+            },
+            "getProgramInfoLog": {
+              "calls": 24,
+              "totalMs": 477.90000000596046,
+              "maxMs": 60.20000001788139
+            },
+            "getShaderInfoLog": {
+              "calls": 48,
+              "totalMs": 6.799999952316284,
+              "maxMs": 0.4000000059604645
+            },
+            "getProgramParameter": {
+              "calls": 72,
+              "totalMs": 0.4999999701976776,
+              "maxMs": 0.19999998807907104
+            },
+            "getActiveUniform": {
+              "calls": 719,
+              "totalMs": 0.8999999761581421,
+              "maxMs": 0.10000002384185791
+            },
+            "getUniformLocation": {
+              "calls": 719,
+              "totalMs": 1.2000001072883606,
+              "maxMs": 0.10000002384185791
+            },
+            "getActiveAttrib": {
+              "calls": 84,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "drawElements": {
+              "calls": 849,
+              "totalMs": 1.0999999642372131,
+              "maxMs": 0.10000002384185791
+            },
+            "texStorage2D": {
+              "calls": 39,
+              "totalMs": 0.5000000298023224,
+              "maxMs": 0.10000002384185791
+            },
+            "texSubImage2D": {
+              "calls": 61,
+              "totalMs": 76.70000007748604,
+              "maxMs": 32.400000005960464
+            },
+            "generateMipmap": {
+              "calls": 28,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "compileShader": {
+              "calls": 2,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "linkProgram": {
+              "calls": 1,
+              "totalMs": 0,
+              "maxMs": 0
+            }
+          },
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "quality": "auto",
+          "stage": {
+            "preset": "STANDBY",
+            "pattern": "Energy Flow",
+            "patternIndex": 0,
+            "previousPatternIndex": 0,
+            "patternMix": 1,
+            "elapsedSeconds": 73.73430013656616,
+            "quality": "balanced",
+            "reduced": false,
+            "beams": 6,
+            "spotlights": 0,
+            "pools": 3,
+            "ledBars": 2,
+            "shaftGlow": false,
+            "effects": {
+              "beams": true,
+              "spotlights": true,
+              "display": true
+            }
+          },
+          "shaderWarmupMs": 621.4000000059605,
+          "startup": {
+            "rendererSetupMs": 117.59999999403954,
+            "assetsMs": 687.7000000178814,
+            "geometrySetupMs": 25.400000005960464,
+            "roomEnvironmentMs": 321.69999998807907,
+            "reflectionSetupMs": 94.80000001192093,
+            "sceneSetupMs": 6.799999982118607,
+            "shaderPreparationMs": 621.4000000059605,
+            "firstCallbackWaitMs": 17.19999998807907,
+            "firstCallbackCpuMs": 655.4000000059605,
+            "firstFramePreparedMs": 2548
+          },
+          "atlas": {
+            "receivers": 237,
+            "size": [
+              1024,
+              2048
+            ],
+            "replacedLights": 10,
+            "atlasMode": "LDR",
+            "sampling": "default"
+          },
+          "resolution": {
+            "scale": 0.65,
+            "nativeDpr": 1,
+            "pixelRatio": 0.65,
+            "width": 936,
+            "height": 624,
+            "cssWidth": 1440,
+            "cssHeight": 960
+          },
+          "glError": 0
+        }
+      ],
+      "highSplit": []
+    }
+  },
+  "pairs": [],
+  "highCost": [],
+  "coldCost": [
+    {
+      "buffer": [
+        732,
+        470
+      ],
+      "gateF": {
+        "runs": 3,
+        "navigationToFirstSceneMs": 2938.5,
+        "firstRenderedIntervalMs": 649.9,
+        "initialFrameP95Ms": 16.9,
+        "shaderWarmupMs": 640,
+        "worldTransferBytes": 14005600
+      },
+      "integrated": {
+        "runs": 3,
+        "navigationToFirstSceneMs": 3112.4,
+        "firstRenderedIntervalMs": 583.5,
+        "initialFrameP95Ms": 16.9,
+        "shaderWarmupMs": 632.9,
+        "worldTransferBytes": 14005600
+      }
+    },
+    {
+      "buffer": [
+        936,
+        624
+      ],
+      "gateF": {
+        "runs": 3,
+        "navigationToFirstSceneMs": 2907.6,
+        "firstRenderedIntervalMs": 600,
+        "initialFrameP95Ms": 17.5,
+        "shaderWarmupMs": 637.2,
+        "worldTransferBytes": 14005600
+      },
+      "integrated": {
+        "runs": 3,
+        "navigationToFirstSceneMs": 2980.2,
+        "firstRenderedIntervalMs": 583.4,
+        "initialFrameP95Ms": 33.2,
+        "shaderWarmupMs": 625.2,
+        "worldTransferBytes": 14005600
+      }
+    }
+  ]
+}

@@ -439,3 +439,8 @@ Chrome 158과 Edge 158을 동일한 Windows·격리 로컬 서버에서 순차 �
 - `.env.local` 대상에서 누락된 `0018_world_social.sql`, `0019_world_venue_reports.sql`을 확인해 기존 트랜잭션 러너로 적용했다. `0020_secure_migration_ledger.sql`은 원장 자체의 RLS를 켜고 `anon`·`authenticated` 직접 접근을 회수한다.
 - `npm run release:check:supabase`는 20개 SQL 체크섬, 31개 예상 테이블과 RLS, 서버 전용 테이블의 클라이언트 CRUD 권한, `tracks`·`artwork` 버킷의 비공개·크기·MIME 제한을 읽기 전용으로 검사한다. 적용 후 전체 항목이 통과했다.
 - 아직 자동 확인하지 못한 범위는 Vercel 배포의 Source SHA와 환경별 Supabase 대상 일치, 실제 두 계정의 Production 종단 흐름, 백업 복원, 외부 네트워크·실물 기기·TURN·부하다. Realtime 라이브 신호의 서버 서명 발신 권한 강화도 후속 보안 작업으로 유지한다.
+
+## WORLD-INTEGRATION-01-A · Gate F와 최신 소셜
+
+- 별도 로컬 브랜치에서 최신 main의 소셜과 Gate F를 기존 `/venue`에 연결했다. 같은 B-03을 사용해 좌석, 이동, 소셜, 공연 시계와 성능을 검증한다. [통합 검수](docs/world-integration-01/REPORT_KO.md)
+- 공개 ART-03 전환은 모드별 선택을 서버·클라이언트가 함께 적용하는 별도 인수 항목이다. [공개 에셋 선택 규칙](docs/world-integration-01/ART_03_RELEASE_KO.md)

@@ -1,0 +1,48 @@
+{
+  "origin": "http://127.0.0.1:3126",
+  "scope": "Two real authenticated Chrome contexts using PLAYER-01 helpers and synthetic recorded/audio-input media.",
+  "originalHarnessIssue": "The generic Live artist voice heading selector matches both the HUD title and the nested voice panel title.",
+  "checks": [
+    "Fresh isolated loopback showcase, two real session cookies and original synthetic WAV",
+    "Audience broadcast denied at UI and API. Performer did not invoke capture before explicitly clicking Start microphone"
+  ],
+  "chrome": "158.0.8127.108",
+  "performanceId": "47d6ffbd-a945-479a-894d-6f4d7acdd279",
+  "startedAtMs": 1796996945457,
+  "initialAlignment": {
+    "elapsedMs": 849,
+    "gapMs": 102
+  },
+  "audienceDenied": [
+    {
+      "type": "performer-ready",
+      "status": 403,
+      "error": "Only the live artist may broadcast"
+    },
+    {
+      "type": "offer",
+      "status": 403,
+      "error": "Only the live artist may broadcast"
+    }
+  ],
+  "capture": {
+    "calls": 1,
+    "trackStates": [
+      "live"
+    ]
+  },
+  "audienceCapture": {
+    "calls": 0,
+    "trackStates": []
+  },
+  "receivedVoice": 1,
+  "liveAlignment": {
+    "elapsedMs": 148,
+    "gapMs": 104
+  },
+  "serverGapMsWhileLive": 129,
+  "failure": {
+    "name": "AssertionError",
+    "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   {\n+     clockMs: 1023.5999999940395,\n+     name: 'loadstart',\n+     position: 2.6254001999985195,\n+     route: '/'\n+   }\n+ ]\n- []\n"
+  }
+}

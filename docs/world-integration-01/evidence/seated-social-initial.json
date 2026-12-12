@@ -1,0 +1,10 @@
+{
+  "status": "FAIL",
+  "origin": "http://127.0.0.1:3121",
+  "route": "/venue?worldDiagnostics=1",
+  "manifestSha256": "40c0956a8d3bf6dd80786647ad9820e72a52505ecf52a26e43b36e4d98bfce1a",
+  "authenticatedAccounts": 3,
+  "checks": {},
+  "browser": "158.0.8127.108",
+  "error": "page.waitForFunction: Timeout 12000ms exceeded."
+}

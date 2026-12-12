@@ -1,0 +1,282 @@
+{
+  "status": "FAIL",
+  "origin": "http://127.0.0.1:3127",
+  "route": "/venue?worldDiagnostics=1",
+  "manifestSha256": "40c0956a8d3bf6dd80786647ad9820e72a52505ecf52a26e43b36e4d98bfce1a",
+  "authenticatedAccounts": 3,
+  "checks": {},
+  "browser": "158.0.8127.108",
+  "error": "page.waitForFunction: Timeout 30000ms exceeded.",
+  "lastState": {
+    "Integration seated artist": {
+      "player": {
+        "id": "3a9200fe-223d-44c8-9c5f-94e575153161",
+        "x": 0,
+        "y": -14.75,
+        "floor": 0,
+        "heading": 0,
+        "clip": "Idle",
+        "lastCollision": null,
+        "seat": null,
+        "clipTime": 2.783599713897712,
+        "effect": null,
+        "seatAnimation": null,
+        "seatProgress": null
+      },
+      "seatPrompt": null,
+      "actors": [
+        {
+          "id": "8ef2419a-b6ae-4400-ba67-69b67b9db503",
+          "displayName": "Integration unblocked listener",
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "heading": 0,
+          "seat": null,
+          "clip": "Idle",
+          "clipTime": 2.783599713897712,
+          "effect": null,
+          "seatAnimation": null,
+          "seatProgress": null,
+          "tier": "near",
+          "target": {
+            "x": 0.72,
+            "y": -14.75,
+            "floor": 0,
+            "heading": 0,
+            "clip": "Idle"
+          }
+        },
+        {
+          "id": "ab180823-9958-4b08-a1d5-d1812a4a573c",
+          "displayName": "Integration viewer",
+          "x": -0.72,
+          "y": -14.75,
+          "floor": 0,
+          "heading": 0,
+          "seat": null,
+          "clip": "Idle",
+          "clipTime": 2.783599713897712,
+          "effect": null,
+          "seatAnimation": null,
+          "seatProgress": null,
+          "tier": "near",
+          "target": {
+            "x": -0.72,
+            "y": -14.75,
+            "floor": 0,
+            "heading": 0,
+            "clip": "Idle"
+          }
+        },
+        {
+          "id": "3a9200fe-223d-44c8-9c5f-94e575153161",
+          "displayName": "Integration seated artist",
+          "x": 0,
+          "y": -14.75,
+          "floor": 0,
+          "heading": 0,
+          "seat": null,
+          "clip": "Idle",
+          "clipTime": 2.783599713897712,
+          "effect": null,
+          "seatAnimation": null,
+          "seatProgress": null,
+          "tier": "near",
+          "target": {
+            "x": 0,
+            "y": -14.75,
+            "floor": 0,
+            "heading": 0,
+            "clip": "Idle"
+          }
+        }
+      ],
+      "selection": {
+        "selectedId": null,
+        "hoveredId": null,
+        "ringVisible": false
+      }
+    },
+    "Integration viewer": {
+      "player": {
+        "id": "ab180823-9958-4b08-a1d5-d1812a4a573c",
+        "x": -0.72,
+        "y": -14.75,
+        "floor": 0,
+        "heading": 0,
+        "clip": "Idle",
+        "lastCollision": null,
+        "seat": null,
+        "clipTime": 1.3510990463256105,
+        "effect": null,
+        "seatAnimation": null,
+        "seatProgress": null
+      },
+      "seatPrompt": null,
+      "actors": [
+        {
+          "id": "ab180823-9958-4b08-a1d5-d1812a4a573c",
+          "displayName": "Integration viewer",
+          "x": -0.72,
+          "y": -14.75,
+          "floor": 0,
+          "heading": 0,
+          "seat": null,
+          "clip": "Idle",
+          "clipTime": 1.3510990463256105,
+          "effect": null,
+          "seatAnimation": null,
+          "seatProgress": null,
+          "tier": "near",
+          "target": {
+            "x": -0.72,
+            "y": -14.75,
+            "floor": 0,
+            "heading": 0,
+            "clip": "Idle"
+          }
+        },
+        {
+          "id": "8ef2419a-b6ae-4400-ba67-69b67b9db503",
+          "displayName": "Integration unblocked listener",
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "heading": 0,
+          "seat": null,
+          "clip": "Idle",
+          "clipTime": 0.6593991416930468,
+          "effect": null,
+          "seatAnimation": null,
+          "seatProgress": null,
+          "tier": "near",
+          "target": {
+            "x": 0.72,
+            "y": -14.75,
+            "floor": 0,
+            "heading": 0,
+            "clip": "Idle"
+          }
+        },
+        {
+          "id": "3a9200fe-223d-44c8-9c5f-94e575153161",
+          "displayName": "Integration seated artist",
+          "x": 0,
+          "y": -14.75,
+          "floor": 0,
+          "heading": 0,
+          "seat": null,
+          "clip": "Idle",
+          "clipTime": 3.0165997138976803,
+          "effect": null,
+          "seatAnimation": null,
+          "seatProgress": null,
+          "tier": "near",
+          "target": {
+            "x": 0,
+            "y": -14.75,
+            "floor": 0,
+            "heading": 0,
+            "clip": "Idle"
+          }
+        }
+      ],
+      "selection": {
+        "selectedId": null,
+        "hoveredId": null,
+        "ringVisible": false
+      }
+    },
+    "Integration unblocked listener": {
+      "player": {
+        "id": "8ef2419a-b6ae-4400-ba67-69b67b9db503",
+        "x": 0.72,
+        "y": -14.75,
+        "floor": 0,
+        "heading": 0,
+        "clip": "Idle",
+        "lastCollision": null,
+        "seat": null,
+        "clipTime": 0.30829952316282827,
+        "effect": null,
+        "seatAnimation": null,
+        "seatProgress": null
+      },
+      "seatPrompt": null,
+      "actors": [
+        {
+          "id": "8ef2419a-b6ae-4400-ba67-69b67b9db503",
+          "displayName": "Integration unblocked listener",
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "heading": 0,
+          "seat": null,
+          "clip": "Idle",
+          "clipTime": 0.30829952316282827,
+          "effect": null,
+          "seatAnimation": null,
+          "seatProgress": null,
+          "tier": "near",
+          "target": {
+            "x": 0.72,
+            "y": -14.75,
+            "floor": 0,
+            "heading": 0,
+            "clip": "Idle"
+          }
+        },
+        {
+          "id": "ab180823-9958-4b08-a1d5-d1812a4a573c",
+          "displayName": "Integration viewer",
+          "x": -0.72,
+          "y": -14.75,
+          "floor": 0,
+          "heading": 0,
+          "seat": null,
+          "clip": "Idle",
+          "clipTime": 0.30829952316282827,
+          "effect": null,
+          "seatAnimation": null,
+          "seatProgress": null,
+          "tier": "near",
+          "target": {
+            "x": -0.72,
+            "y": -14.75,
+            "floor": 0,
+            "heading": 0,
+            "clip": "Idle"
+          }
+        },
+        {
+          "id": "3a9200fe-223d-44c8-9c5f-94e575153161",
+          "displayName": "Integration seated artist",
+          "x": 0,
+          "y": -14.75,
+          "floor": 0,
+          "heading": 0,
+          "seat": null,
+          "clip": "Idle",
+          "clipTime": 1.6166996662139836,
+          "effect": null,
+          "seatAnimation": null,
+          "seatProgress": null,
+          "tier": "near",
+          "target": {
+            "x": 0,
+            "y": -14.75,
+            "floor": 0,
+            "heading": 0,
+            "clip": "Idle"
+          }
+        }
+      ],
+      "selection": {
+        "selectedId": null,
+        "hoveredId": null,
+        "ringVisible": false
+      }
+    }
+  }
+}

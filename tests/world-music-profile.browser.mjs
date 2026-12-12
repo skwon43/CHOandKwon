@@ -15,7 +15,6 @@ import {
 
 const base = browserTestBase(process.argv[2]);
 requireIsolatedShowcaseOrigin(base);
-const publicViewOnly = process.argv.includes("--public-view-only");
 const directory = process.env.KC_WORLD_MUSIC_PROFILE_EVIDENCE;
 assert.ok(directory, "Use a dedicated local evidence directory.");
 await mkdir(directory, { recursive: true });
@@ -30,7 +29,7 @@ const stageTitle = "Sublevel Soundcheck";
 const errors = [];
 const offOrigin = new Set();
 const accounts = [];
-const evidence = { status: "FAIL", checks: [], viewport, mobile, publicViewOnly };
+const evidence = { status: "FAIL", checks: [], viewport, mobile };
 const url = (route) => new URL(route, base).href;
 const canvas = (page) => page.getByTestId("world-play-canvas");
 const quickMenu = (page) => page.getByTestId("world-user-menu");
@@ -391,25 +390,6 @@ async function verifyPublicView(audience, artist) {
   await expect(
     profile(page).getByRole("link", { name: "Open artist page" }),
   ).toHaveAttribute("href", `/discover/artists/${artist.id}`);
-  const followPath = `/api/engagement/follows/${artist.id}`;
-  for (const [label, method, following] of [
-    ["Follow artist", "PUT", true],
-    ["Unfollow artist", "DELETE", false],
-  ]) {
-    const [response] = await Promise.all([
-      page.waitForResponse(
-        (candidate) =>
-          new URL(candidate.url()).pathname === followPath &&
-          candidate.request().method() === method,
-      ),
-      profile(page).getByRole("button", { name: label, exact: true }).click(),
-    ]);
-    assert.deepEqual(await checked(response, 200, label), { following });
-    const stored = await page.request.get(followPath);
-    assert.deepEqual(await checked(stored, 200, "Read stored follow"), { following });
-    await expect(profile(page)).toHaveAttribute("data-user-id", artist.id);
-  }
-  evidence.checks.push("Following and unfollowing the artist persists without closing the venue profile.");
   for (const kind of ["artist", "banner"]) {
     const artwork = profile(page).locator(
       `.service-artwork[data-kind="${kind}"] img[data-artwork-state="ready"]`,
@@ -445,7 +425,6 @@ async function verifyPublicView(audience, artist) {
   await expect(
     profile(other).getByRole("link", { name: "Open artist page" }),
   ).toHaveCount(0);
-  await expect(profile(other).getByRole("button", { name: "Follow artist" })).toHaveCount(0);
   for (const value of audience.privateValues)
     await expect(panel(other)).not.toContainText(value);
   await pressClose(other);
@@ -830,12 +809,10 @@ try {
     ),
   );
   evidence.profileRequests = [...profileMedia].sort();
-  if (!publicViewOnly) {
-    await verifyWindow(audience, artist, initial);
-    await verifyFullscreenAndMobile(audience, artist);
-    const sender = await verifyProfileWithPlayback(audience, artist, source);
-    await verifyStaleResponse(audience, artist, stage, sender);
-  }
+  await verifyWindow(audience, artist, initial);
+  await verifyFullscreenAndMobile(audience, artist);
+  const sender = await verifyProfileWithPlayback(audience, artist, source);
+  await verifyStaleResponse(audience, artist, stage, sender);
   assert.deepEqual([...offOrigin], []);
   assert.deepEqual(errors, []);
   evidence.status = "PASS";

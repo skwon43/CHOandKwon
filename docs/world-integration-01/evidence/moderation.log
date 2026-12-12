@@ -1,0 +1,21 @@
+[moderation] migrating the isolated database and starting the production server
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:3121
+- Network:       http://127.0.0.1:3121
+✓ Ready in 231ms
+✓ Running next.config.ts took 79ms
+[moderation] signing in three independent fixture accounts
+[moderation] filing an authenticated report with global chat evidence
+[moderation] granting separate stage and content roles on the stopped fixture
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:3121
+- Network:       http://127.0.0.1:3121
+✓ Ready in 312ms
+✓ Running next.config.ts took 100ms
+[moderation] checking history and mutation denials for the target and stage-only operator
+[moderation] opening the received queue as the content operator
+[moderation] starting review in the browser
+[moderation] checking the reviewing queue and submitting a resolution in the browser
+[moderation] reading the resolved queue and opening its audit history
+[moderation] checking resolved history denials once more
+[moderation] matching the browser statuses and redacted history against the persisted audit

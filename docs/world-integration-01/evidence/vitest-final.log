@@ -1,0 +1,27 @@
+The `runner` config loader is deprecated and will be removed in Vite 9. Use `bundle` or `native` instead.
+
+ RUN  v5.1.2 %USERPROFILE%/.codex/worktrees/world-integration-01/CHOandKwon
+
+ ❯ |pglite| tests/showcase-operator-cli.test.mjs (5 tests | 1 failed) 98966ms
+   × offline 0015 CLI grants and revokes content permissions independently from stage access 45177ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |pglite| tests/showcase-operator-cli.test.mjs > offline 0015 CLI grants and revokes content permissions independently from stage access
+TestTimeoutError: Test timed out in 45000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/showcase-operator-cli.test.mjs:60:1
+     58| }
+     59|
+     60| test("offline 0015 CLI grants and revokes content permissions independ…
+       | ^
+     61|   const flags = ["--isolated", "--server-stopped", "--role", "content"…
+     62|   async function state(snapshot) {
+
+ Test Files  1 failed | 47 passed (48)
+      Tests  1 failed | 303 passed (304)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+   Start at  09:02:57
+   Duration  255.07s (tests 62%, import 36%, transform 2%)

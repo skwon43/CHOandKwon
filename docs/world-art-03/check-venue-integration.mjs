@@ -25,10 +25,30 @@ const { values } = parseArgs({ options: {
   "finish-effects": { type: "boolean" },
   "world-render-core": { type: "boolean" },
   "world-render-full-only": { type: "boolean" },
+  "integration-baseline": { type: "string" }, "integration-candidate": { type: "string" },
+  "integration-fresh-only": { type: "boolean" }, "integration-warm-only": { type: "boolean" },
+  "integration-resume": { type: "boolean" },
 } });
 assert.ok(["reference", "final", "all", "polish-baseline", "polish-candidate", "polish"].includes(values.only));
 const polish = values.only.startsWith("polish");
 const pilotOrigin = values["pilot-origin"] ? new URL(values["pilot-origin"]) : null;
+const integration = Boolean(values["integration-baseline"] || values["integration-candidate"]);
+function loopbackOrigin(value) {
+  const url = new URL(value);
+  assert.equal(url.href, `http://127.0.0.1:${url.port}/`);
+  assert.ok(url.port);
+  return url.origin;
+}
+const integrationOrigins = integration ? {
+  "gate-f": loopbackOrigin(values["integration-baseline"]),
+  integrated: loopbackOrigin(values["integration-candidate"]),
+} : null;
+if (integration) {
+  assert.ok(values.output && !pilotOrigin && !polish && !values["functional-only"]);
+  assert.notEqual(integrationOrigins["gate-f"], integrationOrigins.integrated);
+  assert.ok(!(values["integration-fresh-only"] && values["integration-warm-only"]));
+  assert.ok(!values["integration-resume"] || values["integration-warm-only"]);
+}
 assert.ok(!values["finish-effects"] || (pilotOrigin && !values.quick));
 assert.ok(!values["world-render-core"] || (pilotOrigin && !values["finish-effects"]));
 assert.ok(!values["world-render-full-only"] || (values["world-render-core"] && !values.quick));
@@ -42,8 +62,8 @@ if (pilotOrigin) {
 assert.ok(!(values["entry-only"] || values["warm-50-only"] || values["functional-only"]) || polish);
 assert.ok(!values["functional-only"] || values.only === "polish-candidate");
 assert.ok(!(values["entry-only"] && values["warm-50-only"]));
-const profile = polish && !values["warm-50-only"] && !values["functional-only"];
-const review = polish ? await import("../world-polish-01/browser-review.mjs") : null;
+const profile = integration || (polish && !values["warm-50-only"] && !values["functional-only"]);
+const review = polish || integration ? await import("../world-polish-01/browser-review.mjs") : null;
 const output = resolve(values.output ?? join(here, "venue-integration-" + values.only + ".json"));
 const dependencies = resolve(values.dependencies ?? root);
 const require = createRequire(join(dependencies, "package.json"));
@@ -51,10 +71,10 @@ const { chromium } = require("playwright");
 const next = require.resolve("next/dist/bin/next");
 const execute = promisify(execFile);
 const tmpParent = await realpath(tmpdir());
-const scratch = pilotOrigin ? null : values["reuse-build"]
+const scratch = pilotOrigin || integration ? null : values["reuse-build"]
   ? await realpath(values["reuse-build"])
   : await mkdtemp(join(tmpParent, "kc-world-venue-ab-"));
-assert.ok(pilotOrigin || scratch.startsWith(join(tmpParent, "kc-world-venue-ab-")));
+assert.ok(pilotOrigin || integration || scratch.startsWith(join(tmpParent, "kc-world-venue-ab-")));
 if (values["keep-build"] || values["reuse-build"]) console.log("Reusable benchmark directory", scratch);
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const baselineCommit = "e955a883f2b1a17b72a15a5c43cf50447e55bf6f";
@@ -62,7 +82,8 @@ const art03Commit = "54416fbafa57c8a7d549c2ae56b937e995716313";
 const runtimeInputs = ["src", "public", "scripts", "package.json", "package-lock.json", "tsconfig.json", "next.config.ts", "postcss.config.mjs", "docs/world-02-a/studio"];
 const polishBaseline = values["polish-baseline-ref"] ?? "4a15f1741b2e26bff897effeeba88e9f4483266d";
 assert.match(polishBaseline, /^[a-f0-9]{40}$/);
-const variants = values.only === "polish" ? ["polish-baseline", "polish-candidate"]
+const variants = integration ? Object.keys(integrationOrigins)
+  : values.only === "polish" ? ["polish-baseline", "polish-candidate"]
   : polish ? [values.only] : values.only === "final" ? ["final"]
   : values.only === "reference" ? ["baseline", "art03"] : ["baseline", "art03", "final"];
 const sizes = [
@@ -70,9 +91,9 @@ const sizes = [
   { viewport: { width: 1440, height: 960 }, buffer: [936, 624] },
 ];
 const counts = [0, 2, 10, 30, 50];
-const frameIntervals = values["finish-effects"] || values["world-render-core"] ? 48 : values.quick || values["entry-only"] ? 30 : 90;
+const frameIntervals = values["finish-effects"] || values["world-render-core"] || integration ? 48 : values.quick || values["entry-only"] ? 30 : 90;
 const repeats = values.quick || values["entry-only"] ? 1 : 3;
-const warmFrames = values["finish-effects"] || values["world-render-core"] ? 24 : values.quick ? 12 : 45;
+const warmFrames = values["finish-effects"] || values["world-render-core"] || integration ? 24 : values.quick ? 12 : 45;
 const browserFlags = ["--enable-unsafe-swiftshader", "--disable-background-networking"];
 const evidence = {
   status: "FAIL",
@@ -255,26 +276,32 @@ async function selectQuality(page, quality, expected) {
 async function measure(page, count, buffer, quality = "balanced", intervals = frameIntervals) {
   const current = await snapshot(page);
   assert.equal(current.quality, quality);
-  assert.deepEqual(current.drawingBuffer, buffer);
+  if (buffer) assert.deepEqual(current.drawingBuffer, buffer);
   if (profile) await page.evaluate(() => window.worldProfile.capture());
-  const points = await page.evaluate(({ count, intervals }) => new Promise((done, fail) => {
+  const points = await page.evaluate(({ count, intervals, trackBuffer }) => new Promise((done, fail) => {
     const samples = [];
     let frame;
+    const deadline = trackBuffer ? setTimeout(() => fail(new Error(
+      `No completed venue frame sample within 45 seconds (${samples.length} frames collected, page ${document.visibilityState})`)), 45_000) : undefined;
     const sample = (stamp) => {
       const state = window.venueRenderSnapshot();
       if (!state.ready || state.actors.length !== count) {
+        clearTimeout(deadline);
         fail(new Error("Venue actor count changed during a frame sample."));
         return;
       }
       if (state.frames !== frame) {
         frame = state.frames;
-        samples.push([stamp, state.drawCalls, state.triangles]);
+        samples.push(trackBuffer ? [stamp, state.drawCalls, state.triangles, state.drawingBuffer] : [stamp, state.drawCalls, state.triangles]);
       }
-      if (samples.length > intervals) done(samples);
+      if (samples.length > intervals) {
+        clearTimeout(deadline);
+        done(samples);
+      }
       else requestAnimationFrame(sample);
     };
     requestAnimationFrame(sample);
-  }), { count, intervals });
+  }), { count, intervals, trackBuffer: integration });
   const telemetry = profile ? await page.evaluate(() => window.worldProfile.finish()) : null;
   const readout = await snapshot(page);
   const frameMs = points.slice(1).map(([time], index) => time - points[index][0]);
@@ -284,6 +311,12 @@ async function measure(page, count, buffer, quality = "balanced", intervals = fr
     const extension = gl.getExtension("WEBGL_debug_renderer_info");
     return gl.getParameter(extension?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
   });
+  const bufferSamples = integration ? points.reduce((seen, point) => {
+    const size = point[3].join("x");
+    seen[size] = (seen[size] ?? 0) + 1;
+    return seen;
+  }, {}) : null;
+  if (integration && buffer) assert.deepEqual(Object.keys(bufferSamples), [buffer.join("x")]);
   return {
     fps, frameP95Ms: nearestRank(frameMs, 0.95),
     drawCalls: nearestRank(points.map(([, calls]) => calls), 0.5),
@@ -297,13 +330,14 @@ async function measure(page, count, buffer, quality = "balanced", intervals = fr
       return counts;
     }, {}),
     frames: frameMs.map((value) => Number(value.toFixed(3))),
+    ...(integration ? { bufferSamples, actualBufferFirst: current.drawingBuffer, actualBufferLast: readout.drawingBuffer } : {}),
     ...(profile ? { telemetry } : {}),
   };
 }
 
-async function browserContext(browser, origin, viewport, { manifest, synthetic, errors, external }) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, serviceWorkers: "block" });
-  if (profile) await context.addInitScript(review.installVenueProfiler, { traceCold: values["entry-only"] || values["world-render-core"] });
+async function browserContext(browser, origin, viewport, { manifest, synthetic, errors, external, storageState }) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, serviceWorkers: "block", storageState });
+  if (profile) await context.addInitScript(review.installVenueProfiler, { traceCold: integration || values["entry-only"] || values["world-render-core"] });
   await context.route("**/*", (route) => {
     const target = new URL(route.request().url());
     if (target.origin !== origin && !["blob:", "data:"].includes(target.protocol)) {
@@ -318,7 +352,7 @@ async function browserContext(browser, origin, viewport, { manifest, synthetic, 
       return route.fulfill({ json: { selfId: synthetic.id, active: true, guests: synthetic.guests } });
     }
     if (synthetic && target.pathname === "/api/venue/world/chat") {
-      return route.fulfill({ json: { messages: [], hasMore: false, serverTime: Date.now() } });
+      return route.fulfill({ json: { messages: [], removedMessages: [], hasMore: false, serverTime: Date.now() } });
     }
     return route.continue();
   });
@@ -928,18 +962,259 @@ async function measurePilot(browserPair) {
   assert.deepEqual([...external], []);
 }
 
+async function measureIntegration(browser) {
+  const qualities = ["low", "balanced", "high", "auto"];
+  const populations = [0, 10, 30, 50];
+  const manifestUrl = "/world/art-03/manifest.json";
+  const manifestBytes = await readFile(join(root, "public", manifestUrl.slice(1)));
+  const manifest = JSON.parse(manifestBytes);
+  assert.equal(manifest.avatar.id, "B-03");
+  const cameras = (await readFile(join(root, "docs/world-visual-01/cameras.json"), "utf8").then(JSON.parse)).cameras;
+  const scenes = Object.fromEntries(qualities.map((quality) => [quality, {
+    camera: cameras.find(({ id }) => id === (quality === "high" ? "REF-07" : "REF-01")),
+    preset: quality === "high" ? "LIVE" : "STANDBY", pattern: "Energy Flow", seconds: 3.2,
+  }]));
+  assert.ok(Object.values(scenes).every(({ camera }) => camera));
+  evidence.referenceSources = { gateF: "911cd17cb8443ab049b5d78d9fdb01ef02f8bd42" };
+  evidence.method = { preset: qualities, dpr: 1, repeats, frameIntervals, warmFrames, scenes,
+    crowd: { counts: populations, asset: "B-03", deterministicLayoutSha256: sha(JSON.stringify(populations.map((count) => crowdGuests("local", count)))) },
+    fixedScale: 0.65, nativeAuto: "Unforced supplemental 50-person run, with actual drawing buffers", environmentScale: 0.8,
+    warm: "Authentic local session with intercepted synthetic world/chat, one render context at a time, alternating sides",
+    cold: "New Chrome processes and browser profiles, unchanged OS driver cache, native AUTO and one unmocked authenticated actor",
+    highSplit: "Fixed poses, avatars on versus hidden, keeping world and stage effects. The delta is incremental whole-render cost, not a separate GPU timer for the avatar pass.",
+    gpu: "EXT_disjoint_timer_query_webgl2; disjoint results excluded by the shared profiler" };
+  const previous = values["integration-resume"] ? JSON.parse(await readFile(output, "utf8")) : null;
+  if (previous) {
+    assert.equal(previous.status, "FAIL");
+    assert.deepEqual(previous.sizes, evidence.sizes);
+    assert.deepEqual(previous.method, evidence.method);
+    evidence.resumedPairs = [...(previous.resumedPairs ?? [])];
+  }
+  const rooms = new Map();
+  const checkpoint = () => writeFile(output, JSON.stringify(evidence, null, 2) + "\n");
+  for (const [label, origin] of Object.entries(integrationOrigins)) {
+    const response = await fetch(origin + manifestUrl);
+    assert.equal(response.status, 200, `${label} ART-03 manifest did not load`);
+    const actual = Buffer.from(await response.arrayBuffer());
+    assert.equal(sha(actual), sha(manifestBytes), `${label} asset manifest differs from the integration input`);
+    const assets = await validateAssets(origin, manifest);
+    const errors = [];
+    const external = new Set();
+    const auth = await browserContext(browser, origin, sizes[0].viewport, { errors, external });
+    try {
+      const id = await signup(auth, origin, "Local Benchmark Audience");
+      rooms.set(label, { origin, id, storageState: await auth.storageState(), errors, external });
+    } finally {
+      await auth.close();
+    }
+    if (previous) {
+      const prior = previous.results[label];
+      assert.equal(prior.origin, origin);
+      assert.equal(prior.manifestSha256, sha(actual));
+      assert.deepEqual(prior.assets, assets);
+      evidence.results[label] = prior;
+    } else {
+      evidence.results[label] = { origin, manifestSha256: sha(actual), assets, real: [], synthetic: [], nativeAuto: [], cold: [], highSplit: [] };
+    }
+  }
+  const requireIrisXe = (description) => assert.match(description, /ANGLE.*Iris.*Xe.*D3D11/i, "Expected Intel Iris Xe through ANGLE D3D11");
+  const hasTimerSamples = ({ telemetry }) => {
+    assert.ok(telemetry.timerQueryAvailable && telemetry.gpuSubmissionMs?.samples > 0, "No usable GPU timing samples");
+    assert.ok(telemetry.cpuRenderCallbackMs?.samples > 0, "No CPU render callback samples");
+  };
+  const bothOrders = (repeat) => repeat % 2 ? variants : variants.toReversed();
+
+  async function coldEntry(label, config, repeat) {
+    const fresh = await chromium.launch({ channel: "chrome", headless: !values.headed, args: browserFlags });
+    const room = rooms.get(label);
+    try {
+      const context = await browserContext(fresh, room.origin, config.viewport, room);
+      const page = await context.newPage();
+      await visit(page, room.origin, manifest, "final");
+      await waitReady(page, 1, 45);
+      const row = await canvas(page).evaluate((element) => {
+        const state = window.venueRenderSnapshot();
+        const gl = element.getContext("webgl2");
+        const adapter = gl.getExtension("WEBGL_debug_renderer_info");
+        return { ...window.worldProfile.entry(), gpu: gl.getParameter(adapter?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER),
+          quality: state.quality, stage: state.stage, shaderWarmupMs: state.shaderWarmupMs, startup: state.startup,
+          atlas: state.lightmap, resolution: state.renderResolution, glError: gl.getError() };
+      });
+      requireIrisXe(row.gpu);
+      assert.deepEqual(row.firstBuffer, config.buffer);
+      assert.equal(row.quality, "auto");
+      assert.equal(row.stage.preset, "STANDBY");
+      assert.equal(row.glError, 0);
+      assert.ok(row.navigationToFirstSceneFrameMs > 0 && row.firstIntervalsMs.length === 45);
+      evidence.results[label].cold.push({ config, repeat, chrome: fresh.version(), ...row });
+      await checkpoint();
+      console.log(label, "cold", config.buffer.join("x"), repeat, row.navigationToFirstSceneFrameMs, row.firstIntervalsMs[0]);
+    } finally {
+      await fresh.close();
+    }
+  }
+
+  async function warmTrial(label, config, repeat) {
+    const room = rooms.get(label);
+    const target = evidence.results[label];
+    const synthetic = { id: room.id, guests: [] };
+    const context = await browserContext(browser, room.origin, config.viewport, { ...room, synthetic });
+    try {
+      const page = await context.newPage();
+      await visit(page, room.origin, manifest, "final");
+      await waitReady(page, 0, 3);
+      async function setup(quality, scale) {
+        await selectQuality(page, quality);
+        await page.evaluate(({ scene, scale }) => {
+          const { camera, preset, pattern, seconds } = scene;
+          window.setVenueRenderScale(scale);
+          window.setVenueCameraPreview(camera.position, camera.target, camera.fov);
+          window.setVenueStagePreview(preset, pattern, seconds);
+          window.setVenueEnvironmentPreview(0.8);
+          window.setVenueRenderReview(null);
+        }, { scene: scenes[quality], scale });
+        await pause(3200);
+      }
+      async function timed(count, quality, buffer, intervals) {
+        const state = await snapshot(page);
+        const { preset, pattern, seconds, camera } = scenes[quality];
+        assert.equal(state.stage.preset, preset);
+        assert.equal(state.stage.pattern, pattern);
+        assert.equal(state.stage.elapsedSeconds, seconds);
+        assert.equal(state.lightmap?.atlasMode, "LDR");
+        const timing = await measure(page, count, buffer, quality, intervals);
+        requireIrisXe(timing.gpu);
+        hasTimerSamples(timing);
+        return { ...timing, repeat, quality, count, requestedCamera: camera.id, stage: { preset, pattern, seconds },
+          nominalBuffer: config.buffer, atlas: state.lightmap, reduced: state.stage.reduced };
+      }
+      target.chrome = browser.version();
+      for (const quality of repeat % 2 ? qualities : qualities.toReversed()) {
+        await setup(quality, 0.65);
+        for (const count of repeat % 2 ? populations : populations.toReversed()) {
+          synthetic.guests = crowdGuests(synthetic.id, count);
+          await waitReady(page, count);
+          const row = await timed(count, quality, config.buffer);
+          target.synthetic.push(row);
+          console.log(label, config.buffer.join("x"), quality, count, repeat, row.fps, "GPU", row.telemetry.gpuSubmissionMs.median);
+        }
+        await checkpoint();
+      }
+      await setup("high", 0.65);
+      synthetic.guests = [];
+      await waitReady(page, 0, 2);
+      await page.evaluate(() => window.setVenueRenderReview({ freezeAnimations: true }));
+      synthetic.guests = crowdGuests(synthetic.id, 50);
+      await waitReady(page, 50);
+      for (const avatars of repeat % 2 ? [true, false] : [false, true]) {
+        await page.evaluate((avatars) => window.setVenueRenderReview({ freezeAnimations: true, avatars }), avatars);
+        await waitReady(page, 50);
+        target.highSplit.push({ avatars, ...await timed(50, "high", config.buffer) });
+      }
+      if (repeat === 1) {
+        await setup("auto", null);
+        await waitReady(page, 50);
+        target.nativeAuto.push(await timed(50, "auto", null, 360));
+      }
+      await checkpoint();
+    } finally {
+      await context.close();
+    }
+  }
+
+  for (const config of sizes) {
+    for (let repeat = 1; repeat <= repeats; repeat++) {
+      if (previous) {
+        const matches = (row) => row.nominalBuffer[0] === config.buffer[0] && row.repeat === repeat;
+        const expected = { synthetic: qualities.length * populations.length, highSplit: 2, nativeAuto: repeat === 1 ? 1 : 0 };
+        const complete = variants.every((label) => Object.entries(expected).every(([key, size]) =>
+          evidence.results[label][key].filter(matches).length === size));
+        if (complete) continue;
+        const discarded = {};
+        for (const label of variants) {
+          const stats = evidence.results[label];
+          discarded[label] = Object.fromEntries(Object.keys(expected).map((key) => [key, stats[key].filter(matches).length]));
+          for (const key of Object.keys(expected)) stats[key] = stats[key].filter((row) => !matches(row));
+        }
+        evidence.resumedPairs.push({ buffer: config.buffer, repeat, reason: previous.failure, discarded });
+        await checkpoint();
+      }
+      for (const label of bothOrders(repeat)) {
+        if (!values["integration-warm-only"]) await coldEntry(label, config, repeat);
+        if (!values["integration-fresh-only"]) await warmTrial(label, config, repeat);
+      }
+    }
+  }
+  const [baseline, candidate] = variants.map((label) => evidence.results[label]);
+  const comparable = ({ repeat, quality, count, drawingBuffer, requestedCamera, stage, actorTiers, reduced, gpu, avatars }) =>
+    ({ repeat, quality, count, drawingBuffer, requestedCamera, stage, actorTiers, reduced, gpu, avatars });
+  for (const range of ["synthetic", "highSplit"]) {
+    assert.deepEqual(candidate[range].map(comparable), baseline[range].map(comparable), `Mismatched A/B fixture: ${range}`);
+  }
+  assert.deepEqual(candidate.cold.map(({ gpu, firstBuffer }) => [gpu, firstBuffer]), baseline.cold.map(({ gpu, firstBuffer }) => [gpu, firstBuffer]));
+  const median = (series) => nearestRank(series, .5);
+  function performance(rows) {
+    return { runs: rows.length, fps: median(rows.map(({ fps }) => fps)),
+      p95FrameMs: median(rows.map(({ frameP95Ms }) => frameP95Ms)), drawCalls: median(rows.map(({ drawCalls }) => drawCalls)),
+      triangles: median(rows.map(({ triangles }) => triangles)),
+      p50CpuMs: median(rows.map(({ telemetry }) => telemetry.cpuRenderCallbackMs.median)),
+      p50GpuMs: median(rows.map(({ telemetry }) => telemetry.gpuSubmissionMs.median)),
+      textureEstimatedBytes: median(rows.map(({ telemetry }) => telemetry.textureStorage.estimatedBytes)) };
+  }
+  evidence.pairs = [];
+  for (const { buffer } of sizes) for (const quality of qualities) for (const count of populations) {
+    const matches = (row) => row.nominalBuffer[0] === buffer[0] && row.quality === quality && row.count === count;
+    const before = baseline.synthetic.filter(matches);
+    if (!before.length) continue;
+    evidence.pairs.push({ buffer, quality, count, gateF: performance(before), integrated: performance(candidate.synthetic.filter(matches)) });
+  }
+  function highCost(rows) {
+    const shown = rows.filter(({ avatars }) => avatars);
+    const hidden = rows.filter(({ avatars }) => !avatars);
+    const baselineCost = performance(hidden);
+    const visibleCost = performance(shown);
+    const deltas = shown.map((withAvatar) => {
+      const withoutAvatar = hidden.find(({ repeat }) => repeat === withAvatar.repeat);
+      return { gpuMs: withAvatar.telemetry.gpuSubmissionMs.median - withoutAvatar.telemetry.gpuSubmissionMs.median,
+        cpuMs: withAvatar.telemetry.cpuRenderCallbackMs.median - withoutAvatar.telemetry.cpuRenderCallbackMs.median,
+        drawCalls: withAvatar.drawCalls - withoutAvatar.drawCalls, triangles: withAvatar.triangles - withoutAvatar.triangles };
+    });
+    return { shown: visibleCost, hidden: baselineCost,
+      medianIncremental: Object.fromEntries(Object.keys(deltas[0]).map((key) => [key, median(deltas.map((row) => row[key]))])) };
+  }
+  function coldCost(rows) {
+    return { runs: rows.length, navigationToFirstSceneMs: median(rows.map((row) => row.navigationToFirstSceneFrameMs)),
+      firstRenderedIntervalMs: median(rows.map((row) => row.firstIntervalsMs[0])),
+      initialFrameP95Ms: median(rows.map((row) => row.frameIntervalMs.p95)),
+      shaderWarmupMs: median(rows.map((row) => row.shaderWarmupMs)),
+      worldTransferBytes: median(rows.map((row) => row.resources.filter(({ world }) => world).reduce((sum, asset) => sum + asset.transferBytes, 0))) };
+  }
+  evidence.highCost = baseline.highSplit.length ? sizes.map(({ buffer }) => ({ buffer,
+    gateF: highCost(baseline.highSplit.filter((row) => row.nominalBuffer[0] === buffer[0])),
+    integrated: highCost(candidate.highSplit.filter((row) => row.nominalBuffer[0] === buffer[0])) })) : [];
+  evidence.coldCost = baseline.cold.length ? sizes.map(({ buffer }) => ({ buffer,
+    gateF: coldCost(baseline.cold.filter((row) => row.config.buffer[0] === buffer[0])),
+    integrated: coldCost(candidate.cold.filter((row) => row.config.buffer[0] === buffer[0])) })) : [];
+  for (const room of rooms.values()) {
+    assert.deepEqual(room.errors, []);
+    assert.deepEqual([...room.external], []);
+  }
+}
+
 let failure;
 let server;
 const browsers = [];
 try {
-  const builds = pilotOrigin ? [] : await prepareBuilds();
+  if (integration) await mkdir(dirname(output), { recursive: true });
+  const builds = pilotOrigin || integration ? [] : await prepareBuilds();
   async function launchBrowsers() {
-    for (const channel of values["warm-50-only"] || values["world-render-core"] ? ["chrome"] : ["chrome", "msedge"]) {
+    for (const channel of values["warm-50-only"] || values["world-render-core"] || integration ? ["chrome"] : ["chrome", "msedge"]) {
       browsers.push(await chromium.launch({ channel, headless: !values.headed, args: browserFlags }));
     }
   }
   await launchBrowsers();
   if (pilotOrigin) await measurePilot(browsers);
+  if (integration) await measureIntegration(browsers[0]);
   for (const [label, build] of builds) {
     server = launchNode(build.app, [build.buildNext, "start", "--hostname", "127.0.0.1", "--port", new URL(build.origin).port], build.env);
     const deadline = Date.now() + 30_000;
@@ -1002,7 +1277,7 @@ try {
     ];
   }
   const first = evidence.results[variants[0]];
-  for (const variant of polish ? [] : variants.slice(1)) {
+  for (const variant of polish || integration ? [] : variants.slice(1)) {
     assert.deepEqual(fixtureCameras(evidence.results[variant]), fixtureCameras(first), "A/B camera fixtures must match.");
   }
   const finalRegressions = (evidence.results["polish-candidate"] ?? evidence.results.final)?.real.at(-1)?.regressions;

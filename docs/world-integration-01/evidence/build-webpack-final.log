@@ -1,0 +1,90 @@
+
+> kc-first-stage@0.0.0 build
+> next build --webpack
+
+▲ Next.js 16.4.6 (webpack)
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of %USERPROFILE%\.codex\worktrees\world-integration-01\CHOandKwon\package-lock.json as the root directory.
+ To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+ Detected additional lockfiles:
+   * %USERPROFILE%\.codex\worktrees\world-integration-01\CHOandKwon\.data\world-integration-01\webpack-runtime\package-lock.json
+
+✓ Running next.config.ts took 87ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 108s
+  Running TypeScript ...
+  Finished TypeScript in 34.2s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/27) ...
+  Generating static pages using 11 workers (6/27)
+  Generating static pages using 11 workers (13/27)
+  Generating static pages using 11 workers (20/27)
+✓ Generating static pages using 11 workers (27/27) in 38.1s
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /api/audio-poc/session
+├ ƒ /api/auth/[...all]
+├ ƒ /api/discovery/artists
+├ ƒ /api/discovery/artists/[publicId]
+├ ƒ /api/discovery/tracks
+├ ƒ /api/engagement/follows
+├ ƒ /api/engagement/follows/[publicId]
+├ ƒ /api/engagement/saved-tracks
+├ ƒ /api/engagement/saved-tracks/[publicId]
+├ ƒ /api/media/[kind]/[publicId]
+├ ƒ /api/media/[kind]/[publicId]/owner
+├ ƒ /api/media/[kind]/[publicId]/upload-finalize
+├ ƒ /api/media/[kind]/[publicId]/upload-intent
+├ ƒ /api/profile
+├ ƒ /api/profiles/[publicId]
+├ ƒ /api/showcase/editions
+├ ƒ /api/showcase/live
+├ ƒ /api/showcase/my-performances
+├ ƒ /api/showcase/operations
+├ ƒ /api/showcase/operator
+├ ƒ /api/showcase/performances/[publicId]/audio
+├ ƒ /api/showcase/queue
+├ ƒ /api/showcase/reservations
+├ ƒ /api/showcase/schedule
+├ ƒ /api/showcase/schedule/[publicId]
+├ ƒ /api/showcase/schedule/editions/[publicId]
+├ ƒ /api/showcase/session
+├ ƒ /api/showcase/venue-reports
+├ ƒ /api/tracks
+├ ƒ /api/tracks/[publicId]
+├ ƒ /api/tracks/[publicId]/audio
+├ ƒ /api/tracks/[publicId]/rights-withdrawal
+├ ƒ /api/tracks/public/[publicId]
+├ ƒ /api/tracks/upload-finalize
+├ ƒ /api/tracks/upload-intent
+├ ƒ /api/venue/identity
+├ ƒ /api/venue/presence
+├ ƒ /api/venue/world
+├ ƒ /api/venue/world/chat
+├ ƒ /api/venue/world/reports
+├ ƒ /api/venue/world/social
+├ ƒ /api/venue/world/social/messages
+├ ○ /audio-poc
+├ ƒ /auth
+├ ƒ /discover
+├ ƒ /discover/artists
+├ ƒ /discover/artists/[publicId]
+├ ƒ /library
+├ ○ /profile
+├ ƒ /showcases
+├ ƒ /showcases/editions/[publicId]
+├ ƒ /showcases/manage
+├ ƒ /showcases/performances/[publicId]
+├ ƒ /showcases/reservations
+├ ƒ /tracks
+└ ƒ /venue
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
