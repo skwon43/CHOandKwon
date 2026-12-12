@@ -142,6 +142,20 @@ describe("studio third-person camera geometry", () => {
     expect(hasStudioLineOfSight(plan, [0, 5, 1.62], [0, 7.4, 1.62])).toBe(true);
   });
 
+  it("keeps inclusive wall contacts and the existing parallel-ray tolerance", () => {
+    const localPlan = {
+      ...plan,
+      collision_boxes: [
+        { id: "Wall", kind: "architecture", min: [1, 0, 0], max: [2, 1, 2] },
+        { id: "Chair", kind: "furniture", min: [1, 2, 0], max: [2, 3, 2] },
+      ],
+    };
+    expect(hasStudioLineOfSight(localPlan, [0, 0, 1], [1, 0, 1])).toBe(false);
+    expect(hasStudioLineOfSight(localPlan, [0, 1, 1], [2, -1, 1])).toBe(false);
+    expect(hasStudioLineOfSight(localPlan, [0, -5e-7, 1], [2, 2e-7, 1])).toBe(true);
+    expect(hasStudioLineOfSight(localPlan, [0, 2.5, 1], [3, 2.5, 1])).toBe(true);
+  });
+
   it("shortens the boom against visible columns and keeps it above raised floors", () => {
     const column = resolveStudioCamera(plan, [0, 1.57, 1.62], [-10, 1.57, 1.62]);
     expect(column.hit).toBe("WestColumn3");

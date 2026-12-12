@@ -310,14 +310,52 @@ function clipCameraObstacle(
   return entry <= exit ? { entry, exit } : null;
 }
 
+function sightTouchesBox(origin: StudioPoint, target: StudioPoint, box: StudioBox) {
+  let entry = 0;
+  let exit = 1;
+  for (let axis = 0; axis < 3; axis += 1) {
+    const start = origin[axis];
+    const delta = target[axis] - start;
+    const min = box.min[axis];
+    const max = box.max[axis];
+    if (Math.abs(delta) < epsilon) {
+      if (!(start >= min && start <= max)) return false;
+      continue;
+    }
+    const a = (min - start) / delta;
+    const b = (max - start) / delta;
+    entry = Math.max(entry, Math.min(a, b));
+    exit = Math.min(exit, Math.max(a, b));
+    if (!(entry <= exit)) return false;
+  }
+  return true;
+}
+
 export function hasStudioLineOfSight(
   plan: StudioPlan,
   origin: StudioPoint,
   target: StudioPoint,
 ) {
-  return !plan.collision_boxes.some(
-    (box) => box.kind === "architecture" && clipAxes(origin, target, box),
-  );
+  const lowX = Math.min(origin[0], target[0]);
+  const highX = Math.max(origin[0], target[0]);
+  const lowY = Math.min(origin[1], target[1]);
+  const highY = Math.max(origin[1], target[1]);
+  const lowHeight = Math.min(origin[2], target[2]);
+  const highHeight = Math.max(origin[2], target[2]);
+  for (const box of plan.collision_boxes) {
+    if (box.kind !== "architecture") continue;
+    // Most boxes lie outside the entire segment. Reject those without allocating
+    // the axis intervals that the camera collision path needs.
+    const { min, max } = box;
+    if (
+      highX < min[0] || lowX > max[0] ||
+      highY < min[1] || lowY > max[1] ||
+      highHeight < min[2] || lowHeight > max[2]
+    )
+      continue;
+    if (sightTouchesBox(origin, target, box)) return false;
+  }
+  return true;
 }
 
 function mix(start: StudioPoint, target: StudioPoint, t: number): StudioPoint {
