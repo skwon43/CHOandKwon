@@ -444,3 +444,8 @@ Chrome 158과 Edge 158을 동일한 Windows·격리 로컬 서버에서 순차 �
 
 - 별도 로컬 브랜치에서 최신 main의 소셜과 Gate F를 기존 `/venue`에 연결했다. 같은 B-03을 사용해 좌석, 이동, 소셜, 공연 시계와 성능을 검증한다. [통합 검수](docs/world-integration-01/REPORT_KO.md)
 - 공개 ART-03 전환은 모드별 선택을 서버·클라이언트가 함께 적용하는 별도 인수 항목이다. [공개 에셋 선택 규칙](docs/world-integration-01/ART_03_RELEASE_KO.md)
+
+## WORLD-INTEGRATION-01-A1 · 통합 성능 안정화
+
+- 같은 Iris Xe에서 Gate F와 통합판을 반복 교차 측정한다. 프레임 간격과 CPU·GPU 시각을 연결하고, 이름표의 건축물 가림 검사를 최적화한다. [안정화 검수](docs/world-integration-01/STABILITY_A1_KO.md)
+- 다음 아바타 검수는 B-03에 공용 모션을 먼저 적용하는 실험으로 진행한다. [AVATAR-02 인수 계약](docs/world-integration-01/AVATAR_02_INTAKE_KO.md)

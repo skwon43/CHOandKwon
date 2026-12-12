@@ -15,6 +15,25 @@ export function installVenueProfiler(options = {}) {
   let pending = [];
   let trial;
   let disjoints = 0;
+  let trialStartedAt;
+  const activity = [];
+  const activityTypes = options.rawFrames ? ["longtask", "long-animation-frame"].filter((type) =>
+    PerformanceObserver.supportedEntryTypes.includes(type)) : [];
+  function describeActivity(entries) {
+    if (!trial) return;
+    for (const item of entries) activity.push({
+      entryType: item.entryType, startTime: item.startTime, duration: item.duration,
+      blockingDuration: item.blockingDuration, renderStart: item.renderStart, styleAndLayoutStart: item.styleAndLayoutStart,
+      scripts: item.scripts?.map(({ invokerType, sourceURL, sourceFunctionName, startTime, duration, forcedStyleAndLayoutDuration }) => {
+        const source = sourceURL && URL.canParse(sourceURL, location.href) && new URL(sourceURL, location.href);
+        return { invokerType, startTime, duration, forcedStyleAndLayoutDuration,
+          ...(source && source.origin === location.origin && source.pathname.startsWith("/_next/static/")
+            ? { sourcePath: source.pathname, sourceFunctionName } : {}) };
+      }),
+    });
+  }
+  const observer = activityTypes.length ? new PerformanceObserver((list) => describeActivity(list.getEntries())) : null;
+  if (observer) observer.observe({ entryTypes: activityTypes });
   const originalClear = proto.clear;
   proto.clear = function (...args) {
     if (withinFrame && this.canvas.dataset?.testid === "world-play-canvas" && !current) {
@@ -109,6 +128,7 @@ export function installVenueProfiler(options = {}) {
       if (current) {
         current.stamp = stamp;
         current.cpuMs = performance.now() - start;
+        if (options.rawFrames) current.callbackStartedAt = start;
         firstFrameMs ??= performance.now();
         if (first.length < 46) first.push(current);
         if (trial) trial.push(current);
@@ -130,9 +150,19 @@ export function installVenueProfiler(options = {}) {
       p95: round(ordered[Math.ceil(ordered.length * 0.95) - 1]), max: round(ordered.at(-1)) };
   };
   window.worldProfile = {
-    capture() { trial = []; disjoints = 0; },
+    capture() {
+      trial = [];
+      disjoints = 0;
+      if (options.rawFrames) {
+        trialStartedAt = performance.now();
+        activity.length = 0;
+        observer?.takeRecords();
+      }
+    },
     async finish() {
       const samples = trial ?? [];
+      const endedAt = options.rawFrames ? performance.now() : undefined;
+      if (observer) describeActivity(observer.takeRecords());
       trial = null;
       for (let i = 0; i < 24 && pending.length; i++) await new Promise(schedule);
       const textures = [...uploads.values()];
@@ -140,6 +170,7 @@ export function installVenueProfiler(options = {}) {
         cpuRenderCallbackMs: summary(samples.map(({ cpuMs }) => cpuMs)),
         gpuSubmissionMs: summary(samples.flatMap(({ gpuMs }) => Number.isFinite(gpuMs) ? [gpuMs] : [])),
         timerQueryAvailable: Boolean(timer), disjoints,
+        ...(options.rawFrames ? { frames: samples, activity: activity.slice(), activityTypes, trialStartedAt, endedAt } : {}),
         textureStorage: { estimatedBytes: textures.reduce((sum, { bytes }) => sum + (bytes ?? 0), 0),
           allocations: textures.length, unknownFormats: textures.filter(({ bytes }) => bytes === null).length },
       };

@@ -1,0 +1,5315 @@
+{
+  "status": "PASS",
+  "route": "/venue?worldDiagnostics=1",
+  "scope": "Production Next.js on loopback, no app-source patch or external service",
+  "referenceSources": {
+    "control": "http://127.0.0.1:3120",
+    "candidate": "http://127.0.0.1:3140"
+  },
+  "method": {
+    "name": "A1 diagnostic overhead comparison",
+    "orders": [
+      [
+        "control",
+        "candidate"
+      ]
+    ],
+    "config": {
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "buffer": [
+        936,
+        624
+      ]
+    },
+    "count": 50,
+    "scenes": {
+      "high": {
+        "quality": "high",
+        "camera": {
+          "id": "REF-07",
+          "position": [
+            0,
+            2.29,
+            -11.075
+          ],
+          "target": [
+            0,
+            1.7,
+            12.7
+          ],
+          "fov": 61,
+          "view": "Behind the DJ console"
+        },
+        "preset": "LIVE",
+        "intervals": 240
+      }
+    },
+    "qualityOrder": "HIGH then BALANCED in odd blocks, reversed in even blocks",
+    "renderScale": 0.65,
+    "environmentScale": 0.8,
+    "stagePhaseSeconds": 3.2,
+    "stagePattern": "Energy Flow",
+    "camera": "HIGH canonical REF-07",
+    "warmFrames": 60,
+    "stageSettleMs": 3200,
+    "drawPath": "Active B-03 motion at fixed layout, room/stage effects left enabled",
+    "collection": "Fresh context for each treatment; one Chrome page renders at a time. Frame intervals and render CPU/GPU/long tasks use the page clock. Association is temporal, not causal.",
+    "slowFrame": "45 ms or greater; report nearest rank p95, raw count and duration, and overlap with browser entries"
+  },
+  "sizes": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "buffer": [
+        936,
+        624
+      ]
+    }
+  ],
+  "results": {
+    "control": {
+      "origin": "http://127.0.0.1:3120",
+      "manifestSha256": "40c0956a8d3bf6dd80786647ad9820e72a52505ecf52a26e43b36e4d98bfce1a",
+      "assets": [
+        {
+          "url": "/world/underground_club_art_03.glb",
+          "bytes": 13049312,
+          "sha256": "0c7550f6400e739a627f7d2c61c6f20bbb8a19b8e73b0612d4409b69f7994cb5"
+        },
+        {
+          "url": "/world/art-03/club_plan.json",
+          "bytes": 33834,
+          "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+        },
+        {
+          "url": "/world/art-03/house-lightmap.png",
+          "bytes": 1550078,
+          "sha256": "23bcb1a9a846ea6c3bc20e99ff442e35d7c35f958032fc8608d4bcd0b5f28a90"
+        },
+        {
+          "url": "/world/art-03/house-bake.json",
+          "bytes": 61855,
+          "sha256": "71f850166a9fa14f7c1bb0e6bad0a56cbabd3aac128b8861eb60278c7e2d3b37"
+        },
+        {
+          "url": "/world/art-03/seat-anchors.json",
+          "bytes": 14647,
+          "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+        },
+        {
+          "url": "/world/art-03/stage-controls.json",
+          "bytes": 4453,
+          "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+        },
+        {
+          "url": "/world/art-03/house-lightmap-source.exr",
+          "bytes": 5189865,
+          "sha256": "ecf732b33c9f5d28dda67753b85a454421943fcf71241eeb98beb9cf56ccbc90"
+        },
+        {
+          "url": "/world/art-03/probe-stage.png",
+          "bytes": 40477,
+          "sha256": "c763ce7e358c31aa7fca089f82679e1a16b986c714d9bc89bb56b0e913b36082"
+        },
+        {
+          "url": "/world/art-03/probe-hall.png",
+          "bytes": 34687,
+          "sha256": "67b7fadd10e517950f465aa64aef8b71cbe917ff83c3720386e4226a4c935efb"
+        },
+        {
+          "url": "/world/art-03/probe-lounge.png",
+          "bytes": 35304,
+          "sha256": "829624acf35134abf66dd90b6a3ff8682e4cc47d38dbb8477269306046779470"
+        },
+        {
+          "url": "/world/art-03/probe-bar.png",
+          "bytes": 39092,
+          "sha256": "fa359b2bc0ff8979777c2be17db12f0b88816520ab22255368355410e611d209"
+        },
+        {
+          "url": "/world/b03.glb",
+          "bytes": 5095008,
+          "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+        }
+      ],
+      "real": [],
+      "synthetic": [],
+      "nativeAuto": [],
+      "cold": [],
+      "highSplit": [],
+      "overhead": [
+        {
+          "condition": "quiet",
+          "elapsed": 16.03930000001192,
+          "counterWindowSeconds": 16.378625999990618,
+          "intervals": 650,
+          "fps": 40.838,
+          "frameP95Ms": 33.4,
+          "drawCalls": 564,
+          "triangles": 1899454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 654,
+            "median": 11.8,
+            "p95": 16.1,
+            "max": 26.6
+          },
+          "gpuMs": {
+            "samples": 654,
+            "median": 16.732,
+            "p95": 18.471,
+            "max": 20.917
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              15760.90000000596,
+              16121.800000011921,
+              16427.30000001192,
+              16481.5,
+              16842.70000001788,
+              17209.90000000596,
+              17572.30000001192,
+              17939.09999999404,
+              18250.20000001788,
+              18314.5,
+              18671.59999999404,
+              19045.80000001192,
+              19403.59999999404,
+              19765.59999999404,
+              20056.09999999404,
+              20131.20000001788,
+              20480.80000001192,
+              20841.40000000596,
+              21188.70000001788,
+              21547.40000000596,
+              21874.20000001788,
+              21903.30000001192,
+              22255.40000000596,
+              22603.59999999404,
+              22958.5,
+              23332.59999999404,
+              23702.40000000596,
+              23718.20000001788,
+              24060,
+              24421.90000000596,
+              24780.30000001192,
+              25146.90000000596,
+              25507.40000000596,
+              25528.90000000596,
+              25877.40000000596,
+              26229.40000000596,
+              26591,
+              26944.40000000596,
+              27314.20000001788,
+              27340.40000000596,
+              27662.80000001192,
+              28010,
+              28379.40000000596,
+              28727.40000000596,
+              29094.5,
+              29144.90000000596,
+              29448.5,
+              29796.80000001192,
+              30147.40000000596,
+              30544.90000000596,
+              30913,
+              30958.20000001788,
+              31294.70000001788
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world/social?summary=1",
+                "startTime": 15503.800000011921,
+                "endTime": 15519.90000000596,
+                "status": 304
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 15755.09999999404,
+                "endTime": 15757.800000011921,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 16114,
+                "endTime": 16118.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 16407.40000000596,
+                "endTime": 16412.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 16475.70000001788,
+                "endTime": 16478.70000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 16836.30000001192,
+                "endTime": 16839.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 17189.5,
+                "endTime": 17193.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 17565.5,
+                "endTime": 17569.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 17915.80000001192,
+                "endTime": 17924.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 18229.80000001192,
+                "endTime": 18232.70000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 18281.59999999404,
+                "endTime": 18286.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 18663.59999999404,
+                "endTime": 18668.70000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 19013.59999999404,
+                "endTime": 19022.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 19396.5,
+                "endTime": 19400.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 19746.59999999404,
+                "endTime": 19750.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 20050.90000000596,
+                "endTime": 20053.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 20125.20000001788,
+                "endTime": 20128.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 20474.70000001788,
+                "endTime": 20478,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 20822.90000000596,
+                "endTime": 20825.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 21170,
+                "endTime": 21173.70000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 21527.90000000596,
+                "endTime": 21531.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 21869.80000001192,
+                "endTime": 21872.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 21894.90000000596,
+                "endTime": 21899.70000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 22247.30000001192,
+                "endTime": 22251.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 22595.40000000596,
+                "endTime": 22599.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 22951.30000001192,
+                "endTime": 22955.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 23312.09999999404,
+                "endTime": 23315.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 23676.90000000596,
+                "endTime": 23681.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 23677.5,
+                "endTime": 23685,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 24040,
+                "endTime": 24043.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 24412.80000001192,
+                "endTime": 24418.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 24774,
+                "endTime": 24777.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 25139.80000001192,
+                "endTime": 25143.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 25499.80000001192,
+                "endTime": 25504.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 25523.90000000596,
+                "endTime": 25527.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 25855.59999999404,
+                "endTime": 25858.80000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 26223.09999999404,
+                "endTime": 26226.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 26584.20000001788,
+                "endTime": 26588.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 26938.09999999404,
+                "endTime": 26941.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 27307.09999999404,
+                "endTime": 27310.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 27334.40000000596,
+                "endTime": 27338.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 27656.59999999404,
+                "endTime": 27659.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 28003.40000000596,
+                "endTime": 28007.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 28372.90000000596,
+                "endTime": 28376.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 28720.80000001192,
+                "endTime": 28724.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 29088.20000001788,
+                "endTime": 29091.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 29141,
+                "endTime": 29143.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 29441.80000001192,
+                "endTime": 29445.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 29790,
+                "endTime": 29794.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 30141,
+                "endTime": 30144.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 30492.5,
+                "endTime": 30502.80000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/social?summary=1",
+                "startTime": 30543.09999999404,
+                "endTime": 30557.20000001788,
+                "status": 304
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 30885.40000000596,
+                "endTime": 30889,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 30951.5,
+                "endTime": 30956.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 31270.59999999404,
+                "endTime": 31275.59999999404,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [],
+          "metrics": {
+            "TaskDuration": {
+              "before": 0.519518,
+              "after": 11.308078
+            },
+            "ScriptDuration": {
+              "before": 0.411651,
+              "after": 8.77054
+            },
+            "LayoutDuration": {
+              "before": 0.012015,
+              "after": 0.277551
+            },
+            "LayoutCount": {
+              "before": 27,
+              "after": 692
+            },
+            "RecalcStyleDuration": {
+              "before": 0.034419,
+              "after": 0.753847
+            },
+            "RecalcStyleCount": {
+              "before": 27,
+              "after": 692
+            },
+            "JSHeapUsedSize": {
+              "before": 41651928,
+              "after": 44139368
+            },
+            "Nodes": {
+              "before": 1127,
+              "after": 1072
+            },
+            "JSEventListeners": {
+              "before": 1657,
+              "after": 1776
+            }
+          }
+        },
+        {
+          "condition": "hold-presence-response",
+          "elapsed": 6.155,
+          "counterWindowSeconds": 6.425848000013502,
+          "intervals": 240,
+          "fps": 39.344,
+          "frameP95Ms": 33.5,
+          "drawCalls": 564,
+          "triangles": 1899454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 242,
+            "median": 11.7,
+            "p95": 15.5,
+            "max": 20.1
+          },
+          "gpuMs": {
+            "samples": 242,
+            "median": 17.228,
+            "p95": 19.16,
+            "max": 19.575
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              32781.40000000596
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 32776.09999999404,
+                "endTime": 32779.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 34585.5,
+                "endTime": 34589.70000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 36407.70000001788,
+                "endTime": 36411.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 38218,
+                "endTime": 38222.30000001192,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [],
+          "metrics": {
+            "TaskDuration": {
+              "before": 11.726447,
+              "after": 15.687973
+            },
+            "ScriptDuration": {
+              "before": 9.094238,
+              "after": 12.133584
+            },
+            "LayoutDuration": {
+              "before": 0.286941,
+              "after": 0.377277
+            },
+            "LayoutCount": {
+              "before": 721,
+              "after": 970
+            },
+            "RecalcStyleDuration": {
+              "before": 0.781358,
+              "after": 1.0373
+            },
+            "RecalcStyleCount": {
+              "before": 721,
+              "after": 970
+            },
+            "JSHeapUsedSize": {
+              "before": 33227460,
+              "after": 35589684
+            },
+            "Nodes": {
+              "before": 1072,
+              "after": 1072
+            },
+            "JSEventListeners": {
+              "before": 1776,
+              "after": 688
+            }
+          }
+        },
+        {
+          "condition": "hide-nameplate-layout",
+          "elapsed": 6.40140000000596,
+          "counterWindowSeconds": 6.653510000003735,
+          "intervals": 240,
+          "fps": 37.894,
+          "frameP95Ms": 33.4,
+          "drawCalls": 564,
+          "triangles": 1899454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 242,
+            "median": 11.6,
+            "p95": 15.4,
+            "max": 19.1
+          },
+          "gpuMs": {
+            "samples": 242,
+            "median": 17.253,
+            "p95": 20.427,
+            "max": 20.831
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              39660.40000000596,
+              40034.30000001192,
+              40035.70000001788,
+              40390.80000001192,
+              40743.09999999404,
+              41099.30000001192,
+              41461.5,
+              41826,
+              41880.09999999404,
+              42179.90000000596,
+              42538.90000000596,
+              42893.70000001788,
+              43263.5,
+              43630.09999999404,
+              43691,
+              43992.59999999404,
+              44358.09999999404,
+              44704.80000001192,
+              45055.80000001192,
+              45408.70000001788,
+              45508.59999999404,
+              45758.5
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world",
+                "startTime": 39654.59999999404,
+                "endTime": 39657.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 40024.70000001788,
+                "endTime": 40027.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 40025.30000001192,
+                "endTime": 40029.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 40373.30000001192,
+                "endTime": 40378.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 40737.30000001192,
+                "endTime": 40739.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 41092.70000001788,
+                "endTime": 41095.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 41454,
+                "endTime": 41457.80000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 41809.5,
+                "endTime": 41813.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 41857.5,
+                "endTime": 41867.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 42174.59999999404,
+                "endTime": 42177.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 42531,
+                "endTime": 42535.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 42886.40000000596,
+                "endTime": 42890.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 43257.70000001788,
+                "endTime": 43260.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 43608.5,
+                "endTime": 43611.80000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 43686.20000001788,
+                "endTime": 43689.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 43986.30000001192,
+                "endTime": 43989.80000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 44337.70000001788,
+                "endTime": 44341,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 44699.09999999404,
+                "endTime": 44702.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 45049.70000001788,
+                "endTime": 45053,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 45401.80000001192,
+                "endTime": 45405.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 45503.90000000596,
+                "endTime": 45506.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/social?summary=1",
+                "startTime": 45573.5,
+                "endTime": 45589,
+                "status": 304
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 45751.09999999404,
+                "endTime": 45755.20000001788,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [],
+          "metrics": {
+            "TaskDuration": {
+              "before": 16.102371,
+              "after": 19.645421
+            },
+            "ScriptDuration": {
+              "before": 12.489183,
+              "after": 15.576535
+            },
+            "LayoutDuration": {
+              "before": 0.37814,
+              "after": 0.37814
+            },
+            "LayoutCount": {
+              "before": 973,
+              "after": 973
+            },
+            "RecalcStyleDuration": {
+              "before": 1.065381,
+              "after": 1.288141
+            },
+            "RecalcStyleCount": {
+              "before": 1001,
+              "after": 1250
+            },
+            "JSHeapUsedSize": {
+              "before": 51758688,
+              "after": 53567544
+            },
+            "Nodes": {
+              "before": 1075,
+              "after": 1075
+            },
+            "JSEventListeners": {
+              "before": 826,
+              "after": 2118
+            }
+          }
+        },
+        {
+          "condition": "hover-without-selection",
+          "elapsed": 6.9145,
+          "counterWindowSeconds": 7.218462999997428,
+          "intervals": 240,
+          "fps": 34.951,
+          "frameP95Ms": 50.2,
+          "drawCalls": 564,
+          "triangles": 1899454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 242,
+            "median": 13,
+            "p95": 51.1,
+            "max": 174.4
+          },
+          "gpuMs": {
+            "samples": 242,
+            "median": 17.551,
+            "p95": 19.817,
+            "max": 20.607
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              47398.20000001788,
+              47467.90000000596,
+              47815,
+              48163.30000001192,
+              48534.09999999404,
+              49051.20000001788,
+              49252.30000001192,
+              49490.5,
+              49838.30000001192,
+              50350.80000001192,
+              50767.09999999404,
+              51144.5,
+              51227.30000001192,
+              51704.90000000596,
+              52127.59999999404,
+              52580,
+              53125.5,
+              53519.59999999404,
+              53977.80000001192
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 47366.80000001192,
+                "endTime": 47370.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 47381.30000001192,
+                "endTime": 47384.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 47797.59999999404,
+                "endTime": 47801,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 48157.5,
+                "endTime": 48160.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 48514.40000000596,
+                "endTime": 48519.80000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 48976.80000001192,
+                "endTime": 48980.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 49205.09999999404,
+                "endTime": 49208.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 49430.20000001788,
+                "endTime": 49435.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 49831.09999999404,
+                "endTime": 49834.80000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 50284.70000001788,
+                "endTime": 50288.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 50733.40000000596,
+                "endTime": 50736.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 51054.70000001788,
+                "endTime": 51058.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 51127.70000001788,
+                "endTime": 51133.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 51623.20000001788,
+                "endTime": 51627.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 52045.30000001192,
+                "endTime": 52049,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 52480,
+                "endTime": 52484.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 53033.59999999404,
+                "endTime": 53039.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 53035,
+                "endTime": 53040.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 53447.20000001788,
+                "endTime": 53452.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 53908.80000001192,
+                "endTime": 53912.40000000596,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [
+            {
+              "entryType": "longtask",
+              "startTime": 47299.20000001788,
+              "duration": 55
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 47168.90000000596,
+              "duration": 63.5,
+              "blockingDuration": 0,
+              "renderStart": 47186.30000001192,
+              "styleAndLayoutStart": 47230.90000000596,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 47186.70000001788,
+                  "duration": 44.099999994039536,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 47285.20000001788,
+              "duration": 67.89999997615814,
+              "blockingDuration": 3.9,
+              "renderStart": 47299.20000001788,
+              "styleAndLayoutStart": 47351.20000001788,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 47299.70000001788,
+                  "duration": 51.29999998211861,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 47498.90000000596,
+              "duration": 134
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 47494.30000001192,
+              "duration": 137.90000000596046,
+              "blockingDuration": 83.3,
+              "renderStart": 47499,
+              "styleAndLayoutStart": 47630.90000000596,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 47499.30000001192,
+                  "duration": 131.5,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 47859.40000000596,
+              "duration": 60.599999994039536,
+              "blockingDuration": 0,
+              "renderStart": 47872.30000001192,
+              "styleAndLayoutStart": 47918.70000001788,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 47872.59999999404,
+                  "duration": 45.900000005960464,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 47962.09999999404,
+              "duration": 51.10000002384186,
+              "blockingDuration": 0,
+              "renderStart": 47969.59999999404,
+              "styleAndLayoutStart": 48011.5,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 47969.90000000596,
+                  "duration": 41.5,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 48168.90000000596,
+              "duration": 145
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 48156.90000000596,
+              "duration": 156.09999999403954,
+              "blockingDuration": 95.1,
+              "renderStart": 48168.90000000596,
+              "styleAndLayoutStart": 48311.5,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 48169.5,
+                  "duration": 141.80000001192093,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 48531.09999999404,
+              "duration": 50.30000001192093,
+              "blockingDuration": 0,
+              "renderStart": 48539.70000001788,
+              "styleAndLayoutStart": 48579.90000000596,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 48540.20000001788,
+                  "duration": 39.599999994039536,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 48639.5,
+              "duration": 51.20000001788139,
+              "blockingDuration": 0,
+              "renderStart": 48645.09999999404,
+              "styleAndLayoutStart": 48689.5,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 48645.5,
+                  "duration": 43.900000005960464,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 48837.09999999404,
+              "duration": 122
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 48835.40000000596,
+              "duration": 123.19999998807907,
+              "blockingDuration": 71.5,
+              "renderStart": 48837.20000001788,
+              "styleAndLayoutStart": 48957.59999999404,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 48837.40000000596,
+                  "duration": 120,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 49272.59999999404,
+              "duration": 56.60000002384186,
+              "blockingDuration": 0,
+              "renderStart": 49287.09999999404,
+              "styleAndLayoutStart": 49327,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 49287.5,
+                  "duration": 39.30000001192093,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 49493.90000000596,
+              "duration": 117
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 49375.59999999404,
+              "duration": 53.30000001192093,
+              "blockingDuration": 0,
+              "renderStart": 49387.5,
+              "styleAndLayoutStart": 49427.5,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 49387.80000001192,
+                  "duration": 39.599999994039536,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 49488.80000001192,
+              "duration": 121.5,
+              "blockingDuration": 68,
+              "renderStart": 49493.90000000596,
+              "styleAndLayoutStart": 49609.09999999404,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 49494.20000001788,
+                  "duration": 114.7999999821186,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 49940.5,
+              "duration": 53
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 49828.30000001192,
+              "duration": 56.29999998211861,
+              "blockingDuration": 0,
+              "renderStart": 49840.5,
+              "styleAndLayoutStart": 49881.59999999404,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 49840.70000001788,
+                  "duration": 40.79999998211861,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 49931.80000001192,
+              "duration": 61.400000005960464,
+              "blockingDuration": 2.7,
+              "renderStart": 49940.59999999404,
+              "styleAndLayoutStart": 49992,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 49941.09999999404,
+                  "duration": 50.80000001192093,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 50149.40000000596,
+              "duration": 122
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 50138.70000001788,
+              "duration": 132,
+              "blockingDuration": 71.4,
+              "renderStart": 50149.5,
+              "styleAndLayoutStart": 50269.40000000596,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 50149.70000001788,
+                  "duration": 119.59999999403954,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 50602.70000001788,
+              "duration": 51
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 50495.80000001192,
+              "duration": 51.900000005960464,
+              "blockingDuration": 0,
+              "renderStart": 50506.80000001192,
+              "styleAndLayoutStart": 50546.59999999404,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 50507.20000001788,
+                  "duration": 39.29999998211861,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 50594.09999999404,
+              "duration": 59.60000002384186,
+              "blockingDuration": 1.2,
+              "renderStart": 50602.70000001788,
+              "styleAndLayoutStart": 50652.70000001788,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 50603,
+                  "duration": 49.5,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 50814.5,
+              "duration": 130
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 50805.59999999404,
+              "duration": 138.2000000178814,
+              "blockingDuration": 79.3,
+              "renderStart": 50814.5,
+              "styleAndLayoutStart": 50942.09999999404,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 50814.80000001192,
+                  "duration": 127.09999999403954,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 51369.80000001192,
+              "duration": 54
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 51480.20000001788,
+              "duration": 125
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 51357.80000001192,
+              "duration": 65.59999999403954,
+              "blockingDuration": 3.6,
+              "renderStart": 51369.80000001192,
+              "styleAndLayoutStart": 51421.5,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 51370.20000001788,
+                  "duration": 51.099999994039536,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 51479.20000001788,
+              "duration": 125.7999999821186,
+              "blockingDuration": 75.1,
+              "renderStart": 51480.30000001192,
+              "styleAndLayoutStart": 51603.90000000596,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 51480.5,
+                  "duration": 123.2000000178814,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 51934.59999999404,
+              "duration": 61
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 51922.40000000596,
+              "duration": 72.5,
+              "blockingDuration": 10.3,
+              "renderStart": 51934.59999999404,
+              "styleAndLayoutStart": 51993.70000001788,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 51934.90000000596,
+                  "duration": 58.69999998807907,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 52159.80000001192,
+              "duration": 152
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 52159.59999999404,
+              "duration": 151.60000002384186,
+              "blockingDuration": 101.3,
+              "renderStart": 52159.80000001192,
+              "styleAndLayoutStart": 52310.09999999404,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 52160.40000000596,
+                  "duration": 149.5,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 52656.5,
+              "duration": 57.599999994039536,
+              "blockingDuration": 0,
+              "renderStart": 52668.80000001192,
+              "styleAndLayoutStart": 52713.09999999404,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 52669.09999999404,
+                  "duration": 43.80000001192093,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 52871,
+              "duration": 140
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 52861.40000000596,
+              "duration": 149.09999999403954,
+              "blockingDuration": 89.7,
+              "renderStart": 52871.09999999404,
+              "styleAndLayoutStart": 53008.20000001788,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 52871.5,
+                  "duration": 136.5,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 53225.80000001192,
+              "duration": 50.29999998211861,
+              "blockingDuration": 0,
+              "renderStart": 53236.5,
+              "styleAndLayoutStart": 53274.90000000596,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 53236.80000001192,
+                  "duration": 38,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 53331.09999999404,
+              "duration": 56.10000002384186,
+              "blockingDuration": 0,
+              "renderStart": 53341.80000001192,
+              "styleAndLayoutStart": 53384.80000001192,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 53342.20000001788,
+                  "duration": 42.5,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 53550.30000001192,
+              "duration": 178
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 53437.59999999404,
+              "duration": 50.10000002384186,
+              "blockingDuration": 0,
+              "renderStart": 53450.40000000596,
+              "styleAndLayoutStart": 53486.5,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 53450.70000001788,
+                  "duration": 35.69999998807907,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 53539.09999999404,
+              "duration": 188.30000001192093,
+              "blockingDuration": 127.1,
+              "renderStart": 53550.40000000596,
+              "styleAndLayoutStart": 53725.5,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 53550.80000001192,
+                  "duration": 174.5,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            }
+          ],
+          "metrics": {
+            "TaskDuration": {
+              "before": 20.421931,
+              "after": 27.130292
+            },
+            "ScriptDuration": {
+              "before": 16.227081,
+              "after": 22.080039
+            },
+            "LayoutDuration": {
+              "before": 0.390563,
+              "after": 0.478025
+            },
+            "LayoutCount": {
+              "before": 1003,
+              "after": 1256
+            },
+            "RecalcStyleDuration": {
+              "before": 1.326464,
+              "after": 1.585253
+            },
+            "RecalcStyleCount": {
+              "before": 1282,
+              "after": 1535
+            },
+            "JSHeapUsedSize": {
+              "before": 35821044,
+              "after": 55320608
+            },
+            "Nodes": {
+              "before": 1075,
+              "after": 1075
+            },
+            "JSEventListeners": {
+              "before": 2254,
+              "after": 1506
+            }
+          }
+        },
+        {
+          "condition": "one-seated-avatar",
+          "elapsed": 4.874,
+          "counterWindowSeconds": 5.1547520000021905,
+          "intervals": 180,
+          "fps": 37.37,
+          "frameP95Ms": 33.5,
+          "drawCalls": 564,
+          "triangles": 1899454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 182,
+            "median": 11.9,
+            "p95": 16,
+            "max": 19.1
+          },
+          "gpuMs": {
+            "samples": 182,
+            "median": 19.338,
+            "p95": 21.18,
+            "max": 23.66
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              55945,
+              56291.5,
+              56673.20000001788,
+              56758.5,
+              57037.80000001192,
+              57386,
+              57738.30000001192,
+              58096.5,
+              58450.40000000596,
+              58572.30000001192,
+              58808.40000000596,
+              59163.09999999404,
+              59515.40000000596,
+              59862.09999999404,
+              60223.20000001788,
+              60382.5
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world",
+                "startTime": 55921.70000001788,
+                "endTime": 55925.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 56284.90000000596,
+                "endTime": 56288.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 56644.90000000596,
+                "endTime": 56670,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 56726.40000000596,
+                "endTime": 56750.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 57030.40000000596,
+                "endTime": 57034.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 57379.90000000596,
+                "endTime": 57382.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 57731.20000001788,
+                "endTime": 57734.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 58089.5,
+                "endTime": 58093.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 58444.09999999404,
+                "endTime": 58447.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 58565,
+                "endTime": 58569.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 58791.09999999404,
+                "endTime": 58794.70000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 59157.09999999404,
+                "endTime": 59160.70000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 59508.90000000596,
+                "endTime": 59512.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 59855.30000001192,
+                "endTime": 59859.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 60215.5,
+                "endTime": 60220.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 60377.40000000596,
+                "endTime": 60380.70000001788,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [],
+          "metrics": {
+            "TaskDuration": {
+              "before": 27.93287,
+              "after": 31.09685
+            },
+            "ScriptDuration": {
+              "before": 22.736487,
+              "after": 25.157869
+            },
+            "LayoutDuration": {
+              "before": 0.492276,
+              "after": 0.567034
+            },
+            "LayoutCount": {
+              "before": 1299,
+              "after": 1488
+            },
+            "RecalcStyleDuration": {
+              "before": 1.627795,
+              "after": 1.82861
+            },
+            "RecalcStyleCount": {
+              "before": 1579,
+              "after": 1768
+            },
+            "JSHeapUsedSize": {
+              "before": 51386956,
+              "after": 51785036
+            },
+            "Nodes": {
+              "before": 1075,
+              "after": 1075
+            },
+            "JSEventListeners": {
+              "before": 1778,
+              "after": 2730
+            }
+          }
+        },
+        {
+          "condition": "active-chat-bubble",
+          "elapsed": 4.613900000005961,
+          "counterWindowSeconds": 4.892007999995258,
+          "intervals": 180,
+          "fps": 39.56,
+          "frameP95Ms": 33.4,
+          "drawCalls": 564,
+          "triangles": 1899454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 182,
+            "median": 11.8,
+            "p95": 15.4,
+            "max": 20.2
+          },
+          "gpuMs": {
+            "samples": 182,
+            "median": 16.515,
+            "p95": 18.918,
+            "max": 19.576
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              63114.5,
+              63114.70000001788,
+              63142.30000001192,
+              63503.20000001788,
+              63872.09999999404,
+              64047.80000001192,
+              64048.09999999404,
+              64230.70000001788,
+              64588.80000001192,
+              64962.5,
+              64968.30000001192,
+              64968.59999999404,
+              65337.30000001192,
+              65692.30000001192,
+              65885.80000001192,
+              65886.5,
+              66056.59999999404,
+              66405.40000000596,
+              66766.90000000596,
+              66795,
+              66795.30000001192,
+              67113.09999999404,
+              67113.5,
+              67471.40000000596
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world/chat?after=1",
+                "startTime": 63105.5,
+                "endTime": 63109.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 63115.40000000596,
+                "endTime": 63120.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 63482.80000001192,
+                "endTime": 63487.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 63849.20000001788,
+                "endTime": 63853.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=2",
+                "startTime": 64025.20000001788,
+                "endTime": 64028.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 64224.30000001192,
+                "endTime": 64227.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 64583.09999999404,
+                "endTime": 64586.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 64940.59999999404,
+                "endTime": 64943.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=3",
+                "startTime": 64960,
+                "endTime": 64964,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 65330.30000001192,
+                "endTime": 65334.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 65685.09999999404,
+                "endTime": 65689.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=4",
+                "startTime": 65878,
+                "endTime": 65881.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 66032.70000001788,
+                "endTime": 66036.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 66398.30000001192,
+                "endTime": 66402.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 66747.70000001788,
+                "endTime": 66752.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=5",
+                "startTime": 66787.5,
+                "endTime": 66791.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 67106.90000000596,
+                "endTime": 67109.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 67464.20000001788,
+                "endTime": 67468.09999999404,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [],
+          "metrics": {
+            "TaskDuration": {
+              "before": 32.516251,
+              "after": 35.699577
+            },
+            "ScriptDuration": {
+              "before": 26.224116,
+              "after": 28.634316
+            },
+            "LayoutDuration": {
+              "before": 0.615408,
+              "after": 0.686949
+            },
+            "LayoutCount": {
+              "before": 1576,
+              "after": 1771
+            },
+            "RecalcStyleDuration": {
+              "before": 1.918244,
+              "after": 2.139181
+            },
+            "RecalcStyleCount": {
+              "before": 1856,
+              "after": 2051
+            },
+            "JSHeapUsedSize": {
+              "before": 41370164,
+              "after": 38759124
+            },
+            "Nodes": {
+              "before": 1098,
+              "after": 1188
+            },
+            "JSEventListeners": {
+              "before": 1166,
+              "after": 2526
+            }
+          }
+        },
+        {
+          "condition": "frozen-animation-visible-avatars",
+          "elapsed": 6.502299999982118,
+          "counterWindowSeconds": 6.716182000003755,
+          "intervals": 240,
+          "fps": 37.205,
+          "frameP95Ms": 33.5,
+          "drawCalls": 564,
+          "triangles": 1899454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 242,
+            "median": 11.7,
+            "p95": 17,
+            "max": 21.9
+          },
+          "gpuMs": {
+            "samples": 242,
+            "median": 18.031,
+            "p95": 21.01,
+            "max": 22.468
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              73907.80000001192,
+              74258.5,
+              74615.09999999404,
+              74968.59999999404,
+              75013.70000001788,
+              75326.5,
+              75675.5,
+              76036.5,
+              76382.40000000596,
+              76729.20000001788,
+              76828.80000001192,
+              77082,
+              77429.5,
+              77795.80000001192,
+              78148.09999999404,
+              78501.80000001192,
+              78659.90000000596,
+              78853.40000000596,
+              79213.90000000596,
+              79565.59999999404,
+              79913.09999999404
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world",
+                "startTime": 73903.20000001788,
+                "endTime": 73905.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 74248.40000000596,
+                "endTime": 74254.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 74599.5,
+                "endTime": 74602.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 74961,
+                "endTime": 74964.80000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=7",
+                "startTime": 75008.90000000596,
+                "endTime": 75012,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 75310,
+                "endTime": 75312.70000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/social?summary=1",
+                "startTime": 75655.5,
+                "endTime": 75666.40000000596,
+                "status": 304
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 75671.09999999404,
+                "endTime": 75673.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 76016.70000001788,
+                "endTime": 76020.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 76376.80000001192,
+                "endTime": 76379.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 76721.80000001192,
+                "endTime": 76726.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=7",
+                "startTime": 76815.09999999404,
+                "endTime": 76821.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 77074.59999999404,
+                "endTime": 77077.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 77421.70000001788,
+                "endTime": 77425.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 77789.80000001192,
+                "endTime": 77792.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 78141.40000000596,
+                "endTime": 78145.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 78496.40000000596,
+                "endTime": 78498.80000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=7",
+                "startTime": 78644.30000001192,
+                "endTime": 78647.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 78847.30000001192,
+                "endTime": 78850.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 79207.80000001192,
+                "endTime": 79211.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 79559.09999999404,
+                "endTime": 79562.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 79906.80000001192,
+                "endTime": 79909.70000001788,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [],
+          "metrics": {
+            "TaskDuration": {
+              "before": 39.18966,
+              "after": 42.506097
+            },
+            "ScriptDuration": {
+              "before": 31.361678,
+              "after": 34.461907
+            },
+            "LayoutDuration": {
+              "before": 0.753875,
+              "after": 0.753875
+            },
+            "LayoutCount": {
+              "before": 1961,
+              "after": 1961
+            },
+            "RecalcStyleDuration": {
+              "before": 2.353223,
+              "after": 2.353223
+            },
+            "RecalcStyleCount": {
+              "before": 2241,
+              "after": 2241
+            },
+            "JSHeapUsedSize": {
+              "before": 37371332,
+              "after": 36833512
+            },
+            "Nodes": {
+              "before": 1162,
+              "after": 1162
+            },
+            "JSEventListeners": {
+              "before": 1302,
+              "after": 2594
+            }
+          }
+        },
+        {
+          "condition": "frozen-animation-venue-only",
+          "elapsed": 4.031900000005961,
+          "counterWindowSeconds": 4.1934869999822695,
+          "intervals": 240,
+          "fps": 60,
+          "frameP95Ms": 16.9,
+          "drawCalls": 278,
+          "triangles": 95454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 242,
+            "median": 6.5,
+            "p95": 8.5,
+            "max": 17
+          },
+          "gpuMs": {
+            "samples": 242,
+            "median": 11.796,
+            "p95": 13.386,
+            "max": 15.339
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              81014.5,
+              81364.90000000596,
+              81714,
+              82064.20000001788,
+              82330.20000001788,
+              82433.5,
+              82783.20000001788,
+              83130.20000001788,
+              83493.90000000596,
+              83848,
+              84145.80000001192,
+              84199.90000000596,
+              84547,
+              84897.80000001192
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world",
+                "startTime": 81008.59999999404,
+                "endTime": 81011.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 81359.40000000596,
+                "endTime": 81362.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 81708.80000001192,
+                "endTime": 81711.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 82059.20000001788,
+                "endTime": 82062,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=7",
+                "startTime": 82325.5,
+                "endTime": 82328.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 82411.70000001788,
+                "endTime": 82416.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 82775.09999999404,
+                "endTime": 82779.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 83123.5,
+                "endTime": 83127,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 83478.30000001192,
+                "endTime": 83481.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 83843.09999999404,
+                "endTime": 83845.70000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=7",
+                "startTime": 84141.70000001788,
+                "endTime": 84144.30000001192,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 84193.40000000596,
+                "endTime": 84196.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 84541.30000001192,
+                "endTime": 84543.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 84892.20000001788,
+                "endTime": 84895.30000001192,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [],
+          "metrics": {
+            "TaskDuration": {
+              "before": 42.843151,
+              "after": 45.334004
+            },
+            "ScriptDuration": {
+              "before": 34.707325,
+              "after": 36.450553
+            },
+            "LayoutDuration": {
+              "before": 0.753967,
+              "after": 0.753967
+            },
+            "LayoutCount": {
+              "before": 1962,
+              "after": 1962
+            },
+            "RecalcStyleDuration": {
+              "before": 2.415225,
+              "after": 2.949745
+            },
+            "RecalcStyleCount": {
+              "before": 2268,
+              "after": 2519
+            },
+            "JSHeapUsedSize": {
+              "before": 44458316,
+              "after": 38874596
+            },
+            "Nodes": {
+              "before": 1162,
+              "after": 1151
+            },
+            "JSEventListeners": {
+              "before": 2662,
+              "after": 826
+            }
+          }
+        },
+        {
+          "condition": "quiet-repeat",
+          "elapsed": 5.68490000000596,
+          "counterWindowSeconds": 5.9363049999810755,
+          "intervals": 240,
+          "fps": 42.604,
+          "frameP95Ms": 33.4,
+          "drawCalls": 564,
+          "triangles": 1899454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 242,
+            "median": 11.7,
+            "p95": 14.6,
+            "max": 16.9
+          },
+          "gpuMs": {
+            "samples": 242,
+            "median": 15.788,
+            "p95": 17.873,
+            "max": 19.533
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              85968.30000001192,
+              86316.40000000596,
+              86679.80000001192,
+              87049.40000000596,
+              87394,
+              87742.59999999404,
+              87791.20000001788,
+              88103.30000001192,
+              88451.5,
+              88808.80000001192,
+              89166.30000001192,
+              89522.09999999404,
+              89614,
+              89867.5,
+              90225.20000001788,
+              90576.20000001788,
+              90924.20000001788,
+              91284.30000001192
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world",
+                "startTime": 85947.20000001788,
+                "endTime": 85954.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=7",
+                "startTime": 85948.30000001192,
+                "endTime": 85955.70000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 86310.40000000596,
+                "endTime": 86313.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 86674.20000001788,
+                "endTime": 86677,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 87022.5,
+                "endTime": 87026,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 87388.70000001788,
+                "endTime": 87391.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 87736.20000001788,
+                "endTime": 87739.70000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=7",
+                "startTime": 87770.80000001192,
+                "endTime": 87774.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 88082,
+                "endTime": 88086.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 88443.70000001788,
+                "endTime": 88447.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 88800.59999999404,
+                "endTime": 88805.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 89159.40000000596,
+                "endTime": 89163,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 89514.40000000596,
+                "endTime": 89518.70000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=7",
+                "startTime": 89596.5,
+                "endTime": 89600.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 89861.09999999404,
+                "endTime": 89864.20000001788,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 90216.70000001788,
+                "endTime": 90222.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 90569.90000000596,
+                "endTime": 90572.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/social?summary=1",
+                "startTime": 90696.40000000596,
+                "endTime": 90711.80000001192,
+                "status": 304
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 90918.09999999404,
+                "endTime": 90921.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 91276.30000001192,
+                "endTime": 91280.70000001788,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [],
+          "metrics": {
+            "TaskDuration": {
+              "before": 45.755899,
+              "after": 49.711776
+            },
+            "ScriptDuration": {
+              "before": 36.768287,
+              "after": 39.824727
+            },
+            "LayoutDuration": {
+              "before": 0.764997,
+              "after": 0.85944
+            },
+            "LayoutCount": {
+              "before": 1987,
+              "after": 2236
+            },
+            "RecalcStyleDuration": {
+              "before": 2.982771,
+              "after": 3.236898
+            },
+            "RecalcStyleCount": {
+              "before": 2546,
+              "after": 2795
+            },
+            "JSHeapUsedSize": {
+              "before": 53092860,
+              "after": 52928324
+            },
+            "Nodes": {
+              "before": 1151,
+              "after": 1151
+            },
+            "JSEventListeners": {
+              "before": 962,
+              "after": 2050
+            }
+          }
+        }
+      ]
+    },
+    "candidate": {
+      "origin": "http://127.0.0.1:3140",
+      "manifestSha256": "40c0956a8d3bf6dd80786647ad9820e72a52505ecf52a26e43b36e4d98bfce1a",
+      "assets": [
+        {
+          "url": "/world/underground_club_art_03.glb",
+          "bytes": 13049312,
+          "sha256": "0c7550f6400e739a627f7d2c61c6f20bbb8a19b8e73b0612d4409b69f7994cb5"
+        },
+        {
+          "url": "/world/art-03/club_plan.json",
+          "bytes": 33834,
+          "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+        },
+        {
+          "url": "/world/art-03/house-lightmap.png",
+          "bytes": 1550078,
+          "sha256": "23bcb1a9a846ea6c3bc20e99ff442e35d7c35f958032fc8608d4bcd0b5f28a90"
+        },
+        {
+          "url": "/world/art-03/house-bake.json",
+          "bytes": 61855,
+          "sha256": "71f850166a9fa14f7c1bb0e6bad0a56cbabd3aac128b8861eb60278c7e2d3b37"
+        },
+        {
+          "url": "/world/art-03/seat-anchors.json",
+          "bytes": 14647,
+          "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+        },
+        {
+          "url": "/world/art-03/stage-controls.json",
+          "bytes": 4453,
+          "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+        },
+        {
+          "url": "/world/art-03/house-lightmap-source.exr",
+          "bytes": 5189865,
+          "sha256": "ecf732b33c9f5d28dda67753b85a454421943fcf71241eeb98beb9cf56ccbc90"
+        },
+        {
+          "url": "/world/art-03/probe-stage.png",
+          "bytes": 40477,
+          "sha256": "c763ce7e358c31aa7fca089f82679e1a16b986c714d9bc89bb56b0e913b36082"
+        },
+        {
+          "url": "/world/art-03/probe-hall.png",
+          "bytes": 34687,
+          "sha256": "67b7fadd10e517950f465aa64aef8b71cbe917ff83c3720386e4226a4c935efb"
+        },
+        {
+          "url": "/world/art-03/probe-lounge.png",
+          "bytes": 35304,
+          "sha256": "829624acf35134abf66dd90b6a3ff8682e4cc47d38dbb8477269306046779470"
+        },
+        {
+          "url": "/world/art-03/probe-bar.png",
+          "bytes": 39092,
+          "sha256": "fa359b2bc0ff8979777c2be17db12f0b88816520ab22255368355410e611d209"
+        },
+        {
+          "url": "/world/b03.glb",
+          "bytes": 5095008,
+          "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+        }
+      ],
+      "real": [],
+      "synthetic": [],
+      "nativeAuto": [],
+      "cold": [],
+      "highSplit": [],
+      "overhead": [
+        {
+          "condition": "quiet",
+          "elapsed": 16.74230000001192,
+          "counterWindowSeconds": 17.104701999982353,
+          "intervals": 650,
+          "fps": 39,
+          "frameP95Ms": 33.5,
+          "drawCalls": 564,
+          "triangles": 1899454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 653,
+            "median": 11.4,
+            "p95": 18.5,
+            "max": 41.6
+          },
+          "gpuMs": {
+            "samples": 653,
+            "median": 17.109,
+            "p95": 20.725,
+            "max": 21.68
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              10029.299999982119,
+              10235.90000000596,
+              10382.299999982119,
+              10739.40000000596,
+              11095.40000000596,
+              11455.799999982119,
+              11820.199999988079,
+              12049.699999988079,
+              12193.90000000596,
+              12555.09999999404,
+              12911.799999982119,
+              13261.5,
+              13699.59999999404,
+              13861.199999988079,
+              14027.299999982119,
+              14378.09999999404,
+              14728,
+              15077.40000000596,
+              15463.5,
+              15726.699999988079,
+              15850,
+              16211,
+              16573.29999998212,
+              16929.5,
+              17291,
+              17516.29999998212,
+              17657.69999998808,
+              18015,
+              18370.5,
+              18719.5,
+              19069.79999998212,
+              19324.69999998808,
+              19416,
+              19770.09999999404,
+              20139,
+              20505.40000000596,
+              20856.59999999404,
+              21141.59999999404,
+              21217.5,
+              21593.79999998212,
+              21930.5,
+              22291.79999998212,
+              22639,
+              22947.5,
+              22993.40000000596,
+              23348,
+              23699.5,
+              24059.5,
+              24407.09999999404,
+              24764.79999998212,
+              24765.5,
+              25114.09999999404,
+              25483.09999999404,
+              25846.59999999404,
+              26193.29999998212,
+              26559.29999998212,
+              26582.09999999404
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world",
+                "startTime": 10021.799999982119,
+                "endTime": 10026.199999988079,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 10230.199999988079,
+                "endTime": 10233.799999982119,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 10376.59999999404,
+                "endTime": 10379.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 10731.90000000596,
+                "endTime": 10735.799999982119,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 11087.799999982119,
+                "endTime": 11091.699999988079,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 11434,
+                "endTime": 11445,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 11801,
+                "endTime": 11804.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 12037.09999999404,
+                "endTime": 12043.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 12163.699999988079,
+                "endTime": 12171.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 12543.5,
+                "endTime": 12549.699999988079,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 12901.09999999404,
+                "endTime": 12906.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 13254.5,
+                "endTime": 13257.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 13628.40000000596,
+                "endTime": 13636.199999988079,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 13856.699999988079,
+                "endTime": 13859.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 14006.40000000596,
+                "endTime": 14009.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 14371.40000000596,
+                "endTime": 14374.799999982119,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 14720,
+                "endTime": 14725,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 15071.699999988079,
+                "endTime": 15074,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 15429.59999999404,
+                "endTime": 15432.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/social?summary=1",
+                "startTime": 15634.199999988079,
+                "endTime": 15660,
+                "status": 304
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 15662.09999999404,
+                "endTime": 15672.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 15806.40000000596,
+                "endTime": 15812.699999988079,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 16189.40000000596,
+                "endTime": 16192.199999988079,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 16566.29999998212,
+                "endTime": 16569.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 16923.09999999404,
+                "endTime": 16926.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 17282.69999998808,
+                "endTime": 17286.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 17509.79999998212,
+                "endTime": 17514.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 17633.59999999404,
+                "endTime": 17639.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 18005.79999998212,
+                "endTime": 18009.69999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 18363,
+                "endTime": 18365.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 18711.59999999404,
+                "endTime": 18716.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 19062.19999998808,
+                "endTime": 19065.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 19318.59999999404,
+                "endTime": 19322.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 19409,
+                "endTime": 19413.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 19761.5,
+                "endTime": 19765.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 20130.79999998212,
+                "endTime": 20133.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 20484.29999998212,
+                "endTime": 20491.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 20848.69999998808,
+                "endTime": 20852.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 21134.40000000596,
+                "endTime": 21139.69999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 21196.69999998808,
+                "endTime": 21201.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 21561,
+                "endTime": 21564,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 21923.90000000596,
+                "endTime": 21927.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 22284.5,
+                "endTime": 22288.69999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 22630.90000000596,
+                "endTime": 22634.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 22942.69999998808,
+                "endTime": 22945.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 22987.19999998808,
+                "endTime": 22990.69999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 23341.59999999404,
+                "endTime": 23345.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 23693.40000000596,
+                "endTime": 23696.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 24051.5,
+                "endTime": 24056.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 24399.79999998212,
+                "endTime": 24403.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 24758.5,
+                "endTime": 24762,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 24759.5,
+                "endTime": 24762.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 25108.69999998808,
+                "endTime": 25111.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 25475.79999998212,
+                "endTime": 25480.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 25840.59999999404,
+                "endTime": 25843.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 26186.79999998212,
+                "endTime": 26190.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 26538.09999999404,
+                "endTime": 26544.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 26577.29999998212,
+                "endTime": 26580.40000000596,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 11839.199999988079,
+              "duration": 61.599999994039536,
+              "blockingDuration": 0,
+              "renderStart": 11860.5,
+              "styleAndLayoutStart": 11896.5,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 11861,
+                  "duration": 35.19999998807907,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 12035.699999988079,
+              "duration": 53.599999994039536,
+              "blockingDuration": 0,
+              "renderStart": 12054.40000000596,
+              "styleAndLayoutStart": 12086.199999988079,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 12055.40000000596,
+                  "duration": 30.299999982118607,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 12284.40000000596,
+              "duration": 50.39999997615814,
+              "blockingDuration": 0,
+              "renderStart": 12288.5,
+              "styleAndLayoutStart": 12331.199999988079,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 12289.199999988079,
+                  "duration": 41.70000001788139,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 12438.699999988079,
+              "duration": 60.5,
+              "blockingDuration": 0,
+              "renderStart": 12462.299999982119,
+              "styleAndLayoutStart": 12495,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 12462.90000000596,
+                  "duration": 31.899999976158142,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            }
+          ],
+          "metrics": {
+            "TaskDuration": {
+              "before": 0.386909,
+              "after": 11.115273
+            },
+            "ScriptDuration": {
+              "before": 0.298741,
+              "after": 8.635049
+            },
+            "LayoutDuration": {
+              "before": 0.010026,
+              "after": 0.264697
+            },
+            "LayoutCount": {
+              "before": 25,
+              "after": 689
+            },
+            "RecalcStyleDuration": {
+              "before": 0.02786,
+              "after": 0.751074
+            },
+            "RecalcStyleCount": {
+              "before": 25,
+              "after": 689
+            },
+            "JSHeapUsedSize": {
+              "before": 53710852,
+              "after": 36221112
+            },
+            "Nodes": {
+              "before": 1130,
+              "after": 1072
+            },
+            "JSEventListeners": {
+              "before": 2010,
+              "after": 1776
+            }
+          }
+        },
+        {
+          "condition": "hold-presence-response",
+          "elapsed": 6.336,
+          "counterWindowSeconds": 6.556349000020418,
+          "intervals": 240,
+          "fps": 38.195,
+          "frameP95Ms": 33.5,
+          "drawCalls": 564,
+          "triangles": 1899454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 242,
+            "median": 11.2,
+            "p95": 14.3,
+            "max": 16.3
+          },
+          "gpuMs": {
+            "samples": 242,
+            "median": 17.807,
+            "p95": 20.747,
+            "max": 21.442
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              28390.79999998212
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 28384.69999998808,
+                "endTime": 28388.69999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 30210.5,
+                "endTime": 30213.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/social?summary=1",
+                "startTime": 30680.69999998808,
+                "endTime": 30696.59999999404,
+                "status": 304
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 32027.5,
+                "endTime": 32030.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 33849.5,
+                "endTime": 33852.79999998212,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [],
+          "metrics": {
+            "TaskDuration": {
+              "before": 11.55629,
+              "after": 15.305247
+            },
+            "ScriptDuration": {
+              "before": 8.981196,
+              "after": 11.855919
+            },
+            "LayoutDuration": {
+              "before": 0.274003,
+              "after": 0.359812
+            },
+            "LayoutCount": {
+              "before": 717,
+              "after": 965
+            },
+            "RecalcStyleDuration": {
+              "before": 0.780539,
+              "after": 1.027092
+            },
+            "RecalcStyleCount": {
+              "before": 717,
+              "after": 965
+            },
+            "JSHeapUsedSize": {
+              "before": 50795584,
+              "after": 46622832
+            },
+            "Nodes": {
+              "before": 1072,
+              "after": 1072
+            },
+            "JSEventListeners": {
+              "before": 1776,
+              "after": 688
+            }
+          }
+        },
+        {
+          "condition": "hide-nameplate-layout",
+          "elapsed": 6.467699999988079,
+          "counterWindowSeconds": 6.770006999984616,
+          "intervals": 240,
+          "fps": 37.403,
+          "frameP95Ms": 33.5,
+          "drawCalls": 564,
+          "triangles": 1899454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 242,
+            "median": 11.4,
+            "p95": 13.7,
+            "max": 18.7
+          },
+          "gpuMs": {
+            "samples": 242,
+            "median": 17.732,
+            "p95": 19.57,
+            "max": 22.09
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              35099.69999998808,
+              35470.40000000596,
+              35671,
+              35827.19999998808,
+              36175.90000000596,
+              36541.40000000596,
+              36898.5,
+              37244.40000000596,
+              37479.90000000596,
+              37604.09999999404,
+              37952.79999998212,
+              38310.59999999404,
+              38676.19999998808,
+              39023.19999998808,
+              39288.79999998212,
+              39382.79999998212,
+              39745.59999999404,
+              40092.90000000596,
+              40457.79999998212,
+              40825.59999999404,
+              41101.59999999404,
+              41190.29999998212
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world",
+                "startTime": 35093.5,
+                "endTime": 35097.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 35464.90000000596,
+                "endTime": 35467.69999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 35665,
+                "endTime": 35667.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 35820.5,
+                "endTime": 35824.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 36168.79999998212,
+                "endTime": 36172.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 36531.19999998808,
+                "endTime": 36536.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 36891.90000000596,
+                "endTime": 36894.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 37239.29999998212,
+                "endTime": 37241.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 37472.5,
+                "endTime": 37478.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 37596.09999999404,
+                "endTime": 37599.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 37946.5,
+                "endTime": 37948.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 38292.19999998808,
+                "endTime": 38294.69999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 38657.90000000596,
+                "endTime": 38661.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 39016.69999998808,
+                "endTime": 39020.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 39283.79999998212,
+                "endTime": 39287,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 39367.09999999404,
+                "endTime": 39372.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 39739.09999999404,
+                "endTime": 39742.29999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 40086.29999998212,
+                "endTime": 40089.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 40448.5,
+                "endTime": 40454.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 40817.59999999404,
+                "endTime": 40821.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 41096.69999998808,
+                "endTime": 41099.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 41183.40000000596,
+                "endTime": 41186.40000000596,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [],
+          "metrics": {
+            "TaskDuration": {
+              "before": 15.733827,
+              "after": 19.151633
+            },
+            "ScriptDuration": {
+              "before": 12.220309,
+              "after": 15.159078
+            },
+            "LayoutDuration": {
+              "before": 0.360934,
+              "after": 0.360934
+            },
+            "LayoutCount": {
+              "before": 968,
+              "after": 968
+            },
+            "RecalcStyleDuration": {
+              "before": 1.060224,
+              "after": 1.284497
+            },
+            "RecalcStyleCount": {
+              "before": 996,
+              "after": 1245
+            },
+            "JSHeapUsedSize": {
+              "before": 35389572,
+              "after": 30253696
+            },
+            "Nodes": {
+              "before": 1075,
+              "after": 1075
+            },
+            "JSEventListeners": {
+              "before": 826,
+              "after": 2118
+            }
+          }
+        },
+        {
+          "condition": "hover-without-selection",
+          "elapsed": 6.78909999999404,
+          "counterWindowSeconds": 7.053151999978581,
+          "intervals": 240,
+          "fps": 35.911,
+          "frameP95Ms": 66.6,
+          "drawCalls": 564,
+          "triangles": 1899454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 243,
+            "median": 13.3,
+            "p95": 50.7,
+            "max": 119.7
+          },
+          "gpuMs": {
+            "samples": 243,
+            "median": 17.977,
+            "p95": 21.314,
+            "max": 22.702
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              42702,
+              43009.69999998808,
+              43242.79999998212,
+              43678.90000000596,
+              44265.79999998212,
+              44617.19999998808,
+              44810.09999999404,
+              44982.5,
+              45333.40000000596,
+              45691.69999998808,
+              46193.40000000596,
+              46623.79999998212,
+              46745.40000000596,
+              47165.09999999404,
+              47518.40000000596,
+              47919.19999998808,
+              48449.79999998212,
+              48609.29999998212,
+              48728,
+              49159.5
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world",
+                "startTime": 42683.5,
+                "endTime": 42687.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 42945.29999998212,
+                "endTime": 42949.29999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 43138,
+                "endTime": 43142.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 43609.19999998808,
+                "endTime": 43612.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 44061.09999999404,
+                "endTime": 44117.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 44584.90000000596,
+                "endTime": 44589.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 44806.09999999404,
+                "endTime": 44808.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 44967.79999998212,
+                "endTime": 44971.29999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 45327.29999998212,
+                "endTime": 45330.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 45683.79999998212,
+                "endTime": 45688.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/social?summary=1",
+                "startTime": 45707.40000000596,
+                "endTime": 45722.79999998212,
+                "status": 304
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 46085.5,
+                "endTime": 46090.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 46524,
+                "endTime": 46541.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 46624.29999998212,
+                "endTime": 46642.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 46956.09999999404,
+                "endTime": 46959.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 47472.29999998212,
+                "endTime": 47475.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 47864.09999999404,
+                "endTime": 47867.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 48266.40000000596,
+                "endTime": 48269.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 48527.59999999404,
+                "endTime": 48532.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 48697.90000000596,
+                "endTime": 48701.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 49092.40000000596,
+                "endTime": 49095.79999998212,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [
+            {
+              "entryType": "longtask",
+              "startTime": 43024,
+              "duration": 96
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 43023.69999998808,
+              "duration": 96.09999999403954,
+              "blockingDuration": 46,
+              "renderStart": 43024,
+              "styleAndLayoutStart": 43117.09999999404,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 43024.19999998808,
+                  "duration": 92.7000000178814,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 43452.40000000596,
+              "duration": 54
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 43450.40000000596,
+              "duration": 55.599999994039536,
+              "blockingDuration": 3.7,
+              "renderStart": 43452.5,
+              "styleAndLayoutStart": 43503.09999999404,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 43452.79999998212,
+                  "duration": 50.10000002384186,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 43679.09999999404,
+              "duration": 110
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 43677.59999999404,
+              "duration": 110.90000000596046,
+              "blockingDuration": 60.5,
+              "renderStart": 43679.19999998808,
+              "styleAndLayoutStart": 43786.19999998808,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 43679.79999998212,
+                  "duration": 106.2000000178814,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 43993.40000000596,
+              "duration": 66
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 44061.69999998808,
+              "duration": 54
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 43993.40000000596,
+              "duration": 65.7999999821186,
+              "blockingDuration": 15.8,
+              "renderStart": 43993.40000000596,
+              "styleAndLayoutStart": 44008.79999998212,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 43993.90000000596,
+                  "duration": 14.699999988079071,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 44060.29999998212,
+              "duration": 54.70000001788139,
+              "blockingDuration": 4.2,
+              "renderStart": 44061.69999998808,
+              "styleAndLayoutStart": 44112.90000000596,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 44062,
+                  "duration": 50.69999998807907,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 44179.40000000596,
+              "duration": 54.599999994039536,
+              "blockingDuration": 0,
+              "renderStart": 44185.40000000596,
+              "styleAndLayoutStart": 44232.09999999404,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 44185.79999998212,
+                  "duration": 46.20000001788139,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 44367.5,
+              "duration": 106
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 44365.40000000596,
+              "duration": 107.2999999821186,
+              "blockingDuration": 55.2,
+              "renderStart": 44367.5,
+              "styleAndLayoutStart": 44471.59999999404,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 44367.79999998212,
+                  "duration": 103.7000000178814,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 44805.69999998808,
+              "duration": 56.900000005960464,
+              "blockingDuration": 0,
+              "renderStart": 44821.5,
+              "styleAndLayoutStart": 44861.40000000596,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 44821.90000000596,
+                  "duration": 39.39999997615814,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 45045,
+              "duration": 105
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 45030.5,
+              "duration": 119.19999998807907,
+              "blockingDuration": 54.6,
+              "renderStart": 45045,
+              "styleAndLayoutStart": 45148.5,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 45045.40000000596,
+                  "duration": 103.09999999403954,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 45505.29999998212,
+              "duration": 50
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 45385.19999998808,
+              "duration": 54.20000001788139,
+              "blockingDuration": 0,
+              "renderStart": 45398,
+              "styleAndLayoutStart": 45437,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 45398.40000000596,
+                  "duration": 38.5,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 45492.09999999404,
+              "duration": 62.900000005960464,
+              "blockingDuration": 0.2,
+              "renderStart": 45505.29999998212,
+              "styleAndLayoutStart": 45553.40000000596,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 45505.69999998808,
+                  "duration": 47.5,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 45713.29999998212,
+              "duration": 119
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 45706.59999999404,
+              "duration": 125,
+              "blockingDuration": 68.8,
+              "renderStart": 45713.29999998212,
+              "styleAndLayoutStart": 45830.5,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 45713.5,
+                  "duration": 116.90000000596046,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 46317.79999998212,
+              "duration": 107
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 46316.19999998808,
+              "duration": 108.2000000178814,
+              "blockingDuration": 56.7,
+              "renderStart": 46317.79999998212,
+              "styleAndLayoutStart": 46422.69999998808,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 46318.09999999404,
+                  "duration": 104.40000000596046,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 46762.59999999404,
+              "duration": 53
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 46762.40000000596,
+              "duration": 52.599999994039536,
+              "blockingDuration": 2.5,
+              "renderStart": 46762.59999999404,
+              "styleAndLayoutStart": 46813.59999999404,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 46762.69999998808,
+                  "duration": 50.70000001788139,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 46884.19999998808,
+              "duration": 54
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 46995.5,
+              "duration": 123
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 46881.19999998808,
+              "duration": 56,
+              "blockingDuration": 3.2,
+              "renderStart": 46884.19999998808,
+              "styleAndLayoutStart": 46935.19999998808,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 46884.59999999404,
+                  "duration": 50.5,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 46993.79999998212,
+              "duration": 123.90000000596046,
+              "blockingDuration": 72.9,
+              "renderStart": 46995.5,
+              "styleAndLayoutStart": 47115.59999999404,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 46995.69999998808,
+                  "duration": 119.7000000178814,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 47308.5,
+              "duration": 59.79999998211861,
+              "blockingDuration": 0,
+              "renderStart": 47320.29999998212,
+              "styleAndLayoutStart": 47366.19999998808,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 47320.59999999404,
+                  "duration": 45.400000005960464,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 47414.40000000596,
+              "duration": 56.39999997615814,
+              "blockingDuration": 0,
+              "renderStart": 47426.79999998212,
+              "styleAndLayoutStart": 47469.09999999404,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 47427.09999999404,
+                  "duration": 41.80000001192093,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 47649.19999998808,
+              "duration": 106
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 47642.40000000596,
+              "duration": 112.5,
+              "blockingDuration": 55.8,
+              "renderStart": 47649.19999998808,
+              "styleAndLayoutStart": 47753.79999998212,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 47649.5,
+                  "duration": 104.2999999821186,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 48075.40000000596,
+              "duration": 62
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 48075.19999998808,
+              "duration": 61.70000001788139,
+              "blockingDuration": 11.6,
+              "renderStart": 48075.40000000596,
+              "styleAndLayoutStart": 48134.59999999404,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 48075.69999998808,
+                  "duration": 58.70000001788139,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 48326.40000000596,
+              "duration": 121
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 48325.79999998212,
+              "duration": 121.5,
+              "blockingDuration": 71.2,
+              "renderStart": 48326.40000000596,
+              "styleAndLayoutStart": 48446.09999999404,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 48326.69999998808,
+                  "duration": 119.40000000596046,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 48747.90000000596,
+              "duration": 51.89999997615814,
+              "blockingDuration": 0,
+              "renderStart": 48757.59999999404,
+              "styleAndLayoutStart": 48798.40000000596,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 48757.90000000596,
+                  "duration": 40.29999998211861,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 48956.5,
+              "duration": 101
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 48945.79999998212,
+              "duration": 111.5,
+              "blockingDuration": 51,
+              "renderStart": 48956.59999999404,
+              "styleAndLayoutStart": 49056.29999998212,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 48956.90000000596,
+                  "duration": 99.19999998807907,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "longtask",
+              "startTime": 49319,
+              "duration": 71
+            }
+          ],
+          "metrics": {
+            "TaskDuration": {
+              "before": 19.818057,
+              "after": 26.352229
+            },
+            "ScriptDuration": {
+              "before": 15.726419,
+              "after": 21.312217
+            },
+            "LayoutDuration": {
+              "before": 0.36942,
+              "after": 0.451967
+            },
+            "LayoutCount": {
+              "before": 995,
+              "after": 1245
+            },
+            "RecalcStyleDuration": {
+              "before": 1.316032,
+              "after": 1.618463
+            },
+            "RecalcStyleCount": {
+              "before": 1275,
+              "after": 1525
+            },
+            "JSHeapUsedSize": {
+              "before": 61854856,
+              "after": 53648320
+            },
+            "Nodes": {
+              "before": 1075,
+              "after": 1075
+            },
+            "JSEventListeners": {
+              "before": 2254,
+              "after": 1642
+            }
+          }
+        },
+        {
+          "condition": "one-seated-avatar",
+          "elapsed": 4.791,
+          "counterWindowSeconds": 5.064275999990059,
+          "intervals": 180,
+          "fps": 37.896,
+          "frameP95Ms": 33.5,
+          "drawCalls": 564,
+          "triangles": 1899454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 182,
+            "median": 11.7,
+            "p95": 14.1,
+            "max": 21.9
+          },
+          "gpuMs": {
+            "samples": 182,
+            "median": 18.151,
+            "p95": 21.124,
+            "max": 24.288
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              51306.90000000596,
+              51659,
+              52019.29999998212,
+              52229.5,
+              52371.90000000596,
+              52731.79999998212,
+              53098.69999998808,
+              53456.19999998808,
+              53818.19999998808,
+              54051.90000000596,
+              54173.59999999404,
+              54536.90000000596,
+              54897.5,
+              55248.09999999404,
+              55610.19999998808,
+              55859.09999999404
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world",
+                "startTime": 51298.59999999404,
+                "endTime": 51302.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 51650.29999998212,
+                "endTime": 51655.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 52012.19999998808,
+                "endTime": 52015.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 52225.19999998808,
+                "endTime": 52227.29999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 52362.69999998808,
+                "endTime": 52366.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 52710.79999998212,
+                "endTime": 52715.69999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 53092.5,
+                "endTime": 53095.29999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 53447,
+                "endTime": 53450.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 53799.59999999404,
+                "endTime": 53803.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 54046.90000000596,
+                "endTime": 54049.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 54164.69999998808,
+                "endTime": 54167.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 54514.09999999404,
+                "endTime": 54520.29999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 54891.40000000596,
+                "endTime": 54895.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 55241.59999999404,
+                "endTime": 55244.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 55604.59999999404,
+                "endTime": 55607.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=0",
+                "startTime": 55854.19999998808,
+                "endTime": 55857.29999998212,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [],
+          "metrics": {
+            "TaskDuration": {
+              "before": 27.234129,
+              "after": 30.207059
+            },
+            "ScriptDuration": {
+              "before": 22.033646,
+              "after": 24.319502
+            },
+            "LayoutDuration": {
+              "before": 0.467876,
+              "after": 0.532723
+            },
+            "LayoutCount": {
+              "before": 1290,
+              "after": 1479
+            },
+            "RecalcStyleDuration": {
+              "before": 1.666038,
+              "after": 1.857013
+            },
+            "RecalcStyleCount": {
+              "before": 1571,
+              "after": 1760
+            },
+            "JSHeapUsedSize": {
+              "before": 51075072,
+              "after": 52060180
+            },
+            "Nodes": {
+              "before": 1075,
+              "after": 1075
+            },
+            "JSEventListeners": {
+              "before": 1914,
+              "after": 2866
+            }
+          }
+        },
+        {
+          "condition": "active-chat-bubble",
+          "elapsed": 4.356,
+          "counterWindowSeconds": 4.585368000000017,
+          "intervals": 180,
+          "fps": 41.699,
+          "frameP95Ms": 33.4,
+          "drawCalls": 564,
+          "triangles": 1899454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 182,
+            "median": 11.7,
+            "p95": 15.7,
+            "max": 17.9
+          },
+          "gpuMs": {
+            "samples": 182,
+            "median": 15.674,
+            "p95": 18.533,
+            "max": 22.148
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              58504,
+              58578.69999998808,
+              58578.90000000596,
+              58848.5,
+              59232.79999998212,
+              59503.79999998212,
+              59504,
+              59582.5,
+              59938.69999998808,
+              60303.79999998212,
+              60421.5,
+              60421.90000000596,
+              60669,
+              61016.5,
+              61375.29999998212,
+              61375.90000000596,
+              61396.90000000596,
+              61762.40000000596,
+              62098.79999998212,
+              62290.09999999404,
+              62290.29999998212,
+              62462.19999998808,
+              62462.5
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world",
+                "startTime": 58495.19999998808,
+                "endTime": 58498.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=1",
+                "startTime": 58571.40000000596,
+                "endTime": 58574.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 58842.69999998808,
+                "endTime": 58845.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 59210.40000000596,
+                "endTime": 59214,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=2",
+                "startTime": 59481.90000000596,
+                "endTime": 59485,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 59577.40000000596,
+                "endTime": 59579.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 59930.69999998808,
+                "endTime": 59934.29999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 60284.79999998212,
+                "endTime": 60289.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=3",
+                "startTime": 60411.90000000596,
+                "endTime": 60415.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 60647.5,
+                "endTime": 60651.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/social?summary=1",
+                "startTime": 60833.29999998212,
+                "endTime": 60855.90000000596,
+                "status": 304
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 61010.69999998808,
+                "endTime": 61013.29999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=4",
+                "startTime": 61326.90000000596,
+                "endTime": 61330.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 61369.5,
+                "endTime": 61373.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 61743.69999998808,
+                "endTime": 61746.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 62092.29999998212,
+                "endTime": 62095.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=5",
+                "startTime": 62271.29999998212,
+                "endTime": 62275.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 62441.90000000596,
+                "endTime": 62445.5,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [],
+          "metrics": {
+            "TaskDuration": {
+              "before": 31.52385,
+              "after": 34.621331
+            },
+            "ScriptDuration": {
+              "before": 25.301398,
+              "after": 27.636356
+            },
+            "LayoutDuration": {
+              "before": 0.577472,
+              "after": 0.65363
+            },
+            "LayoutCount": {
+              "before": 1567,
+              "after": 1762
+            },
+            "RecalcStyleDuration": {
+              "before": 1.938299,
+              "after": 2.165509
+            },
+            "RecalcStyleCount": {
+              "before": 1848,
+              "after": 2043
+            },
+            "JSHeapUsedSize": {
+              "before": 43019464,
+              "after": 39615916
+            },
+            "Nodes": {
+              "before": 1098,
+              "after": 1173
+            },
+            "JSEventListeners": {
+              "before": 1166,
+              "after": 2390
+            }
+          }
+        },
+        {
+          "condition": "frozen-animation-visible-avatars",
+          "elapsed": 5.979199999988079,
+          "counterWindowSeconds": 6.179922999988776,
+          "intervals": 240,
+          "fps": 40.449,
+          "frameP95Ms": 33.4,
+          "drawCalls": 564,
+          "triangles": 1899454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 242,
+            "median": 11.2,
+            "p95": 14.2,
+            "max": 18.2
+          },
+          "gpuMs": {
+            "samples": 242,
+            "median": 16.662,
+            "p95": 18.52,
+            "max": 20.312
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              68477.69999998808,
+              68822.59999999404,
+              69181.59999999404,
+              69528.09999999404,
+              69607.5,
+              69898.79999998212,
+              70257.59999999404,
+              70613.40000000596,
+              70966.59999999404,
+              71328.09999999404,
+              71431.5,
+              71689.59999999404,
+              72025.69999998808,
+              72377,
+              72729.59999999404,
+              73096.69999998808,
+              73241.5,
+              73443.79999998212,
+              73801.09999999404
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world",
+                "startTime": 68471.79999998212,
+                "endTime": 68474,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 68817.5,
+                "endTime": 68820,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 69175.19999998808,
+                "endTime": 69177.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 69521.29999998212,
+                "endTime": 69524.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=6",
+                "startTime": 69601.59999999404,
+                "endTime": 69605.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 69892.59999999404,
+                "endTime": 69895.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 70250.40000000596,
+                "endTime": 70253.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 70608.29999998212,
+                "endTime": 70611,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 70961.69999998808,
+                "endTime": 70964.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 71321.40000000596,
+                "endTime": 71325.29999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=6",
+                "startTime": 71425.59999999404,
+                "endTime": 71429.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 71668.59999999404,
+                "endTime": 71673.69999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 72019,
+                "endTime": 72021.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 72368.09999999404,
+                "endTime": 72373.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 72724.5,
+                "endTime": 72727.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 73090.79999998212,
+                "endTime": 73093.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=6",
+                "startTime": 73232.09999999404,
+                "endTime": 73238,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 73436.90000000596,
+                "endTime": 73440.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 73793.90000000596,
+                "endTime": 73796.90000000596,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [],
+          "metrics": {
+            "TaskDuration": {
+              "before": 37.648301,
+              "after": 40.780811
+            },
+            "ScriptDuration": {
+              "before": 29.984499,
+              "after": 32.902672
+            },
+            "LayoutDuration": {
+              "before": 0.715826,
+              "after": 0.715826
+            },
+            "LayoutCount": {
+              "before": 1933,
+              "after": 1933
+            },
+            "RecalcStyleDuration": {
+              "before": 2.36415,
+              "after": 2.36415
+            },
+            "RecalcStyleCount": {
+              "before": 2214,
+              "after": 2214
+            },
+            "JSHeapUsedSize": {
+              "before": 50458952,
+              "after": 49336336
+            },
+            "Nodes": {
+              "before": 1151,
+              "after": 1151
+            },
+            "JSEventListeners": {
+              "before": 962,
+              "after": 2118
+            }
+          }
+        },
+        {
+          "condition": "frozen-animation-venue-only",
+          "elapsed": 4.060600000023842,
+          "counterWindowSeconds": 4.1894849999807775,
+          "intervals": 240,
+          "fps": 60,
+          "frameP95Ms": 16.8,
+          "drawCalls": 278,
+          "triangles": 95454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 243,
+            "median": 7.7,
+            "p95": 10.3,
+            "max": 15.5
+          },
+          "gpuMs": {
+            "samples": 243,
+            "median": 10.571,
+            "p95": 13.51,
+            "max": 17.088
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              74853.40000000596,
+              75049.29999998212,
+              75200.29999998212,
+              75548.29999998212,
+              75897.5,
+              76263.19999998808,
+              76617.69999998808,
+              76861.69999998808,
+              76965.19999998808,
+              77333.69999998808,
+              77700.19999998808,
+              78071.5,
+              78469.5,
+              78684.69999998808,
+              78802.09999999404
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world",
+                "startTime": 74845.90000000596,
+                "endTime": 74848.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=6",
+                "startTime": 75044.79999998212,
+                "endTime": 75047.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 75194.69999998808,
+                "endTime": 75197.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 75542.79999998212,
+                "endTime": 75545.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/social?summary=1",
+                "startTime": 75864.90000000596,
+                "endTime": 75881.69999998808,
+                "status": 304
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 75891.59999999404,
+                "endTime": 75894.29999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 76247.59999999404,
+                "endTime": 76252,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 76611.5,
+                "endTime": 76614.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=6",
+                "startTime": 76850.09999999404,
+                "endTime": 76855.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 76960.29999998212,
+                "endTime": 76962.69999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 77314.09999999404,
+                "endTime": 77319.29999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 77680.40000000596,
+                "endTime": 77684.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 78047.19999998808,
+                "endTime": 78052.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 78416.5,
+                "endTime": 78424.69999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=6",
+                "startTime": 78664.59999999404,
+                "endTime": 78668.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 78795.69999998808,
+                "endTime": 78799.19999998808,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [],
+          "metrics": {
+            "TaskDuration": {
+              "before": 41.060368,
+              "after": 43.983118
+            },
+            "ScriptDuration": {
+              "before": 33.090985,
+              "after": 35.122213
+            },
+            "LayoutDuration": {
+              "before": 0.715979,
+              "after": 0.715979
+            },
+            "LayoutCount": {
+              "before": 1934,
+              "after": 1934
+            },
+            "RecalcStyleDuration": {
+              "before": 2.425942,
+              "after": 3.121843
+            },
+            "RecalcStyleCount": {
+              "before": 2239,
+              "after": 2489
+            },
+            "JSHeapUsedSize": {
+              "before": 30035812,
+              "after": 38809072
+            },
+            "Nodes": {
+              "before": 1151,
+              "after": 1151
+            },
+            "JSEventListeners": {
+              "before": 2186,
+              "after": 3002
+            }
+          }
+        },
+        {
+          "condition": "quiet-repeat",
+          "elapsed": 8.31479999998212,
+          "counterWindowSeconds": 8.691996000008658,
+          "intervals": 240,
+          "fps": 29.091,
+          "frameP95Ms": 50,
+          "drawCalls": 564,
+          "triangles": 1899454,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "cpu": {
+            "samples": 242,
+            "median": 16.8,
+            "p95": 23.7,
+            "max": 31.8
+          },
+          "gpuMs": {
+            "samples": 242,
+            "median": 21.085,
+            "p95": 27.952,
+            "max": 30.197
+          },
+          "disjoints": 0,
+          "activity": {
+            "injected": true,
+            "commits": [
+              80258.5,
+              80523.5,
+              80639.19999998808,
+              81013.90000000596,
+              81373.90000000596,
+              81731.09999999404,
+              82139.5,
+              82341.40000000596,
+              82488.19999998808,
+              82851.19999998808,
+              83208.40000000596,
+              83564.40000000596,
+              83930.79999998212,
+              84168.5,
+              84299.5,
+              84683.69999998808,
+              85033.5,
+              85439.19999998808,
+              85794.90000000596,
+              85992.19999998808,
+              86157.79999998212,
+              86531.90000000596,
+              86898.5,
+              87275.40000000596,
+              87627.90000000596,
+              87804.69999998808,
+              88001.29999998212
+            ],
+            "requests": [
+              {
+                "route": "/api/venue/world",
+                "startTime": 80248,
+                "endTime": 80252.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=6",
+                "startTime": 80516,
+                "endTime": 80520.69999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 80608.5,
+                "endTime": 80613.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 80983.40000000596,
+                "endTime": 80989.29999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 81364.09999999404,
+                "endTime": 81368.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 81722.59999999404,
+                "endTime": 81726.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 82105,
+                "endTime": 82110.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=6",
+                "startTime": 82328.69999998808,
+                "endTime": 82335.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 82477.79999998212,
+                "endTime": 82482.69999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 82831.79999998212,
+                "endTime": 82847,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 83198.40000000596,
+                "endTime": 83202.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 83557.90000000596,
+                "endTime": 83561.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 83921.69999998808,
+                "endTime": 83926.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=6",
+                "startTime": 84161.90000000596,
+                "endTime": 84165.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 84291.79999998212,
+                "endTime": 84295.59999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 84648.09999999404,
+                "endTime": 84653.5,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 85024.69999998808,
+                "endTime": 85029.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 85395.69999998808,
+                "endTime": 85399.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 85787.90000000596,
+                "endTime": 85792.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=6",
+                "startTime": 85986.69999998808,
+                "endTime": 85990.40000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 86149.69999998808,
+                "endTime": 86154,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 86502.29999998212,
+                "endTime": 86509.90000000596,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 86890,
+                "endTime": 86895.09999999404,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 87239.5,
+                "endTime": 87245.79999998212,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 87618.40000000596,
+                "endTime": 87624.19999998808,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world/chat?after=6",
+                "startTime": 87798.40000000596,
+                "endTime": 87802,
+                "status": 200
+              },
+              {
+                "route": "/api/venue/world",
+                "startTime": 87974,
+                "endTime": 87979,
+                "status": 200
+              }
+            ]
+          },
+          "longEntries": [
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 82044.90000000596,
+              "duration": 57,
+              "blockingDuration": 0,
+              "renderStart": 82068.09999999404,
+              "styleAndLayoutStart": 82097.79999998212,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 82069.29999998212,
+                  "duration": 28.30000001192093,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            },
+            {
+              "entryType": "long-animation-frame",
+              "startTime": 84492,
+              "duration": 50.5,
+              "blockingDuration": 0,
+              "renderStart": 84509.19999998808,
+              "styleAndLayoutStart": 84539.79999998212,
+              "scripts": [
+                {
+                  "invokerType": "user-callback",
+                  "startTime": 84509.90000000596,
+                  "duration": 29.69999998807907,
+                  "forcedStyleAndLayoutDuration": 0
+                }
+              ]
+            }
+          ],
+          "metrics": {
+            "TaskDuration": {
+              "before": 44.62439,
+              "after": 50.578796
+            },
+            "ScriptDuration": {
+              "before": 35.621592,
+              "after": 40.169073
+            },
+            "LayoutDuration": {
+              "before": 0.729175,
+              "after": 0.854499
+            },
+            "LayoutCount": {
+              "before": 1960,
+              "after": 2209
+            },
+            "RecalcStyleDuration": {
+              "before": 3.169099,
+              "after": 3.57973
+            },
+            "RecalcStyleCount": {
+              "before": 2516,
+              "after": 2765
+            },
+            "JSHeapUsedSize": {
+              "before": 53239808,
+              "after": 50567220
+            },
+            "Nodes": {
+              "before": 1151,
+              "after": 1140
+            },
+            "JSEventListeners": {
+              "before": 3138,
+              "after": 2254
+            }
+          }
+        }
+      ]
+    }
+  }
+}

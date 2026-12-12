@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "origin": "http://127.0.0.1:3140",
+  "steps": [
+    "Artist profile and active venue presence verified.",
+    "Viewer entered the lightweight /venue.",
+    "The selected roster artist's profile opened.",
+    "Follow artist dispatched from the venue profile.",
+    "Follow artist updated the saved state and kept the profile open.",
+    "Unfollow artist dispatched from the venue profile.",
+    "Unfollow artist updated the saved state and kept the profile open."
+  ],
+  "errors": []
+}

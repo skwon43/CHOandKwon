@@ -28,11 +28,20 @@ const { values } = parseArgs({ options: {
   "integration-baseline": { type: "string" }, "integration-candidate": { type: "string" },
   "integration-fresh-only": { type: "boolean" }, "integration-warm-only": { type: "boolean" },
   "integration-resume": { type: "boolean" },
+  "integration-stability": { type: "boolean" },
+  "integration-stability-only": { type: "boolean" },
+  "integration-overhead": { type: "boolean" },
 } });
 assert.ok(["reference", "final", "all", "polish-baseline", "polish-candidate", "polish"].includes(values.only));
 const polish = values.only.startsWith("polish");
 const pilotOrigin = values["pilot-origin"] ? new URL(values["pilot-origin"]) : null;
 const integration = Boolean(values["integration-baseline"] || values["integration-candidate"]);
+const focusedStability = Boolean(values["integration-stability-only"]);
+const stability = focusedStability || Boolean(values["integration-stability"]);
+const browserOverhead = Boolean(values["integration-overhead"]);
+assert.ok(!stability || integration);
+assert.ok(!(focusedStability && values["integration-stability"]));
+assert.ok(!browserOverhead || focusedStability);
 function loopbackOrigin(value) {
   const url = new URL(value);
   assert.equal(url.href, `http://127.0.0.1:${url.port}/`);
@@ -40,14 +49,15 @@ function loopbackOrigin(value) {
   return url.origin;
 }
 const integrationOrigins = integration ? {
-  "gate-f": loopbackOrigin(values["integration-baseline"]),
-  integrated: loopbackOrigin(values["integration-candidate"]),
+  [focusedStability ? "control" : "gate-f"]: loopbackOrigin(values["integration-baseline"]),
+  [focusedStability ? "candidate" : "integrated"]: loopbackOrigin(values["integration-candidate"]),
 } : null;
 if (integration) {
   assert.ok(values.output && !pilotOrigin && !polish && !values["functional-only"]);
-  assert.notEqual(integrationOrigins["gate-f"], integrationOrigins.integrated);
+  assert.equal(new Set(Object.values(integrationOrigins)).size, 2);
   assert.ok(!(values["integration-fresh-only"] && values["integration-warm-only"]));
   assert.ok(!values["integration-resume"] || values["integration-warm-only"]);
+  assert.ok(!stability || !(values["integration-fresh-only"] || values["integration-warm-only"] || values["integration-resume"]));
 }
 assert.ok(!values["finish-effects"] || (pilotOrigin && !values.quick));
 assert.ok(!values["world-render-core"] || (pilotOrigin && !values["finish-effects"]));
@@ -331,13 +341,20 @@ async function measure(page, count, buffer, quality = "balanced", intervals = fr
     }, {}),
     frames: frameMs.map((value) => Number(value.toFixed(3))),
     ...(integration ? { bufferSamples, actualBufferFirst: current.drawingBuffer, actualBufferLast: readout.drawingBuffer } : {}),
+    ...(stability ? { frameStamps: points.map(([stamp]) => stamp) } : {}),
     ...(profile ? { telemetry } : {}),
   };
 }
 
 async function browserContext(browser, origin, viewport, { manifest, synthetic, errors, external, storageState }) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1, serviceWorkers: "block", storageState });
-  if (profile) await context.addInitScript(review.installVenueProfiler, { traceCold: integration || values["entry-only"] || values["world-render-core"] });
+  if (profile) await context.addInitScript(review.installVenueProfiler, {
+    traceCold: !stability && (integration || values["entry-only"] || values["world-render-core"]), rawFrames: stability,
+  });
+  if (browserOverhead) {
+    const { installBrowserOverhead } = await import("../world-integration-01/profile-browser-overhead.mjs");
+    if (typeof installBrowserOverhead === "function") await context.addInitScript(installBrowserOverhead);
+  }
   await context.route("**/*", (route) => {
     const target = new URL(route.request().url());
     if (target.origin !== origin && !["blob:", "data:"].includes(target.protocol)) {
@@ -349,10 +366,13 @@ async function browserContext(browser, origin, viewport, { manifest, synthetic, 
     }
     if (synthetic && target.pathname === "/api/venue/world") {
       if (route.request().method() === "GET") return route.fulfill({ json: { realtime: null } });
-      return route.fulfill({ json: { selfId: synthetic.id, active: true, guests: synthetic.guests } });
+      const response = { json: { selfId: synthetic.id, active: true, guests: synthetic.guests } };
+      return browserOverhead && synthetic.pausePresence
+        ? synthetic.pausePresence.then(() => route.fulfill(response)) : route.fulfill(response);
     }
     if (synthetic && target.pathname === "/api/venue/world/chat") {
-      return route.fulfill({ json: { messages: [], removedMessages: [], hasMore: false, serverTime: Date.now() } });
+      const messages = browserOverhead ? synthetic.chatMessages?.() ?? [] : [];
+      return route.fulfill({ json: { messages, removedMessages: [], hasMore: false, serverTime: Date.now() } });
     }
     return route.continue();
   });
@@ -962,6 +982,147 @@ async function measurePilot(browserPair) {
   assert.deepEqual([...external], []);
 }
 
+function annotateStabilityFrames(timing) {
+  const renders = new Map(timing.telemetry.frames.map((frame) => [frame.stamp, frame]));
+  const overlap = (entry, from, to) => entry.startTime < to && entry.startTime + entry.duration > from;
+  const outliers = timing.frames.flatMap((duration, index) => {
+    if (duration < 45) return [];
+    const from = timing.frameStamps[index], to = timing.frameStamps[index + 1];
+    return [{ index, duration, from, to, previousRender: renders.get(from) ?? null, nextRender: renders.get(to) ?? null,
+      activity: timing.telemetry.activity.filter((entry) => overlap(entry, from, to)) }];
+  });
+  const stamps = timing.frameStamps.flatMap((stamp) => renders.has(stamp) ? [renders.get(stamp)] : []);
+  return {
+    matchedRenderStamps: stamps.length,
+    matchedGpuStamps: stamps.filter(({ gpuMs }) => Number.isFinite(gpuMs)).length,
+    intervalsOver33_5: timing.frames.filter((value) => value > 33.5).length,
+    intervalsAtLeast45: outliers.length,
+    outliers,
+  };
+}
+
+async function measureStability(browser, { manifest, cameras, rooms, checkpoint, requireIrisXe, hasTimerSamples }) {
+  const config = sizes.at(-1);
+  const fixedCamera = cameras.find(({ id }) => id === "REF-07");
+  const entranceCamera = cameras.find(({ id }) => id === "REF-01");
+  const scenes = { high: { quality: "high", camera: fixedCamera, preset: "LIVE", intervals: 240 },
+    ...(!focusedStability ? { "balanced-follow": { quality: "balanced", camera: null, preset: "STANDBY", intervals: 180 } } : {}),
+    ...(!browserOverhead ? { "balanced-ref01": { quality: "balanced", camera: entranceCamera, preset: "STANDBY", intervals: 120 } } : {}) };
+  assert.ok(fixedCamera && entranceCamera);
+  const blocks = values.quick || browserOverhead ? 1 : 4;
+  const [left, right] = variants;
+  const orders = Array.from({ length: blocks }, (_, index) => {
+    const pair = index % 2 ? [right, left] : [left, right];
+    return focusedStability ? pair : [...pair, ...pair.toReversed()];
+  });
+  evidence.method = {
+    name: browserOverhead ? "A1 diagnostic overhead comparison"
+      : focusedStability ? "A1 focused fixed-budget candidate comparison" : "A1 fixed-budget stability",
+    orders, config, count: 50, scenes,
+    qualityOrder: "HIGH then BALANCED in odd blocks, reversed in even blocks",
+    renderScale: 0.65, environmentScale: 0.8, stagePhaseSeconds: 3.2, stagePattern: "Energy Flow",
+    camera: browserOverhead ? "HIGH canonical REF-07"
+      : focusedStability ? "HIGH canonical REF-07; BALANCED canonical REF-01"
+      : "HIGH canonical REF-07; BALANCED existing spawn-follow and canonical REF-01",
+    warmFrames: 60, stageSettleMs: 3200, drawPath: "Active B-03 motion at fixed layout, room/stage effects left enabled",
+    collection: "Fresh context for each treatment; one Chrome page renders at a time. Frame intervals and render CPU/GPU/long tasks use the page clock. Association is temporal, not causal.",
+    slowFrame: "45 ms or greater; report nearest rank p95, raw count and duration, and overlap with browser entries",
+  };
+  evidence.sizes = [config];
+
+  for (const [blockIndex, order] of orders.entries()) for (const [slot, label] of order.entries()) {
+    const room = rooms.get(label);
+    const synthetic = { id: room.id, guests: [] };
+    const context = await browserContext(browser, room.origin, config.viewport, { ...room, synthetic });
+    try {
+      const page = await context.newPage();
+      await visit(page, room.origin, manifest, "final");
+      await waitReady(page, 0, 3);
+      synthetic.guests = crowdGuests(synthetic.id, 50);
+      let previousQuality;
+      const conditions = Object.keys(scenes);
+      if (blockIndex % 2) conditions.push(conditions.shift());
+      for (const condition of conditions) {
+        const scene = scenes[condition];
+        const { quality } = scene;
+        if (quality !== previousQuality) await selectQuality(page, quality);
+        await page.evaluate(({ camera, preset }) => {
+          window.setVenueRenderScale(0.65);
+          if (camera) window.setVenueCameraPreview(camera.position, camera.target, camera.fov);
+          else window.setVenueCameraPreview(null);
+          window.setVenueStagePreview(preset, "Energy Flow", 3.2);
+          window.setVenueEnvironmentPreview(0.8);
+          window.setVenueRenderReview(null);
+        }, scene);
+        if (quality !== previousQuality) await pause(3200);
+        previousQuality = quality;
+        await waitReady(page, 50, 60);
+        const state = await snapshot(page);
+        assert.equal(state.stage.preset, scene.preset);
+        assert.equal(state.stage.pattern, "Energy Flow");
+        assert.equal(state.stage.elapsedSeconds, 3.2);
+        assert.equal(state.stage.quality, quality);
+        assert.equal(state.lightmap?.atlasMode, "LDR");
+        assert.equal(state.stage.reduced, false);
+        if (browserOverhead) {
+          const { measureBrowserOverhead } = await import("../world-integration-01/profile-browser-overhead.mjs");
+          const rows = evidence.results[label].overhead = [];
+          await measureBrowserOverhead({ context, page,
+            measure: (intervals) => measure(page, 50, config.buffer, "high", intervals),
+            warm: () => waitReady(page, 50, 24), synthetic,
+            async onTrial(row) {
+              rows.push(row);
+              await checkpoint();
+              console.log("overhead", label, row.condition, row.fps, row.frameP95Ms, "GPU", row.gpuMs.median);
+            },
+          });
+          continue;
+        }
+        const measured = await measure(page, 50, config.buffer, quality, scene.intervals);
+        requireIrisXe(measured.gpu);
+        hasTimerSamples(measured);
+        const diagnostics = annotateStabilityFrames(measured);
+        const row = { block: blockIndex + 1, slot: slot + 1, pair: Math.floor(slot / 2) + 1, quality, condition,
+          requestedCamera: scene.camera?.id ?? "spawn-follow", stage: state.stage, lightmap: state.lightmap,
+          ...measured, diagnostics };
+        (evidence.results[label].stability ??= []).push(row);
+        await checkpoint();
+        console.log("stability", row.block, row.slot, label, condition, row.fps, row.frameP95Ms,
+          diagnostics.intervalsAtLeast45, "GPU", row.telemetry.gpuSubmissionMs.median);
+      }
+    } finally {
+      await context.close();
+    }
+  }
+
+  if (browserOverhead) return;
+  const target = (row) => ({ quality: row.quality, buffer: row.drawingBuffer, camera: row.requestedCamera,
+    follow: row.requestedCamera === "spawn-follow" ? row.camera : undefined, stage: row.stage,
+    actorTiers: row.actorTiers, draws: row.drawCalls, triangles: row.triangles, gpu: row.gpu });
+  const median = (series) => nearestRank(series, 0.5);
+  function summarize(rows) {
+    const frames = rows.flatMap((row) => row.frames);
+    return { samples: rows.length, intervals: frames.length, trialP95Ms: rows.map((row) => row.frameP95Ms),
+      medianFps: median(rows.map((row) => row.fps)), medianTrialP95Ms: median(rows.map((row) => row.frameP95Ms)),
+      pooledP95Ms: nearestRank(frames, 0.95), intervalsAtLeast45: frames.filter((ms) => ms >= 45).length,
+      medianCpuMs: median(rows.map((row) => row.telemetry.cpuRenderCallbackMs.median)),
+      medianGpuMs: median(rows.map((row) => row.telemetry.gpuSubmissionMs.median)),
+      disjoints: rows.reduce((sum, row) => sum + row.telemetry.disjoints, 0) };
+  }
+  evidence.stabilityComparison = Object.keys(scenes).map((condition) => {
+    const baselineRows = evidence.results[left].stability.filter((row) => row.condition === condition);
+    const candidateRows = evidence.results[right].stability.filter((row) => row.condition === condition);
+    const paired = baselineRows.map((baseline) => {
+      const candidate = candidateRows.find((row) => row.block === baseline.block && row.pair === baseline.pair);
+      assert.deepEqual(target(candidate), target(baseline), `A1 comparison differs in ${condition} block ${baseline.block} pair ${baseline.pair}`);
+      return { block: baseline.block, pair: baseline.pair, deltaP95Ms: candidate.frameP95Ms - baseline.frameP95Ms,
+        deltaFps: candidate.fps - baseline.fps, deltaGpuMs: candidate.telemetry.gpuSubmissionMs.median - baseline.telemetry.gpuSubmissionMs.median };
+    });
+    return { condition, [focusedStability ? "control" : "gateF"]: summarize(baselineRows),
+      [focusedStability ? "candidate" : "integrated"]: summarize(candidateRows), paired };
+  });
+}
+
 async function measureIntegration(browser) {
   const qualities = ["low", "balanced", "high", "auto"];
   const populations = [0, 10, 30, 50];
@@ -975,7 +1136,8 @@ async function measureIntegration(browser) {
     preset: quality === "high" ? "LIVE" : "STANDBY", pattern: "Energy Flow", seconds: 3.2,
   }]));
   assert.ok(Object.values(scenes).every(({ camera }) => camera));
-  evidence.referenceSources = { gateF: "911cd17cb8443ab049b5d78d9fdb01ef02f8bd42" };
+  evidence.referenceSources = focusedStability ? { control: integrationOrigins.control, candidate: integrationOrigins.candidate }
+    : { gateF: "911cd17cb8443ab049b5d78d9fdb01ef02f8bd42" };
   evidence.method = { preset: qualities, dpr: 1, repeats, frameIntervals, warmFrames, scenes,
     crowd: { counts: populations, asset: "B-03", deterministicLayoutSha256: sha(JSON.stringify(populations.map((count) => crowdGuests("local", count)))) },
     fixedScale: 0.65, nativeAuto: "Unforced supplemental 50-person run, with actual drawing buffers", environmentScale: 0.8,
@@ -1022,6 +1184,17 @@ async function measureIntegration(browser) {
     assert.ok(telemetry.timerQueryAvailable && telemetry.gpuSubmissionMs?.samples > 0, "No usable GPU timing samples");
     assert.ok(telemetry.cpuRenderCallbackMs?.samples > 0, "No CPU render callback samples");
   };
+  function assertNoBrowserErrors() {
+    for (const room of rooms.values()) {
+      assert.deepEqual(room.errors, []);
+      assert.deepEqual([...room.external], []);
+    }
+  }
+  if (stability) {
+    await measureStability(browser, { manifest, cameras, rooms, checkpoint, requireIrisXe, hasTimerSamples });
+    assertNoBrowserErrors();
+    return;
+  }
   const bothOrders = (repeat) => repeat % 2 ? variants : variants.toReversed();
 
   async function coldEntry(label, config, repeat) {
@@ -1195,10 +1368,7 @@ async function measureIntegration(browser) {
   evidence.coldCost = baseline.cold.length ? sizes.map(({ buffer }) => ({ buffer,
     gateF: coldCost(baseline.cold.filter((row) => row.config.buffer[0] === buffer[0])),
     integrated: coldCost(candidate.cold.filter((row) => row.config.buffer[0] === buffer[0])) })) : [];
-  for (const room of rooms.values()) {
-    assert.deepEqual(room.errors, []);
-    assert.deepEqual([...room.external], []);
-  }
+  assertNoBrowserErrors();
 }
 
 let failure;
