@@ -1,13 +1,20 @@
 "use client";
 
 import { type RefObject, useEffect, useRef } from "react";
+import type { ClockSample } from "../../audio/timeline";
 import {
   createWorldVenueScene,
   type WorldAvatarChatBubble,
   type WorldRenderResolution,
 } from "../../venue/preview-scene";
-import type { WorldPose, WorldSnapshot } from "../../venue/world-contract";
+import type { WorldArtManifestUrl } from "../../venue/world-art-release";
+import type {
+  WorldPose,
+  WorldSeatCommand,
+  WorldSnapshot,
+} from "../../venue/world-contract";
 import type { WorldQuality } from "../../venue/world-render-quality";
+import type { WorldSeatPrompt } from "../../venue/world-seat-render";
 import styles from "./venue.module.css";
 import bubbleStyles from "./world-venue-bubble.module.css";
 
@@ -16,9 +23,12 @@ export type WorldRendererRef = RefObject<ReturnType<
 > | null>;
 
 export default function WorldVenueCanvas({
+  assetManifest,
   snapshot,
   renderer,
   quality,
+  reducedStageMotion,
+  getSharedClock,
   diagnosticsAllowed,
   inputBlocked,
   chatBubbles,
@@ -29,10 +39,15 @@ export default function WorldVenueCanvas({
   onRenderResolution,
   onPose,
   onGesture,
+  onSeatAction,
+  onSeatPrompt,
 }: {
+  assetManifest: WorldArtManifestUrl;
   snapshot: WorldSnapshot | null;
   renderer: WorldRendererRef;
   quality: WorldQuality;
+  reducedStageMotion: boolean;
+  getSharedClock: () => ClockSample | null;
   diagnosticsAllowed: boolean;
   inputBlocked: boolean;
   chatBubbles?: readonly WorldAvatarChatBubble[];
@@ -43,6 +58,8 @@ export default function WorldVenueCanvas({
   onRenderResolution: (resolution: WorldRenderResolution) => void;
   onPose: (pose: WorldPose) => void;
   onGesture: () => void;
+  onSeatAction: (command: WorldSeatCommand) => void;
+  onSeatPrompt: (prompt: WorldSeatPrompt | null) => void;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -53,15 +70,19 @@ export default function WorldVenueCanvas({
       new URLSearchParams(window.location.search).get("worldDiagnostics") === "1";
     try {
       renderer.current = createWorldVenueScene(host, {
+        assetManifest,
         onUnavailable,
         onReady,
         onRenderResolution,
         onPose,
         onGesture,
+        onSeatAction,
+        onSeatPrompt,
         chatBubbleClassName: bubbleStyles.bubble,
         chatLabelClassName: bubbleStyles.nameplate,
         onSelectGuest,
         diagnostics,
+        getSharedClock,
       });
       if (!renderer.current) onUnavailable();
     } catch {
@@ -72,18 +93,25 @@ export default function WorldVenueCanvas({
       renderer.current = null;
     };
   }, [
+    assetManifest,
     renderer,
     diagnosticsAllowed,
+    getSharedClock,
     onUnavailable,
     onReady,
     onRenderResolution,
     onPose,
     onGesture,
+    onSeatAction,
+    onSeatPrompt,
     onSelectGuest,
   ]);
   useEffect(() => {
     renderer.current?.setQuality(quality);
   }, [quality, renderer]);
+  useEffect(() => {
+    renderer.current?.setStageMotionReduced(reducedStageMotion);
+  }, [reducedStageMotion, renderer]);
   useEffect(() => {
     renderer.current?.setInputBlocked(inputBlocked);
   }, [inputBlocked, renderer]);

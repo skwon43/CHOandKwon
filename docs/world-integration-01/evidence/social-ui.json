@@ -1,0 +1,77 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Avatar right-click request, incoming badge, and acceptance from the Friends window.",
+    "Music profile opens a separate direct conversation; Hangul composition and emoji send exactly once without global chat.",
+    "A minimized window retains unread counts, restoring marks them read, and a dragged position survives reopening.",
+    "Fullscreen keeps the direct history and the authorized report dialog inside the venue; a real report receipt is returned.",
+    "Offline delivery persists into an authenticated mobile session with unread badge and a lower sheet.",
+    "Global chat can open a scoped report; touch block confirms, removes the friendship, and hides that sender's public message while the player remains mounted.",
+    "Unblocking does not restore friendship; the detailed profile offers a new friend request."
+  ],
+  "captures": {
+    "desktop-private-messages": {
+      "file": "desktop-private-messages.png",
+      "sha256": "8d9f08f6ed38a32a4638ef4f84db6d25ecd7025793d18793d2a90bd900bea233"
+    },
+    "desktop-private-received": {
+      "file": "desktop-private-received.png",
+      "sha256": "958267f9b9b5f0039181e1ced38bf0bae9eaedc455c42365354356a9732cd595"
+    },
+    "mobile-direct-sheet": {
+      "file": "mobile-direct-sheet.png",
+      "sha256": "e503d28840ee372e43221f166a19715c325e0f14262776be70b12a508df755ac"
+    }
+  },
+  "requests": {
+    "GET /api/venue/world": 3,
+    "POST /api/venue/world": 273,
+    "GET /api/venue/world/social?summary=<value>": 12,
+    "GET /api/venue/world/chat": 9,
+    "GET /api/venue/world/chat?after=<value>": 85,
+    "GET /api/venue/world/social?peer=<value>": 7,
+    "POST /api/venue/world/social": 5,
+    "GET /api/venue/world/social": 18,
+    "GET /api/venue/world/social/messages?peer=<value>": 5,
+    "POST /api/venue/world/social/messages": 7,
+    "GET /api/venue/world/social/messages?peer=<value>&after=<value>": 17,
+    "POST /api/venue/world/reports": 1,
+    "POST /api/venue/world/chat": 3
+  },
+  "relationshipResponses": [
+    {
+      "status": 200,
+      "relation": "none"
+    },
+    {
+      "status": 200,
+      "relation": "outgoing"
+    },
+    {
+      "status": 200,
+      "relation": "friends"
+    },
+    {
+      "status": 200,
+      "relation": "friends"
+    },
+    {
+      "status": 200,
+      "relation": "blocked"
+    },
+    {
+      "status": 200,
+      "relation": "none"
+    },
+    {
+      "status": 200,
+      "relation": "outgoing"
+    }
+  ],
+  "pageErrors": [],
+  "blockedBubble": {
+    "observedBeforeBlock": false,
+    "observedAfterNewBlockedMessage": false
+  },
+  "offOrigin": []
+}

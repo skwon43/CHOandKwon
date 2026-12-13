@@ -1,0 +1,33 @@
+{
+  "origin": "http://127.0.0.1:3122",
+  "status": "PASS",
+  "transport": "Same-origin authenticated HTTP",
+  "checks": {
+    "concurrentSeatRequests": {
+      "seatId": "FrontLoungeRear-05",
+      "usedPacedAuthoritativeMovement": true,
+      "sameSeatClaimsDispatchedTogether": 2,
+      "before": [
+        {
+          "x": -6.48,
+          "y": -13.93,
+          "floor": 0
+        },
+        {
+          "x": -6.48,
+          "y": -13.93,
+          "floor": 0
+        }
+      ],
+      "owner": "Seat race A",
+      "otherServerRejection": "occupied",
+      "oneOwnerInBothResponses": true
+    },
+    "sameAccountLeaseReplacement": {
+      "newTabAuthorityActive": true,
+      "previousAuthorityActive": false,
+      "previousLeaseStatus": 403,
+      "newLeaseStatus": 200
+    }
+  }
+}

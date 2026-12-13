@@ -1,0 +1,9 @@
+The `runner` config loader is deprecated and will be removed in Vite 9. Use `bundle` or `native` instead.
+
+ RUN  v5.1.2 %USERPROFILE%/.codex/worktrees/world-integration-01/CHOandKwon
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Start at  09:07:44
+   Duration  9.36s (tests 96%, import 4%)

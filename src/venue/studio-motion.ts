@@ -65,6 +65,10 @@ function floorAt(plan: StudioPlan, x: number, y: number) {
   return best;
 }
 
+export function studioSupportHeight(plan: StudioPlan, x: number, y: number) {
+  return floorAt(plan, x, y)?.floor;
+}
+
 function insidePlan(plan: StudioPlan, x: number, y: number, inset: number) {
   const [minX, minY, maxX, maxY] = mainBounds(plan);
   return (
@@ -218,7 +222,10 @@ function canStand(plan: StudioPlan, pose: StudioPose, role: StudioRole) {
 const cameraRadius = 0.16;
 const cameraClearance = 0.015;
 
-type CameraGeometry = { interior: StudioBox; obstacles: readonly StudioBox[] };
+type CameraObstacle = StudioBox & {
+  incline?: { axis: 0 | 1; startHeight: number; slope: number };
+};
+type CameraGeometry = { interior: StudioBox; obstacles: readonly CameraObstacle[] };
 type StudioCamera = { position: StudioPoint; hit: string | null; snapped: boolean };
 const cameraGeometry = new WeakMap<StudioPlan, CameraGeometry>();
 
@@ -236,16 +243,25 @@ function getCameraGeometry(plan: StudioPlan) {
       plan.dimensions.ceiling_underside - cameraRadius,
     ],
   };
-  const obstacles = plan.collision_boxes.filter((box) => box.kind !== "access");
+  const obstacles: CameraObstacle[] = plan.collision_boxes.filter(
+    (box) => box.kind !== "access",
+  );
   for (const surface of plan.walk_surfaces) {
     const [x0, y0, x1, y1] = surface.bounds;
     const top = Math.max(surface.z0, surface.z1);
     if (top > epsilon) {
+      const axis = surface.axis === "x" ? 0 : 1;
+      const span = surface.bounds[axis + 2] - surface.bounds[axis];
+      const rise = surface.z1 - surface.z0;
       obstacles.push({
         id: `floor:${surface.id}`,
         kind: "floor",
         min: [x0, y0, 0],
         max: [x1, y1, top],
+        incline:
+          Math.abs(rise) > epsilon && span > epsilon
+            ? { axis, startHeight: surface.z0, slope: rise / span }
+            : undefined,
       });
     }
   }
@@ -272,14 +288,74 @@ function clipAxes(start: StudioPoint, target: StudioPoint, box: StudioBox, expan
   return { entry, exit };
 }
 
+function clipCameraObstacle(
+  start: StudioPoint,
+  target: StudioPoint,
+  box: CameraObstacle,
+) {
+  const collision = clipAxes(start, target, box, cameraRadius);
+  if (!collision || !box.incline) return collision;
+  const { axis, startHeight, slope } = box.incline;
+  const signedHeight = (point: StudioPoint) =>
+    point[2] - startHeight - (point[axis] - box.min[axis]) * slope;
+  const plane = axisInterval(
+    signedHeight(start),
+    signedHeight(target),
+    -Infinity,
+    cameraRadius * Math.hypot(1, slope),
+  );
+  if (!plane) return null;
+  const entry = Math.max(collision.entry, plane[0]);
+  const exit = Math.min(collision.exit, plane[1]);
+  return entry <= exit ? { entry, exit } : null;
+}
+
+function sightTouchesBox(origin: StudioPoint, target: StudioPoint, box: StudioBox) {
+  let entry = 0;
+  let exit = 1;
+  for (let axis = 0; axis < 3; axis += 1) {
+    const start = origin[axis];
+    const delta = target[axis] - start;
+    const min = box.min[axis];
+    const max = box.max[axis];
+    if (Math.abs(delta) < epsilon) {
+      if (!(start >= min && start <= max)) return false;
+      continue;
+    }
+    const a = (min - start) / delta;
+    const b = (max - start) / delta;
+    entry = Math.max(entry, Math.min(a, b));
+    exit = Math.min(exit, Math.max(a, b));
+    if (!(entry <= exit)) return false;
+  }
+  return true;
+}
+
 export function hasStudioLineOfSight(
   plan: StudioPlan,
   origin: StudioPoint,
   target: StudioPoint,
 ) {
-  return !plan.collision_boxes.some(
-    (box) => box.kind === "architecture" && clipAxes(origin, target, box),
-  );
+  const lowX = Math.min(origin[0], target[0]);
+  const highX = Math.max(origin[0], target[0]);
+  const lowY = Math.min(origin[1], target[1]);
+  const highY = Math.max(origin[1], target[1]);
+  const lowHeight = Math.min(origin[2], target[2]);
+  const highHeight = Math.max(origin[2], target[2]);
+  for (const box of plan.collision_boxes) {
+    if (box.kind !== "architecture") continue;
+    // Most boxes lie outside the entire segment. Reject those without allocating
+    // the axis intervals that the camera collision path needs.
+    const { min, max } = box;
+    if (
+      highX < min[0] || lowX > max[0] ||
+      highY < min[1] || lowY > max[1] ||
+      highHeight < min[2] || lowHeight > max[2]
+    )
+      continue;
+    if (sightTouchesBox(origin, target, box)) return false;
+  }
+  return true;
 }
 
 function mix(start: StudioPoint, target: StudioPoint, t: number): StudioPoint {
@@ -299,7 +375,7 @@ function cameraTrace(
   let time = interior?.exit ?? 0;
   let hit = time < 1 ? geometry.interior.id : null;
   for (const box of geometry.obstacles) {
-    const collision = clipAxes(start, target, box, cameraRadius);
+    const collision = clipCameraObstacle(start, target, box);
     if (collision && collision.entry <= time) {
       time = collision.entry;
       hit = box.id;
@@ -320,7 +396,7 @@ function cameraTrace(
 function cameraPointIsClear(geometry: CameraGeometry, point: StudioPoint) {
   return (
     !!clipAxes(point, point, geometry.interior) &&
-    !geometry.obstacles.some((box) => clipAxes(point, point, box, cameraRadius))
+    !geometry.obstacles.some((box) => clipCameraObstacle(point, point, box))
   );
 }
 

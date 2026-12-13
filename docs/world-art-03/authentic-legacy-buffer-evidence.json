@@ -1,0 +1,188 @@
+{
+  "status": "PASS",
+  "scope": "One PC, separate authenticated Chrome and Edge Next.js clients, isolated PGlite and loopback HTTP polling",
+  "runs": {
+    "baseline": {
+      "browsers": [
+        {
+          "browser": "158.0.8127.108",
+          "roomRequests": {
+            "get": 1,
+            "post": 24
+          },
+          "frames": 90,
+          "fps": 59.996,
+          "frameP95Ms": 16.8,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            732,
+            470
+          ],
+          "drawCalls": 284,
+          "triangles": 135344,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        {
+          "browser": "158.0.4370.45",
+          "roomRequests": {
+            "get": 1,
+            "post": 19
+          },
+          "frames": 90,
+          "fps": 60,
+          "frameP95Ms": 16.8,
+          "camera": {
+            "position": [
+              -0.72,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              -0.72,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            732,
+            470
+          ],
+          "drawCalls": 290,
+          "triangles": 137492,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        }
+      ],
+      "peerMovementYMetres": [
+        1.959,
+        0.776
+      ]
+    },
+    "candidate": {
+      "browsers": [
+        {
+          "browser": "158.0.8127.108",
+          "roomRequests": {
+            "get": 1,
+            "post": 20
+          },
+          "frames": 90,
+          "fps": 59.996,
+          "frameP95Ms": 16.8,
+          "camera": {
+            "position": [
+              0,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              0,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            732,
+            470
+          ],
+          "drawCalls": 306,
+          "triangles": 134766,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        {
+          "browser": "158.0.4370.45",
+          "roomRequests": {
+            "get": 1,
+            "post": 18
+          },
+          "frames": 90,
+          "fps": 60,
+          "frameP95Ms": 16.8,
+          "camera": {
+            "position": [
+              -0.72,
+              -15.82546631367434,
+              1.5546116347421117
+            ],
+            "target": [
+              -0.72,
+              -12.85,
+              1.44
+            ],
+            "yaw": 0,
+            "pitch": 0.25,
+            "distance": 1.1099726761429805,
+            "requestedDistance": 4.7,
+            "lastCollision": "camera_boundary"
+          },
+          "drawingBuffer": [
+            732,
+            470
+          ],
+          "drawCalls": 305,
+          "triangles": 135358,
+          "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        }
+      ],
+      "peerMovementYMetres": [
+        1.106,
+        1.379
+      ]
+    }
+  },
+  "viewport": {
+    "width": 1127,
+    "height": 724
+  },
+  "expectedBalancedBuffer": [
+    732,
+    470
+  ],
+  "candidate": {
+    "model": {
+      "url": "/world/underground_club_art_03.glb",
+      "bytes": 11018948,
+      "sha256": "aa14970300aeb259ead096c008e34e2c0f6077f06e1bf6cb3e812f8e3d1780c2"
+    },
+    "plan": {
+      "url": "/world/club-plan-candidate.json",
+      "bytes": 27928,
+      "sha256": "9caeb651c29bdace622307bfd38c75b334f2c1f38255fa955d684acf2c5b03ba"
+    },
+    "lightmap": {
+      "url": "/world/house-lightmap.png",
+      "bytes": 610241,
+      "sha256": "0954cca008bd7d34d6d60128fae93aabd66c448f5f9eb87e14f8fd2927923978"
+    },
+    "lightmapManifest": {
+      "url": "/world/house-bake-candidate.json",
+      "bytes": 5858,
+      "sha256": "7735c3e4d5b6a9c37750f25ad75f1ee705b06b70969e03319a1c37ccc088b3af"
+    }
+  }
+}

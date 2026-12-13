@@ -1,0 +1,1922 @@
+{
+  "status": "PASS",
+  "route": "/venue?worldDiagnostics=1",
+  "scope": "Production Next.js on loopback, no app-source patch or external service",
+  "referenceSources": {
+    "polishBaseline": "4a15f1741b2e26bff897effeeba88e9f4483266d"
+  },
+  "method": {
+    "preset": "balanced",
+    "dpr": 1,
+    "frameIntervals": 30,
+    "warmFrames": 45,
+    "profiled": true,
+    "warmFiftyOnly": false,
+    "syntheticRepeats": 1,
+    "realRepeats": 1,
+    "real": "Two simultaneous Better Auth clients in separate browsers, local HTTP polling and real local world and chat endpoints",
+    "synthetic": "One authenticated Chrome page through the same /venue UI and renderer, browser-intercepted world and empty chat transport, deterministic 0/2/10/30/50 B-03 positions",
+    "frames": "Rendered frame timestamps, nearest-rank p95, draw counts from ordinary production diagnostics",
+    "capture": "Separate headless browser processes per variant, profile the first three render callbacks at 732x470."
+  },
+  "sizes": [
+    {
+      "viewport": {
+        "width": 1127,
+        "height": 724
+      },
+      "buffer": [
+        732,
+        470
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "buffer": [
+        936,
+        624
+      ]
+    }
+  ],
+  "results": {
+    "polish-baseline": {
+      "manifest": {
+        "schemaVersion": 1,
+        "venue": {
+          "model": {
+            "url": "/world/underground_club_art_03.glb",
+            "bytes": 11018948,
+            "sha256": "aa14970300aeb259ead096c008e34e2c0f6077f06e1bf6cb3e812f8e3d1780c2"
+          },
+          "plan": {
+            "url": "/world/art-03/club_plan.json",
+            "bytes": 26151,
+            "sha256": "d33ead937700656103304eca80f7fe31cba1492a6c5d66a80957ec6cc04709cc"
+          },
+          "lightmap": {
+            "url": "/world/house-lightmap.png",
+            "bytes": 610241,
+            "sha256": "0954cca008bd7d34d6d60128fae93aabd66c448f5f9eb87e14f8fd2927923978"
+          },
+          "lightmapManifest": {
+            "url": "/world/art-03/house-bake.json",
+            "bytes": 5629,
+            "sha256": "48cd6be1381614feb2380edea3aa42abdc6fee2ca0379c1da76efebd4d580822"
+          },
+          "seatAnchors": {
+            "url": "/world/art-03/seat-anchors.json",
+            "bytes": 14647,
+            "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+          },
+          "stageControls": {
+            "url": "/world/art-03/stage-controls.json",
+            "bytes": 4453,
+            "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+          }
+        },
+        "avatar": {
+          "id": "B-03",
+          "faceId": "B-03",
+          "model": {
+            "url": "/world/b03.glb",
+            "bytes": 5095008,
+            "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+          },
+          "rig": "KC Humanoid v1",
+          "joints": 53,
+          "forwardAxis": "+Z",
+          "runtimeYawCorrectionRadians": 3.141592653589793,
+          "clips": {
+            "Idle": 3.2,
+            "Walk": 1.0666666666666667
+          }
+        },
+        "licenses": "/world/LICENSES.txt"
+      },
+      "assets": [
+        {
+          "url": "/world/underground_club_art_03.glb",
+          "bytes": 11018948,
+          "sha256": "aa14970300aeb259ead096c008e34e2c0f6077f06e1bf6cb3e812f8e3d1780c2"
+        },
+        {
+          "url": "/world/art-03/club_plan.json",
+          "bytes": 26151,
+          "sha256": "d33ead937700656103304eca80f7fe31cba1492a6c5d66a80957ec6cc04709cc"
+        },
+        {
+          "url": "/world/house-lightmap.png",
+          "bytes": 610241,
+          "sha256": "0954cca008bd7d34d6d60128fae93aabd66c448f5f9eb87e14f8fd2927923978"
+        },
+        {
+          "url": "/world/art-03/house-bake.json",
+          "bytes": 5629,
+          "sha256": "48cd6be1381614feb2380edea3aa42abdc6fee2ca0379c1da76efebd4d580822"
+        },
+        {
+          "url": "/world/art-03/seat-anchors.json",
+          "bytes": 14647,
+          "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+        },
+        {
+          "url": "/world/art-03/stage-controls.json",
+          "bytes": 4453,
+          "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+        },
+        {
+          "url": "/world/b03.glb",
+          "bytes": 5095008,
+          "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+        }
+      ],
+      "sceneSourceSha256": "e3e5ce95cd73218489298276589dc53adef4b8e1a8788d3a40dbb1a1e37b1bd1",
+      "real": [
+        {
+          "entry": [
+            {
+              "navigationToFirstSceneFrameMs": 13274.8,
+              "firstBuffer": [
+                732,
+                470
+              ],
+              "firstIntervalsMs": [
+                7316.6,
+                33.4,
+                16.7,
+                16.8,
+                83.2,
+                16.6,
+                16.7,
+                16.7,
+                16.7,
+                16.6,
+                16.6,
+                16.7,
+                16.7,
+                16.7,
+                16.6,
+                16.7,
+                16.7,
+                16.6,
+                16.7,
+                16.7,
+                16.7,
+                16.6,
+                16.7,
+                16.6,
+                16.7,
+                16.6,
+                16.7,
+                16.7,
+                16.6,
+                16.7,
+                16.7,
+                16.6,
+                16.8,
+                16.6,
+                16.7,
+                16.6,
+                16.8,
+                16.5,
+                16.7,
+                16.7,
+                16.6,
+                16.7,
+                16.7,
+                16.6,
+                16.7
+              ],
+              "frameIntervalMs": {
+                "samples": 45,
+                "median": 16.7,
+                "p95": 33.4,
+                "max": 7316.6
+              },
+              "cpuRenderCallbackMs": {
+                "samples": 46,
+                "median": 4.4,
+                "p95": 14.2,
+                "max": 6731.8
+              },
+              "resources": [
+                {
+                  "path": "/_next/static/chunks/05eby-htal8oa.css",
+                  "world": false,
+                  "transferBytes": 13787,
+                  "bodyBytes": 13487,
+                  "durationMs": 61.6,
+                  "responseEndMs": 904.2
+                },
+                {
+                  "path": "/_next/static/chunks/3f6u8347crbbg.css",
+                  "world": false,
+                  "transferBytes": 4928,
+                  "bodyBytes": 4628,
+                  "durationMs": 57.5,
+                  "responseEndMs": 900.5
+                },
+                {
+                  "path": "/_next/static/chunks/3kq_ssi0wzhgk.js",
+                  "world": false,
+                  "transferBytes": 9624,
+                  "bodyBytes": 9324,
+                  "durationMs": 49,
+                  "responseEndMs": 904.4
+                },
+                {
+                  "path": "/_next/static/chunks/12_vqgd8-xwmz.js",
+                  "world": false,
+                  "transferBytes": 46738,
+                  "bodyBytes": 46438,
+                  "durationMs": 61.3,
+                  "responseEndMs": 916.8
+                },
+                {
+                  "path": "/_next/static/chunks/092r-mewpaf3q.js",
+                  "world": false,
+                  "transferBytes": 71981,
+                  "bodyBytes": 71681,
+                  "durationMs": 65.3,
+                  "responseEndMs": 920.8
+                },
+                {
+                  "path": "/_next/static/chunks/turbopack-077hmtqrhcoji.js",
+                  "world": false,
+                  "transferBytes": 4654,
+                  "bodyBytes": 4354,
+                  "durationMs": 48.8,
+                  "responseEndMs": 904.5
+                },
+                {
+                  "path": "/_next/static/chunks/3qfy96eoyh-ek.js",
+                  "world": false,
+                  "transferBytes": 3815,
+                  "bodyBytes": 3515,
+                  "durationMs": 58.5,
+                  "responseEndMs": 914.3
+                },
+                {
+                  "path": "/_next/static/chunks/3qz9djq8x9c4m.js",
+                  "world": false,
+                  "transferBytes": 10714,
+                  "bodyBytes": 10414,
+                  "durationMs": 63.3,
+                  "responseEndMs": 919.2
+                },
+                {
+                  "path": "/_next/static/chunks/3ldoolrrui30y.js",
+                  "world": false,
+                  "transferBytes": 52600,
+                  "bodyBytes": 52300,
+                  "durationMs": 70.4,
+                  "responseEndMs": 926.3
+                },
+                {
+                  "path": "/_next/static/chunks/2bulpe-f0u6g4.js",
+                  "world": false,
+                  "transferBytes": 65297,
+                  "bodyBytes": 64997,
+                  "durationMs": 76.7,
+                  "responseEndMs": 932.6
+                },
+                {
+                  "path": "/_next/static/chunks/39iesmxa5x2rm.js",
+                  "world": false,
+                  "transferBytes": 12971,
+                  "bodyBytes": 12671,
+                  "durationMs": 67.5,
+                  "responseEndMs": 923.5
+                },
+                {
+                  "path": "/_next/static/chunks/2nh860vub0cpk.js",
+                  "world": false,
+                  "transferBytes": 19479,
+                  "bodyBytes": 19179,
+                  "durationMs": 69.2,
+                  "responseEndMs": 925.2
+                },
+                {
+                  "path": "/_next/static/chunks/3bbhjybwrizyf.js",
+                  "world": false,
+                  "transferBytes": 35424,
+                  "bodyBytes": 35124,
+                  "durationMs": 792.9,
+                  "responseEndMs": 2008.5
+                },
+                {
+                  "path": "/_next/static/chunks/1rlput13lm332.js",
+                  "world": false,
+                  "transferBytes": 150830,
+                  "bodyBytes": 150530,
+                  "durationMs": 1177.6,
+                  "responseEndMs": 2394.1
+                },
+                {
+                  "path": "/world/art-03/manifest.json",
+                  "world": true,
+                  "transferBytes": 1023,
+                  "bodyBytes": 723,
+                  "durationMs": 25.4,
+                  "responseEndMs": 2507.3
+                },
+                {
+                  "path": "/world/art-03/club_plan.json",
+                  "world": true,
+                  "transferBytes": 3468,
+                  "bodyBytes": 3168,
+                  "durationMs": 18,
+                  "responseEndMs": 2527.2
+                },
+                {
+                  "path": "/world/underground_club_art_03.glb",
+                  "world": true,
+                  "transferBytes": 7532501,
+                  "bodyBytes": 7532201,
+                  "durationMs": 3183.4,
+                  "responseEndMs": 5692.7
+                },
+                {
+                  "path": "/world/art-03/house-bake.json",
+                  "world": true,
+                  "transferBytes": 1738,
+                  "bodyBytes": 1438,
+                  "durationMs": 18.1,
+                  "responseEndMs": 2527.6
+                },
+                {
+                  "path": "/world/b03.glb",
+                  "world": true,
+                  "transferBytes": 4518692,
+                  "bodyBytes": 4518392,
+                  "durationMs": 2178.1,
+                  "responseEndMs": 4687.6
+                },
+                {
+                  "path": "/world/art-03/stage-controls.json",
+                  "world": true,
+                  "transferBytes": 1323,
+                  "bodyBytes": 1023,
+                  "durationMs": 23.7,
+                  "responseEndMs": 2533.5
+                },
+                {
+                  "path": "/world/art-03/seat-anchors.json",
+                  "world": true,
+                  "transferBytes": 1437,
+                  "bodyBytes": 1137,
+                  "durationMs": 23.8,
+                  "responseEndMs": 2533.6
+                },
+                {
+                  "path": "/world/house-lightmap.png",
+                  "world": true,
+                  "transferBytes": 610541,
+                  "bodyBytes": 610241,
+                  "durationMs": 18.4,
+                  "responseEndMs": 5944.7
+                }
+              ],
+              "coldGl": {
+                "bufferData": {
+                  "calls": 763,
+                  "totalMs": 10.400000002235174,
+                  "maxMs": 1.300000000745058
+                },
+                "compileShader": {
+                  "calls": 36,
+                  "totalMs": 0.30000000074505806,
+                  "maxMs": 0.10000000149011612
+                },
+                "linkProgram": {
+                  "calls": 18,
+                  "totalMs": 0,
+                  "maxMs": 0
+                },
+                "getProgramInfoLog": {
+                  "calls": 18,
+                  "totalMs": 6371.599999997765,
+                  "maxMs": 561.5
+                },
+                "getShaderInfoLog": {
+                  "calls": 36,
+                  "totalMs": 5.00000000372529,
+                  "maxMs": 0.3999999985098839
+                },
+                "getProgramParameter": {
+                  "calls": 54,
+                  "totalMs": 3.800000000745058,
+                  "maxMs": 0.5
+                },
+                "getActiveUniform": {
+                  "calls": 1150,
+                  "totalMs": 0.9000000059604645,
+                  "maxMs": 0.10000000149011612
+                },
+                "getUniformLocation": {
+                  "calls": 1150,
+                  "totalMs": 1.6000000014901161,
+                  "maxMs": 0.10000000149011612
+                },
+                "getActiveAttrib": {
+                  "calls": 67,
+                  "totalMs": 0,
+                  "maxMs": 0
+                },
+                "drawElements": {
+                  "calls": 591,
+                  "totalMs": 2.600000001490116,
+                  "maxMs": 1.5
+                },
+                "texStorage2D": {
+                  "calls": 36,
+                  "totalMs": 0.4999999962747097,
+                  "maxMs": 0.10000000149011612
+                },
+                "texSubImage2D": {
+                  "calls": 58,
+                  "totalMs": 164.39999999850988,
+                  "maxMs": 56
+                },
+                "generateMipmap": {
+                  "calls": 25,
+                  "totalMs": 0,
+                  "maxMs": 0
+                }
+              }
+            },
+            {
+              "navigationToFirstSceneFrameMs": 19006.4,
+              "firstBuffer": [
+                732,
+                470
+              ],
+              "firstIntervalsMs": [
+                10233.3,
+                66.7,
+                83.3,
+                33.3,
+                16.7,
+                16.7,
+                33.3,
+                16.7,
+                16.7,
+                16.6,
+                16.7,
+                16.7,
+                16.7,
+                16.6,
+                83.3,
+                16.7,
+                16.6,
+                16.7,
+                16.7,
+                16.6,
+                16.8,
+                16.7,
+                16.6,
+                33.3,
+                16.7,
+                16.7,
+                16.6,
+                50,
+                16.6,
+                16.7,
+                16.7,
+                16.6,
+                16.7,
+                16.7,
+                16.7,
+                16.7,
+                33.3,
+                16.7,
+                16.6,
+                16.7,
+                16.7,
+                33.3,
+                66.7,
+                33.3,
+                16.6
+              ],
+              "frameIntervalMs": {
+                "samples": 45,
+                "median": 16.7,
+                "p95": 83.3,
+                "max": 10233.3
+              },
+              "cpuRenderCallbackMs": {
+                "samples": 46,
+                "median": 8.3,
+                "p95": 53.4,
+                "max": 9434.5
+              },
+              "resources": [
+                {
+                  "path": "/_next/static/chunks/05eby-htal8oa.css",
+                  "world": false,
+                  "transferBytes": 13787,
+                  "bodyBytes": 13487,
+                  "durationMs": 76.2,
+                  "responseEndMs": 545.3
+                },
+                {
+                  "path": "/_next/static/chunks/3f6u8347crbbg.css",
+                  "world": false,
+                  "transferBytes": 4928,
+                  "bodyBytes": 4628,
+                  "durationMs": 63.7,
+                  "responseEndMs": 543.8
+                },
+                {
+                  "path": "/_next/static/chunks/3kq_ssi0wzhgk.js",
+                  "world": false,
+                  "transferBytes": 9624,
+                  "bodyBytes": 9324,
+                  "durationMs": 53.3,
+                  "responseEndMs": 576.4
+                },
+                {
+                  "path": "/_next/static/chunks/12_vqgd8-xwmz.js",
+                  "world": false,
+                  "transferBytes": 46738,
+                  "bodyBytes": 46438,
+                  "durationMs": 65.1,
+                  "responseEndMs": 588.3
+                },
+                {
+                  "path": "/_next/static/chunks/turbopack-077hmtqrhcoji.js",
+                  "world": false,
+                  "transferBytes": 4654,
+                  "bodyBytes": 4354,
+                  "durationMs": 58,
+                  "responseEndMs": 581.3
+                },
+                {
+                  "path": "/_next/static/chunks/092r-mewpaf3q.js",
+                  "world": false,
+                  "transferBytes": 71981,
+                  "bodyBytes": 71681,
+                  "durationMs": 75.4,
+                  "responseEndMs": 598.7
+                },
+                {
+                  "path": "/_next/static/chunks/3qz9djq8x9c4m.js",
+                  "world": false,
+                  "transferBytes": 10714,
+                  "bodyBytes": 10414,
+                  "durationMs": 61.3,
+                  "responseEndMs": 584.7
+                },
+                {
+                  "path": "/_next/static/chunks/3qfy96eoyh-ek.js",
+                  "world": false,
+                  "transferBytes": 3815,
+                  "bodyBytes": 3515,
+                  "durationMs": 57.5,
+                  "responseEndMs": 580.9
+                },
+                {
+                  "path": "/_next/static/chunks/3ldoolrrui30y.js",
+                  "world": false,
+                  "transferBytes": 52600,
+                  "bodyBytes": 52300,
+                  "durationMs": 75,
+                  "responseEndMs": 598.4
+                },
+                {
+                  "path": "/_next/static/chunks/39iesmxa5x2rm.js",
+                  "world": false,
+                  "transferBytes": 12971,
+                  "bodyBytes": 12671,
+                  "durationMs": 72.4,
+                  "responseEndMs": 595.9
+                },
+                {
+                  "path": "/_next/static/chunks/2bulpe-f0u6g4.js",
+                  "world": false,
+                  "transferBytes": 65297,
+                  "bodyBytes": 64997,
+                  "durationMs": 85.8,
+                  "responseEndMs": 609.3
+                },
+                {
+                  "path": "/_next/static/chunks/2nh860vub0cpk.js",
+                  "world": false,
+                  "transferBytes": 19479,
+                  "bodyBytes": 19179,
+                  "durationMs": 79.3,
+                  "responseEndMs": 602.9
+                },
+                {
+                  "path": "/_next/static/chunks/3bbhjybwrizyf.js",
+                  "world": false,
+                  "transferBytes": 35424,
+                  "bodyBytes": 35124,
+                  "durationMs": 1107.3,
+                  "responseEndMs": 2608.7
+                },
+                {
+                  "path": "/_next/static/chunks/1rlput13lm332.js",
+                  "world": false,
+                  "transferBytes": 150830,
+                  "bodyBytes": 150530,
+                  "durationMs": 1188.7,
+                  "responseEndMs": 2693.3
+                },
+                {
+                  "path": "/world/art-03/manifest.json",
+                  "world": true,
+                  "transferBytes": 1023,
+                  "bodyBytes": 723,
+                  "durationMs": 38.1,
+                  "responseEndMs": 2886.3
+                },
+                {
+                  "path": "/world/art-03/club_plan.json",
+                  "world": true,
+                  "transferBytes": 3468,
+                  "bodyBytes": 3168,
+                  "durationMs": 31.4,
+                  "responseEndMs": 2921.4
+                },
+                {
+                  "path": "/world/underground_club_art_03.glb",
+                  "world": true,
+                  "transferBytes": 7532501,
+                  "bodyBytes": 7532201,
+                  "durationMs": 5416.8,
+                  "responseEndMs": 8306.9
+                },
+                {
+                  "path": "/world/art-03/house-bake.json",
+                  "world": true,
+                  "transferBytes": 1738,
+                  "bodyBytes": 1438,
+                  "durationMs": 30.4,
+                  "responseEndMs": 2920.6
+                },
+                {
+                  "path": "/world/b03.glb",
+                  "world": true,
+                  "transferBytes": 4518692,
+                  "bodyBytes": 4518392,
+                  "durationMs": 1801.6,
+                  "responseEndMs": 4691.8
+                },
+                {
+                  "path": "/world/art-03/seat-anchors.json",
+                  "world": true,
+                  "transferBytes": 1437,
+                  "bodyBytes": 1137,
+                  "durationMs": 33.2,
+                  "responseEndMs": 2923.6
+                },
+                {
+                  "path": "/world/art-03/stage-controls.json",
+                  "world": true,
+                  "transferBytes": 1323,
+                  "bodyBytes": 1023,
+                  "durationMs": 32.1,
+                  "responseEndMs": 2922.7
+                },
+                {
+                  "path": "/world/house-lightmap.png",
+                  "world": true,
+                  "transferBytes": 610541,
+                  "bodyBytes": 610241,
+                  "durationMs": 47,
+                  "responseEndMs": 8766.4
+                }
+              ],
+              "coldGl": {
+                "bufferData": {
+                  "calls": 765,
+                  "totalMs": 57.900000002235174,
+                  "maxMs": 44.69999999925494
+                },
+                "compileShader": {
+                  "calls": 36,
+                  "totalMs": 0.20000000298023224,
+                  "maxMs": 0.10000000149011612
+                },
+                "linkProgram": {
+                  "calls": 18,
+                  "totalMs": 0.5000000074505806,
+                  "maxMs": 0.10000000149011612
+                },
+                "getProgramInfoLog": {
+                  "calls": 18,
+                  "totalMs": 8777.49999999255,
+                  "maxMs": 680.8999999985099
+                },
+                "getShaderInfoLog": {
+                  "calls": 36,
+                  "totalMs": 34.600000005215406,
+                  "maxMs": 6.900000002235174
+                },
+                "getProgramParameter": {
+                  "calls": 54,
+                  "totalMs": 15.400000002235174,
+                  "maxMs": 4
+                },
+                "getActiveUniform": {
+                  "calls": 1150,
+                  "totalMs": 2.599999986588955,
+                  "maxMs": 0.29999999701976776
+                },
+                "getUniformLocation": {
+                  "calls": 1150,
+                  "totalMs": 2.800000000745058,
+                  "maxMs": 0.19999999925494194
+                },
+                "getActiveAttrib": {
+                  "calls": 67,
+                  "totalMs": 0,
+                  "maxMs": 0
+                },
+                "drawElements": {
+                  "calls": 627,
+                  "totalMs": 2.4999999962747097,
+                  "maxMs": 0.3999999985098839
+                },
+                "texStorage2D": {
+                  "calls": 47,
+                  "totalMs": 1.5000000037252903,
+                  "maxMs": 0.29999999701976776
+                },
+                "texSubImage2D": {
+                  "calls": 91,
+                  "totalMs": 248.69999999552965,
+                  "maxMs": 98.80000000074506
+                },
+                "generateMipmap": {
+                  "calls": 25,
+                  "totalMs": 0.20000000298023224,
+                  "maxMs": 0.10000000149011612
+                }
+              }
+            }
+          ],
+          "viewport": {
+            "width": 1127,
+            "height": 724
+          },
+          "buffer": [
+            732,
+            470
+          ],
+          "clients": [
+            {
+              "channel": "Chrome",
+              "browser": "158.0.8127.108",
+              "roomRequests": {
+                "get": 1,
+                "post": 59
+              }
+            },
+            {
+              "channel": "Edge",
+              "browser": "158.0.4370.45",
+              "roomRequests": {
+                "get": 1,
+                "post": 19
+              }
+            }
+          ],
+          "timings": [
+            [
+              {
+                "fps": 56.254,
+                "frameP95Ms": 33.4,
+                "drawCalls": 248,
+                "triangles": 141790,
+                "camera": {
+                  "position": [
+                    0,
+                    -15.82546631367434,
+                    1.5546116347421117
+                  ],
+                  "target": [
+                    0,
+                    -12.85,
+                    1.44
+                  ],
+                  "yaw": 0,
+                  "pitch": 0.25,
+                  "distance": 1.1099726761429805,
+                  "requestedDistance": 4.7,
+                  "lastCollision": "camera_boundary"
+                },
+                "drawingBuffer": [
+                  732,
+                  470
+                ],
+                "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+                "interior": {
+                  "batches": 46,
+                  "sourceMeshes": 112
+                },
+                "building": {
+                  "batches": 8,
+                  "sourceMeshes": 32
+                },
+                "actorTiers": {
+                  "near": 2
+                },
+                "frames": [
+                  16.7,
+                  16.7,
+                  16.5,
+                  33.4,
+                  33.4,
+                  16.7,
+                  16.5,
+                  16.8,
+                  16.6,
+                  16.7,
+                  16.7,
+                  16.7,
+                  16.6,
+                  16.7,
+                  16.7,
+                  16.6,
+                  16.6,
+                  16.8,
+                  16.5,
+                  16.7,
+                  16.7,
+                  16.7,
+                  16.7,
+                  16.6,
+                  16.7,
+                  16.7,
+                  16.6,
+                  16.7,
+                  16.6,
+                  16.7
+                ],
+                "telemetry": {
+                  "cpuRenderCallbackMs": {
+                    "samples": 33,
+                    "median": 6.8,
+                    "p95": 20.9,
+                    "max": 21.4
+                  },
+                  "gpuSubmissionMs": {
+                    "samples": 33,
+                    "median": 5.686,
+                    "p95": 12.868,
+                    "max": 15.02
+                  },
+                  "timerQueryAvailable": true,
+                  "disjoints": 0,
+                  "textureStorage": {
+                    "estimatedBytes": 77674756,
+                    "allocations": 48,
+                    "unknownFormats": 0
+                  }
+                }
+              },
+              {
+                "fps": 58.072,
+                "frameP95Ms": 16.9,
+                "drawCalls": 246,
+                "triangles": 139426,
+                "camera": {
+                  "position": [
+                    -0.72,
+                    -15.82546631367434,
+                    1.5546116347421117
+                  ],
+                  "target": [
+                    -0.72,
+                    -12.85,
+                    1.44
+                  ],
+                  "yaw": 0,
+                  "pitch": 0.25,
+                  "distance": 1.1099726761429805,
+                  "requestedDistance": 4.7,
+                  "lastCollision": "camera_boundary"
+                },
+                "drawingBuffer": [
+                  732,
+                  470
+                ],
+                "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+                "interior": {
+                  "batches": 46,
+                  "sourceMeshes": 112
+                },
+                "building": {
+                  "batches": 8,
+                  "sourceMeshes": 32
+                },
+                "actorTiers": {
+                  "near": 2
+                },
+                "frames": [
+                  16.6,
+                  16.7,
+                  16.6,
+                  16.7,
+                  16.7,
+                  16.6,
+                  16.9,
+                  16.5,
+                  16.6,
+                  16.8,
+                  16.5,
+                  16.8,
+                  33.3,
+                  16.6,
+                  16.7,
+                  16.7,
+                  16.6,
+                  16.7,
+                  16.6,
+                  16.7,
+                  16.7,
+                  16.6,
+                  16.8,
+                  16.7,
+                  16.6,
+                  16.6,
+                  16.7,
+                  16.7,
+                  16.6,
+                  16.7
+                ],
+                "telemetry": {
+                  "cpuRenderCallbackMs": {
+                    "samples": 34,
+                    "median": 7.9,
+                    "p95": 15.2,
+                    "max": 34.2
+                  },
+                  "gpuSubmissionMs": {
+                    "samples": 34,
+                    "median": 12.125,
+                    "p95": 16.056,
+                    "max": 19.405
+                  },
+                  "timerQueryAvailable": true,
+                  "disjoints": 0,
+                  "textureStorage": {
+                    "estimatedBytes": 77674756,
+                    "allocations": 48,
+                    "unknownFormats": 0
+                  }
+                }
+              }
+            ]
+          ],
+          "regressions": {}
+        }
+      ],
+      "synthetic": []
+    },
+    "polish-candidate": {
+      "manifest": {
+        "schemaVersion": 1,
+        "venue": {
+          "model": {
+            "url": "/world/underground_club_art_03.glb",
+            "bytes": 11214196,
+            "sha256": "ca6f21d78dd21499eb22937c1feff040ce37fe583ceffb868a658fea3074e009"
+          },
+          "plan": {
+            "url": "/world/art-03/club_plan.json",
+            "bytes": 33834,
+            "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+          },
+          "lightmap": {
+            "url": "/world/art-03/house-lightmap.png",
+            "bytes": 786679,
+            "sha256": "25e3427c69c918b2aa0c66478e04359aefc9a2cb0b7d234f165d535d92f9a50c"
+          },
+          "lightmapManifest": {
+            "url": "/world/art-03/house-bake.json",
+            "bytes": 19424,
+            "sha256": "7ea42d0c96f75eced011589d50b42a0119f76e36ecc9a1ad9074fd5a21cd90d2"
+          },
+          "seatAnchors": {
+            "url": "/world/art-03/seat-anchors.json",
+            "bytes": 14647,
+            "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+          },
+          "stageControls": {
+            "url": "/world/art-03/stage-controls.json",
+            "bytes": 4453,
+            "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+          }
+        },
+        "avatar": {
+          "id": "B-03",
+          "faceId": "B-03",
+          "model": {
+            "url": "/world/b03.glb",
+            "bytes": 5095008,
+            "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+          },
+          "rig": "KC Humanoid v1",
+          "joints": 53,
+          "forwardAxis": "+Z",
+          "runtimeYawCorrectionRadians": 3.141592653589793,
+          "clips": {
+            "Idle": 3.2,
+            "Walk": 1.0666666666666667
+          }
+        },
+        "licenses": "/world/LICENSES.txt"
+      },
+      "assets": [
+        {
+          "url": "/world/underground_club_art_03.glb",
+          "bytes": 11214196,
+          "sha256": "ca6f21d78dd21499eb22937c1feff040ce37fe583ceffb868a658fea3074e009"
+        },
+        {
+          "url": "/world/art-03/club_plan.json",
+          "bytes": 33834,
+          "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+        },
+        {
+          "url": "/world/art-03/house-lightmap.png",
+          "bytes": 786679,
+          "sha256": "25e3427c69c918b2aa0c66478e04359aefc9a2cb0b7d234f165d535d92f9a50c"
+        },
+        {
+          "url": "/world/art-03/house-bake.json",
+          "bytes": 19424,
+          "sha256": "7ea42d0c96f75eced011589d50b42a0119f76e36ecc9a1ad9074fd5a21cd90d2"
+        },
+        {
+          "url": "/world/art-03/seat-anchors.json",
+          "bytes": 14647,
+          "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+        },
+        {
+          "url": "/world/art-03/stage-controls.json",
+          "bytes": 4453,
+          "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+        },
+        {
+          "url": "/world/b03.glb",
+          "bytes": 5095008,
+          "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+        }
+      ],
+      "sceneSourceSha256": "93d769cbd129811e7d43de03c755856f21eeb48ce70123a5df191ee365e6b18c",
+      "real": [
+        {
+          "entry": [
+            {
+              "navigationToFirstSceneFrameMs": 11110.4,
+              "firstBuffer": [
+                732,
+                470
+              ],
+              "firstIntervalsMs": [
+                1316.7,
+                16.7,
+                16.7,
+                33.3,
+                16.7,
+                16.7,
+                16.7,
+                16.6,
+                16.6,
+                16.8,
+                16.6,
+                16.7,
+                16.6,
+                16.8,
+                16.6,
+                16.5,
+                16.7,
+                16.6,
+                16.8,
+                16.7,
+                16.8,
+                16.6,
+                16.5,
+                16.8,
+                16.5,
+                16.7,
+                16.6,
+                16.7,
+                16.7,
+                16.7,
+                16.6,
+                16.8,
+                16.6,
+                16.9,
+                16.5,
+                16.6,
+                16.6,
+                16.9,
+                16.6,
+                16.8,
+                16.4,
+                16.7,
+                16.6,
+                16.7,
+                16.7
+              ],
+              "frameIntervalMs": {
+                "samples": 45,
+                "median": 16.7,
+                "p95": 16.9,
+                "max": 1316.7
+              },
+              "cpuRenderCallbackMs": {
+                "samples": 46,
+                "median": 7.9,
+                "p95": 12.1,
+                "max": 1314.4
+              },
+              "resources": [
+                {
+                  "path": "/_next/static/chunks/05eby-htal8oa.css",
+                  "world": false,
+                  "transferBytes": 13787,
+                  "bodyBytes": 13487,
+                  "durationMs": 168.4,
+                  "responseEndMs": 2189.3
+                },
+                {
+                  "path": "/_next/static/chunks/1mddkanlp2b94.css",
+                  "world": false,
+                  "transferBytes": 4973,
+                  "bodyBytes": 4673,
+                  "durationMs": 154.5,
+                  "responseEndMs": 2175.6
+                },
+                {
+                  "path": "/_next/static/chunks/3kq_ssi0wzhgk.js",
+                  "world": false,
+                  "transferBytes": 9624,
+                  "bodyBytes": 9324,
+                  "durationMs": 170.3,
+                  "responseEndMs": 2191.9
+                },
+                {
+                  "path": "/_next/static/chunks/turbopack-077hmtqrhcoji.js",
+                  "world": false,
+                  "transferBytes": 4654,
+                  "bodyBytes": 4354,
+                  "durationMs": 194.9,
+                  "responseEndMs": 2216.6
+                },
+                {
+                  "path": "/_next/static/chunks/12_vqgd8-xwmz.js",
+                  "world": false,
+                  "transferBytes": 46738,
+                  "bodyBytes": 46438,
+                  "durationMs": 201,
+                  "responseEndMs": 2222.7
+                },
+                {
+                  "path": "/_next/static/chunks/092r-mewpaf3q.js",
+                  "world": false,
+                  "transferBytes": 71981,
+                  "bodyBytes": 71681,
+                  "durationMs": 298.8,
+                  "responseEndMs": 2320.5
+                },
+                {
+                  "path": "/_next/static/chunks/3qz9djq8x9c4m.js",
+                  "world": false,
+                  "transferBytes": 10714,
+                  "bodyBytes": 10414,
+                  "durationMs": 215,
+                  "responseEndMs": 2236.8
+                },
+                {
+                  "path": "/_next/static/chunks/3qfy96eoyh-ek.js",
+                  "world": false,
+                  "transferBytes": 3815,
+                  "bodyBytes": 3515,
+                  "durationMs": 215.5,
+                  "responseEndMs": 2237.3
+                },
+                {
+                  "path": "/_next/static/chunks/3fc-3l0ti5wjq.js",
+                  "world": false,
+                  "transferBytes": 13011,
+                  "bodyBytes": 12711,
+                  "durationMs": 274.8,
+                  "responseEndMs": 2296.6
+                },
+                {
+                  "path": "/_next/static/chunks/2valbt3c8mlfs.js",
+                  "world": false,
+                  "transferBytes": 52618,
+                  "bodyBytes": 52318,
+                  "durationMs": 335,
+                  "responseEndMs": 2356.8
+                },
+                {
+                  "path": "/_next/static/chunks/1iu4wjwb_2s-n.js",
+                  "world": false,
+                  "transferBytes": 19736,
+                  "bodyBytes": 19436,
+                  "durationMs": 364.5,
+                  "responseEndMs": 2386.3
+                },
+                {
+                  "path": "/_next/static/chunks/2bulpe-f0u6g4.js",
+                  "world": false,
+                  "transferBytes": 65297,
+                  "bodyBytes": 64997,
+                  "durationMs": 372.9,
+                  "responseEndMs": 2394.7
+                },
+                {
+                  "path": "/_next/static/chunks/3s4yii0aqlazx.js",
+                  "world": false,
+                  "transferBytes": 40182,
+                  "bodyBytes": 39882,
+                  "durationMs": 806.9,
+                  "responseEndMs": 3330.6
+                },
+                {
+                  "path": "/_next/static/chunks/1rlput13lm332.js",
+                  "world": false,
+                  "transferBytes": 150830,
+                  "bodyBytes": 150530,
+                  "durationMs": 887.1,
+                  "responseEndMs": 3411.2
+                },
+                {
+                  "path": "/world/art-03/manifest.json",
+                  "world": true,
+                  "transferBytes": 1022,
+                  "bodyBytes": 722,
+                  "durationMs": 14.9,
+                  "responseEndMs": 3559.1
+                },
+                {
+                  "path": "/world/art-03/club_plan.json",
+                  "world": true,
+                  "transferBytes": 4091,
+                  "bodyBytes": 3791,
+                  "durationMs": 96.4,
+                  "responseEndMs": 3661.9
+                },
+                {
+                  "path": "/world/underground_club_art_03.glb",
+                  "world": true,
+                  "transferBytes": 7593324,
+                  "bodyBytes": 7593024,
+                  "durationMs": 3462.6,
+                  "responseEndMs": 7028.5
+                },
+                {
+                  "path": "/world/b03.glb",
+                  "world": true,
+                  "transferBytes": 4518692,
+                  "bodyBytes": 4518392,
+                  "durationMs": 2434.6,
+                  "responseEndMs": 6001
+                },
+                {
+                  "path": "/world/art-03/house-bake.json",
+                  "world": true,
+                  "transferBytes": 2912,
+                  "bodyBytes": 2612,
+                  "durationMs": 97.9,
+                  "responseEndMs": 3665
+                },
+                {
+                  "path": "/world/art-03/seat-anchors.json",
+                  "world": true,
+                  "transferBytes": 1437,
+                  "bodyBytes": 1137,
+                  "durationMs": 102.8,
+                  "responseEndMs": 3670.8
+                },
+                {
+                  "path": "/world/art-03/stage-controls.json",
+                  "world": true,
+                  "transferBytes": 1323,
+                  "bodyBytes": 1023,
+                  "durationMs": 188.9,
+                  "responseEndMs": 3757.4
+                },
+                {
+                  "path": "/world/art-03/house-lightmap.png",
+                  "world": true,
+                  "transferBytes": 786979,
+                  "bodyBytes": 786679,
+                  "durationMs": 22.1,
+                  "responseEndMs": 7347.1
+                }
+              ],
+              "coldGl": {
+                "bufferData": {
+                  "calls": 865,
+                  "totalMs": 9.099999994039536,
+                  "maxMs": 0.5
+                },
+                "getProgramInfoLog": {
+                  "calls": 22,
+                  "totalMs": 1089.8000000044703,
+                  "maxMs": 151.79999999701977
+                },
+                "getShaderInfoLog": {
+                  "calls": 44,
+                  "totalMs": 11.499999985098839,
+                  "maxMs": 4
+                },
+                "getProgramParameter": {
+                  "calls": 66,
+                  "totalMs": 0.4000000059604645,
+                  "maxMs": 0.10000000149011612
+                },
+                "getActiveUniform": {
+                  "calls": 854,
+                  "totalMs": 1.800000011920929,
+                  "maxMs": 0.10000000149011612
+                },
+                "getUniformLocation": {
+                  "calls": 854,
+                  "totalMs": 2.3000000044703484,
+                  "maxMs": 0.10000000149011612
+                },
+                "getActiveAttrib": {
+                  "calls": 79,
+                  "totalMs": 0.10000000149011612,
+                  "maxMs": 0.10000000149011612
+                },
+                "drawElements": {
+                  "calls": 639,
+                  "totalMs": 1.3000000044703484,
+                  "maxMs": 0.10000000149011612
+                },
+                "texStorage2D": {
+                  "calls": 35,
+                  "totalMs": 0.7999999970197678,
+                  "maxMs": 0.10000000149011612
+                },
+                "texSubImage2D": {
+                  "calls": 57,
+                  "totalMs": 121.30000001937151,
+                  "maxMs": 35.5
+                },
+                "generateMipmap": {
+                  "calls": 24,
+                  "totalMs": 0.09999999403953552,
+                  "maxMs": 0.09999999403953552
+                },
+                "compileShader": {
+                  "calls": 2,
+                  "totalMs": 0,
+                  "maxMs": 0
+                },
+                "linkProgram": {
+                  "calls": 1,
+                  "totalMs": 0,
+                  "maxMs": 0
+                }
+              },
+              "shaderWarmupMs": 1686.3999999985099
+            },
+            {
+              "navigationToFirstSceneFrameMs": 15726,
+              "firstBuffer": [
+                732,
+                470
+              ],
+              "firstIntervalsMs": [
+                1649.9,
+                66.7,
+                33.3,
+                33.4,
+                16.7,
+                16.6,
+                33.3,
+                16.7,
+                16.8,
+                16.6,
+                16.6,
+                16.8,
+                16.6,
+                16.6,
+                16.6,
+                66.8,
+                16.7,
+                49.9,
+                16.7,
+                16.6,
+                16.8,
+                33.3,
+                16.7,
+                33.2,
+                16.7,
+                16.7,
+                16.7,
+                16.6,
+                16.7,
+                16.6,
+                16.7,
+                16.7,
+                16.7,
+                16.6,
+                16.7,
+                16.7,
+                16.7,
+                16.6,
+                16.6,
+                33.4,
+                16.7,
+                16.7,
+                16.6,
+                16.7,
+                16.6
+              ],
+              "frameIntervalMs": {
+                "samples": 45,
+                "median": 16.7,
+                "p95": 66.7,
+                "max": 1649.9
+              },
+              "cpuRenderCallbackMs": {
+                "samples": 46,
+                "median": 12.3,
+                "p95": 32.6,
+                "max": 1635.6
+              },
+              "resources": [
+                {
+                  "path": "/_next/static/chunks/05eby-htal8oa.css",
+                  "world": false,
+                  "transferBytes": 13787,
+                  "bodyBytes": 13487,
+                  "durationMs": 79,
+                  "responseEndMs": 446.8
+                },
+                {
+                  "path": "/_next/static/chunks/1mddkanlp2b94.css",
+                  "world": false,
+                  "transferBytes": 4973,
+                  "bodyBytes": 4673,
+                  "durationMs": 115.1,
+                  "responseEndMs": 483.2
+                },
+                {
+                  "path": "/_next/static/chunks/3kq_ssi0wzhgk.js",
+                  "world": false,
+                  "transferBytes": 9624,
+                  "bodyBytes": 9324,
+                  "durationMs": 196.1,
+                  "responseEndMs": 571.7
+                },
+                {
+                  "path": "/_next/static/chunks/12_vqgd8-xwmz.js",
+                  "world": false,
+                  "transferBytes": 46738,
+                  "bodyBytes": 46438,
+                  "durationMs": 203.7,
+                  "responseEndMs": 579.4
+                },
+                {
+                  "path": "/_next/static/chunks/turbopack-077hmtqrhcoji.js",
+                  "world": false,
+                  "transferBytes": 4654,
+                  "bodyBytes": 4354,
+                  "durationMs": 216.2,
+                  "responseEndMs": 592
+                },
+                {
+                  "path": "/_next/static/chunks/3qfy96eoyh-ek.js",
+                  "world": false,
+                  "transferBytes": 3815,
+                  "bodyBytes": 3515,
+                  "durationMs": 261.3,
+                  "responseEndMs": 637.1
+                },
+                {
+                  "path": "/_next/static/chunks/092r-mewpaf3q.js",
+                  "world": false,
+                  "transferBytes": 71981,
+                  "bodyBytes": 71681,
+                  "durationMs": 666.5,
+                  "responseEndMs": 1042.3
+                },
+                {
+                  "path": "/_next/static/chunks/3qz9djq8x9c4m.js",
+                  "world": false,
+                  "transferBytes": 10714,
+                  "bodyBytes": 10414,
+                  "durationMs": 392.5,
+                  "responseEndMs": 768.4
+                },
+                {
+                  "path": "/_next/static/chunks/2valbt3c8mlfs.js",
+                  "world": false,
+                  "transferBytes": 52618,
+                  "bodyBytes": 52318,
+                  "durationMs": 653.9,
+                  "responseEndMs": 1029.9
+                },
+                {
+                  "path": "/_next/static/chunks/2bulpe-f0u6g4.js",
+                  "world": false,
+                  "transferBytes": 65297,
+                  "bodyBytes": 64997,
+                  "durationMs": 673.4,
+                  "responseEndMs": 1049.4
+                },
+                {
+                  "path": "/_next/static/chunks/3fc-3l0ti5wjq.js",
+                  "world": false,
+                  "transferBytes": 13011,
+                  "bodyBytes": 12711,
+                  "durationMs": 393.5,
+                  "responseEndMs": 769.6
+                },
+                {
+                  "path": "/_next/static/chunks/1iu4wjwb_2s-n.js",
+                  "world": false,
+                  "transferBytes": 19736,
+                  "bodyBytes": 19436,
+                  "durationMs": 801.7,
+                  "responseEndMs": 1177.9
+                },
+                {
+                  "path": "/_next/static/chunks/3s4yii0aqlazx.js",
+                  "world": false,
+                  "transferBytes": 40182,
+                  "bodyBytes": 39882,
+                  "durationMs": 563.9,
+                  "responseEndMs": 1939.5
+                },
+                {
+                  "path": "/_next/static/chunks/1rlput13lm332.js",
+                  "world": false,
+                  "transferBytes": 150830,
+                  "bodyBytes": 150530,
+                  "durationMs": 613.8,
+                  "responseEndMs": 1989.9
+                },
+                {
+                  "path": "/world/art-03/manifest.json",
+                  "world": true,
+                  "transferBytes": 1022,
+                  "bodyBytes": 722,
+                  "durationMs": 19.9,
+                  "responseEndMs": 2119.1
+                },
+                {
+                  "path": "/world/art-03/club_plan.json",
+                  "world": true,
+                  "transferBytes": 4091,
+                  "bodyBytes": 3791,
+                  "durationMs": 73.6,
+                  "responseEndMs": 2196
+                },
+                {
+                  "path": "/world/underground_club_art_03.glb",
+                  "world": true,
+                  "transferBytes": 7593324,
+                  "bodyBytes": 7593024,
+                  "durationMs": 8028.2,
+                  "responseEndMs": 10150.7
+                },
+                {
+                  "path": "/world/b03.glb",
+                  "world": true,
+                  "transferBytes": 4518692,
+                  "bodyBytes": 4518392,
+                  "durationMs": 4527.8,
+                  "responseEndMs": 6650.4
+                },
+                {
+                  "path": "/world/art-03/house-bake.json",
+                  "world": true,
+                  "transferBytes": 2912,
+                  "bodyBytes": 2612,
+                  "durationMs": 122.3,
+                  "responseEndMs": 2245
+                },
+                {
+                  "path": "/world/art-03/seat-anchors.json",
+                  "world": true,
+                  "transferBytes": 1437,
+                  "bodyBytes": 1137,
+                  "durationMs": 120.4,
+                  "responseEndMs": 2243.4
+                },
+                {
+                  "path": "/world/art-03/stage-controls.json",
+                  "world": true,
+                  "transferBytes": 1323,
+                  "bodyBytes": 1023,
+                  "durationMs": 126.9,
+                  "responseEndMs": 2250
+                },
+                {
+                  "path": "/world/art-03/house-lightmap.png",
+                  "world": true,
+                  "transferBytes": 786979,
+                  "bodyBytes": 786679,
+                  "durationMs": 104.7,
+                  "responseEndMs": 10839.1
+                }
+              ],
+              "coldGl": {
+                "bufferData": {
+                  "calls": 867,
+                  "totalMs": 14.400000013411045,
+                  "maxMs": 0.5
+                },
+                "getProgramInfoLog": {
+                  "calls": 22,
+                  "totalMs": 1272.300000011921,
+                  "maxMs": 136.69999999552965
+                },
+                "getShaderInfoLog": {
+                  "calls": 44,
+                  "totalMs": 14.700000032782555,
+                  "maxMs": 2.1999999955296516
+                },
+                "getProgramParameter": {
+                  "calls": 66,
+                  "totalMs": 0.7999999821186066,
+                  "maxMs": 0.19999999552965164
+                },
+                "getActiveUniform": {
+                  "calls": 854,
+                  "totalMs": 3,
+                  "maxMs": 0.10000000149011612
+                },
+                "getUniformLocation": {
+                  "calls": 854,
+                  "totalMs": 3.3000000193715096,
+                  "maxMs": 0.29999999701976776
+                },
+                "getActiveAttrib": {
+                  "calls": 79,
+                  "totalMs": 0.29999999701976776,
+                  "maxMs": 0.19999999552965164
+                },
+                "drawElements": {
+                  "calls": 675,
+                  "totalMs": 6.300000011920929,
+                  "maxMs": 3
+                },
+                "texStorage2D": {
+                  "calls": 46,
+                  "totalMs": 1.4999999776482582,
+                  "maxMs": 0.20000000298023224
+                },
+                "texSubImage2D": {
+                  "calls": 90,
+                  "totalMs": 194.2000000178814,
+                  "maxMs": 71.90000000596046
+                },
+                "generateMipmap": {
+                  "calls": 24,
+                  "totalMs": 0.10000000149011612,
+                  "maxMs": 0.10000000149011612
+                },
+                "compileShader": {
+                  "calls": 2,
+                  "totalMs": 0,
+                  "maxMs": 0
+                },
+                "linkProgram": {
+                  "calls": 1,
+                  "totalMs": 0,
+                  "maxMs": 0
+                }
+              },
+              "shaderWarmupMs": 2168
+            }
+          ],
+          "viewport": {
+            "width": 1127,
+            "height": 724
+          },
+          "buffer": [
+            732,
+            470
+          ],
+          "clients": [
+            {
+              "channel": "Chrome",
+              "browser": "158.0.8127.108",
+              "roomRequests": {
+                "get": 1,
+                "post": 38
+              }
+            },
+            {
+              "channel": "Edge",
+              "browser": "158.0.4370.45",
+              "roomRequests": {
+                "get": 1,
+                "post": 20
+              }
+            }
+          ],
+          "timings": [
+            [
+              {
+                "fps": 59.988,
+                "frameP95Ms": 16.8,
+                "drawCalls": 267,
+                "triangles": 142772,
+                "camera": {
+                  "position": [
+                    0,
+                    -15.82546631367434,
+                    1.5546116347421117
+                  ],
+                  "target": [
+                    0,
+                    -12.85,
+                    1.44
+                  ],
+                  "yaw": 0,
+                  "pitch": 0.25,
+                  "distance": 1.1099726761429805,
+                  "requestedDistance": 4.7,
+                  "lastCollision": "camera_boundary"
+                },
+                "drawingBuffer": [
+                  732,
+                  470
+                ],
+                "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+                "interior": {
+                  "batches": 46,
+                  "sourceMeshes": 112
+                },
+                "building": {
+                  "batches": 8,
+                  "sourceMeshes": 32
+                },
+                "actorTiers": {
+                  "near": 2
+                },
+                "frames": [
+                  16.7,
+                  16.7,
+                  16.6,
+                  16.7,
+                  16.7,
+                  16.6,
+                  16.8,
+                  16.5,
+                  16.7,
+                  16.7,
+                  16.6,
+                  16.8,
+                  16.6,
+                  16.7,
+                  16.8,
+                  16.5,
+                  16.6,
+                  16.8,
+                  16.6,
+                  16.6,
+                  16.8,
+                  16.7,
+                  16.5,
+                  16.8,
+                  16.6,
+                  16.6,
+                  16.7,
+                  16.7,
+                  16.7,
+                  16.7
+                ],
+                "telemetry": {
+                  "cpuRenderCallbackMs": {
+                    "samples": 37,
+                    "median": 9.4,
+                    "p95": 12.2,
+                    "max": 12.3
+                  },
+                  "gpuSubmissionMs": {
+                    "samples": 37,
+                    "median": 4.532,
+                    "p95": 4.601,
+                    "max": 4.697
+                  },
+                  "timerQueryAvailable": true,
+                  "disjoints": 0,
+                  "textureStorage": {
+                    "estimatedBytes": 74004776,
+                    "allocations": 47,
+                    "unknownFormats": 0
+                  }
+                }
+              },
+              {
+                "fps": 60,
+                "frameP95Ms": 16.8,
+                "drawCalls": 265,
+                "triangles": 140408,
+                "camera": {
+                  "position": [
+                    -0.72,
+                    -15.82546631367434,
+                    1.5546116347421117
+                  ],
+                  "target": [
+                    -0.72,
+                    -12.85,
+                    1.44
+                  ],
+                  "yaw": 0,
+                  "pitch": 0.25,
+                  "distance": 1.1099726761429805,
+                  "requestedDistance": 4.7,
+                  "lastCollision": "camera_boundary"
+                },
+                "drawingBuffer": [
+                  732,
+                  470
+                ],
+                "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+                "interior": {
+                  "batches": 46,
+                  "sourceMeshes": 112
+                },
+                "building": {
+                  "batches": 8,
+                  "sourceMeshes": 32
+                },
+                "actorTiers": {
+                  "near": 2
+                },
+                "frames": [
+                  16.8,
+                  16.6,
+                  16.6,
+                  16.8,
+                  16.6,
+                  16.6,
+                  16.8,
+                  16.5,
+                  16.8,
+                  16.6,
+                  16.7,
+                  16.7,
+                  16.7,
+                  16.7,
+                  16.7,
+                  16.6,
+                  16.6,
+                  16.7,
+                  16.7,
+                  16.6,
+                  16.7,
+                  16.7,
+                  16.6,
+                  16.7,
+                  16.7,
+                  16.6,
+                  16.7,
+                  16.6,
+                  16.7,
+                  16.6
+                ],
+                "telemetry": {
+                  "cpuRenderCallbackMs": {
+                    "samples": 37,
+                    "median": 10.2,
+                    "p95": 12.4,
+                    "max": 13.7
+                  },
+                  "gpuSubmissionMs": {
+                    "samples": 37,
+                    "median": 10.081,
+                    "p95": 14.655,
+                    "max": 15.574
+                  },
+                  "timerQueryAvailable": true,
+                  "disjoints": 0,
+                  "textureStorage": {
+                    "estimatedBytes": 74004776,
+                    "allocations": 47,
+                    "unknownFormats": 0
+                  }
+                }
+              }
+            ]
+          ],
+          "regressions": {}
+        }
+      ],
+      "synthetic": []
+    }
+  }
+}

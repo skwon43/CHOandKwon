@@ -1,11 +1,15 @@
 import {
   type AnimationAction,
   AnimationMixer,
+  Box3,
+  CapsuleGeometry,
   DirectionalLight,
   Group,
   HemisphereLight,
   Mesh,
   MeshBasicMaterial,
+  type Object3D,
+  PerspectiveCamera,
   PointLight,
   Quaternion,
   RingGeometry,
@@ -18,14 +22,19 @@ import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { createArtLighting } from "../../docs/world-02-a/studio/art-light";
 import { type AvatarAsset, disposeAsset } from "../../docs/world-02-a/studio/assets";
 import { createStudioCamera, setAspect } from "../../docs/world-02-a/studio/camera";
+import { instanceInterior } from "../../docs/world-02-a/studio/interior-instances";
+import type { CrowdTier } from "../../docs/world-02-a/studio/optimized-crowd";
+import type { ClockSample } from "../audio/timeline";
 import { loadWorldPreviewAssets } from "./preview-assets";
 import { createVenueRenderSurface } from "./render-surface";
 import {
   getStudioSpawn,
   hasStudioLineOfSight,
   moveStudioPlayer,
+  studioSupportHeight,
   type StudioPose,
 } from "./studio-motion";
+import { WORLD_ART_03_MANIFEST, type WorldArtManifestUrl } from "./world-art-release";
 import {
   createWorldAvatarChat,
   WORLD_CHAT_BUBBLE_RANGE_SQUARED,
@@ -36,8 +45,12 @@ import type {
   WorldGesture,
   WorldGuest,
   WorldPose,
+  WorldSeatCommand,
   WorldSnapshot,
 } from "./world-contract";
+import { createWorldCrowd } from "./world-crowd";
+import { createWorldContactShadows } from "./world-contact-shadows";
+import { createWorldLightmapReview, readWorldRenderReview, type WorldRenderReview } from "./world-lightmap-review";
 import {
   createAutoWorldResolution,
   WORLD_RENDER_SCALES,
@@ -45,7 +58,26 @@ import {
   type WorldRenderScale,
   worldRenderScale,
   worldScenePixelRatio,
+  worldStageQuality,
 } from "./world-render-quality";
+import { createWorldSeatAnimation } from "./world-seat-animation";
+import {
+  activeSeatPrompt,
+  nearbySeatPrompt,
+  renderWorldSeat,
+  type WorldSeatPrompt,
+} from "./world-seat-render";
+import { blocksReservedSeatWalk, type WorldSeatAnchor } from "./world-seats";
+import { mergeWorldStaticSurfaces } from "./world-static-surfaces";
+import { createWorldStageLighting, readStageEffectSelection } from "./world-stage-lighting";
+import { createWorldStageReflection } from "./world-stage-reflections";
+import { createWorldZoneReflections } from "./world-zone-reflections";
+import {
+  readWorldStageCue,
+  WORLD_STAGE_PATTERNS,
+  WORLD_STAGE_PRESETS,
+  type WorldStagePreview,
+} from "./world-stage-timeline";
 
 export type { WorldAvatarChatBubble } from "./world-avatar-chat";
 
@@ -60,14 +92,18 @@ export type WorldRenderResolution = {
 };
 
 type SceneOptions = {
+  assetManifest?: WorldArtManifestUrl;
   onUnavailable(): void;
   onReady(): void;
   onRenderResolution(resolution: WorldRenderResolution): void;
   onPose(pose: WorldPose): void;
   onGesture(): void;
   onSelectGuest?(id: string, anchor: { x: number; y: number }): void;
+  onSeatAction?(command: WorldSeatCommand): void;
+  onSeatPrompt?(prompt: WorldSeatPrompt | null): void;
   chatBubbleClassName: string;
   chatLabelClassName: string;
+  getSharedClock?(): ClockSample | null;
   diagnostics?: boolean;
 };
 
@@ -99,6 +135,7 @@ function createGuestAvatar(
   guest: WorldGuest,
   layer: HTMLElement,
   labelClassName: string,
+  seatsEnabled: boolean,
   selectLabel?: (label: HTMLElement) => void,
 ) {
   const root = new Group();
@@ -110,6 +147,7 @@ function createGuestAvatar(
   effectRoot.add(rig);
   root.position.set(guest.x, guest.floor, -guest.y);
   root.rotation.y = guest.heading;
+  const seating = seatsEnabled ? createWorldSeatAnimation(rig) : undefined;
 
   const mixer = new AnimationMixer(rig);
   const actions = {
@@ -127,6 +165,7 @@ function createGuestAvatar(
   });
   const arm = rig.getObjectByName("upperarm_r");
   const head = rig.getObjectByName("head");
+  const torso = rig.getObjectByName("spine_02");
   const previousArmPose = new Quaternion();
   const boneWorld = new Quaternion();
   const reach = new Quaternion();
@@ -134,6 +173,10 @@ function createGuestAvatar(
   const up = new Vector3(0, 1, 0);
   let armPosed = false;
   let effect: "gesture" | "stagger" | "recover" | null = null;
+  let seatAnimation: string | null = null;
+  let seatProgress: number | null = null;
+  let hitSeatAnchor: WorldSeatAnchor | undefined;
+  let hitBoundsStale = false;
 
   const label = selectLabel
     ? document.createElement("button")
@@ -142,6 +185,7 @@ function createGuestAvatar(
   label.dataset.testid = "world-avatar-label";
   label.dataset.guestId = guest.id;
   label.textContent = guest.displayName;
+  label.hidden = true;
   if (label instanceof HTMLButtonElement && selectLabel) {
     label.type = "button";
     label.setAttribute("aria-haspopup", "dialog");
@@ -188,36 +232,74 @@ function createGuestAvatar(
   return {
     root,
     label,
-    hitMeshes,
-    tick(clip: WorldPose["clip"], dt: number, event: WorldGesture | null, age: number) {
+    get hitMeshes() {
+      // Three caches the standing bounds used by SkinnedMesh.raycast. Refresh
+      // them for a changed seat pose only when a pointer needs the hit meshes.
+      if (hitBoundsStale) {
+        for (const mesh of hitMeshes) {
+          if (!(mesh instanceof SkinnedMesh)) continue;
+          mesh.computeBoundingSphere();
+          if (mesh.boundingBox) mesh.computeBoundingBox();
+        }
+        hitBoundsStale = false;
+      }
+      return hitMeshes;
+    },
+    tick(
+      clip: WorldPose["clip"],
+      dt: number,
+      event: WorldGesture | null,
+      age: number,
+      seat?: ReturnType<typeof renderWorldSeat>,
+    ) {
       if (armPosed && arm) {
         arm.quaternion.copy(previousArmPose);
         armPosed = false;
       }
-      const next = actions[clip];
+      if (seatAnimation) seating?.reset();
+      const next = actions[seat ? "Idle" : clip];
       if (next !== current) {
         next.reset().setEffectiveWeight(1).play();
         current.crossFadeTo(next, fadeSeconds, false);
         current = next;
       }
       mixer.update(dt);
-      animateGesture(event, age);
+      animateGesture(seat ? null : event, age);
+      if (seat)
+        seating?.apply(seat.anchor, seat.phase, seat.progress, seat.standingOrigin);
+      const nextSeat = seating ? seat : undefined;
+      const nextAnimation = nextSeat?.animation ?? null;
+      const nextProgress = nextSeat?.progress ?? null;
+      hitBoundsStale ||= nextSeat?.anchor !== hitSeatAnchor ||
+        nextAnimation !== seatAnimation || nextProgress !== seatProgress;
+      hitSeatAnchor = nextSeat?.anchor;
+      seatAnimation = nextAnimation;
+      seatProgress = nextProgress;
     },
     setName(displayName: string) {
       label.textContent = displayName;
     },
     appearance() {
-      return { clip: current.getClip().name, clipTime: current.time, effect };
+      return {
+        clip: current.getClip().name,
+        clipTime: current.time,
+        effect,
+        seatAnimation,
+        seatProgress,
+      };
     },
-    labelAnchor(target: Vector3) {
+    labelAnchor(target: Vector3, independent: boolean) {
       // B-03's head joint starts at the base of the neck. The local offset clears the crown.
-      if (head) return target.set(0, 0.22, 0).applyMatrix4(head.matrixWorld);
+      if (head && independent)
+        return target.set(0, 0.22, 0).applyMatrix4(head.matrixWorld);
       target.copy(root.position);
-      target.y += 0.16 + 1.76 * Math.cos(effectRoot.rotation.x);
+      target.y += independent ? 0.16 + 1.76 * Math.cos(effectRoot.rotation.x) : 1.82;
       return target;
     },
-    bodyAnchor(target: Vector3) {
-      return target.set(0, 1.12, 0).applyMatrix4(effectRoot.matrixWorld);
+    bodyAnchor(target: Vector3, independent: boolean) {
+      if (torso && independent) return target.setFromMatrixPosition(torso.matrixWorld);
+      target.copy(root.position).y += 1.12;
+      return target;
     },
     dispose() {
       mixer.stopAllAction();
@@ -229,17 +311,23 @@ function createGuestAvatar(
   };
 }
 
-type GuestActor = { guest: WorldGuest; avatar: ReturnType<typeof createGuestAvatar> };
+type GuestActor = {
+  guest: WorldGuest;
+  avatar: ReturnType<typeof createGuestAvatar>;
+  tier?: CrowdTier | "outside";
+};
 
-function addAvatarLighting(scene: Scene) {
-  const sky = new HemisphereLight("#c3d4f4", "#514650", 0.68);
-  const key = new DirectionalLight("#fff4e9", 0.46);
-  const rim = new DirectionalLight("#98a7fb", 0.26);
-  const amber = new PointLight("#ffb777", 28, 17);
+function addAvatarLighting(scene: Scene, art03: boolean) {
+  const sky = new HemisphereLight("#c3d4f4", art03 ? "#615062" : "#514650", 0.68);
+  const key = new DirectionalLight("#fff4e9", art03 ? 0.54 : 0.46);
+  const rim = new DirectionalLight("#98a7fb", art03 ? 0.41 : 0.26);
+  const amber = new PointLight(art03 ? "#ffc99e" : "#ffb777", art03 ? 58 : 28, art03 ? 23 : 17);
   key.position.set(-4.5, 10, 5.8);
   rim.position.set(3, 4, -8);
-  amber.position.set(0, 3.4, 11);
+  if (art03) amber.position.set(0, 7.2, 3.5);
+  else amber.position.set(0, 3.4, 11);
   scene.add(sky, key, rim, amber);
+  return sky;
 }
 
 function playGestureSound(context: AudioContext) {
@@ -262,6 +350,16 @@ function playGestureSound(context: AudioContext) {
 }
 
 export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) {
+  const startup: Record<string, number> | undefined = options.diagnostics ? {} : undefined;
+  const startupBegan = startup ? performance.now() : 0;
+  let startupCheckpoint = startupBegan;
+  function measureStartup(phase: string) {
+    if (!startup) return;
+    const now = performance.now();
+    startup[phase] = now - startupCheckpoint;
+    startupCheckpoint = now;
+  }
+  const art03 = options.assetManifest === WORLD_ART_03_MANIFEST;
   let unavailable = false;
   let loadError: string | null = null;
   const fail = (error: string) => {
@@ -285,9 +383,11 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       update(_snapshot: WorldSnapshot | null) {},
       setChatBubbles(_messages: readonly WorldAvatarChatBubble[]) {},
       setQuality(_quality: WorldQuality) {},
+      setStageMotionReduced(_reduced: boolean) {},
       setInputBlocked(_blocked: boolean) {},
       setSelectedGuest(_id: string | null) {},
       nudge(_right: number, _ahead: number) {},
+      interactSeat() {},
       dispose() {},
     };
   }
@@ -295,6 +395,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   const avatarScene = new Scene();
   const actors = new Group();
   avatarScene.add(actors);
+  const avatarSky = addAvatarLighting(avatarScene, art03);
   const selectionRing = new Mesh(
     new RingGeometry(0.348, 0.365, 48),
     new MeshBasicMaterial({
@@ -309,7 +410,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   selectionRing.visible = false;
   avatarScene.add(selectionRing);
   const picker = createWorldAvatarPicker();
-  addAvatarLighting(avatarScene);
+  // A batched actor has no individually rendered skeleton. Reuse one unrendered
+  // body volume for those hit tests without promoting any actor to a higher LOD.
+  const batchedPickVolume = art03 && options.onSelectGuest
+    ? new Mesh(new CapsuleGeometry(0.26, 1.22, 3, 8), selectionRing.material)
+    : undefined;
+  const batchedPickMeshes = batchedPickVolume ? [batchedPickVolume] : [];
   const art = createArtLighting(scene, renderer);
   renderer.info.autoReset = false;
   canvas.tabIndex = 0;
@@ -325,6 +431,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   const controller = new AbortController();
   const { signal } = controller;
   const guests = new Map<string, GuestActor>();
+  const anchors = new Map<string, WorldSeatAnchor>();
+  const anchorFor = (id: string) => anchors.get(id);
+  const occupiedSeats = new Set<string>();
   const keys = new Set<string>();
   const labelAnchor = new Vector3();
   const projected = new Vector3();
@@ -336,7 +445,24 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let heardGesture: string | null = null;
   let audio: AudioContext | undefined;
   let room: Awaited<ReturnType<typeof loadWorldPreviewAssets>> | undefined;
+  let crowd: ReturnType<typeof createWorldCrowd> | undefined;
+  let building: ReturnType<typeof mergeWorldStaticSurfaces> | undefined;
+  let interior = { batches: 0, sourceMeshes: 0 };
   let camera: ReturnType<typeof createStudioCamera> | undefined;
+  let stage: ReturnType<typeof createWorldStageLighting> | undefined;
+  let reflection: ReturnType<typeof createWorldStageReflection>;
+  let zoneReflections: Awaited<ReturnType<typeof createWorldZoneReflections>>;
+  let deckDetail: { mesh: Object3D; center: Vector3 } | undefined;
+  let forceDeckDetail = false;
+  let lightmapReview: ReturnType<typeof createWorldLightmapReview> | undefined;
+  let lightmapOnly = false;
+  let renderReview: WorldRenderReview | null = null;
+  let floorReflectionsEnabled = true;
+  let contactShadows: ReturnType<typeof createWorldContactShadows> | undefined;
+  let cameraPreview: PerspectiveCamera | undefined;
+  let stagePreview: WorldStagePreview | undefined;
+  let stageMotionReduced = false;
+  let shaderWarmupMs: number | null = null;
   let screenWidth = 0;
   let screenHeight = 0;
   let renderResolution: WorldRenderResolution | null = null;
@@ -373,10 +499,19 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let hoverDirty = false;
   let inputBlocked = false;
   let disposed = false;
+  let seatPrompt: WorldSeatPrompt | null = null;
+  let checkedSeatPose: StudioPose | undefined;
+  let checkedSeatSnapshot: WorldSnapshot | null | undefined;
+  let serverTimeOffset: number | undefined;
+  let presentedTime = 0;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const localGuest = () => snapshot?.guests.find(({ id }) => id === snapshot?.selfId);
   const localPose = (): WorldPose | undefined =>
     pose && { x: pose.x, y: pose.y, floor: pose.floor, heading, clip };
+  const visibleView = () => cameraPreview ?? camera?.live;
+  const visibleActors = () =>
+    !unavailable && !disposed && !lightmapOnly && renderReview?.avatars !== false;
 
   function setHoveredGuest(id: string | null) {
     if (hoveredId === id) return;
@@ -387,6 +522,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   function setSelectedGuest(id: string | null) {
+    if (disposed) return;
     const next = id === snapshot?.selfId ? null : id;
     if (selectedId === next) return;
     const prior = guests.get(selectedId ?? "")?.avatar.label;
@@ -399,11 +535,15 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   function selectGuestLabel(id: string, label: HTMLElement) {
-    const avatar = guests.get(id)?.avatar;
-    if (!avatar || !room || !camera || !localId || id === localId || label.hidden)
+    const actor = guests.get(id);
+    const view = visibleView();
+    if (
+      !actor || !room || !view || !localId || id === localId || label.hidden ||
+      !snapshot?.active || inputBlocked || !visibleActors()
+    )
       return;
-    avatar.labelAnchor(selectionAnchor).y -= 0.12;
-    if (picker.blocked(room.plan, camera.live.position, selectionAnchor)) return;
+    actor.avatar.labelAnchor(selectionAnchor, actor.tier === "near").y -= 0.12;
+    if (picker.blocked(room.plan, view.position, selectionAnchor)) return;
     const bounds = label.getBoundingClientRect();
     options.onSelectGuest?.(id, {
       x: bounds.left + bounds.width / 2,
@@ -412,16 +552,28 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   function* avatarPickTargets() {
-    for (const { guest, avatar } of guests.values()) {
-      yield { id: guest.id, position: avatar.root.position, meshes: avatar.hitMeshes };
+    for (const { guest, avatar, tier } of guests.values()) {
+      if (!tier || tier === "outside") continue;
+      const position = avatar.root.position;
+      if (tier !== "near" && batchedPickVolume) {
+        batchedPickVolume.position.copy(position).y += 0.87;
+        batchedPickVolume.updateMatrixWorld();
+        yield { id: guest.id, position, meshes: batchedPickMeshes };
+      } else {
+        yield { id: guest.id, position, meshes: avatar.hitMeshes };
+      }
     }
   }
 
   function guestAt(x: number, y: number) {
-    if (!room || !camera || !localId || !snapshot?.active || !options.onSelectGuest)
+    const view = visibleView();
+    if (
+      !room || !view || !localId || !snapshot?.active || !options.onSelectGuest ||
+      inputBlocked || !visibleActors()
+    )
       return null;
     return picker.pick(
-      camera.live,
+      view,
       canvas.getBoundingClientRect(),
       x,
       y,
@@ -456,6 +608,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           guest,
           labels,
           options.chatLabelClassName,
+          anchors.size > 0,
           options.onSelectGuest && guest.id !== snapshot?.selfId
             ? (label) => selectGuestLabel(guest.id, label)
             : undefined,
@@ -489,15 +642,84 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   function update(next: WorldSnapshot | null) {
+    const previousSeat = localGuest()?.seat;
     snapshot = next;
+    occupiedSeats.clear();
+    for (const guest of next?.guests ?? []) {
+      if (guest.seat) occupiedSeats.add(guest.seat.seatId);
+    }
+    if (typeof next?.serverTime === "number" && Number.isFinite(next.serverTime)) {
+      if (serverTimeOffset === undefined) presentedTime = next.serverTime;
+      serverTimeOffset = next.serverTime - performance.now();
+    }
     if (
       next?.gesture &&
       (!latestGesture || next.gesture.startedAt >= latestGesture.startedAt)
     ) {
       latestGesture = next.gesture;
     }
-    if (!next?.active) latestGesture = null;
+    if (!next?.active || next.gesture === null) latestGesture = null;
     syncGuests();
+    const self = localGuest();
+    if (next?.active && self && localId === self.id && previousSeat !== self.seat) {
+      if (previousSeat?.seatId !== self.seat?.seatId) keys.clear();
+      if (previousSeat && !self.seat) {
+        pose = {
+          x: self.x,
+          y: self.y,
+          floor: self.floor,
+          surface: pose?.surface ?? "Main",
+        };
+        heading = desiredHeading = self.heading;
+        clip = "Idle";
+        lastPublished = localPose();
+        nudgeUntil = 0;
+        settleAfter = 0;
+      }
+    }
+    refreshSeatPrompt();
+  }
+
+  function refreshSeatPrompt() {
+    if (checkedSeatPose === pose && checkedSeatSnapshot === snapshot) return;
+    checkedSeatPose = pose;
+    checkedSeatSnapshot = snapshot;
+    const self = localGuest();
+    const next =
+      !snapshot?.active || !snapshot.seatsEnabled || !pose || !self
+        ? null
+        : self.seat
+          ? activeSeatPrompt(self.seat)
+          : nearbySeatPrompt(
+              room?.artContracts?.seatAnchors.seats ?? [],
+              pose,
+              occupiedSeats,
+            );
+    if (next?.seatId === seatPrompt?.seatId && next?.state === seatPrompt?.state)
+      return;
+    seatPrompt = next;
+    options.onSeatPrompt?.(next);
+  }
+
+  function interactSeat() {
+    if (inputBlocked || !snapshot?.active || !seatPrompt || !options.onSeatAction)
+      return;
+    const { seatId, state } = seatPrompt;
+    if (state !== "available" && state !== "seated") return;
+    releaseInput();
+    canvas.focus({ preventScroll: true });
+    options.onSeatAction(
+      state === "seated" ? { type: "stand" } : { type: "sit", seatId },
+    );
+  }
+
+  function seatVisual(guest: WorldGuest | undefined) {
+    if (!guest?.seat) return undefined;
+    const anchor = anchors.get(guest.seat.seatId);
+    return (
+      anchor &&
+      renderWorldSeat(anchor, guest.seat, guest, presentedTime, reducedMotion.matches)
+    );
   }
 
   function applyRenderResolution() {
@@ -531,7 +753,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
 
   function applyQuality() {
     const haze = avatarScene.getObjectByName("Art light haze");
-    if (haze) haze.visible = quality !== "low";
+    if (haze) haze.visible = !art03 && quality !== "low";
     applyRenderResolution();
   }
 
@@ -539,6 +761,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     screenWidth = width;
     screenHeight = height;
     if (camera) setAspect(camera.live, width / height);
+    if (cameraPreview) setAspect(cameraPreview, width / height);
     autoResolution.reset();
     applyRenderResolution();
   });
@@ -577,11 +800,18 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   function requestGesture() {
-    if (!snapshot?.active || !snapshot.gestureAvailable || !pose || !localId) return;
+    if (
+      !snapshot?.active ||
+      !snapshot.gestureAvailable ||
+      !pose ||
+      !localId ||
+      localGuest()?.seat
+    )
+      return;
     const forwardX = -Math.sin(heading);
     const forwardY = Math.cos(heading);
     const facing = snapshot.guests.some((guest) => {
-      if (!pose || guest.id === localId) return false;
+      if (!pose || guest.id === localId || guest.seat) return false;
       const dx = guest.x - pose.x;
       const dy = guest.y - pose.y;
       const distance = Math.hypot(dx, dy, guest.floor - pose.floor);
@@ -598,7 +828,15 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   function advance(right: number, ahead: number, distance: number) {
-    if (!pose || !room || !camera || !localId || !snapshot?.active) return false;
+    if (
+      !pose ||
+      !room ||
+      !camera ||
+      !localId ||
+      !snapshot?.active ||
+      localGuest()?.seat
+    )
+      return false;
     const prior = pose;
     const travel = { right, ahead, lift: 0 };
     const result = moveStudioPlayer(
@@ -607,6 +845,20 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       camera.heading(travel, distance),
       localGuest()?.role ?? "audience",
     );
+    if (
+      occupiedSeats.size &&
+      blocksReservedSeatWalk(
+        prior,
+        result.pose,
+        snapshot.guests,
+        anchorFor,
+        room.plan.avatar.radius,
+        localId,
+      )
+    ) {
+      lastCollision = "occupied-seat";
+      return false;
+    }
     pose = result.pose;
     lastCollision = result.hit;
     const x = pose.x - prior.x;
@@ -627,7 +879,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   function publishPose(now: number) {
-    if (!localId || !snapshot?.active) return;
+    if (!localId || !snapshot?.active || localGuest()?.seat) return;
     const current = localPose();
     if (!current) return;
     const previous = lastPublished;
@@ -658,6 +910,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       !snapshot?.active ||
       snapshot.awaitingPose ||
       !self ||
+      self.seat ||
       clip !== "Idle" ||
       self.clip !== "Idle" ||
       now < settleAfter
@@ -693,8 +946,19 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     lastPublished = localPose();
   }
 
+  function updateStage(now: number, dt: number) {
+    if (!stage) return;
+    const cue = readWorldStageCue(now, presentedTime || Date.now(), options.getSharedClock?.() ?? null, stagePreview);
+    const stageQuality = worldStageQuality(quality, autoResolution.scale);
+    const reduced = stageMotionReduced || reducedMotion.matches;
+    stage.update(cue, now, dt, stageQuality, reduced);
+    reflection?.update(cue.preset, cue.elapsedSeconds, dt, floorReflectionsEnabled && stageQuality === "high", reduced);
+    if (pose) zoneReflections?.update(stageQuality, pose.x, -pose.y, dt);
+  }
+
   function draw(now: number) {
     if (disposed || unavailable || !pose || !camera || !room) return;
+    if (frames === 0) measureStartup("firstCallbackWaitMs");
     const elapsed = previousFrame ? Math.max(0, now - previousFrame) : 0;
     const dt = Math.min(elapsed / 1000, 0.075);
     previousFrame = now;
@@ -708,26 +972,44 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       const scale = autoResolution.scale;
       if (autoResolution.frame(now) !== scale) applyRenderResolution();
     }
-    const right =
-      Number(keys.has("d") || keys.has("arrowright")) -
-      Number(keys.has("a") || keys.has("arrowleft"));
-    const ahead =
-      Number(keys.has("w") || keys.has("arrowup")) -
-      Number(keys.has("s") || keys.has("arrowdown"));
+    presentedTime = Math.max(
+      presentedTime,
+      serverTimeOffset === undefined ? Date.now() : now + serverTimeOffset,
+    );
+    const self = localGuest();
+    const ownSeat = seatVisual(self);
+    const right = self?.seat
+      ? 0
+      : Number(keys.has("d") || keys.has("arrowright")) -
+        Number(keys.has("a") || keys.has("arrowleft"));
+    const ahead = self?.seat
+      ? 0
+      : Number(keys.has("w") || keys.has("arrowup")) -
+        Number(keys.has("s") || keys.has("arrowdown"));
     if (right || ahead) settleAfter = now + 390;
     const moved = !!(right || ahead) && advance(right, ahead, speed * dt);
     heading += turnTo(heading, desiredHeading) * (1 - Math.exp(-15 * dt));
     heading = Math.atan2(Math.sin(heading), Math.cos(heading));
-    clip = moved || now < nudgeUntil ? "Walk" : "Idle";
+    clip = !self?.seat && (moved || now < nudgeUntil) ? "Walk" : "Idle";
     publishPose(now);
     settlePrediction(now, dt);
-    camera.tick(pose, { right, ahead, lift: 0 }, dt);
+    const viewingPose = ownSeat
+      ? {
+          ...pose,
+          x: ownSeat.x,
+          y: -ownSeat.z,
+          floor: ownSeat.y - ownSeat.cameraLowering,
+        }
+      : pose;
+    camera.tick(viewingPose, { right, ahead, lift: 0 }, dt);
+    refreshSeatPrompt();
 
     const event = latestGesture;
     const gestureAge = event ? (Date.now() - event.startedAt) / 1000 : -1;
     if (
       event &&
       audio &&
+      !self?.seat &&
       event.id !== heardGesture &&
       gestureAge >= 0.2 &&
       gestureAge < 0.8 &&
@@ -736,47 +1018,143 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       heardGesture = event.id;
       playGestureSound(audio);
     }
+    const view = cameraPreview ?? camera.live;
+    if (deckDetail) {
+      const distance = quality === "low" ? 13 : 22;
+      const cutoff = distance + (deckDetail.mesh.visible ? 1 : 0);
+      deckDetail.mesh.visible = forceDeckDetail || view.position.distanceToSquared(deckDetail.center) <= cutoff * cutoff;
+    }
+    updateStage(now, dt);
+    const avatarsVisible = renderReview?.avatars !== false;
+    actors.visible = avatarsVisible;
+    contactShadows?.begin(guests.size);
+    const chatFrame = chat.beginFrame();
+    const optimized = art03 && guests.size >= 8;
+    if (optimized && !crowd) {
+      crowd = createWorldCrowd(room.avatar);
+      avatarScene.add(crowd.root);
+    }
+    const crowdFrame = optimized && avatarsVisible ? crowd : undefined;
+    const crowdQuality = quality === "auto" ? "balanced" : quality;
+    if (crowdFrame) {
+      crowdFrame.begin(
+        view,
+        renderResolution?.height ?? screenHeight,
+        guests.size,
+        renderReview?.freezeAnimations ? 0.35 : now / 1000,
+        crowdQuality,
+      );
+    } else crowd?.clear();
     const interpolation = 1 - Math.exp(-11 * dt);
-    for (const { guest, avatar } of guests.values()) {
-      if (guest.id === localId) {
-        avatar.root.position.set(pose.x, pose.floor, -pose.y);
-        avatar.root.rotation.y = heading;
-      } else {
-        const position = avatar.root.position;
+    if (avatarsVisible) for (const actor of guests.values()) {
+      const { guest, avatar } = actor;
+      const seat = guest.id === localId ? ownSeat : seatVisual(guest);
+      const position = avatar.root.position;
+      if (seat) {
         if (
           hoverPosition &&
-          (Math.hypot(
-            guest.x - position.x,
-            guest.floor - position.y,
-            guest.y + position.z,
-          ) > 0.012 ||
-            Math.abs(turnTo(avatar.root.rotation.y, guest.heading)) > 0.015)
-        )
-          hoverDirty = true;
-        position.x += (guest.x - position.x) * interpolation;
-        position.y += (guest.floor - position.y) * interpolation;
-        position.z += (-guest.y - position.z) * interpolation;
-        avatar.root.rotation.y +=
-          turnTo(avatar.root.rotation.y, guest.heading) * interpolation;
+          Math.abs(seat.x - position.x) + Math.abs(seat.y - position.y) +
+            Math.abs(seat.z - position.z) > 0.012
+        ) hoverDirty = true;
+        position.set(seat.x, seat.y, seat.z);
+        avatar.root.rotation.y = seat.heading;
+      } else if (guest.id === localId) {
+        position.set(pose.x, pose.floor, -pose.y);
+        avatar.root.rotation.y = heading;
+      } else {
+        const dx = guest.x - position.x;
+        const dz = -guest.y - position.z;
+        const turn = turnTo(avatar.root.rotation.y, guest.heading);
+        if (
+          hoverPosition &&
+          (Math.abs(dx) + Math.abs(dz) + Math.abs(guest.floor - position.y) > 0.012 ||
+            Math.abs(turn) > 0.015)
+        ) hoverDirty = true;
+        position.x += dx * interpolation;
+        position.z += dz * interpolation;
+        if (art03) {
+          const inMotion = Math.abs(dx) + Math.abs(dz) > 0.0001;
+          position.y = inMotion
+            ? (studioSupportHeight(room.plan, position.x, -position.z) ?? guest.floor)
+            : guest.floor;
+        } else {
+          position.y += (guest.floor - position.y) * interpolation;
+        }
+        avatar.root.rotation.y += turn * interpolation;
       }
-      avatar.tick(guest.id === localId ? clip : guest.clip, dt, event, gestureAge);
+      const protectedActor =
+        guest.id === localId ||
+        (chatFrame && chat.messageFor(guest.id)) ||
+        (event &&
+          gestureAge >= 0 &&
+          gestureAge < effectSeconds &&
+          (guest.id === event.actorId || guest.id === event.targetId));
+      const previousTier = actor.tier;
+      const prior = previousTier === "outside" ? undefined : previousTier;
+      const tier =
+        protectedActor || !crowdFrame
+          ? "near"
+          : crowdFrame.classify(
+              avatar.root.position,
+              prior,
+              crowdQuality,
+            );
+      actor.tier =
+        tier !== "outside" && (seat || (guest.clip === "Walk" && crowdQuality === "high")) ? "near" : tier;
+      if (hoverPosition && actor.tier !== previousTier) hoverDirty = true;
+      if (actor.tier !== "outside") {
+        const position = avatar.root.position;
+        const surface = seat?.phase === "seated"
+          ? seat.anchor.seatType === "sofa"
+            ? seat.anchor.position[1]
+            : seat.anchor.supportHeight
+          : position.y;
+        contactShadows?.place(position, surface, seat?.phase === "seated");
+      }
+      avatar.root.visible = actor.tier === "near";
+      if (actor.tier === "near") {
+        avatar.tick(
+          guest.id === localId ? clip : guest.clip,
+          renderReview?.freezeAnimations ? 0 : dt,
+          event,
+          gestureAge,
+          seat,
+        );
+      } else if (actor.tier !== "outside") {
+        crowdFrame?.place(actor.tier, avatar.root, guest.clip === "Walk" ? "walk" : "idle");
+      }
     }
-    const view = camera.live;
-    const selected = selectedId && guests.get(selectedId);
-    selectionRing.visible = !!selected && selectedId !== localId && !!snapshot?.active;
+    crowdFrame?.end();
+    contactShadows?.end();
+    const selected = selectedId ? guests.get(selectedId) : undefined;
+    selectionRing.visible = Boolean(
+      selected && selected.tier !== "outside" && selectedId !== localId &&
+      snapshot?.active && visibleActors(),
+    );
     if (selectionRing.visible && selected) {
-      selectionRing.position.copy(selected.avatar.root.position);
-      selectionRing.position.y += 0.035;
+      const { position } = selected.avatar.root;
+      const floor = selected.guest.seat
+        ? (studioSupportHeight(room.plan, position.x, -position.z) ?? selected.guest.floor)
+        : position.y;
+      selectionRing.position.set(position.x, floor + 0.035, position.z);
     }
     renderer.info.reset();
-    surface?.render(view);
-    renderer.autoClear = false;
-    try {
-      renderer.render(avatarScene, view);
-    } finally {
-      renderer.autoClear = true;
+    if (lightmapOnly && lightmapReview) {
+      lightmapReview.render(view);
+    } else {
+      if (renderReview?.directLights === false && lightmapReview) {
+        lightmapReview.withoutDirectLights(() => surface?.render(view));
+      } else surface?.render(view);
+      renderer.autoClear = false;
+      try {
+        renderer.render(avatarScene, view);
+      } finally {
+        renderer.autoClear = true;
+      }
     }
+    if (hoveredId && !visibleActors()) setHoveredGuest(null);
     if (
+      visibleActors() &&
       hoverPosition &&
       !pointer &&
       !inputBlocked &&
@@ -791,15 +1169,18 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       hoverDirty = false;
       nextHoverCheck = now + 90;
     }
-    const chatFrame = chat.beginFrame();
     const lineOrigin: [number, number, number] = [
       view.position.x,
       -view.position.z,
       view.position.y,
     ];
-    for (const { guest, avatar } of guests.values()) {
+    for (const { guest, avatar, tier } of guests.values()) {
+      if (!avatarsVisible || lightmapOnly || tier === "outside") {
+        avatar.label.hidden = true;
+        continue;
+      }
       const position = avatar.root.position;
-      avatar.labelAnchor(labelAnchor);
+      avatar.labelAnchor(labelAnchor, tier === "near");
       projected.copy(labelAnchor).project(view);
       const inFrame =
         projected.z >= -1 &&
@@ -824,9 +1205,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         const message = chatFrame && chat.messageFor(guest.id);
         if (message) {
           const distanceSquared =
-            (position.x - pose.x) ** 2 +
-            (position.y - pose.floor) ** 2 +
-            (position.z + pose.y) ** 2;
+            (position.x - viewingPose.x) ** 2 +
+            (position.y - viewingPose.floor) ** 2 +
+            (position.z + viewingPose.y) ** 2;
           if (
             distanceSquared <= WORLD_CHAT_BUBBLE_RANGE_SQUARED &&
             (checksPeerSight || hasStudioLineOfSight(room.plan, lineOrigin, target))
@@ -846,6 +1227,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     if (chatFrame) chat.endFrame(screenWidth, screenHeight);
     drawCalls = renderer.info.render.calls;
     triangles = renderer.info.render.triangles;
+    if (frames === 0 && startup) {
+      measureStartup("firstCallbackCpuMs");
+      startup.firstFramePreparedMs = startupCheckpoint - startupBegan;
+    }
     frames += 1;
     frameRequest = requestAnimationFrame(draw);
   }
@@ -887,12 +1272,15 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       )
         return;
       const key = event.key.toLowerCase();
-      if (key === "f" && !event.repeat && snapshot.gestureAvailable) {
+      if (key === "e" && !event.repeat && seatPrompt) {
+        event.preventDefault();
+        interactSeat();
+      } else if (key === "f" && !event.repeat && snapshot.gestureAvailable) {
         event.preventDefault();
         requestGesture();
       } else if (movementKeys.has(key)) {
         event.preventDefault();
-        keys.add(key);
+        if (!localGuest()?.seat) keys.add(key);
       }
     },
     { signal },
@@ -1022,9 +1410,14 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     { passive: false, signal },
   );
 
-  function diagnosticPickAnchor(avatar: GuestActor["avatar"], rect: DOMRect) {
-    if (!camera) return null;
-    avatar.bodyAnchor(selectionAnchor).project(camera.live);
+  function diagnosticPickAnchor(
+    avatar: GuestActor["avatar"],
+    tier: GuestActor["tier"],
+    rect: DOMRect,
+  ) {
+    const view = visibleView();
+    if (!view || !tier || tier === "outside" || !visibleActors()) return null;
+    avatar.bodyAnchor(selectionAnchor, tier === "near").project(view);
     if (
       Math.abs(selectionAnchor.x) >= 1 ||
       Math.abs(selectionAnchor.y) >= 1 ||
@@ -1039,7 +1432,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
 
   const diagnostics = (includePickAnchors = false) => {
     // Frame sampling should not force layout after the nameplates move.
-    const rect = includePickAnchors ? canvas.getBoundingClientRect() : null;
+    const rect = includePickAnchors === true ? canvas.getBoundingClientRect() : null;
     return {
       ready: Boolean(room && !unavailable),
       error: loadError,
@@ -1047,23 +1440,35 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       frames,
       drawCalls,
       triangles,
+      textures: renderer.info.memory.textures,
+      shaderWarmupMs,
+      startup,
       frameMs,
       renderResolution,
+      seatPrompt,
       player: pose && {
         id: localId,
         ...localPose(),
         lastCollision,
+        seat: localGuest()?.seat ?? null,
         ...guests.get(localId ?? "")?.avatar.appearance(),
       },
-      actors: [...guests.values()].map(({ guest, avatar }) => ({
+      interior,
+      building: building && {
+        batches: building.batches,
+        sourceMeshes: building.sourceMeshes,
+      },
+      actors: [...guests.values()].map(({ guest, avatar, tier }) => ({
         id: guest.id,
         displayName: guest.displayName,
         x: avatar.root.position.x,
         y: -avatar.root.position.z,
         floor: avatar.root.position.y,
         heading: avatar.root.rotation.y,
-        ...(rect && { pickAnchor: diagnosticPickAnchor(avatar, rect) }),
+        ...(rect && { pickAnchor: diagnosticPickAnchor(avatar, tier, rect) }),
+        seat: guest.seat ?? null,
         ...avatar.appearance(),
+        tier,
         target: {
           x: guest.x,
           y: guest.y,
@@ -1074,13 +1479,21 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       })),
       camera: pose && camera?.read(pose),
       gesture: latestGesture,
+      stage: stage?.read(),
+      selection: { selectedId, hoveredId, ringVisible: selectionRing.visible },
+      roomEnvironmentIntensity: scene.environmentIntensity,
+      zoneReflections: zoneReflections?.read(),
+      stageDetailLod: deckDetail && { visible: deckDetail.mesh.visible, forced: forceDeckDetail },
+      lightmapOnly,
+      renderReview,
       lightmap: room && {
         receivers: room.lightmap.receivers,
         size: room.lightmap.size,
         replacedLights: room.lightmap.replacedLights,
+        atlasMode: room.lightmap.readAtlasMode(),
+        sampling: room.lightmap.readSampling(),
       },
       drawingBuffer: [canvas.width, canvas.height],
-      selection: { selectedId, hoveredId, ringVisible: selectionRing.visible },
     };
   };
   function setVenueRenderScale(value: unknown) {
@@ -1089,35 +1502,158 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     autoResolution.reset();
     applyRenderResolution();
   }
-  const diagnosticsMethods = { venueRenderSnapshot: diagnostics, setVenueRenderScale };
+  function setVenueStagePreview(preset: unknown, pattern?: unknown, phase?: unknown) {
+    if (preset === null) {
+      stagePreview = undefined;
+      return;
+    }
+    const next = WORLD_STAGE_PRESETS.find((value) => value === preset);
+    if (!next) return;
+    const nextPattern = WORLD_STAGE_PATTERNS.find((value) => value === pattern);
+    const fixedElapsedSeconds = typeof phase === "number" && Number.isFinite(phase) && phase >= 0 ? phase : undefined;
+    stagePreview = { preset: next, pattern: nextPattern, startedAtMs: performance.now(), fixedElapsedSeconds };
+  }
+
+  function setVenueCameraPreview(position: unknown, target: unknown, fov: unknown = 57) {
+    if (position === null) {
+      cameraPreview = undefined;
+      hoverDirty = true;
+      return;
+    }
+    const isPoint = (value: unknown): value is [number, number, number] =>
+      Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
+    if (!isPoint(position) || !isPoint(target) || typeof fov !== "number" || !Number.isFinite(fov))
+      return;
+    cameraPreview ??= new PerspectiveCamera(57, 16 / 9, 0.07, 90);
+    cameraPreview.position.set(...position);
+    cameraPreview.lookAt(...target);
+    cameraPreview.fov = clamp(fov, 25, 100);
+    setAspect(cameraPreview, screenHeight ? screenWidth / screenHeight : 16 / 9);
+    hoverDirty = true;
+  }
+
+  const diagnosticsMethods = {
+    venueRenderSnapshot: diagnostics,
+    setVenueRenderScale,
+    setVenueStagePreview,
+    setVenueCameraPreview,
+    setVenueEnvironmentPreview(value: unknown) {
+      if (value === 1 || value === 0.8 || value === 0.725 || value === 0.65 || value === 0.5) {
+        stage?.setRoomEnvironmentScale(value);
+      }
+    },
+    setVenueLightmapPreview(value: unknown) {
+      if (typeof value === "boolean" && lightmapReview) lightmapOnly = value;
+    },
+    setVenueLightmapSamplingPreview(value: unknown) {
+      if (value === "default" || value === "linear" || value === "nearest") {
+        return room?.lightmap.setSampling(value) ?? false;
+      }
+      return false;
+    },
+    setVenueReflectionPreview(value: { probes?: boolean; floor?: boolean } | null) {
+      zoneReflections?.setPreview(value?.probes, value?.floor);
+    },
+    setVenueStageDetailPreview(value: unknown) {
+      if (typeof value === "boolean") forceDeckDetail = value;
+    },
+    async setVenueHDRLightmapPreview(value: unknown) {
+      if (typeof value !== "boolean" || !room) return false;
+      lightmapOnly = false;
+      lightmapReview?.setComposite(null);
+      renderReview = null;
+      return room.lightmap.setHDRPreview(value);
+    },
+    venueMaterialSnapshot: () => lightmapReview?.read(),
+    setVenueRenderReview(value: unknown) {
+      if (!lightmapReview) return;
+      renderReview = readWorldRenderReview(value);
+      lightmapReview.setComposite(renderReview);
+    },
+    setVenueFloorPoolsPreview(value: unknown) {
+      if (typeof value === "boolean" || value === null) stage?.setFloorPoolsPreview(value ?? undefined);
+    },
+    setVenueStageEffects(value: unknown) {
+      const effects = readStageEffectSelection(value);
+      if (effects) stage?.setEffects(effects);
+    },
+    setVenueFloorReflections(value: unknown) {
+      if (typeof value === "boolean") floorReflectionsEnabled = value;
+    },
+  };
   if (options.diagnostics) {
     for (const [key, value] of Object.entries(diagnosticsMethods)) {
       Object.defineProperty(window, key, { value, configurable: true });
     }
   }
 
-  void loadWorldPreviewAssets(signal)
-    .then((loaded) => {
+  measureStartup("rendererSetupMs");
+  void loadWorldPreviewAssets(signal, options.assetManifest)
+    .then(async (loaded) => {
       if (disposed || unavailable) {
         loaded.lightmap.dispose();
         disposeAsset(loaded.model.root);
         disposeAsset(loaded.avatar.root);
         return;
       }
+      measureStartup("assetsMs");
       room = loaded;
-      camera = createStudioCamera(loaded.plan);
+      for (const seat of loaded.artContracts?.seatAnchors.seats ?? []) {
+        anchors.set(seat.seatId, seat);
+      }
+      camera = createStudioCamera(loaded.plan, { reuseSettledFollow: art03 });
       pose = getStudioSpawn(loaded.plan);
       if (screenWidth && screenHeight)
         setAspect(camera.live, screenWidth / screenHeight);
       scene.add(loaded.model.root);
-      art.apply(loaded.model, true);
-      picker.setVenue(loaded.model.root);
+      if (art03) {
+        interior = instanceInterior(loaded.model.root);
+        building = mergeWorldStaticSurfaces(loaded.model.root, Boolean(loaded.lightmap.probes));
+      }
+      measureStartup("geometrySetupMs");
+      art.apply(loaded.model, true, !art03);
+      measureStartup("roomEnvironmentMs");
+      if (loaded.lightmap.probes && scene.environment) {
+        loaded.model.root.traverse((object) => {
+          if (object.userData.name !== "Gate D | Deck and mixer finishing") return;
+          deckDetail = { mesh: object, center: new Box3().setFromObject(object).getCenter(new Vector3()) };
+        });
+        zoneReflections = await createWorldZoneReflections(loaded.model.root, renderer, scene.environment, avatarSky, signal, loaded.lightmap.probes)
+          .catch(() => null);
+        if (disposed || unavailable) {
+          zoneReflections?.dispose();
+          return;
+        }
+      }
+      measureStartup("reflectionSetupMs");
+      if (options.onSelectGuest) picker.setVenue(loaded.model.root);
+      if (options.diagnostics) lightmapReview = createWorldLightmapReview(loaded.model.root, scene, renderer);
       avatarScene.fog = scene.fog;
       avatarScene.environment = scene.environment;
       avatarScene.environmentIntensity = scene.environmentIntensity;
       art.setBeamScene(avatarScene);
+      if (art03) {
+        stage = createWorldStageLighting(loaded.model.root, scene, avatarScene);
+        reflection = createWorldStageReflection(loaded.model.root, loaded.plan);
+        if (reflection) scene.add(reflection.mesh);
+        contactShadows = createWorldContactShadows(avatarScene);
+      }
       applyQuality();
       syncGuests();
+      refreshSeatPrompt();
+      measureStartup("sceneSetupMs");
+      if (art03 && renderer.extensions.has("KHR_parallel_shader_compile")) {
+        const start = performance.now();
+        updateStage(start, 0);
+        // Start both passes before presenting a frame, so a cold driver can link programs in parallel.
+        await Promise.all([
+          renderer.compileAsync(scene, camera.live),
+          renderer.compileAsync(avatarScene, camera.live),
+        ]);
+        if (disposed || unavailable) return;
+        shaderWarmupMs = performance.now() - start;
+      }
+      measureStartup("shaderPreparationMs");
       options.onReady();
       frameRequest = requestAnimationFrame(draw);
     })
@@ -1139,15 +1675,28 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       if (next === "auto") autoResolution = createAutoWorldResolution();
       applyQuality();
     },
+    setStageMotionReduced(reduced: boolean) {
+      stageMotionReduced = reduced;
+    },
     nudge,
+    interactSeat,
     dispose() {
       if (disposed) return;
       disposed = true;
+      releaseInput();
       controller.abort();
       cancelAnimationFrame(frameRequest);
       chat.dispose();
+      crowd?.dispose();
+      building?.dispose();
+      stage?.dispose();
+      reflection?.dispose();
+      lightmapReview?.dispose();
+      zoneReflections?.dispose();
+      contactShadows?.dispose();
       selectionRing.removeFromParent();
       selectionRing.geometry.dispose();
+      batchedPickVolume?.geometry.dispose();
       selectionRing.material.dispose();
       for (const { avatar } of guests.values()) avatar.dispose();
       guests.clear();

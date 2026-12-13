@@ -1,0 +1,122 @@
+{
+  "status": "PASS",
+  "route": "/venue?worldDiagnostics=1",
+  "origin": "http://127.0.0.1:3112",
+  "manifestSha256": "bb892e12071dd50e4812c156c63e1eb613f8d9b8aebf0101dc98c2bc9f51b4dd",
+  "browsers": [
+    {
+      "channel": "chrome",
+      "version": "158.0.8127.108"
+    },
+    {
+      "channel": "msedge",
+      "version": "158.0.4370.61"
+    }
+  ],
+  "checks": {
+    "bidirectionalMovement": {
+      "pass": true,
+      "westClientSeenByPeerM": 0.454,
+      "eastClientSeenByPeerM": 0.456
+    },
+    "chat": {
+      "pass": true,
+      "posted": 200,
+      "peerChat": true,
+      "peerAvatarBubble": true
+    },
+    "traversalCollisionAndSeat": {
+      "pass": true,
+      "input": "Native WASD events on /venue",
+      "routes": [
+        {
+          "label": "west-hall",
+          "up": {
+            "frames": 72,
+            "rampFrames": 42,
+            "maxFloorStepM": 0.018,
+            "reachedLanding": true,
+            "maxCameraHeightChangeM": 0.0338
+          },
+          "down": {
+            "frames": 77,
+            "rampFrames": 43,
+            "maxFloorStepM": 0.018,
+            "reachedLanding": true,
+            "maxCameraHeightChangeM": 0.0336
+          },
+          "ascentObserved": {
+            "x": -9.0605,
+            "y": -1.1298,
+            "renderedFloor": 0.45,
+            "authoritativeFloor": 0.45
+          },
+          "descentObserved": {
+            "x": -4.9028,
+            "y": -1.1298,
+            "renderedFloor": 0,
+            "authoritativeFloor": 0
+          }
+        },
+        {
+          "label": "east-stage-side",
+          "up": {
+            "frames": 72,
+            "rampFrames": 44,
+            "maxFloorStepM": 0.0091,
+            "reachedLanding": true,
+            "maxCameraHeightChangeM": 0.0336
+          },
+          "down": {
+            "frames": 72,
+            "rampFrames": 44,
+            "maxFloorStepM": 0.0091,
+            "reachedLanding": true,
+            "maxCameraHeightChangeM": 0.0338
+          },
+          "ascentObserved": {
+            "x": 8.9978,
+            "y": 3.0102,
+            "renderedFloor": 0.45,
+            "authoritativeFloor": 0.45
+          },
+          "descentObserved": {
+            "x": 4.9609,
+            "y": 3.0102,
+            "renderedFloor": 0,
+            "authoritativeFloor": 0
+          }
+        }
+      ],
+      "guard": {
+        "collision": "WestTerraceEdge2",
+        "position": [
+          -7.8642,
+          -4.7899,
+          0
+        ],
+        "observer": {
+          "x": -7.6888,
+          "y": -4.7899,
+          "renderedFloor": 0,
+          "authoritativeFloor": 0
+        }
+      },
+      "seat": {
+        "seatId": "FrontLoungeRear-05",
+        "sharedSeatedPose": true,
+        "sharedStandAndExit": true
+      }
+    },
+    "sharedAudioAndStage": {
+      "pass": true,
+      "fixture": "Original local 220 Hz WAV",
+      "sameTrack": true,
+      "lateClientPositionSeconds": 5.25449,
+      "driftMs": 472.029,
+      "sharedStageClockMs": 33.784,
+      "continuesThroughLocalMuteAndPause": true
+    }
+  },
+  "errors": []
+}

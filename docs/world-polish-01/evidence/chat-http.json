@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "accounts": 2,
+  "realAuthenticatedRoom": true,
+  "peerReceivedMessage": true,
+  "transport": "HTTP through the actual local /venue chat route",
+  "senderStatus": 200,
+  "peerStatus": 200,
+  "initialBrowserTrial": {
+    "runtime": "41100a4",
+    "postStatus": 200,
+    "peerRow": true,
+    "avatarBubble": true
+  },
+  "finalBrowserTrial": {
+    "runtime": "248649b",
+    "input": "timeout",
+    "peerAvatarBubble": "unverified",
+    "peerHttpDelivery": "verified"
+  }
+}

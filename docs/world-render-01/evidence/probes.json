@@ -1,0 +1,65 @@
+{
+  "modelSha256": "f4eec5c14dcd468edbd3f095c28dc0fabf58fe1ad274516d69268ddee46b1362",
+  "staticPracticalCount": 62,
+  "engine": "CYCLES",
+  "samples": 6,
+  "resolution": [
+    256,
+    128
+  ],
+  "format": "8-bit sRGB PNG",
+  "viewTransform": "Standard",
+  "exposureStops": -0.8,
+  "mapping": "Three.js EquirectangularReflectionMapping, +X centre, +Z right of centre, +Y north",
+  "lighting": "Static authored room, practicals, and material emission",
+  "probes": {
+    "stage": {
+      "file": "probe-stage.png",
+      "sha256": "c763ce7e358c31aa7fca089f82679e1a16b986c714d9bc89bb56b0e913b36082",
+      "gltfPositionMetres": [
+        0.0,
+        2.04,
+        -9.5
+      ],
+      "meanSrgbLuma": 0.05722983181476593,
+      "p95SrgbLuma": 0.17566119134426117,
+      "nearWhitePixelShare": 0.0
+    },
+    "hall": {
+      "file": "probe-hall.png",
+      "sha256": "67b7fadd10e517950f465aa64aef8b71cbe917ff83c3720386e4226a4c935efb",
+      "gltfPositionMetres": [
+        0.0,
+        1.85,
+        1.6
+      ],
+      "meanSrgbLuma": 0.0350361093878746,
+      "p95SrgbLuma": 0.10855064541101456,
+      "nearWhitePixelShare": 0.0
+    },
+    "lounge": {
+      "file": "probe-lounge.png",
+      "sha256": "829624acf35134abf66dd90b6a3ff8682e4cc47d38dbb8477269306046779470",
+      "gltfPositionMetres": [
+        -9.5,
+        1.42,
+        -0.76
+      ],
+      "meanSrgbLuma": 0.04747387766838074,
+      "p95SrgbLuma": 0.1545255035161972,
+      "nearWhitePixelShare": 0.0
+    },
+    "bar": {
+      "file": "probe-bar.png",
+      "sha256": "fa359b2bc0ff8979777c2be17db12f0b88816520ab22255368355410e611d209",
+      "gltfPositionMetres": [
+        9.25,
+        1.85,
+        12.28
+      ],
+      "meanSrgbLuma": 0.084300696849823,
+      "p95SrgbLuma": 0.2373615801334381,
+      "nearWhitePixelShare": 0.0
+    }
+  }
+}

@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import plan from "../docs/world-01-b/club_plan.json";
+import { createStudioCamera } from "../docs/world-02-a/studio/camera";
 import {
   getStudioSpawn,
   hasStudioLineOfSight,
@@ -107,11 +108,52 @@ describe("studio player geometry", () => {
 });
 
 describe("studio third-person camera geometry", () => {
+  it("reuses a settled follow view and matches the ordinary camera on new input", () => {
+    const regular = createStudioCamera(plan);
+    const optimized = createStudioCamera(plan, { reuseSettledFollow: true });
+    const lookAt = vi.spyOn(optimized.live, "lookAt");
+    const still = { right: 0, ahead: 0, lift: 0 };
+    const spawn = getStudioSpawn(plan);
+    function step(pose: StudioPose) {
+      regular.tick(pose, still, 1 / 60);
+      optimized.tick(pose, still, 1 / 60);
+      expect(optimized.read(pose)).toEqual(regular.read(pose));
+      expect(optimized.live.quaternion.toArray()).toEqual(
+        regular.live.quaternion.toArray(),
+      );
+    }
+
+    step(spawn);
+    step(spawn);
+    expect(lookAt).toHaveBeenCalledTimes(1);
+    for (const camera of [regular, optimized]) {
+      camera.rotate(30, 15);
+      camera.zoom(-175);
+    }
+    step(spawn);
+    for (let frame = 0; frame < 12; frame += 1) step(floorPose(0.72, -12.8));
+    expect(lookAt.mock.calls.length).toBeGreaterThan(1);
+  });
+
   it("occludes avatar overlays behind the walls and columns but keeps open sightlines", () => {
     expect(hasStudioLineOfSight(plan, [0, 11, 2.2], [0, 14, 1.75])).toBe(false);
     expect(hasStudioLineOfSight(plan, [-7, 1.57, 2.2], [-8.5, 1.57, 1.75])).toBe(false);
     expect(hasStudioLineOfSight(plan, [0, -14.75, 2.2], [0, -12.4, 1.75])).toBe(true);
     expect(hasStudioLineOfSight(plan, [0, 5, 1.62], [0, 7.4, 1.62])).toBe(true);
+  });
+
+  it("keeps inclusive wall contacts and the existing parallel-ray tolerance", () => {
+    const localPlan = {
+      ...plan,
+      collision_boxes: [
+        { id: "Wall", kind: "architecture", min: [1, 0, 0], max: [2, 1, 2] },
+        { id: "Chair", kind: "furniture", min: [1, 2, 0], max: [2, 3, 2] },
+      ],
+    };
+    expect(hasStudioLineOfSight(localPlan, [0, 0, 1], [1, 0, 1])).toBe(false);
+    expect(hasStudioLineOfSight(localPlan, [0, 1, 1], [2, -1, 1])).toBe(false);
+    expect(hasStudioLineOfSight(localPlan, [0, -5e-7, 1], [2, 2e-7, 1])).toBe(true);
+    expect(hasStudioLineOfSight(localPlan, [0, 2.5, 1], [3, 2.5, 1])).toBe(true);
   });
 
   it("shortens the boom against visible columns and keeps it above raised floors", () => {

@@ -358,6 +358,50 @@ Chrome 158과 Edge 158을 동일한 Windows·격리 로컬 서버에서 순차 �
 
 - UI 기준과 채팅 버전에서 상대 브라우저의 세션 조회 지연으로 재생이 멈추는 현상을 재현했다. 일시적인 실패 중의 녹음 재생 연속성과 시계 샘플 계산을 보완한다. [재현 및 회귀 검증](docs/world-audio-fix-01/REPORT.md)
 
+## WORLD-ART-03 · SUBLEVEL 01 후보
+
+**로컬 자산 후보 · 2026-12-04**
+
+- 운영 베이크 GLB를 기반으로 31개 좌석, 라운지·바 가구, DJ 조작면과 부스 충돌체를 개선했다. 검수용 후보 세트와 Blender 제작·비교 절차를 별도 워크트리에 보관한다.
+- 자산 적용 여부를 검수한 뒤 WORLD-INTERACT-01에서 착석과 기립 애니메이션, 좌석 점유 동기화를 연결한다. [후보 검수 보고서](docs/world-art-03/REPORT_KO.md)
+- 기존 로컬 `/venue`에서 후보 자산과 서버 충돌 계획을 함께 사용한다. 실제 화면에서 검수할 수 있도록 반복 가구 인스턴싱과 원격 관객의 거리별 렌더링을 연결했다. [로컬 통합 검수](docs/world-art-03/INTEGRATION_KO.md)
+
+## WORLD-INTERACT-01 · SUBLEVEL 01 착석
+
+- 기존 로컬 `/venue`의 ART-03 좌석 31개에 착석, 기립, E키와 터치 안내를 연결한다. 서버 점유와 만료를 기존 방 상태에 기록한다. [착석 검수 보고서](docs/world-interact-01/REPORT_KO.md)
+
+## WORLD-POLISH-01 · SUBLEVEL 01 로컬 시각 완성도
+
+- 기존 로컬 `/venue`에서 양측 라운지 보행, 가구와 재질, 간접광, 무대 조명과 LED를 개선했다. 인증 멀티플레이, 채팅, 공동 재생 및 31개 좌석을 검수 범위에 포함한다.
+- 사용자 플레이 검수에서 장치별 프레임과 저자극 모드를 확인한다. [로컬 실행과 검증 결과](docs/world-polish-01/REPORT_KO.md)
+
+## WORLD-VISUAL-01 · SUBLEVEL 01 마스터 레퍼런스 검수
+
+- 8장 마스터에 맞춰 기존 공연장의 무대, 라운지와 바를 리모델링했다. 실제 `/venue`의 고정 시점에서 전후 화면을 기록했다.
+- 현재 로컬 사용자 검수 단계다. 화면 비교, 인증 브라우저 확인 및 Iris Xe 비용을 함께 기록한다. [검수 보고서](docs/world-visual-01/REPORT_KO.md)
+
+## WORLD-BLENDER-01 · 서쪽 라운지와 환경광 검수
+
+- 원본 경로와 현재 공연장 계약을 문서화하고 WestSofa3 시범 구역을 Blender에서 제작했다.
+- 국소 Cycles 베이크와 환경광 4종을 촬영했다. Gate D의 범위는 Gate B·C 검수로 결정한다.
+- B 80%에서 서쪽 가구의 UV1·국소 간접광과 착석을 재검증했다. 72.5%와 65% 비교, 무대 하이라이트 분리 결과와 시범 구역의 중간 성능을 검수 자료로 제공한다. [Gate B/C 재검수](docs/world-blender-01/REFINE_KO.md)
+- B 80%를 기준으로 WestSofa3의 웹 베이크 합성과 무대 빔 중첩을 보정했다. 대표 라운지와 DJ 시점의 화면 및 실제 효과 비용을 확인한 뒤 사용자 검수에서 Gate D 착수를 결정한다. [렌더링 마감 검수](docs/world-blender-01/FINISH_KO.md)
+
+## WORLD-RENDER-01 · Gate D/E 전체 공연장 검수
+
+- 기존 홀·라운지·바·무대에 자체 제작 가구와 장비, Cycles UV1 베이크, 구역별 반사를 적용했다. 대표 라운지에서 모델 교체 효과와 조명 합성을 같은 카메라로 검증했다.
+- Figma 마스터, 기준 웹, 개선 Cycles와 개선 웹을 비교하고, 실제 착석과 공연 영상, Iris Xe 성능 측정을 사용자 검수에 제공한다. [Gate D/E 검수 보고서](docs/world-render-01/REPORT_KO.md)
+
+## WORLD-RENDER-01 · Gate F 기술 검수
+
+- 라운지의 베이크 얼룩을 광원 폭, UV1 밀도, 텍스처 필터링과 직접광으로 나누어 조사했다. 양쪽 라운지의 앰버 조명, 바의 개별 선반광, 천장 명암과 빔 시작점을 실제 `/venue`에 반영했다.
+- 고정 카메라 여덟 개에서 STANDBY와 LIVE의 기준·개선 웹 및 Cycles 화면을 검수한다. 입장 프레임과 아바타 패스의 렌더링 비용을 별도로 기록한다. [Gate F 검수 보고서](docs/world-render-01/GATE_F_KO.md)
+
+## WORLD-RENDER-01 · Gate F 안정화와 통합 준비
+
+- `911cd17`의 그래픽과 공간 계약을 기준으로 프로덕션 빌드, 타입, 린트, 회귀 및 입장 셰이더를 확인한다.
+- 시각 검수에 기존 로컬 공연장을 제공한다. 최신 `main`의 소셜·권한과 AVATAR-02를 이후 승인된 통합에서 검증할 계약과 공연장·아바타 성능 예산을 기록했다. [안정화와 통합 검수 계획](docs/world-render-01/GATE_F_STABILIZATION_KO.md)
+
 ## WORLD-SOCIAL-02-A 공연장 사용자 선택 · 2026-12-04
 
 - 다른 참가자의 아바타, 채팅 닉네임, 참가자 목록에서 간편 프로필을 연다. 선택 표시와 프로필 조회를 기존 공연장과 공개 사용자 정보에 연결한다. [구현 및 검증](docs/world-social-02-a/REPORT.md)
@@ -395,3 +439,13 @@ Chrome 158과 Edge 158을 동일한 Windows·격리 로컬 서버에서 순차 �
 - `.env.local` 대상에서 누락된 `0018_world_social.sql`, `0019_world_venue_reports.sql`을 확인해 기존 트랜잭션 러너로 적용했다. `0020_secure_migration_ledger.sql`은 원장 자체의 RLS를 켜고 `anon`·`authenticated` 직접 접근을 회수한다.
 - `npm run release:check:supabase`는 20개 SQL 체크섬, 31개 예상 테이블과 RLS, 서버 전용 테이블의 클라이언트 CRUD 권한, `tracks`·`artwork` 버킷의 비공개·크기·MIME 제한을 읽기 전용으로 검사한다. 적용 후 전체 항목이 통과했다.
 - 아직 자동 확인하지 못한 범위는 Vercel 배포의 Source SHA와 환경별 Supabase 대상 일치, 실제 두 계정의 Production 종단 흐름, 백업 복원, 외부 네트워크·실물 기기·TURN·부하다. Realtime 라이브 신호의 서버 서명 발신 권한 강화도 후속 보안 작업으로 유지한다.
+
+## WORLD-INTEGRATION-01-A · Gate F와 최신 소셜
+
+- 별도 로컬 브랜치에서 최신 main의 소셜과 Gate F를 기존 `/venue`에 연결했다. 같은 B-03을 사용해 좌석, 이동, 소셜, 공연 시계와 성능을 검증한다. [통합 검수](docs/world-integration-01/REPORT_KO.md)
+- 공개 ART-03 전환은 모드별 선택을 서버·클라이언트가 함께 적용하는 별도 인수 항목이다. [공개 에셋 선택 규칙](docs/world-integration-01/ART_03_RELEASE_KO.md)
+
+## WORLD-INTEGRATION-01-A1 · 통합 성능 안정화
+
+- 같은 Iris Xe에서 Gate F와 통합판을 반복 교차 측정한다. 프레임 간격과 CPU·GPU 시각을 연결하고, 이름표의 건축물 가림 검사를 최적화한다. [안정화 검수](docs/world-integration-01/STABILITY_A1_KO.md)
+- 다음 아바타 검수는 B-03에 공용 모션을 먼저 적용하는 실험으로 진행한다. [AVATAR-02 인수 계약](docs/world-integration-01/AVATAR_02_INTAKE_KO.md)

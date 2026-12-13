@@ -1,0 +1,960 @@
+{
+  "baselineCommit": "94053ca54c692f4dcf5c97dee9f41cd96df06b37",
+  "archiveCommit": "6c223fcdd45965d206ff1ae07cdb1f2f6d1a8fb0",
+  "archivedPredecessors": {
+    "nativeVenue": [
+      {
+        "path": "docs/world-opt-01/house-bake-preview.blend",
+        "bytes": 9002844,
+        "sha256": "b3c48caeb93855ac4d1e834d995179333f6f884c1d6dc138f0742ed13eb8c71b",
+        "gitBlob": "7566ca2196a27a6982df0509b294be9aefee5cc4",
+        "localCopyMatchesArchive": true
+      },
+      {
+        "path": "docs/world-art-02/underground_club_art02.blend",
+        "bytes": 7811015,
+        "sha256": "6a3d1b9eed7aae986e802c4e93fb24d7458f41919fcd947702d08b119e6bb3dc",
+        "gitBlob": "af9940d6c8b55d0499faaa15570b5d7648f98fc4",
+        "localCopyMatchesArchive": true
+      },
+      {
+        "path": "docs/world-art-01/underground_club_art.blend",
+        "bytes": 6241827,
+        "sha256": "e9534e89f5495b2e75d44015c9bdb9787ad6b7f6beda6c52c9f7cb5804df169a",
+        "gitBlob": "3724111a681bdd69bb0cfed0293a77afbeddbeb6",
+        "localCopyMatchesArchive": true
+      },
+      {
+        "path": "docs/world-01-b/underground_club.blend",
+        "bytes": 199409,
+        "sha256": "c4d714cd1b2c5e880c36e54066ff51324084c53c07e0e036a7a95833d2d1a080",
+        "gitBlob": "4458760371de4256fc6915dce03f88e6149450b9",
+        "localCopyMatchesArchive": true
+      }
+    ],
+    "nativeAvatar": [
+      {
+        "path": "docs/avatar-01/assets/b03.blend",
+        "bytes": 5414728,
+        "sha256": "910fec9722a7237c3745b65d1218b03bca5b1315362a113d45f20eabcd07d3e6",
+        "gitBlob": "ae3e82408e12e76502293af39550d4021f8ffffc",
+        "localCopyMatchesArchive": false
+      }
+    ]
+  },
+  "runtimeManifestSha256": "ad4541c6cd3556c7811e5b89caeb08497296b10c6a0dcb73c73fe8cd1150aa5d",
+  "runtimeAssets": {
+    "model": {
+      "path": "/world/underground_club_art_03.glb",
+      "bytes": 11499772,
+      "sha256": "9c9441d8d4dca386af8f3cf9f5ee6fa708c50d2434e221a12071b853daffac11"
+    },
+    "plan": {
+      "path": "/world/art-03/club_plan.json",
+      "bytes": 33834,
+      "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+    },
+    "lightmap": {
+      "path": "/world/art-03/house-lightmap.png",
+      "bytes": 745430,
+      "sha256": "8d2cbbcc8f9e4dc8f9a3c470fde461fcc85a5c9b1c18ac29511119d3b0a1f1b4"
+    },
+    "lightmapManifest": {
+      "path": "/world/art-03/house-bake.json",
+      "bytes": 24667,
+      "sha256": "6769367caf7d39aa8373a83e8e463042b101b9701f2eaf87698207075b6da2a7"
+    },
+    "seatAnchors": {
+      "path": "/world/art-03/seat-anchors.json",
+      "bytes": 14647,
+      "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+    },
+    "stageControls": {
+      "path": "/world/art-03/stage-controls.json",
+      "bytes": 4453,
+      "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+    },
+    "B-03": {
+      "path": "/world/b03.glb",
+      "bytes": 5095008,
+      "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+    }
+  },
+  "runtimeAssetsBytes": 17417811,
+  "glbChunks": {
+    "version": 2,
+    "containerBytes": 11499772,
+    "jsonChunkBytes": 337128,
+    "binChunkBytes": 11162616
+  },
+  "sceneContract": {
+    "scene": "WORLD-ART-02 Underground Club",
+    "asset": {
+      "generator": "Blender glTF + SUBLEVEL 01 WORLD-VISUAL-01",
+      "version": "2.0"
+    },
+    "coordinateSystem": "glTF [X east, Y up, Z entrance]; plan/Blender [X east, Y stage, Z up]; metres",
+    "dimensionsM": {
+      "interior_width": 24,
+      "interior_depth": 32,
+      "ceiling_underside": 6,
+      "dance_width": 14,
+      "dance_depth": 18,
+      "stage_width": 14,
+      "stage_depth": 5,
+      "entry_clear_width": 4.6,
+      "entry_clear_height": 3.7,
+      "terrace_height": 0.45,
+      "stage_height": 0.75
+    },
+    "hallPlanBounds": [
+      -12,
+      -16,
+      12,
+      16
+    ],
+    "barServiceGapProxyM": 0.35,
+    "roomCounts": {
+      "walkSurfaces": 28,
+      "collisionKinds": {
+        "architecture": 46,
+        "access": 3,
+        "furniture": 30
+      },
+      "seatTypes": {
+        "sofa": 27,
+        "bar-stool": 4
+      }
+    },
+    "accessBoundaries": [
+      "StageAudienceBoundary",
+      "StaffWestGate",
+      "StaffEastGate"
+    ],
+    "sceneRoots": 280,
+    "nodesWithChildren": 0,
+    "nodeLayoutSha256": "3c786e033ccde5991571b9c520b1a7ac8460ca12e970cee67cb1ada034c5164a",
+    "gltfCounts": {
+      "nodes": 280,
+      "meshes": 199,
+      "materials": 77,
+      "images": 20,
+      "textures": 20,
+      "cameras": 8
+    },
+    "primitives": 382,
+    "vertexAttributes": {
+      "POSITION": 382,
+      "NORMAL": 382,
+      "TEXCOORD_0": 207,
+      "TEXCOORD_1": 111
+    },
+    "extensions": {
+      "used": [
+        "KHR_lights_punctual",
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "required": [
+        "KHR_lights_punctual"
+      ]
+    },
+    "gltfCameras": [
+      "AR2-Bar",
+      "AR2-Lounge",
+      "AR2-Terraces",
+      "REF-01",
+      "REF-02",
+      "REF-03",
+      "REF-04",
+      "REF-05"
+    ],
+    "gltfPunctualLights": {
+      "point": 14,
+      "spot": 7
+    },
+    "namedContracts": {
+      "collision_id": {
+        "BackstageEastBay": "Collider_BackstageEastBay",
+        "BackstagePartitionEast": "Collider_BackstagePartitionEast",
+        "BackstagePartitionWest": "Collider_BackstagePartitionWest",
+        "BackstageScreenWall": "Collider_BackstageScreenWall",
+        "BackstageWestBay": "Collider_BackstageWestBay",
+        "BarCounter": "Collider_BarCounter",
+        "BarShelf": "Collider_BarShelf",
+        "BarStool1": "Collider_BarStool1",
+        "BarStool2": "Collider_BarStool2",
+        "BarStool3": "Collider_BarStool3",
+        "BarStool4": "Collider_BarStool4",
+        "EastColumn1": "Collider_EastColumn1",
+        "EastColumn2": "Collider_EastColumn2",
+        "EastColumn3": "Collider_EastColumn3",
+        "EastColumn4": "Collider_EastColumn4",
+        "EastSofa1": "Collider_EastSofa1",
+        "EastSofa2": "Collider_EastSofa2",
+        "EastSofa3": "Collider_EastSofa3",
+        "EastSofa4": "Collider_EastSofa4",
+        "EastSofa5": "Collider_EastSofa5",
+        "EastTable1": "Collider_EastTable1",
+        "EastTable2": "Collider_EastTable2",
+        "EastTable3": "Collider_EastTable3",
+        "EastTable4": "Collider_EastTable4",
+        "EastTable5": "Collider_EastTable5",
+        "FacadeEast": "Collider_FacadeEast",
+        "FacadeHeader": "Collider_FacadeHeader",
+        "FacadeWest": "Collider_FacadeWest",
+        "FrontLoungeEnd": "Collider_FrontLoungeEnd",
+        "FrontLoungeRear": "Collider_FrontLoungeRear",
+        "FrontLoungeTable": "Collider_FrontLoungeTable",
+        "OuterEast": "Collider_OuterEast",
+        "OuterRear": "Collider_OuterRear",
+        "OuterWest": "Collider_OuterWest",
+        "PortalEast": "Collider_PortalEast",
+        "PortalHeader": "Collider_PortalHeader",
+        "PortalWest": "Collider_PortalWest",
+        "StaffEastGate": "Collider_StaffEastGate",
+        "StaffWestGate": "Collider_StaffWestGate",
+        "StageAudienceBoundary": "Collider_StageAudienceBoundary",
+        "WestColumn1": "Collider_WestColumn1",
+        "WestColumn2": "Collider_WestColumn2",
+        "WestColumn3": "Collider_WestColumn3",
+        "WestColumn4": "Collider_WestColumn4",
+        "WestSofa1": "Collider_WestSofa1",
+        "WestSofa2": "Collider_WestSofa2",
+        "WestSofa3": "Collider_WestSofa3",
+        "WestSofa4": "Collider_WestSofa4",
+        "WestSofa5": "Collider_WestSofa5",
+        "WestTable1": "Collider_WestTable1",
+        "WestTable2": "Collider_WestTable2",
+        "WestTable3": "Collider_WestTable3",
+        "WestTable4": "Collider_WestTable4",
+        "WestTable5": "Collider_WestTable5",
+        "DJBooth": "Collider_DJBooth",
+        "WestHallRampFrontGuard": "Collider_WestHallRampFrontGuard",
+        "WestHallRampRearGuard": "Collider_WestHallRampRearGuard",
+        "WestStageHallRampFrontGuard": "Collider_WestStageHallRampFrontGuard",
+        "WestStageHallRampRearGuard": "Collider_WestStageHallRampRearGuard",
+        "WestTerraceEdge1": "Collider_WestTerraceEdge1",
+        "WestTerraceEdge2": "Collider_WestTerraceEdge2",
+        "WestTerraceEdge3": "Collider_WestTerraceEdge3",
+        "WestTerraceEdge4": "Collider_WestTerraceEdge4",
+        "WestStairRearGuard": "Collider_WestStairRearGuard",
+        "WestTerraceRearGuard": "Collider_WestTerraceRearGuard",
+        "WestTerraceFrontGuard": "Collider_WestTerraceFrontGuard",
+        "EastHallRampFrontGuard": "Collider_EastHallRampFrontGuard",
+        "EastHallRampRearGuard": "Collider_EastHallRampRearGuard",
+        "EastStageHallRampFrontGuard": "Collider_EastStageHallRampFrontGuard",
+        "EastStageHallRampRearGuard": "Collider_EastStageHallRampRearGuard",
+        "EastTerraceEdge1": "Collider_EastTerraceEdge1",
+        "EastTerraceEdge2": "Collider_EastTerraceEdge2",
+        "EastTerraceEdge3": "Collider_EastTerraceEdge3",
+        "EastTerraceEdge4": "Collider_EastTerraceEdge4",
+        "EastStairRearGuard": "Collider_EastStairRearGuard",
+        "EastTerraceRearGuard": "Collider_EastTerraceRearGuard",
+        "EastTerraceFrontGuard": "Collider_EastTerraceFrontGuard",
+        "BarDisplayFront": "Collider_BarDisplayFront",
+        "BarDisplayRear": "Collider_BarDisplayRear"
+      },
+      "walk_surface_id": {
+        "EastDeck": "Walk_EastDeck",
+        "EastRamp": "Walk_EastRamp",
+        "EastSeatingRibbon": "Walk_EastSeatingRibbon",
+        "EastStep1": "Walk_EastStep1",
+        "EastStep2": "Walk_EastStep2",
+        "EastStep3": "Walk_EastStep3",
+        "Main": "Walk_Main",
+        "Stage": "Walk_Stage",
+        "StageEastStep1": "Walk_StageEastStep1",
+        "StageEastStep2": "Walk_StageEastStep2",
+        "StageEastStep3": "Walk_StageEastStep3",
+        "StageEastStep4": "Walk_StageEastStep4",
+        "StageEastStep5": "Walk_StageEastStep5",
+        "StageWestStep1": "Walk_StageWestStep1",
+        "StageWestStep2": "Walk_StageWestStep2",
+        "StageWestStep3": "Walk_StageWestStep3",
+        "StageWestStep4": "Walk_StageWestStep4",
+        "StageWestStep5": "Walk_StageWestStep5",
+        "WestDeck": "Walk_WestDeck",
+        "WestRamp": "Walk_WestRamp",
+        "WestSeatingRibbon": "Walk_WestSeatingRibbon",
+        "WestStep1": "Walk_WestStep1",
+        "WestStep2": "Walk_WestStep2",
+        "WestStep3": "Walk_WestStep3",
+        "WestHallRamp": "Walk_WestHallRamp",
+        "WestStageHallRamp": "Walk_WestStageHallRamp",
+        "EastHallRamp": "Walk_EastHallRamp",
+        "EastStageHallRamp": "Walk_EastStageHallRamp"
+      },
+      "marker_id": {
+        "AudienceREF04": "Marker_AudienceREF04",
+        "BarApproach": "Marker_BarApproach",
+        "EastSeat1": "Marker_EastSeat1",
+        "EastSeat2": "Marker_EastSeat2",
+        "EastSeat3": "Marker_EastSeat3",
+        "EastSeat4": "Marker_EastSeat4",
+        "EastSeat5": "Marker_EastSeat5",
+        "FrontLoungeApproach": "Marker_FrontLoungeApproach",
+        "Spawn": "Marker_Spawn",
+        "StageLED": "Marker_StageLED",
+        "StagePerformer": "Marker_StagePerformer",
+        "WestSeat1": "Marker_WestSeat1",
+        "WestSeat2": "Marker_WestSeat2",
+        "WestSeat3": "Marker_WestSeat3",
+        "WestSeat4": "Marker_WestSeat4",
+        "WestSeat5": "Marker_WestSeat5"
+      },
+      "objectId": {
+        "stage.dj.console": "ART Decks and Mixer",
+        "stage.light.media-cyan": "ART LED cyan spill",
+        "stage.led.wall": "ART LED Display",
+        "stage.light.media-violet": "ART LED violet spill",
+        "stage.light.spot-02": "ART Show Aqua 02",
+        "stage.light.spot-04": "ART Show Aqua 04",
+        "stage.light.spot-06": "ART Show Aqua 06",
+        "stage.light.spot-01": "ART Show UV 01",
+        "stage.light.spot-03": "ART Show UV 03",
+        "stage.light.spot-05": "ART Show UV 05",
+        "stage.light.spot-07": "ART Show UV 07",
+        "stage.dj.monitor-l": "AR3 Monitor L",
+        "stage.dj.monitor-r": "AR3 Monitor R"
+      },
+      "stage_led_bar": {
+        "L": "Visual | LED bar panel L",
+        "R": "Visual | LED bar panel R"
+      },
+      "seatId": {
+        "FrontLoungeRear-01": "FrontLoungeRear",
+        "FrontLoungeRear-02": "FrontLoungeRear",
+        "FrontLoungeRear-03": "FrontLoungeRear",
+        "FrontLoungeRear-04": "FrontLoungeRear",
+        "FrontLoungeRear-05": "FrontLoungeRear",
+        "FrontLoungeEnd-01": "FrontLoungeEnd",
+        "FrontLoungeEnd-02": "FrontLoungeEnd",
+        "WestSofa1-01": "WestSofa1",
+        "WestSofa1-02": "WestSofa1",
+        "WestSofa2-01": "WestSofa2",
+        "WestSofa2-02": "WestSofa2",
+        "WestSofa3-01": "WestSofa3",
+        "WestSofa3-02": "WestSofa3",
+        "WestSofa4-01": "WestSofa4",
+        "WestSofa4-02": "WestSofa4",
+        "WestSofa5-01": "WestSofa5",
+        "WestSofa5-02": "WestSofa5",
+        "EastSofa1-01": "EastSofa1",
+        "EastSofa1-02": "EastSofa1",
+        "EastSofa2-01": "EastSofa2",
+        "EastSofa2-02": "EastSofa2",
+        "EastSofa3-01": "EastSofa3",
+        "EastSofa3-02": "EastSofa3",
+        "EastSofa4-01": "EastSofa4",
+        "EastSofa4-02": "EastSofa4",
+        "EastSofa5-01": "EastSofa5",
+        "EastSofa5-02": "EastSofa5",
+        "BarStool1-01": "BarStool1",
+        "BarStool2-01": "BarStool2",
+        "BarStool3-01": "BarStool3",
+        "BarStool4-01": "BarStool4"
+      }
+    },
+    "lightmapUvPrimitivesByReceiver": {
+      "AR2 Bar | Counter cabinet and stone worktop": 5,
+      "AR2 Bar | Framed back-bar cabinets and shelves": 6,
+      "AR2 Front Oval Coffee Table": 3,
+      "AR2 FrontLoungeEnd": 3,
+      "AR2 FrontLoungeRear": 3,
+      "ART DJ Booth": 5,
+      "ART Stage Service Fascia": 2,
+      "Ceiling_FacadeEast_cap": 1,
+      "Ceiling_FacadeHeader_cap": 1,
+      "Ceiling_FacadeWest_cap": 1,
+      "Ceiling_OuterEast_cap": 1,
+      "Ceiling_Service_ribs": 1,
+      "Ceiling_Slab": 1,
+      "Dance floor perimeter inlay": 2,
+      "Solid_BackstageScreenWall": 1,
+      "Solid_EastColumn1": 1,
+      "Solid_EastColumn2": 1,
+      "Solid_EastColumn3": 1,
+      "Solid_EastColumn4": 1,
+      "Solid_FacadeEast": 1,
+      "Solid_FacadeWest": 1,
+      "Solid_OuterEast": 1,
+      "Solid_OuterRear": 1,
+      "Solid_OuterWest": 1,
+      "Solid_PortalEast": 1,
+      "Solid_PortalHeader": 1,
+      "Solid_PortalWest": 1,
+      "Solid_WestColumn1": 1,
+      "Solid_WestColumn2": 1,
+      "Solid_WestColumn3": 1,
+      "Solid_WestColumn4": 1,
+      "Visual | Recessed DJ fascia": 3,
+      "Walk_EastDeck": 2,
+      "Walk_EastHallRamp": 2,
+      "Walk_EastRamp": 2,
+      "Walk_EastSeatingRibbon": 2,
+      "Walk_EastStageHallRamp": 2,
+      "Walk_EastStep1": 2,
+      "Walk_EastStep2": 2,
+      "Walk_EastStep3": 2,
+      "Walk_Main": 2,
+      "Walk_Stage": 2,
+      "Walk_StageEastStep1": 2,
+      "Walk_StageEastStep2": 2,
+      "Walk_StageEastStep3": 2,
+      "Walk_StageEastStep4": 2,
+      "Walk_StageEastStep5": 2,
+      "Walk_StageWestStep1": 2,
+      "Walk_StageWestStep2": 2,
+      "Walk_StageWestStep3": 2,
+      "Walk_StageWestStep4": 2,
+      "Walk_StageWestStep5": 2,
+      "Walk_WestDeck": 2,
+      "Walk_WestHallRamp": 2,
+      "Walk_WestRamp": 2,
+      "Walk_WestSeatingRibbon": 2,
+      "Walk_WestStageHallRamp": 2,
+      "Walk_WestStep1": 2,
+      "Walk_WestStep2": 2,
+      "Walk_WestStep3": 2
+    }
+  },
+  "embeddedPbrImages": [
+    {
+      "index": 0,
+      "name": "AR2 Bar | Basalt normal",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 382982,
+      "sha256": "237ffcdb0ee084ffca1e51c152dcd1d874ccb6f0a0040c9e3e67e7e87a8c19e1",
+      "uses": [
+        {
+          "material": "AR2 Bar | Polished flamed basalt",
+          "slot": "normalTexture",
+          "space": "linear data",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "AR2 Bar | Basalt color",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 282228,
+      "sha256": "637caa0c386f792773520e72ad12779f9665e850dcd5920379acb596b72cc8ce",
+      "uses": [
+        {
+          "material": "AR2 Bar | Polished flamed basalt",
+          "slot": "pbrMetallicRoughness.baseColorTexture",
+          "space": "sRGB",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "AR2 Bar | Shelf amber backing",
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 8015,
+      "sha256": "d033368962fc313f2cdb2deb313d84c8f575aec710027477fe372636083b7eb3",
+      "uses": [
+        {
+          "material": "AR2 Bar | Amber shelf backplate",
+          "slot": "emissiveTexture",
+          "space": "sRGB",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "AR3 | Espresso aniline leather · Normal",
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 27508,
+      "sha256": "45dbc8c8be10eedc32bf27a3607f7292767f3a68387cfd1b6edd5fadb5dd4884",
+      "uses": [
+        {
+          "material": "AR3 | Espresso aniline leather",
+          "slot": "normalTexture",
+          "space": "linear data",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "AR3 | Espresso aniline leather · Color",
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 16217,
+      "sha256": "23d13a5cf17a4042e28613c6e483797262c3745c25c36cfb53bfb1c9a6acb584",
+      "uses": [
+        {
+          "material": "AR3 | Espresso aniline leather",
+          "slot": "pbrMetallicRoughness.baseColorTexture",
+          "space": "sRGB",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "AR2 House | Shared warm bounce atlas",
+      "size": [
+        192,
+        192
+      ],
+      "bytes": 8862,
+      "sha256": "82ee5225c220b33cdcf32f21091b72474ed72c0c7d13f900adfec70bf3911e81",
+      "uses": [
+        {
+          "material": "AR2 House | Static warm spill",
+          "slot": "emissiveTexture",
+          "space": "sRGB",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "AR2 House | Shared warm bounce atlas",
+      "size": [
+        192,
+        192
+      ],
+      "bytes": 8558,
+      "sha256": "440382bbb763e6f34d2f08b4e00c9644b491c8bad53744adf43cb34048a27b75",
+      "uses": [
+        {
+          "material": "AR2 House | Static warm spill",
+          "slot": "pbrMetallicRoughness.baseColorTexture",
+          "space": "sRGB",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "ART static floor color bounce",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 199193,
+      "sha256": "82605e3bcfec2e2192260587c136cdc6f207923f5a84ed0a528d314dd329a0cb",
+      "uses": [
+        {
+          "material": "ART | Static floor color bounce",
+          "slot": "emissiveTexture",
+          "space": "sRGB",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "ART static floor color bounce",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 67648,
+      "sha256": "3de5a8476fd61cded4e5d3cc54de2f840e306dd9017e2e2a12601037d992a988",
+      "uses": [
+        {
+          "material": "ART | Static floor color bounce",
+          "slot": "pbrMetallicRoughness.baseColorTexture",
+          "space": "sRGB",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "ART LED · Liminal currents",
+      "size": [
+        1536,
+        448
+      ],
+      "bytes": 692593,
+      "sha256": "044134d820547bce34f56defac2f9d87cb1324d9fef1154779d38ae6ee1ee896",
+      "uses": [
+        {
+          "material": "ART | Liminal currents LED",
+          "slot": "emissiveTexture",
+          "space": "sRGB",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "Stage original staggered perforation",
+      "size": [
+        192,
+        192
+      ],
+      "bytes": 3348,
+      "sha256": "f856daca1a3cf6fcd9d8ed6ed58cfc3a3e132201a2d6d483fc57e9646f276753",
+      "uses": [
+        {
+          "material": "Stage Microperforated Grille",
+          "slot": "pbrMetallicRoughness.baseColorTexture",
+          "space": "sRGB",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "ART Powder-coated structural steel Normal",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 262975,
+      "sha256": "83b1480319ae52ee13ab48c2f36d04e6148fba26dc4101648bfe7e99a7c6ef22",
+      "uses": [
+        {
+          "material": "ART | Powder-coated structural steel",
+          "slot": "normalTexture",
+          "space": "linear data",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "name": "ART Powder-coated structural steel Base Color",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 182872,
+      "sha256": "82db52caf117b1f25d3d30dfa96037b6a47723c0f64bca25df2d75f25b0cd918",
+      "uses": [
+        {
+          "material": "ART | Powder-coated structural steel",
+          "slot": "pbrMetallicRoughness.baseColorTexture",
+          "space": "sRGB",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "name": "ART Powder-coated structural steel Roughness Metallic",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 163884,
+      "sha256": "016048e666cd688e758aa5b5d4575530e8c2c1802845391c205e98d0d33c2e75",
+      "uses": [
+        {
+          "material": "ART | Powder-coated structural steel",
+          "slot": "pbrMetallicRoughness.metallicRoughnessTexture",
+          "space": "linear data",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "name": "ART Board-formed concrete Normal",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 976359,
+      "sha256": "c2616d5c870084dd9260e6e7d5d207315c53fa65735e721893c4f87636cd75c3",
+      "uses": [
+        {
+          "material": "ART | Board-formed concrete",
+          "slot": "normalTexture",
+          "space": "linear data",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "name": "ART Board-formed concrete Base Color",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 835612,
+      "sha256": "be862ea8f41986d56f57b254e5f2c766a622867bdf61581f2172e87d132596fa",
+      "uses": [
+        {
+          "material": "ART | Board-formed concrete",
+          "slot": "pbrMetallicRoughness.baseColorTexture",
+          "space": "sRGB",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "name": "ART Board-formed concrete Roughness Metallic",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 502488,
+      "sha256": "a5385a6fdfd9b39f4e178a0d10bb81d09d80ef74882f4f3984ccd77f7f1d45dc",
+      "uses": [
+        {
+          "material": "ART | Board-formed concrete",
+          "slot": "pbrMetallicRoughness.metallicRoughnessTexture",
+          "space": "linear data",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "name": "ART Honed charcoal slab Normal",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 853842,
+      "sha256": "8cdcb30dfc483eb3384010aecb915c47060c8513f429c7e8252007fc090934ed",
+      "uses": [
+        {
+          "material": "ART | Honed charcoal slab",
+          "slot": "normalTexture",
+          "space": "linear data",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "name": "ART Honed charcoal slab Base Color",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 638544,
+      "sha256": "761f8ecbb1abe9e7edd0de7f7156e5d3356d83ee47dec46cec9daae6359d4435",
+      "uses": [
+        {
+          "material": "ART | Honed charcoal slab",
+          "slot": "pbrMetallicRoughness.baseColorTexture",
+          "space": "sRGB",
+          "texCoord": 0
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "name": "ART Honed charcoal slab Roughness Metallic",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 377168,
+      "sha256": "3de5dc316ee3858540073b231d30440064f9e2311ef33f0d377bdb7572ce130c",
+      "uses": [
+        {
+          "material": "ART | Honed charcoal slab",
+          "slot": "pbrMetallicRoughness.metallicRoughnessTexture",
+          "space": "linear data",
+          "texCoord": 0
+        }
+      ]
+    }
+  ],
+  "lightmap": {
+    "atlas": "art-03/house-lightmap.png",
+    "atlasSize": [
+      1024,
+      1024
+    ],
+    "atlasIntensity": 6.143254164072092,
+    "samples": 24,
+    "primitiveCount": 111,
+    "receiverTriangles": 12642,
+    "replacedLights": [
+      "ART Column wash -1 -3.8",
+      "ART Column wash -1 -9.2",
+      "ART Column wash -1 1.6",
+      "ART Column wash -1 6.55",
+      "ART Column wash 1 -3.8",
+      "ART Column wash 1 -9.2",
+      "ART Column wash 1 1.6",
+      "ART Column wash 1 6.55",
+      "ART Entry wash -1",
+      "ART Entry wash 1"
+    ],
+    "indirectRealtimeLights": [
+      "ART Bar umbrella",
+      "ART Lounge umbrella"
+    ],
+    "indirectRealtimeLightWeight": 0.6,
+    "sourceSha256": "2fce8a6a44445a3f7063874df26bad782628bf32f2f178d606d59710f21c2cc0"
+  },
+  "matchedBefore": {
+    "cameraConfig": {
+      "path": "docs/world-visual-01/cameras.json",
+      "bytes": 2203,
+      "sha256": "8409bb5a3e463fd2a1c05f595e09abab1b94d201a648b3df6f491cbc3a827e9f"
+    },
+    "treatment": {
+      "route": "/venue?worldDiagnostics=1",
+      "viewport": {
+        "width": 1536,
+        "height": 864
+      },
+      "quality": "high",
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "sampleSeconds": 3.2
+      },
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "priorScreenshots": [
+      {
+        "id": "REF-01",
+        "path": "docs/world-visual-01/evidence/after/REF-01.png",
+        "bytes": 1127080,
+        "sha256": "593830eb58d3deddba8e50ef2b57f8faa62b324d0af95fb1aa0b2478c9d7ba59"
+      },
+      {
+        "id": "REF-02",
+        "path": "docs/world-visual-01/evidence/after/REF-02.png",
+        "bytes": 1187298,
+        "sha256": "61cbda5ae28d4ff350af18a7f79d8e650588151697c927330ad908ef9b397fe1"
+      },
+      {
+        "id": "REF-03",
+        "path": "docs/world-visual-01/evidence/after/REF-03.png",
+        "bytes": 1388418,
+        "sha256": "1d36f7b82f0d8e4c9a3f48175fb16969da03b75d903e317960f01abc6e440c27"
+      },
+      {
+        "id": "REF-04",
+        "path": "docs/world-visual-01/evidence/after/REF-04.png",
+        "bytes": 1271870,
+        "sha256": "8652f295a9df955cb8b915aa433f00092a433fa397f11ea2208f8c90d5cdc86c"
+      },
+      {
+        "id": "REF-05",
+        "path": "docs/world-visual-01/evidence/after/REF-05.png",
+        "bytes": 1275914,
+        "sha256": "6ae253b6b1e9eb7ea3eab9b69f59ac6f939e78865544bc2eb3e18b3121eff13b"
+      },
+      {
+        "id": "REF-06",
+        "path": "docs/world-visual-01/evidence/after/REF-06.png",
+        "bytes": 1310771,
+        "sha256": "deaf796956468a8bfca779cc6accff9fde2eb0dfb08b97b56b4b5de2b631b048"
+      },
+      {
+        "id": "REF-07",
+        "path": "docs/world-visual-01/evidence/after/REF-07.png",
+        "bytes": 1188221,
+        "sha256": "de828cb9f09f5a976ff84f9c739c6b77d82ef5a46129fd999096cf380f1d6d5e"
+      },
+      {
+        "id": "REF-08",
+        "path": "docs/world-visual-01/evidence/after/REF-08.png",
+        "bytes": 1316473,
+        "sha256": "f6aa810ccff3b48fbed6c2fee0dd7bfc75d580f0b794cd4d18a019707e3469b9"
+      }
+    ]
+  },
+  "previousIrisXeMeasurement": {
+    "evidence": "docs/world-visual-01/evidence/candidate-performance.json",
+    "method": {
+      "preset": "balanced",
+      "dpr": 1,
+      "frameIntervals": 90,
+      "warmFrames": 45,
+      "profiled": true,
+      "warmFiftyOnly": false,
+      "syntheticRepeats": 3,
+      "realRepeats": 3,
+      "real": "Two simultaneous Better Auth clients in separate browsers, local HTTP polling and real local world and chat endpoints",
+      "synthetic": "One authenticated Chrome page through the same /venue UI and renderer, browser-intercepted world and empty chat transport, deterministic 0/2/10/30/50 B-03 positions",
+      "frames": "Rendered frame timestamps, nearest-rank p95, draw counts from ordinary production diagnostics"
+    },
+    "results": [
+      {
+        "buffer": [
+          732,
+          470
+        ],
+        "authenticatedClients": [
+          {
+            "browser": "Chrome",
+            "fpsMedianOfThree": 58.69,
+            "p95FrameMsMedianOfThree": 16.8,
+            "firstFrameMs": 3376.2,
+            "firstP95FrameMs": 16.8,
+            "firstMaxIntervalMs": 666.644
+          },
+          {
+            "browser": "Edge",
+            "fpsMedianOfThree": 58.69,
+            "p95FrameMsMedianOfThree": 16.8,
+            "firstFrameMs": 4200.4,
+            "firstP95FrameMs": 66.7,
+            "firstMaxIntervalMs": 933.4
+          }
+        ],
+        "syntheticMedianFps": {
+          "10": 60.0,
+          "30": 60,
+          "50": 52.42
+        }
+      },
+      {
+        "buffer": [
+          936,
+          624
+        ],
+        "authenticatedClients": [
+          {
+            "browser": "Chrome",
+            "fpsMedianOfThree": 56.25,
+            "p95FrameMsMedianOfThree": 32.6,
+            "firstFrameMs": 2101,
+            "firstP95FrameMs": 16.9,
+            "firstMaxIntervalMs": 332.7
+          },
+          {
+            "browser": "Edge",
+            "fpsMedianOfThree": 54.54,
+            "p95FrameMsMedianOfThree": 33.3,
+            "firstFrameMs": 2336.1,
+            "firstP95FrameMs": 33.4,
+            "firstMaxIntervalMs": 450
+          }
+        ],
+        "syntheticMedianFps": {
+          "10": 59.97,
+          "30": 60,
+          "50": 55.67
+        }
+      }
+    ]
+  }
+}

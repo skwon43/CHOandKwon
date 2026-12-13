@@ -1,0 +1,44 @@
+{
+  "status": "FAIL",
+  "route": "/venue?worldDiagnostics=1",
+  "origin": "http://127.0.0.1:3123",
+  "manifestSha256": "40c0956a8d3bf6dd80786647ad9820e72a52505ecf52a26e43b36e4d98bfce1a",
+  "browsers": [
+    {
+      "channel": "chrome",
+      "version": "158.0.8127.108"
+    },
+    {
+      "channel": "msedge",
+      "version": "158.0.4370.61"
+    }
+  ],
+  "checks": {
+    "bidirectionalMovement": {
+      "pass": true,
+      "westClientSeenByPeerM": 0.521,
+      "eastClientSeenByPeerM": 0.476
+    },
+    "chat": {
+      "pass": true,
+      "input": "Click",
+      "posted": 200,
+      "peerChat": true,
+      "peerAvatarBubble": true
+    },
+    "traversalCollisionAndSeat": {
+      "pass": false,
+      "error": "page.waitForFunction: Timeout 10000ms exceeded."
+    },
+    "sharedAudioAndStage": {
+      "pass": true,
+      "fixture": "Original local 220 Hz WAV",
+      "sameTrack": true,
+      "lateClientPositionSeconds": 6.020149,
+      "driftMs": 372.873,
+      "sharedStageClockMs": 11.015,
+      "continuesThroughLocalMuteAndPause": true
+    }
+  },
+  "errors": []
+}

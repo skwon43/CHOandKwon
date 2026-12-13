@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "originalSha256": "9cb338431b70ab115a6ddb302025975179afd3390810d4ec4783cf9ad923af98",
+  "graftedSha256": "16fd4ebf18989c70553ddc9278b3f823edc3aabdc5f55538024c64a6fe58775a",
+  "graftedNodes": [
+    "AR2 WestSofa3",
+    "AR2 WestTable3"
+  ],
+  "originalBinaryPrefixByteIdentical": true,
+  "unchangedNodeCount": 279,
+  "unchangedMeshCount": 201,
+  "triangleAttributeMatches": 44856,
+  "addedBytes": 227252
+}

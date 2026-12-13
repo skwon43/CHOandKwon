@@ -1,5 +1,6 @@
-import planJson from "../../public/world/club_plan.json";
 import { z } from "zod";
+import art03Plan from "../../public/world/art-03/club_plan.json";
+import baselinePlan from "../../public/world/club_plan.json";
 import type { PresenceIdentity } from "./presence";
 import {
   getStudioSpawn,
@@ -7,10 +8,20 @@ import {
   type StudioPlan,
   type StudioPose,
 } from "./studio-motion";
-import type { WorldGesture, WorldGuest, WorldSnapshot } from "./world-contract";
+import { WORLD_ART_03_MANIFEST, worldArtManifestForMode } from "./world-art-release";
+import type {
+  WorldGesture,
+  WorldGuest,
+  WorldSeatRejection,
+  WorldSnapshot,
+} from "./world-contract";
 import { authorizeWorldGesture, getWorldGestureConfig } from "./world-gesture";
+import {
+  advanceWorldSeat,
+  requestWorldSeat,
+  seatReservationsBlockWalk,
+} from "./world-seat-room";
 
-const plan: StudioPlan = planJson;
 const leaseMs = 5_000;
 const playerSpeed = 3.6;
 
@@ -33,6 +44,14 @@ export const worldMessage = z.discriminatedUnion("type", [
     .object({ ...sessionInput, type: z.literal("consent"), consent: z.boolean() })
     .strict(),
   z.object({ ...sessionInput, type: z.literal("gesture") }).strict(),
+  z
+    .object({
+      ...sessionInput,
+      type: z.literal("sit"),
+      seatId: z.string().min(1).max(64),
+    })
+    .strict(),
+  z.object({ ...sessionInput, type: z.literal("stand") }).strict(),
 ]);
 export type WorldMessage = z.infer<typeof worldMessage>;
 
@@ -53,7 +72,7 @@ export function emptyWorldRoom(): WorldRoomState {
   return { members: {}, gesture: null, sequence: 0 };
 }
 
-function spawnFor(members: WorldMember[], role: WorldGuest["role"]) {
+function spawnFor(plan: StudioPlan, members: WorldMember[], role: WorldGuest["role"]) {
   const spawn = getStudioSpawn(plan);
   for (const offset of [0, -0.72, 0.72, -1.44, 1.44]) {
     const pose = moveStudioPlayer(plan, spawn, [offset, 0], role).pose;
@@ -86,6 +105,8 @@ export function updateWorldRoom({
   eventId: string;
   env?: Readonly<Record<string, string | undefined>>;
 }) {
+  const seatsEnabled = worldArtManifestForMode(mode) === WORLD_ART_03_MANIFEST;
+  const plan: StudioPlan = seatsEnabled ? art03Plan : baselinePlan;
   const { publicId, displayName } = identity;
   const { members } = state;
   let sequence =
@@ -103,6 +124,32 @@ export function updateWorldRoom({
     changed = true;
   }
 
+  function applySeatUpdate(
+    member: WorldMember,
+    update: NonNullable<ReturnType<typeof advanceWorldSeat>>,
+  ) {
+    if (update.pose) member.pose = update.pose;
+    member.movedAt = now;
+    member.guest = {
+      ...member.guest,
+      x: member.pose.x,
+      y: member.pose.y,
+      floor: member.pose.floor,
+      heading: update.heading ?? member.guest.heading,
+      clip: "Idle",
+      seat: update.seat ?? undefined,
+      sequence: nextSequence(),
+    };
+    changed = true;
+  }
+
+  if (seatsEnabled) {
+    for (const member of Object.values(members)) {
+      const update = advanceWorldSeat(plan, member, now);
+      if (update) applySeatUpdate(member, update);
+    }
+  }
+
   const gestureEnv = {
     VERCEL: env.VERCEL,
     VERCEL_ENV: env.VERCEL_ENV,
@@ -117,7 +164,7 @@ export function updateWorldRoom({
     message.type === "join" &&
     (!self || self.connectionId !== message.connectionId)
   ) {
-    const pose = self?.pose ?? spawnFor(Object.values(members), role);
+    const pose = self?.pose ?? spawnFor(plan, Object.values(members), role);
     self = members[publicId] = {
       connectionId: message.connectionId,
       pose,
@@ -133,6 +180,7 @@ export function updateWorldRoom({
         floor: pose.floor,
         heading: self?.guest.heading ?? 0,
         clip: "Idle",
+        ...(seatsEnabled && self?.guest.seat ? { seat: self.guest.seat } : {}),
         sequence: nextSequence(),
       },
     };
@@ -140,6 +188,10 @@ export function updateWorldRoom({
   }
 
   let rejected: string | null = null;
+  const seatCommand = message.type === "sit" || message.type === "stand";
+  let seatRejection: WorldSeatRejection | undefined = seatCommand
+    ? "unavailable"
+    : undefined;
   if (self?.connectionId === message.connectionId) {
     if (message.type === "leave") {
       delete members[publicId];
@@ -147,8 +199,30 @@ export function updateWorldRoom({
       self = undefined;
     } else {
       self.expiresAt = now + leaseMs;
+      if (seatCommand && seatsEnabled) {
+        const { update, rejection } = requestWorldSeat(
+          plan,
+          self,
+          Object.values(members),
+          message,
+          role,
+          now,
+        );
+        seatRejection = rejection;
+        if (update) {
+          applySeatUpdate(self, update);
+          if (
+            state.gesture &&
+            (state.gesture.actorId === publicId || state.gesture.targetId === publicId)
+          ) {
+            state.gesture = null;
+          }
+        }
+      }
       const intent =
-        message.type === "sync" && now - self.movedAt >= 80 ? message.pose : undefined;
+        !self.guest.seat && message.type === "sync" && now - self.movedAt >= 80
+          ? message.pose
+          : undefined;
       let dx = (intent?.x ?? self.pose.x) - self.pose.x;
       let dy = (intent?.y ?? self.pose.y) - self.pose.y;
       const displacement = Math.hypot(dx, dy);
@@ -158,7 +232,15 @@ export function updateWorldRoom({
         dx *= scale;
         dy *= scale;
       }
-      const placement = moveStudioPlayer(plan, self.pose, [dx, dy], role).pose;
+      let placement = self.guest.seat
+        ? self.pose
+        : moveStudioPlayer(plan, self.pose, [dx, dy], role).pose;
+      if (
+        seatsEnabled &&
+        seatReservationsBlockWalk(plan, self, placement, Object.values(members))
+      ) {
+        placement = self.pose;
+      }
       const walked =
         Math.hypot(placement.x - self.pose.x, placement.y - self.pose.y) > 0.001;
       const heading = intent?.heading ?? self.guest.heading;
@@ -198,16 +280,18 @@ export function updateWorldRoom({
       }
       if (message.type === "gesture") {
         const partner = access && members[access.partnerId];
+        const seatEngaged = self.guest.seat || partner?.guest.seat;
         const result =
-          partner &&
-          authorizeWorldGesture({
-            mode,
-            env: gestureEnv,
-            now,
-            lastAt: state.gesture?.startedAt ?? null,
-            actor: { ...self.guest, connected: true, consent: self.consent },
-            target: { ...partner.guest, connected: true, consent: partner.consent },
-          });
+          seatEngaged || !partner
+            ? null
+            : authorizeWorldGesture({
+                mode,
+                env: gestureEnv,
+                now,
+                lastAt: state.gesture?.startedAt ?? null,
+                actor: { ...self.guest, connected: true, consent: self.consent },
+                target: { ...partner.guest, connected: true, consent: partner.consent },
+              });
         if (result?.ok) {
           state.gesture = {
             id: eventId,
@@ -216,7 +300,13 @@ export function updateWorldRoom({
             startedAt: result.at,
           };
           changed = true;
-        } else rejected = result?.reason ?? "disconnected";
+        } else {
+          rejected = result
+            ? result.reason
+            : seatEngaged
+              ? "seat-engaged"
+              : "disconnected";
+        }
       }
     }
   }
@@ -232,9 +322,15 @@ export function updateWorldRoom({
     selfId: publicId,
     active,
     guests: Object.values(members).map(({ guest }) => guest),
+    ...(seatsEnabled ? { seatsEnabled: true, serverTime: now } : {}),
+    ...(seatRejection ? { seatRejection } : {}),
     gesture: active ? relevantGesture : null,
     gestureAvailable: Boolean(
-      active && access?.developerId === publicId && members[access.partnerId]?.consent,
+      active &&
+        !self?.guest.seat &&
+        access?.developerId === publicId &&
+        !members[access.partnerId]?.guest.seat &&
+        members[access.partnerId]?.consent,
     ),
     gestureConsent:
       active && access?.partnerId === publicId ? Boolean(self?.consent) : null,

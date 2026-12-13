@@ -1,0 +1,73 @@
+import {
+  CircleGeometry,
+  DynamicDrawUsage,
+  InstancedMesh,
+  Matrix4,
+  type Scene,
+  ShaderMaterial,
+  type Vector3,
+} from "three";
+
+const vertexShader = `
+varying vec2 contactUv;
+void main() {
+  contactUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+}
+`;
+
+const fragmentShader = `
+varying vec2 contactUv;
+void main() {
+  float edge = length(contactUv * 2.0 - 1.0);
+  gl_FragColor = vec4(0.011, 0.006, 0.017, 0.44 * (1.0 - smoothstep(0.0, 0.97, edge)));
+}
+`;
+
+export function createWorldContactShadows(scene: Scene) {
+  const geometry = new CircleGeometry(1, 12).rotateX(-Math.PI / 2);
+  const material = new ShaderMaterial({
+    vertexShader,
+    fragmentShader,
+    transparent: true,
+    depthWrite: false,
+  });
+  const matrix = new Matrix4();
+  let capacity = 0;
+  let count = 0;
+  let mesh: InstancedMesh | undefined;
+
+  return {
+    begin(guests: number) {
+      if (guests > capacity) {
+        mesh?.removeFromParent();
+        mesh?.dispose();
+        capacity = 2 ** Math.ceil(Math.log2(Math.max(8, guests)));
+        mesh = new InstancedMesh(geometry, material, capacity);
+        mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+        mesh.renderOrder = -1;
+        mesh.frustumCulled = false;
+        scene.add(mesh);
+      }
+      count = 0;
+    },
+    place(position: Vector3, supportHeight: number, seated: boolean) {
+      if (!mesh) return;
+      matrix.makeScale(seated ? 0.29 : 0.36, 1, seated ? 0.20 : 0.28);
+      matrix.setPosition(position.x, supportHeight + 0.013, position.z);
+      mesh.setMatrixAt(count, matrix);
+      count += 1;
+    },
+    end() {
+      if (!mesh) return;
+      mesh.count = count;
+      mesh.instanceMatrix.needsUpdate = count > 0;
+    },
+    dispose() {
+      mesh?.removeFromParent();
+      mesh?.dispose();
+      geometry.dispose();
+      material.dispose();
+    },
+  };
+}

@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "captured": {
+    "manifest": "afc4b596619af1e6e0e91b966d54193a7736af6242e6ba444e3d261a88c293be",
+    "metadata": {
+      "url": "/world/art-03/house-bake.json",
+      "bytes": 64704,
+      "sha256": "660f53d3255fa37f0977c2759f918834bd76c705699bf5c8c6730e16bb98abfc"
+    }
+  },
+  "release": {
+    "manifest": "40c0956a8d3bf6dd80786647ad9820e72a52505ecf52a26e43b36e4d98bfce1a",
+    "metadata": {
+      "url": "/world/art-03/house-bake.json",
+      "bytes": 61855,
+      "sha256": "71f850166a9fa14f7c1bb0e6bad0a56cbabd3aac128b8861eb60278c7e2d3b37"
+    }
+  },
+  "difference": "LF normalization of house-bake.json only"
+}

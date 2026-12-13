@@ -1,0 +1,342 @@
+{
+  "model": "authored.glb",
+  "modelSha256": "f4eec5c14dcd468edbd3f095c28dc0fabf58fe1ad274516d69268ddee46b1362",
+  "engine": "CYCLES",
+  "samples": 6,
+  "resolution": [
+    640,
+    360
+  ],
+  "viewTransform": "AgX",
+  "lighting": "Static house and stage practicals",
+  "staticPracticalCount": 62,
+  "canonicalCameras": [
+    "REF-01",
+    "REF-02",
+    "REF-03",
+    "REF-04",
+    "REF-05",
+    "REF-06",
+    "REF-07",
+    "REF-08"
+  ],
+  "views": {
+    "REF-01": {
+      "file": "REF-01.png",
+      "sha256": "601036166d87168ff4ce4f269ae2322b3e87ec192e6203f1007d138858b72517",
+      "camera": {
+        "id": "REF-01",
+        "position": [
+          0,
+          1.73,
+          14.22
+        ],
+        "target": [
+          0,
+          1.8,
+          -10.55
+        ],
+        "fov": 50,
+        "view": "Centered from the entrance"
+      }
+    },
+    "REF-02": {
+      "file": "REF-02.png",
+      "sha256": "f253a36cd6fbd172a61cdce756dab5c9bc6c3d43957d232795646bba3f2f2a74",
+      "camera": {
+        "id": "REF-02",
+        "position": [
+          0,
+          1.55,
+          6.7
+        ],
+        "target": [
+          0,
+          1.65,
+          -10.55
+        ],
+        "fov": 55,
+        "view": "Centered from the dance floor"
+      }
+    },
+    "REF-03": {
+      "file": "REF-03.png",
+      "sha256": "3701b7b52d3e98fcb8b40e4df1c9419c3fa9d849317621d6b05120200f9eaa97",
+      "camera": {
+        "id": "REF-03",
+        "position": [
+          -4.05,
+          1.64,
+          -2.15
+        ],
+        "target": [
+          0.35,
+          2.2,
+          -10.18
+        ],
+        "fov": 56,
+        "view": "Front-left three-quarter stage"
+      }
+    },
+    "REF-04": {
+      "file": "REF-04.png",
+      "sha256": "a94b3a1b83263445f7b7eefc1ed460fdd54a62fc516d7352cef87cdaf5d74ad0",
+      "camera": {
+        "id": "REF-04",
+        "position": [
+          -10.85,
+          2.05,
+          7.65
+        ],
+        "target": [
+          -1.1,
+          1.92,
+          -9.7
+        ],
+        "fov": 59,
+        "view": "Standing at the west lounge"
+      }
+    },
+    "REF-05": {
+      "file": "REF-05.png",
+      "sha256": "180a7ef69d5c53fe8d4e9254edd9c584e6e5a32fc5949affdb287e5322ade8e8",
+      "camera": {
+        "id": "REF-05",
+        "position": [
+          8.47,
+          1.75,
+          15.62
+        ],
+        "target": [
+          8.25,
+          1.8,
+          -4.2
+        ],
+        "fov": 59,
+        "view": "Bar counter and stage"
+      }
+    },
+    "REF-06": {
+      "file": "REF-06.png",
+      "sha256": "a1b43058d87d83f31ed83b79616762ea1c20c11a8c11fd106009951f4aaa9345",
+      "camera": {
+        "id": "REF-06",
+        "position": [
+          -11.06,
+          1.59,
+          0.06
+        ],
+        "target": [
+          -0.95,
+          1.85,
+          -10.96
+        ],
+        "fov": 61,
+        "view": "Seated eye level at WestSofa3-01"
+      }
+    },
+    "REF-07": {
+      "file": "REF-07.png",
+      "sha256": "cbfc422dd8bdd3946dbf906dcf5c5ea057d8f2fec182f20acbf1d50a5dc58933",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      }
+    },
+    "REF-08": {
+      "file": "REF-08.png",
+      "sha256": "50f343d9710a3a97613edebab6cbe030795b09918fb5a5f6be473b10b3741494",
+      "camera": {
+        "id": "REF-08",
+        "position": [
+          0,
+          1.48,
+          3.8
+        ],
+        "target": [
+          0,
+          6.78,
+          -8.3
+        ],
+        "fov": 64,
+        "view": "Center hall, pitched up toward trusses"
+      }
+    },
+    "Lounge-Cushions": {
+      "file": "Lounge-Cushions.png",
+      "sha256": "e3980aebc2eae1f2d9f8c907ac12b1d11562d45a504ee6ebda2ff7e75cf83992",
+      "camera": {
+        "id": "Lounge-Cushions",
+        "position": [
+          -9.83,
+          1.49,
+          2.29
+        ],
+        "target": [
+          -11.3,
+          1.03,
+          0.48
+        ],
+        "fov": 43,
+        "view": "West sofa stitching and leather"
+      }
+    },
+    "Lounge-Table": {
+      "file": "Lounge-Table.png",
+      "sha256": "3a92e63891099df9a456314955257b73d18060aad3796f9dd368cb061ee29ae3",
+      "camera": {
+        "id": "Lounge-Table",
+        "position": [
+          -9.15,
+          1.3,
+          -0.02
+        ],
+        "target": [
+          -10.53,
+          1.01,
+          -0.83
+        ],
+        "fov": 39,
+        "view": "Black stone and amber table practical"
+      }
+    },
+    "Lounge-Seated": {
+      "file": "Lounge-Seated.png",
+      "sha256": "05d46bad200e5e6175ab3bfb9ff541b739afa94ba901f13c6f49fdd7ef1850d6",
+      "camera": {
+        "id": "Lounge-Seated",
+        "position": [
+          -9.57,
+          1.61,
+          1.92
+        ],
+        "target": [
+          -11.19,
+          1.16,
+          0.3
+        ],
+        "fov": 43,
+        "view": "B-03 on WestSofa3-01"
+      }
+    },
+    "Bar-Detail": {
+      "file": "Bar-Detail.png",
+      "sha256": "85ab22bfc4b52960ae47593ca89eebbf5467dc724d0c3a4e5a79637b20be5500",
+      "camera": {
+        "id": "Bar-Detail",
+        "position": [
+          9,
+          1.75,
+          14.25
+        ],
+        "target": [
+          11.45,
+          1.88,
+          12.55
+        ],
+        "fov": 50,
+        "view": "Unmodified bar reference for the next gate"
+      }
+    },
+    "Ceiling-Fixture": {
+      "file": "Ceiling-Fixture.png",
+      "sha256": "fe13823ed98557f03971fa420e9b2b9e0c3ebdbb0ae7a3eca5b9f115124e78b1",
+      "camera": {
+        "id": "Ceiling-Fixture",
+        "position": [
+          -2.4,
+          2.04,
+          -6.8
+        ],
+        "target": [
+          -2.85,
+          4.3,
+          -7.88
+        ],
+        "fov": 45,
+        "view": "Unmodified suspended fixture reference"
+      }
+    },
+    "Floor-Highlights": {
+      "file": "Floor-Highlights.png",
+      "sha256": "e9e8f37be51911cb06b5bdb3f205327795d13cd8f8979a5047916778bf061cc0",
+      "camera": {
+        "id": "Floor-Highlights",
+        "position": [
+          -3.08,
+          1.28,
+          2.58
+        ],
+        "target": [
+          0.05,
+          0.06,
+          -4.58
+        ],
+        "fov": 44,
+        "view": "Dance floor and highlights toward the stage"
+      }
+    }
+  },
+  "collections": {
+    "ARCHITECTURE": 59,
+    "FLOOR_AND_SURFACES": 1,
+    "LOUNGE_FURNITURE": 42,
+    "BAR_FURNITURE": 10,
+    "STAGE_AND_DJ": 14,
+    "LIGHTING_STATIC": 83,
+    "LIGHTING_DYNAMIC_FIXTURES": 0,
+    "DECORATION": 22,
+    "COLLISION": 79,
+    "WALK_SURFACES": 28,
+    "SEAT_ANCHORS": 93,
+    "REVIEW_CAMERAS": 24,
+    "B03_FIT_REVIEW": 10
+  },
+  "seatFit": {
+    "seatId": "WestSofa3-01",
+    "seatTopM": 0.9,
+    "hipRegionPantsMinimumM": 0.91034,
+    "hips": [
+      -11.348,
+      -0.06,
+      1.021
+    ],
+    "knees": [
+      [
+        -10.94808,
+        0.05352,
+        0.95266
+      ],
+      [
+        -10.94808,
+        -0.17352,
+        0.95266
+      ]
+    ],
+    "footSupport": [
+      {
+        "lowestSoleAtSupportM": 0.45103,
+        "surfaceM": 0.45,
+        "gapM": 0.00103
+      },
+      {
+        "lowestSoleAtSupportM": 0.45103,
+        "surfaceM": 0.45,
+        "gapM": 0.00103
+      }
+    ],
+    "pantsSeatIntersectingTrianglePairs": 246,
+    "legsOrShoesTableOrCounterIntersectingTrianglePairs": 0
+  }
+}

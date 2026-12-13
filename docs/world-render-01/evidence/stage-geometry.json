@@ -1,0 +1,61 @@
+{
+  "status": "PASS",
+  "canonicalObjectsPreserved": 281,
+  "movingLightPlacementsPreserved": 7,
+  "added": [
+    {
+      "name": "Gate D | Deck and mixer finishing",
+      "batchPrimitives": 3,
+      "faces": 664,
+      "triangles": 1648,
+      "bounds": [
+        [
+          -1.3250000476837158,
+          9.77888011932373,
+          1.8539999723434448
+        ],
+        [
+          1.3250000476837158,
+          10.350500106811523,
+          1.909749984741211
+        ]
+      ]
+    },
+    {
+      "name": "Gate D | Stage rigging and signal cable installation",
+      "batchPrimitives": 2,
+      "faces": 982,
+      "triangles": 2308,
+      "bounds": [
+        [
+          -7.049000263214111,
+          -7.815999984741211,
+          2.9659249782562256
+        ],
+        [
+          7.049000263214111,
+          10.516000747680664,
+          5.552500247955322
+        ]
+      ]
+    },
+    {
+      "name": "Gate D | Column practical and stage tread fittings",
+      "batchPrimitives": 3,
+      "faces": 984,
+      "triangles": 2352,
+      "bounds": [
+        [
+          -7.94350004196167,
+          -9.488999366760254,
+          0.09200000762939453
+        ],
+        [
+          7.94350004196167,
+          7.261000156402588,
+          1.4555000066757202
+        ]
+      ]
+    }
+  ]
+}

@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
+import {
+  WORLD_ART_03_MANIFEST,
+  WORLD_BASE_MANIFEST,
+  worldArtManifestForMode,
+} from "../src/venue/world-art-release";
 import { assertWorldPreviewStorage, worldMode } from "../src/venue/world-environment";
 import {
   emptyWorldRoom,
   updateWorldRoom,
-  worldMessage,
   type WorldMessage,
+  worldMessage,
 } from "../src/venue/world-room";
 
 const actor = {
@@ -131,6 +136,41 @@ describe("authoritative venue room", () => {
     expect(
       room(actor, { type: "sync", connectionId: a }, 1500).snapshot.guests[0].clip,
     ).toBe("Idle");
+  });
+
+  it.each([
+    ["local", WORLD_ART_03_MANIFEST, 9.12],
+    ["preview", WORLD_BASE_MANIFEST, 9.42],
+    ["production", WORLD_BASE_MANIFEST, 9.42],
+  ] as const)("selects a matching stage collision plan for %s", (mode, manifest, y) => {
+    expect(worldArtManifestForMode(mode)).toBe(manifest);
+    const state = emptyWorldRoom();
+    const update = (message: WorldMessage, now: number) =>
+      updateWorldRoom({
+        state,
+        identity: actor,
+        message,
+        role: "performer",
+        mode,
+        now,
+        env: {},
+        eventId: "effect",
+      });
+    update({ type: "join", connectionId: a }, 1000);
+    const member = state.members[actor.publicId];
+    const stageApproach = { x: 0, y: 9.12, floor: 0.75 };
+    Object.assign(member.guest, stageApproach);
+    member.pose = { ...stageApproach, surface: "Stage" };
+
+    const result = update(
+      {
+        type: "sync",
+        connectionId: a,
+        pose: { x: 0, y: 9.42, heading: 0, clip: "Walk" },
+      },
+      1100,
+    );
+    expect(result.snapshot.guests[0].y).toBeCloseTo(y);
   });
 
   it("shares the optional effect after partner consent and enforces cooldown", () => {

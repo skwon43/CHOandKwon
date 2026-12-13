@@ -1,0 +1,564 @@
+{
+  "modelSha256": "f5e062d2b6744567e730b5c66a4310e15cafbfc09d29f7f06f2bb2440f04415e",
+  "resolution": [
+    768,
+    432
+  ],
+  "engine": "Cycles CPU",
+  "viewTransform": "AgX",
+  "samples": 4,
+  "threads": 3,
+  "phaseSeconds": 3.2,
+  "pattern": "Energy Flow",
+  "nominalWebEnvironmentScale": 0.8,
+  "avatarGltfSpawn": [
+    0,
+    0,
+    14.75
+  ],
+  "staticPracticalCount": 66,
+  "differences": [
+    "Physical Cycles room lighting and AgX; browser uses baked irradiance and ACES filmic.",
+    "Energy Flow formula sampled offline without the browser's derivative-dependent scan mask.",
+    "Closed local Cycles volumes approximate real-time source-over shafts at the same aim/phase.",
+    "Physical specular response and source spots replace screen-space reflection and pool overlays."
+  ],
+  "presets": {
+    "STANDBY": {
+      "frames": {
+        "REF-01": {
+          "file": "standby/REF-01.png",
+          "camera": {
+            "id": "REF-01",
+            "position": [
+              0,
+              1.73,
+              14.22
+            ],
+            "target": [
+              0,
+              1.8,
+              -10.55
+            ],
+            "fov": 50,
+            "view": "Centered from the entrance"
+          },
+          "sha256": "bc6413ca2e0ae9dfbdb9e04f85749069268400920094f3f2166b9b502f40ce26"
+        },
+        "REF-02": {
+          "file": "standby/REF-02.png",
+          "camera": {
+            "id": "REF-02",
+            "position": [
+              0,
+              1.55,
+              6.7
+            ],
+            "target": [
+              0,
+              1.65,
+              -10.55
+            ],
+            "fov": 55,
+            "view": "Centered from the dance floor"
+          },
+          "sha256": "e96895580a35802603ddb192ed4a753658fbc92f953f2dce509dc07081ea740c"
+        },
+        "REF-03": {
+          "file": "standby/REF-03.png",
+          "camera": {
+            "id": "REF-03",
+            "position": [
+              -4.05,
+              1.64,
+              -2.15
+            ],
+            "target": [
+              0.35,
+              2.2,
+              -10.18
+            ],
+            "fov": 56,
+            "view": "Front-left three-quarter stage"
+          },
+          "sha256": "aa50049692930e8c5bf993b593f3d55d1758bf1e5dcf380e59b7e37f2aaeabe6"
+        },
+        "REF-04": {
+          "file": "standby/REF-04.png",
+          "camera": {
+            "id": "REF-04",
+            "position": [
+              -10.85,
+              2.05,
+              7.65
+            ],
+            "target": [
+              -1.1,
+              1.92,
+              -9.7
+            ],
+            "fov": 59,
+            "view": "Standing at the west lounge"
+          },
+          "sha256": "c1bee2ab8c40536cab8d1e0d8ab96863262f9f7c879768a67d7f402dd8a69831"
+        },
+        "REF-05": {
+          "file": "standby/REF-05.png",
+          "camera": {
+            "id": "REF-05",
+            "position": [
+              8.47,
+              1.75,
+              15.62
+            ],
+            "target": [
+              8.25,
+              1.8,
+              -4.2
+            ],
+            "fov": 59,
+            "view": "Bar counter and stage"
+          },
+          "sha256": "567637a96ed9b6cfebd0e94876e17a41a7386857a1c8a0657e92e38372f5152e"
+        },
+        "REF-06": {
+          "file": "standby/REF-06.png",
+          "camera": {
+            "id": "REF-06",
+            "position": [
+              -11.06,
+              1.59,
+              0.06
+            ],
+            "target": [
+              -0.95,
+              1.85,
+              -10.96
+            ],
+            "fov": 61,
+            "view": "Seated eye level at WestSofa3-01"
+          },
+          "sha256": "d6ed4105d6627786409d3dba0562f16f80b709dbfe764819d5a2f490c49118ad"
+        },
+        "REF-07": {
+          "file": "standby/REF-07.png",
+          "camera": {
+            "id": "REF-07",
+            "position": [
+              0,
+              2.29,
+              -11.075
+            ],
+            "target": [
+              0,
+              1.7,
+              12.7
+            ],
+            "fov": 61,
+            "view": "Behind the DJ console"
+          },
+          "sha256": "17a8da4160f51788d5e296302ad27d1dbceedf0f65855786ea363e6de579b904"
+        },
+        "REF-08": {
+          "file": "standby/REF-08.png",
+          "camera": {
+            "id": "REF-08",
+            "position": [
+              0,
+              1.48,
+              3.8
+            ],
+            "target": [
+              0,
+              6.78,
+              -8.3
+            ],
+            "fov": 64,
+            "view": "Center hall, pitched up toward trusses"
+          },
+          "sha256": "593aaf21664cc0b13f64752d2eb0981a73a189aed393873679cfb4dfc746e0e4"
+        }
+      },
+      "fixtures": [
+        {
+          "fixture": 1,
+          "lengthMetres": 7.266829788208008,
+          "aimGltfMetres": [
+            0.47338123977722557,
+            0.011,
+            -2.738522286161988
+          ],
+          "nominalWebOpacity": 0.23069499999999998
+        },
+        {
+          "fixture": 2,
+          "lengthMetres": 6.328220664978027,
+          "aimGltfMetres": [
+            -4.28251833269176,
+            0.011,
+            -0.9287144024256739
+          ],
+          "nominalWebOpacity": 0.21160299999999999
+        },
+        {
+          "fixture": 3,
+          "lengthMetres": 6.43216544342041,
+          "aimGltfMetres": [
+            1.0387929523199706,
+            0.011,
+            -2.288812735118409
+          ],
+          "nominalWebOpacity": 0.23069499999999998
+        },
+        {
+          "fixture": 4,
+          "lengthMetres": 5.492782890319824,
+          "aimGltfMetres": [
+            -1.1352226340422362,
+            0.761,
+            -8.187872485572113
+          ],
+          "nominalWebOpacity": 0.214785
+        },
+        {
+          "fixture": 8,
+          "lengthMetres": 4.984208776877253,
+          "aimGltfMetres": [
+            -0.8999250459952486,
+            4.28,
+            -10.687149119954986
+          ],
+          "nominalWebOpacity": 0.165464
+        },
+        {
+          "fixture": 9,
+          "lengthMetres": 4.9501927598354785,
+          "aimGltfMetres": [
+            1.196815728578612,
+            4.28,
+            -10.906054240335386
+          ],
+          "nominalWebOpacity": 0.165464
+        },
+        {
+          "fixture": 5,
+          "lengthMetres": 6.451308547973633,
+          "aimGltfMetres": [
+            0.30824809181107105,
+            0.761,
+            -8.838205384085859
+          ],
+          "nominalWebOpacity": 0.198875
+        },
+        {
+          "fixture": 6,
+          "lengthMetres": 6.42917472076416,
+          "aimGltfMetres": [
+            1.737311924607129,
+            0.011,
+            4.403201402545048
+          ],
+          "nominalWebOpacity": 0.173419
+        },
+        {
+          "fixture": 7,
+          "lengthMetres": 6.045070945739746,
+          "aimGltfMetres": [
+            -1.8712936380447232,
+            0.011,
+            3.6769000221327204
+          ],
+          "nominalWebOpacity": 0.157509
+        },
+        {
+          "fixture": 10,
+          "lengthMetres": 4.574559369260575,
+          "aimGltfMetres": [
+            -3.472085813967505,
+            4.45,
+            -10.922446471737912
+          ],
+          "nominalWebOpacity": 0.165464
+        },
+        {
+          "fixture": 11,
+          "lengthMetres": 4.568581903916463,
+          "aimGltfMetres": [
+            3.2273154265604678,
+            4.45,
+            -10.806145781201304
+          ],
+          "nominalWebOpacity": 0.165464
+        }
+      ]
+    },
+    "LIVE": {
+      "frames": {
+        "REF-01": {
+          "file": "live/REF-01.png",
+          "camera": {
+            "id": "REF-01",
+            "position": [
+              0,
+              1.73,
+              14.22
+            ],
+            "target": [
+              0,
+              1.8,
+              -10.55
+            ],
+            "fov": 50,
+            "view": "Centered from the entrance"
+          },
+          "sha256": "46f3fda621a72686b7fde314e14ec34fdcb171d8caa315f591f0543f1842bfe2"
+        },
+        "REF-02": {
+          "file": "live/REF-02.png",
+          "camera": {
+            "id": "REF-02",
+            "position": [
+              0,
+              1.55,
+              6.7
+            ],
+            "target": [
+              0,
+              1.65,
+              -10.55
+            ],
+            "fov": 55,
+            "view": "Centered from the dance floor"
+          },
+          "sha256": "b5a1a835c065510e11d94647cbc1a270d1ab915d205b5fb58f40a4ce58d3c40f"
+        },
+        "REF-03": {
+          "file": "live/REF-03.png",
+          "camera": {
+            "id": "REF-03",
+            "position": [
+              -4.05,
+              1.64,
+              -2.15
+            ],
+            "target": [
+              0.35,
+              2.2,
+              -10.18
+            ],
+            "fov": 56,
+            "view": "Front-left three-quarter stage"
+          },
+          "sha256": "b8ef9b8e177f5326df5d86a721032216c02babc44390a14951f2138a57b4caa6"
+        },
+        "REF-04": {
+          "file": "live/REF-04.png",
+          "camera": {
+            "id": "REF-04",
+            "position": [
+              -10.85,
+              2.05,
+              7.65
+            ],
+            "target": [
+              -1.1,
+              1.92,
+              -9.7
+            ],
+            "fov": 59,
+            "view": "Standing at the west lounge"
+          },
+          "sha256": "4dba92b1d4853485af96f2d7d6683c29af4e36fcb495d9448d75421060d06d8a"
+        },
+        "REF-05": {
+          "file": "live/REF-05.png",
+          "camera": {
+            "id": "REF-05",
+            "position": [
+              8.47,
+              1.75,
+              15.62
+            ],
+            "target": [
+              8.25,
+              1.8,
+              -4.2
+            ],
+            "fov": 59,
+            "view": "Bar counter and stage"
+          },
+          "sha256": "e9943c921a8a82807743d16e8bb785e4c63bcca69377abd780221392c9e566f8"
+        },
+        "REF-06": {
+          "file": "live/REF-06.png",
+          "camera": {
+            "id": "REF-06",
+            "position": [
+              -11.06,
+              1.59,
+              0.06
+            ],
+            "target": [
+              -0.95,
+              1.85,
+              -10.96
+            ],
+            "fov": 61,
+            "view": "Seated eye level at WestSofa3-01"
+          },
+          "sha256": "2f5404c95c4747e24694dc6ae8465043dde6bbcbb9a465215079b9a435a2fa42"
+        },
+        "REF-07": {
+          "file": "live/REF-07.png",
+          "camera": {
+            "id": "REF-07",
+            "position": [
+              0,
+              2.29,
+              -11.075
+            ],
+            "target": [
+              0,
+              1.7,
+              12.7
+            ],
+            "fov": 61,
+            "view": "Behind the DJ console"
+          },
+          "sha256": "6c8db806611e96526f156c85ca5d0c1619e73c38b9e9210de0e1fec2660a0792"
+        },
+        "REF-08": {
+          "file": "live/REF-08.png",
+          "camera": {
+            "id": "REF-08",
+            "position": [
+              0,
+              1.48,
+              3.8
+            ],
+            "target": [
+              0,
+              6.78,
+              -8.3
+            ],
+            "fov": 64,
+            "view": "Center hall, pitched up toward trusses"
+          },
+          "sha256": "3a78d7ad84f115c1bce2fbb0fd7da0baa4cec4f2acbd435ba5824a34600732b2"
+        }
+      },
+      "fixtures": [
+        {
+          "fixture": 1,
+          "lengthMetres": 7.377487480163574,
+          "aimGltfMetres": [
+            0.8553366082301896,
+            0.011,
+            -3.392927014716773
+          ],
+          "nominalWebOpacity": 0.4667549999999999
+        },
+        {
+          "fixture": 2,
+          "lengthMetres": 6.896569549560547,
+          "aimGltfMetres": [
+            -5.005639012672707,
+            0.011,
+            -0.43821473664464916
+          ],
+          "nominalWebOpacity": 0.428127
+        },
+        {
+          "fixture": 3,
+          "lengthMetres": 6.84041911315918,
+          "aimGltfMetres": [
+            0.49124549759988667,
+            0.011,
+            -2.1135946584120333
+          ],
+          "nominalWebOpacity": 0.4667549999999999
+        },
+        {
+          "fixture": 4,
+          "lengthMetres": 4.923177539825439,
+          "aimGltfMetres": [
+            -0.5201783587995487,
+            0.761,
+            -8.754507330619525
+          ],
+          "nominalWebOpacity": 0.4345649999999999
+        },
+        {
+          "fixture": 8,
+          "lengthMetres": 5.0160149633619415,
+          "aimGltfMetres": [
+            -0.5274376777089151,
+            4.28,
+            -10.306712508916991
+          ],
+          "nominalWebOpacity": 0.33477599999999996
+        },
+        {
+          "fixture": 9,
+          "lengthMetres": 4.884885961124906,
+          "aimGltfMetres": [
+            1.674515314962819,
+            4.28,
+            -11.152482292204903
+          ],
+          "nominalWebOpacity": 0.33477599999999996
+        },
+        {
+          "fixture": 5,
+          "lengthMetres": 6.971210300445557,
+          "aimGltfMetres": [
+            0.76141308199732,
+            0.761,
+            -8.203066256695362
+          ],
+          "nominalWebOpacity": 0.402375
+        },
+        {
+          "fixture": 6,
+          "lengthMetres": 6.602688133239746,
+          "aimGltfMetres": [
+            1.2714324359820894,
+            0.011,
+            4.269187237105869
+          ],
+          "nominalWebOpacity": 0.350871
+        },
+        {
+          "fixture": 7,
+          "lengthMetres": 5.639673530578613,
+          "aimGltfMetres": [
+            -2.476361783354612,
+            0.011,
+            3.324386449149147
+          ],
+          "nominalWebOpacity": 0.318681
+        },
+        {
+          "fixture": 10,
+          "lengthMetres": 4.540766725999661,
+          "aimGltfMetres": [
+            -3.735786099419906,
+            4.45,
+            -10.958088640805569
+          ],
+          "nominalWebOpacity": 0.33477599999999996
+        },
+        {
+          "fixture": 11,
+          "lengthMetres": 4.54853072285495,
+          "aimGltfMetres": [
+            2.7900823298927167,
+            4.45,
+            -10.508745063732306
+          ],
+          "nominalWebOpacity": 0.33477599999999996
+        }
+      ]
+    }
+  }
+}

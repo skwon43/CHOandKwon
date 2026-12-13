@@ -1,0 +1,772 @@
+{
+  "schemaVersion": 1,
+  "space": "glTF world; meters; x right, y up, z toward entrance",
+  "positionMeaning": "Seat cushion top center; add the pose-specific pelvis offset.",
+  "rotationMeaning": "Yaw in radians about +Y with +Z forward at zero.",
+  "seats": [
+    {
+      "seatId": "FrontLoungeRear-01",
+      "seatType": "sofa",
+      "collisionId": "FrontLoungeRear",
+      "position": [
+        -10.16,
+        0.45,
+        14.59982
+      ],
+      "rotation": -3.141593,
+      "approachPosition": [
+        -9.99,
+        0,
+        13.93
+      ],
+      "exitPosition": [
+        -9.935,
+        0,
+        13.9
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0
+    },
+    {
+      "seatId": "FrontLoungeRear-02",
+      "seatType": "sofa",
+      "collisionId": "FrontLoungeRear",
+      "position": [
+        -9.24,
+        0.45,
+        14.61871
+      ],
+      "rotation": -3.141593,
+      "approachPosition": [
+        -9.24,
+        0,
+        13.93
+      ],
+      "exitPosition": [
+        -9.185,
+        0,
+        13.9
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0
+    },
+    {
+      "seatId": "FrontLoungeRear-03",
+      "seatType": "sofa",
+      "collisionId": "FrontLoungeRear",
+      "position": [
+        -8.32,
+        0.45,
+        14.625
+      ],
+      "rotation": -3.141593,
+      "approachPosition": [
+        -8.32,
+        0,
+        13.93
+      ],
+      "exitPosition": [
+        -8.265,
+        0,
+        13.9
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0
+    },
+    {
+      "seatId": "FrontLoungeRear-04",
+      "seatType": "sofa",
+      "collisionId": "FrontLoungeRear",
+      "position": [
+        -7.4,
+        0.45,
+        14.61871
+      ],
+      "rotation": -3.141593,
+      "approachPosition": [
+        -7.4,
+        0,
+        13.93
+      ],
+      "exitPosition": [
+        -7.345,
+        0,
+        13.9
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0
+    },
+    {
+      "seatId": "FrontLoungeRear-05",
+      "seatType": "sofa",
+      "collisionId": "FrontLoungeRear",
+      "position": [
+        -6.48,
+        0.45,
+        14.59982
+      ],
+      "rotation": -3.141593,
+      "approachPosition": [
+        -6.48,
+        0,
+        13.93
+      ],
+      "exitPosition": [
+        -6.425,
+        0,
+        13.9
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0
+    },
+    {
+      "seatId": "FrontLoungeEnd-01",
+      "seatType": "sofa",
+      "collisionId": "FrontLoungeEnd",
+      "position": [
+        -10.68018,
+        0.45,
+        12.7
+      ],
+      "rotation": 1.570796,
+      "approachPosition": [
+        -9.96,
+        0,
+        12.7
+      ],
+      "exitPosition": [
+        -9.94,
+        0,
+        12.63
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0
+    },
+    {
+      "seatId": "FrontLoungeEnd-02",
+      "seatType": "sofa",
+      "collisionId": "FrontLoungeEnd",
+      "position": [
+        -10.68018,
+        0.45,
+        13.64
+      ],
+      "rotation": 1.570796,
+      "approachPosition": [
+        -9.96,
+        0,
+        13.64
+      ],
+      "exitPosition": [
+        -9.94,
+        0,
+        13.57
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0
+    },
+    {
+      "seatId": "WestSofa1-01",
+      "seatType": "sofa",
+      "collisionId": "WestSofa1",
+      "position": [
+        -11.24,
+        0.9,
+        8.06
+      ],
+      "rotation": 1.570796,
+      "approachPosition": [
+        -10.63,
+        0.45,
+        8.06
+      ],
+      "exitPosition": [
+        -10.6,
+        0.45,
+        8.06
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "WestSofa1-02",
+      "seatType": "sofa",
+      "collisionId": "WestSofa1",
+      "position": [
+        -11.24,
+        0.9,
+        8.94
+      ],
+      "rotation": 1.570796,
+      "approachPosition": [
+        -10.63,
+        0.45,
+        8.94
+      ],
+      "exitPosition": [
+        -10.6,
+        0.45,
+        8.94
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "WestSofa2-01",
+      "seatType": "sofa",
+      "collisionId": "WestSofa2",
+      "position": [
+        -11.24,
+        0.9,
+        4.06
+      ],
+      "rotation": 1.570796,
+      "approachPosition": [
+        -10.63,
+        0.45,
+        4.06
+      ],
+      "exitPosition": [
+        -10.6,
+        0.45,
+        4.06
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "WestSofa2-02",
+      "seatType": "sofa",
+      "collisionId": "WestSofa2",
+      "position": [
+        -11.24,
+        0.9,
+        4.94
+      ],
+      "rotation": 1.570796,
+      "approachPosition": [
+        -10.63,
+        0.45,
+        4.94
+      ],
+      "exitPosition": [
+        -10.6,
+        0.45,
+        4.94
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "WestSofa3-01",
+      "seatType": "sofa",
+      "collisionId": "WestSofa3",
+      "position": [
+        -11.24,
+        0.9,
+        0.06
+      ],
+      "rotation": 1.570796,
+      "approachPosition": [
+        -10.63,
+        0.45,
+        0.06
+      ],
+      "exitPosition": [
+        -10.6,
+        0.45,
+        0.06
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "WestSofa3-02",
+      "seatType": "sofa",
+      "collisionId": "WestSofa3",
+      "position": [
+        -11.24,
+        0.9,
+        0.94
+      ],
+      "rotation": 1.570796,
+      "approachPosition": [
+        -10.63,
+        0.45,
+        0.94
+      ],
+      "exitPosition": [
+        -10.6,
+        0.45,
+        0.94
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "WestSofa4-01",
+      "seatType": "sofa",
+      "collisionId": "WestSofa4",
+      "position": [
+        -11.24,
+        0.9,
+        -3.64
+      ],
+      "rotation": 1.570796,
+      "approachPosition": [
+        -10.63,
+        0.45,
+        -3.64
+      ],
+      "exitPosition": [
+        -10.6,
+        0.45,
+        -3.64
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "WestSofa4-02",
+      "seatType": "sofa",
+      "collisionId": "WestSofa4",
+      "position": [
+        -11.24,
+        0.9,
+        -2.76
+      ],
+      "rotation": 1.570796,
+      "approachPosition": [
+        -10.63,
+        0.45,
+        -2.76
+      ],
+      "exitPosition": [
+        -10.6,
+        0.45,
+        -2.76
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "WestSofa5-01",
+      "seatType": "sofa",
+      "collisionId": "WestSofa5",
+      "position": [
+        -11.24,
+        0.9,
+        -7.34
+      ],
+      "rotation": 1.570796,
+      "approachPosition": [
+        -10.63,
+        0.45,
+        -7.34
+      ],
+      "exitPosition": [
+        -10.6,
+        0.45,
+        -7.34
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "WestSofa5-02",
+      "seatType": "sofa",
+      "collisionId": "WestSofa5",
+      "position": [
+        -11.24,
+        0.9,
+        -6.46
+      ],
+      "rotation": 1.570796,
+      "approachPosition": [
+        -10.63,
+        0.45,
+        -6.46
+      ],
+      "exitPosition": [
+        -10.6,
+        0.45,
+        -6.46
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "EastSofa1-01",
+      "seatType": "sofa",
+      "collisionId": "EastSofa1",
+      "position": [
+        11.24,
+        0.9,
+        8.94
+      ],
+      "rotation": -1.570796,
+      "approachPosition": [
+        10.63,
+        0.45,
+        8.94
+      ],
+      "exitPosition": [
+        10.6,
+        0.45,
+        8.94
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "EastSofa1-02",
+      "seatType": "sofa",
+      "collisionId": "EastSofa1",
+      "position": [
+        11.24,
+        0.9,
+        8.06
+      ],
+      "rotation": -1.570796,
+      "approachPosition": [
+        10.63,
+        0.45,
+        8.06
+      ],
+      "exitPosition": [
+        10.6,
+        0.45,
+        8.06
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "EastSofa2-01",
+      "seatType": "sofa",
+      "collisionId": "EastSofa2",
+      "position": [
+        11.24,
+        0.9,
+        4.94
+      ],
+      "rotation": -1.570796,
+      "approachPosition": [
+        10.63,
+        0.45,
+        4.94
+      ],
+      "exitPosition": [
+        10.6,
+        0.45,
+        4.94
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "EastSofa2-02",
+      "seatType": "sofa",
+      "collisionId": "EastSofa2",
+      "position": [
+        11.24,
+        0.9,
+        4.06
+      ],
+      "rotation": -1.570796,
+      "approachPosition": [
+        10.63,
+        0.45,
+        4.06
+      ],
+      "exitPosition": [
+        10.6,
+        0.45,
+        4.06
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "EastSofa3-01",
+      "seatType": "sofa",
+      "collisionId": "EastSofa3",
+      "position": [
+        11.24,
+        0.9,
+        0.94
+      ],
+      "rotation": -1.570796,
+      "approachPosition": [
+        10.63,
+        0.45,
+        0.94
+      ],
+      "exitPosition": [
+        10.6,
+        0.45,
+        0.94
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "EastSofa3-02",
+      "seatType": "sofa",
+      "collisionId": "EastSofa3",
+      "position": [
+        11.24,
+        0.9,
+        0.06
+      ],
+      "rotation": -1.570796,
+      "approachPosition": [
+        10.63,
+        0.45,
+        0.06
+      ],
+      "exitPosition": [
+        10.6,
+        0.45,
+        0.06
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "EastSofa4-01",
+      "seatType": "sofa",
+      "collisionId": "EastSofa4",
+      "position": [
+        11.24,
+        0.9,
+        -2.76
+      ],
+      "rotation": -1.570796,
+      "approachPosition": [
+        10.63,
+        0.45,
+        -2.76
+      ],
+      "exitPosition": [
+        10.6,
+        0.45,
+        -2.76
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "EastSofa4-02",
+      "seatType": "sofa",
+      "collisionId": "EastSofa4",
+      "position": [
+        11.24,
+        0.9,
+        -3.64
+      ],
+      "rotation": -1.570796,
+      "approachPosition": [
+        10.63,
+        0.45,
+        -3.64
+      ],
+      "exitPosition": [
+        10.6,
+        0.45,
+        -3.64
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "EastSofa5-01",
+      "seatType": "sofa",
+      "collisionId": "EastSofa5",
+      "position": [
+        11.24,
+        0.9,
+        -6.46
+      ],
+      "rotation": -1.570796,
+      "approachPosition": [
+        10.63,
+        0.45,
+        -6.46
+      ],
+      "exitPosition": [
+        10.6,
+        0.45,
+        -6.46
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "EastSofa5-02",
+      "seatType": "sofa",
+      "collisionId": "EastSofa5",
+      "position": [
+        11.24,
+        0.9,
+        -7.34
+      ],
+      "rotation": -1.570796,
+      "approachPosition": [
+        10.63,
+        0.45,
+        -7.34
+      ],
+      "exitPosition": [
+        10.6,
+        0.45,
+        -7.34
+      ],
+      "animationType": "seated-sofa",
+      "seatHeight": 0.45,
+      "supportHeight": 0.45
+    },
+    {
+      "seatId": "BarStool1-01",
+      "seatType": "bar-stool",
+      "collisionId": "BarStool1",
+      "position": [
+        10.106,
+        0.75,
+        14.75
+      ],
+      "rotation": 1.570796,
+      "approachPosition": [
+        9.48,
+        0,
+        14.78
+      ],
+      "exitPosition": [
+        9.47,
+        0,
+        14.67
+      ],
+      "animationType": "seated-bar-high",
+      "seatHeight": 0.75,
+      "supportHeight": 0.31,
+      "footrestPosition": [
+        10.324,
+        0.31,
+        14.75
+      ]
+    },
+    {
+      "seatId": "BarStool2-01",
+      "seatType": "bar-stool",
+      "collisionId": "BarStool2",
+      "position": [
+        10.106,
+        0.75,
+        13.65
+      ],
+      "rotation": 1.570796,
+      "approachPosition": [
+        9.48,
+        0,
+        13.68
+      ],
+      "exitPosition": [
+        9.47,
+        0,
+        13.57
+      ],
+      "animationType": "seated-bar-high",
+      "seatHeight": 0.75,
+      "supportHeight": 0.31,
+      "footrestPosition": [
+        10.324,
+        0.31,
+        13.65
+      ]
+    },
+    {
+      "seatId": "BarStool3-01",
+      "seatType": "bar-stool",
+      "collisionId": "BarStool3",
+      "position": [
+        10.106,
+        0.75,
+        12.55
+      ],
+      "rotation": 1.570796,
+      "approachPosition": [
+        9.48,
+        0,
+        12.58
+      ],
+      "exitPosition": [
+        9.47,
+        0,
+        12.47
+      ],
+      "animationType": "seated-bar-high",
+      "seatHeight": 0.75,
+      "supportHeight": 0.31,
+      "footrestPosition": [
+        10.324,
+        0.31,
+        12.55
+      ]
+    },
+    {
+      "seatId": "BarStool4-01",
+      "seatType": "bar-stool",
+      "collisionId": "BarStool4",
+      "position": [
+        10.106,
+        0.75,
+        11.45
+      ],
+      "rotation": 1.570796,
+      "approachPosition": [
+        9.48,
+        0,
+        11.48
+      ],
+      "exitPosition": [
+        9.47,
+        0,
+        11.37
+      ],
+      "animationType": "seated-bar-high",
+      "seatHeight": 0.75,
+      "supportHeight": 0.31,
+      "footrestPosition": [
+        10.324,
+        0.31,
+        11.45
+      ]
+    }
+  ]
+}

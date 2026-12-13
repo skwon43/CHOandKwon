@@ -69,6 +69,7 @@ export function useSharedPlayback(
   const [schedule, setSchedule] = useState<ShowcasePerformanceView[]>([]);
   const active = state.intent !== "off";
   const enabled = active || observe;
+  const getSharedClock = useCallback(() => clockRef.current, []);
 
   const dispatch = useCallback((event: ListeningEvent) => {
     const next = transitionListening(stateRef.current, event);
@@ -353,6 +354,7 @@ export function useSharedPlayback(
 
   return {
     audioRef,
+    getSharedClock,
     track,
     schedule,
     mediaSrc,

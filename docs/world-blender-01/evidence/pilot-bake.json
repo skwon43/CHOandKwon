@@ -1,0 +1,95 @@
+{
+  "method": "Cycles direct-only diffuse overlay on exact original UV1 and radiance scale",
+  "sourceAtlasSha256": "8d2cbbcc8f9e4dc8f9a3c470fde461fcc85a5c9b1c18ac29511119d3b0a1f1b4",
+  "pilotAtlasSha256": "e8fa0051d8205344e4b4399f7225648e5c0397d1daa8c651c6aba7d93901c765",
+  "pilotModelSha256": "0dd1755066e83778f32dc51f44784ec5943fefd4bfd8523ee295e0784e815725",
+  "atlasSize": [
+    1024,
+    1024
+  ],
+  "samples": 20,
+  "regionBlenderMetres": [
+    -12.02,
+    -2.03,
+    -8.92,
+    2.37
+  ],
+  "featherMetres": 0.43,
+  "receivers": [
+    "Solid_OuterWest",
+    "Walk_WestDeck",
+    "Walk_WestSeatingRibbon"
+  ],
+  "sources": [
+    {
+      "name": "Pilot | WestSofa3 shadowline",
+      "position": [
+        -10.937,
+        -0.5,
+        0.52
+      ],
+      "direction": [
+        0.23,
+        0.0,
+        -1.0
+      ],
+      "color": [
+        1.0,
+        0.48,
+        0.17
+      ],
+      "temperatureKelvin": 2500,
+      "powerWatts": 2.45,
+      "size": [
+        1.42,
+        0.031
+      ],
+      "roll": 1.5707963267948966
+    },
+    {
+      "name": "Pilot | WestTable3 dome pool",
+      "position": [
+        -10.39,
+        0.94,
+        1.014
+      ],
+      "direction": [
+        0.16,
+        -0.1,
+        -1.0
+      ],
+      "color": [
+        1.0,
+        0.6,
+        0.28
+      ],
+      "temperatureKelvin": 2750,
+      "powerWatts": 2.7,
+      "size": [
+        0.1,
+        0.085
+      ],
+      "roll": 0
+    }
+  ],
+  "retainedIndirect": "Original atlas, unchanged outside scoped additive overlay",
+  "movingSpotlightContribution": false,
+  "backgroundAndMeshEmissionDisabled": true,
+  "runtimeDynamicPilotLights": false,
+  "changedPixels": 500,
+  "changedOutsidePilotPixels": 0,
+  "changedAtlasFraction": 0.000476837158203125,
+  "coveredPilotTexels": 4637,
+  "deltaLinearLumaP95": 0.005518960766494274,
+  "deltaLinearLumaMax": 2.4758615493774414,
+  "clippedDeltaChannelFraction": 0.0028035367694630147,
+  "isolatedPeakPixelsFiltered": 1,
+  "receiverTriangleTexelHits": {
+    "Solid_OuterWest": 28278,
+    "Walk_WestDeck": 4112,
+    "Walk_WestSeatingRibbon": 6946
+  },
+  "targetAndUnaffectedReceiverTexelOverlap": 0,
+  "targetCoveredTexelsWithMultipleTriangles": 0,
+  "oneTexelGutter": 540
+}

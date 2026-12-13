@@ -1,0 +1,417 @@
+{
+  "method": "Independent Cycles review rig reconstructed with authored static practical positions",
+  "modelSha256": "0dd1755066e83778f32dc51f44784ec5943fefd4bfd8523ee295e0784e815725",
+  "cameraPackSha256": "8409bb5a3e463fd2a1c05f595e09abab1b94d201a648b3df6f491cbc3a827e9f",
+  "viewport": [
+    512,
+    288
+  ],
+  "state": "STANDBY practicals; no animated moving spots baked or rendered",
+  "toneMapping": "AgX",
+  "exposure": 0.0,
+  "samples": 6,
+  "pilot": true,
+  "controls": {
+    "baselineWorldStrength": 0.28,
+    "environment": [
+      {
+        "name": "Bake | Main room ceiling bounce",
+        "baselineWatts": 78.0
+      },
+      {
+        "name": "Gate C | Neutral hall ceiling fill",
+        "baselineWatts": 105.0
+      },
+      {
+        "name": "Gate C | Neutral house return",
+        "baselineWatts": 56.0
+      }
+    ],
+    "amber": [
+      {
+        "name": "ART Bar umbrella",
+        "baselineWatts": 1.440000057220459
+      },
+      {
+        "name": "ART Column wash 1 1.6",
+        "baselineWatts": 0.6200000047683716
+      },
+      {
+        "name": "ART Column wash 1 6.55",
+        "baselineWatts": 0.6200000047683716
+      },
+      {
+        "name": "ART Column wash 1 -3.8",
+        "baselineWatts": 0.6200000047683716
+      },
+      {
+        "name": "ART Column wash 1 -9.2",
+        "baselineWatts": 0.6200000047683716
+      },
+      {
+        "name": "ART Column wash -1 1.6",
+        "baselineWatts": 0.6200000047683716
+      },
+      {
+        "name": "ART Column wash -1 6.55",
+        "baselineWatts": 0.6200000047683716
+      },
+      {
+        "name": "ART Column wash -1 -3.8",
+        "baselineWatts": 0.6200000047683716
+      },
+      {
+        "name": "ART Column wash -1 -9.2",
+        "baselineWatts": 0.6200000047683716
+      },
+      {
+        "name": "ART Entry wash 1",
+        "baselineWatts": 0.9200000166893005
+      },
+      {
+        "name": "ART Entry wash -1",
+        "baselineWatts": 0.9200000166893005
+      },
+      {
+        "name": "ART Lounge umbrella",
+        "baselineWatts": 1.0399999618530273
+      },
+      {
+        "name": "Bake | AR2 EastSofa1 shadowline",
+        "baselineWatts": 6.26200008392334
+      },
+      {
+        "name": "Bake | AR2 EastSofa2 shadowline",
+        "baselineWatts": 6.26200008392334
+      },
+      {
+        "name": "Bake | AR2 EastSofa3 shadowline",
+        "baselineWatts": 6.26200008392334
+      },
+      {
+        "name": "Bake | AR2 EastSofa4 shadowline",
+        "baselineWatts": 6.26200008392334
+      },
+      {
+        "name": "Bake | AR2 EastSofa5 shadowline",
+        "baselineWatts": 6.26200008392334
+      },
+      {
+        "name": "Bake | AR2 FrontLoungeEnd shadowline",
+        "baselineWatts": 6.634000301361084
+      },
+      {
+        "name": "Bake | AR2 FrontLoungeRear shadowline",
+        "baselineWatts": 15.251999855041504
+      },
+      {
+        "name": "Bake | AR2 WestSofa1 shadowline",
+        "baselineWatts": 6.26200008392334
+      },
+      {
+        "name": "Bake | AR2 WestSofa2 shadowline",
+        "baselineWatts": 6.26200008392334
+      },
+      {
+        "name": "Bake | AR2 WestSofa3 shadowline",
+        "baselineWatts": 6.2372002601623535
+      },
+      {
+        "name": "Bake | AR2 WestSofa4 shadowline",
+        "baselineWatts": 6.26200008392334
+      },
+      {
+        "name": "Bake | AR2 WestSofa5 shadowline",
+        "baselineWatts": 6.26200008392334
+      },
+      {
+        "name": "Bake | AR2 Lamp EastTable1 opal",
+        "baselineWatts": 5.099999904632568
+      },
+      {
+        "name": "Bake | AR2 Lamp EastTable2 opal",
+        "baselineWatts": 5.099999904632568
+      },
+      {
+        "name": "Bake | AR2 Lamp EastTable3 opal",
+        "baselineWatts": 5.099999904632568
+      },
+      {
+        "name": "Bake | AR2 Lamp EastTable4 opal",
+        "baselineWatts": 5.099999904632568
+      },
+      {
+        "name": "Bake | AR2 Lamp EastTable5 opal",
+        "baselineWatts": 5.099999904632568
+      },
+      {
+        "name": "Bake | AR2 Lamp FrontLoungeTable opal",
+        "baselineWatts": 5.099999904632568
+      },
+      {
+        "name": "Bake | AR2 Lamp WestTable1 opal",
+        "baselineWatts": 5.099999904632568
+      },
+      {
+        "name": "Bake | AR2 Lamp WestTable2 opal",
+        "baselineWatts": 5.099999904632568
+      },
+      {
+        "name": "Bake | AR2 Lamp WestTable3 opal",
+        "baselineWatts": 5.099999904632568
+      },
+      {
+        "name": "Bake | AR2 Lamp WestTable4 opal",
+        "baselineWatts": 5.099999904632568
+      },
+      {
+        "name": "Bake | AR2 Lamp WestTable5 opal",
+        "baselineWatts": 5.099999904632568
+      },
+      {
+        "name": "Bake | Bar toe-kick",
+        "baselineWatts": 12.0
+      },
+      {
+        "name": "Bake | Back-bar shelf 1",
+        "baselineWatts": 16.0
+      },
+      {
+        "name": "Bake | Back-bar shelf 2",
+        "baselineWatts": 16.0
+      },
+      {
+        "name": "Bake | Back-bar shelf 3",
+        "baselineWatts": 16.0
+      },
+      {
+        "name": "Bake | WestStep1 nosing",
+        "baselineWatts": 2.799999952316284
+      },
+      {
+        "name": "Bake | WestStep2 nosing",
+        "baselineWatts": 2.799999952316284
+      },
+      {
+        "name": "Bake | WestStep3 nosing",
+        "baselineWatts": 2.799999952316284
+      },
+      {
+        "name": "Bake | EastStep1 nosing",
+        "baselineWatts": 2.799999952316284
+      },
+      {
+        "name": "Bake | EastStep2 nosing",
+        "baselineWatts": 2.799999952316284
+      },
+      {
+        "name": "Bake | EastStep3 nosing",
+        "baselineWatts": 2.799999952316284
+      },
+      {
+        "name": "Bake | Entry ceiling bounce",
+        "baselineWatts": 53.0
+      },
+      {
+        "name": "Bake | Side wall wash -1",
+        "baselineWatts": 49.0
+      },
+      {
+        "name": "Bake | Side wall wash 1",
+        "baselineWatts": 49.0
+      },
+      {
+        "name": "Bake | Brass pendant 1",
+        "baselineWatts": 27.0
+      },
+      {
+        "name": "Bake | Brass pendant 2",
+        "baselineWatts": 27.0
+      },
+      {
+        "name": "Bake | Brass pendant 3",
+        "baselineWatts": 27.0
+      },
+      {
+        "name": "Bake | Counter apron reveal",
+        "baselineWatts": 14.0
+      },
+      {
+        "name": "Bake | WestTerraceEdge1 reveal",
+        "baselineWatts": 27.200000762939453
+      },
+      {
+        "name": "Bake | WestTerraceEdge2 reveal",
+        "baselineWatts": 12.15999984741211
+      },
+      {
+        "name": "Bake | WestTerraceEdge3 reveal",
+        "baselineWatts": 7.168000221252441
+      },
+      {
+        "name": "Bake | WestTerraceEdge4 reveal",
+        "baselineWatts": 15.359999656677246
+      },
+      {
+        "name": "Bake | EastTerraceEdge1 reveal",
+        "baselineWatts": 27.200000762939453
+      },
+      {
+        "name": "Bake | EastTerraceEdge2 reveal",
+        "baselineWatts": 12.15999984741211
+      },
+      {
+        "name": "Bake | EastTerraceEdge3 reveal",
+        "baselineWatts": 7.168000221252441
+      },
+      {
+        "name": "Bake | EastTerraceEdge4 reveal",
+        "baselineWatts": 15.359999656677246
+      },
+      {
+        "name": "Bake | Stage stair cascade -1",
+        "baselineWatts": 7.800000190734863
+      },
+      {
+        "name": "Bake | Stage stair cascade 1",
+        "baselineWatts": 7.800000190734863
+      },
+      {
+        "name": "Pilot | WestSofa3 shadowline",
+        "baselineWatts": 2.450000047683716
+      },
+      {
+        "name": "Pilot | WestTable3 dome pool",
+        "baselineWatts": 2.700000047683716
+      }
+    ],
+    "stage": [
+      {
+        "name": "ART LED cyan spill",
+        "baselineWatts": 1.9600000381469727
+      },
+      {
+        "name": "ART LED violet spill",
+        "baselineWatts": 1.6799999475479126
+      },
+      {
+        "name": "Bake | DJ console teal line",
+        "baselineWatts": 9.199999809265137
+      },
+      {
+        "name": "Bake | Stage ceiling edge",
+        "baselineWatts": 48.0
+      },
+      {
+        "name": "Bake | Booth violet facade inset",
+        "baselineWatts": 9.600000381469727
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "id": "A",
+      "environmentFactor": 1.0,
+      "amberFactor": 1.0,
+      "stageFactor": 1.0,
+      "renders": [
+        {
+          "camera": "REF-02",
+          "file": "A-REF-02.png",
+          "sha256": "89b38578fc0f72593161c9db8b8d33bb011dd13fe926f3d3e707226c3aef5c00",
+          "linearLumaMedian": 0.004433139692991972,
+          "linearLumaP95": 0.033090777695178986,
+          "topCenterLinearLumaMedian": 0.004282271023839712,
+          "nearWhitePixelFraction": 0.0
+        },
+        {
+          "camera": "REF-04",
+          "file": "A-REF-04.png",
+          "sha256": "875a7edede35b53207f2f0bfb8767bd31ecc3683239d66961e2cda52b0375ea1",
+          "linearLumaMedian": 0.004584847949445248,
+          "linearLumaP95": 0.03802476078271866,
+          "topCenterLinearLumaMedian": 0.0016052935970947146,
+          "nearWhitePixelFraction": 0.0
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "environmentFactor": 0.8,
+      "amberFactor": 1.0,
+      "stageFactor": 1.0,
+      "renders": [
+        {
+          "camera": "REF-02",
+          "file": "B-REF-02.png",
+          "sha256": "6f3d853c1aa0cf3447ecb14d69dcd697c708ae10f5e519a785a8675c47fbaaed",
+          "linearLumaMedian": 0.003832131391391158,
+          "linearLumaP95": 0.033079635351896286,
+          "topCenterLinearLumaMedian": 0.0037637886125594378,
+          "nearWhitePixelFraction": 0.0
+        },
+        {
+          "camera": "REF-04",
+          "file": "B-REF-04.png",
+          "sha256": "37dffc6eaf7bee6d97f2370bb315b532ec0dcfb982308bd7a75e5f1244419ff4",
+          "linearLumaMedian": 0.004134565591812134,
+          "linearLumaP95": 0.03760717436671257,
+          "topCenterLinearLumaMedian": 0.0013857828453183174,
+          "nearWhitePixelFraction": 0.0
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "environmentFactor": 0.65,
+      "amberFactor": 1.0,
+      "stageFactor": 1.0,
+      "renders": [
+        {
+          "camera": "REF-02",
+          "file": "C-REF-02.png",
+          "sha256": "a34fe01a3e0e5122c7b8793b8a49d37c8fc0ace4c5a7b3d47e0e53f8f16565d8",
+          "linearLumaMedian": 0.003383636474609375,
+          "linearLumaP95": 0.032829105854034424,
+          "topCenterLinearLumaMedian": 0.0033891762141138315,
+          "nearWhitePixelFraction": 0.0
+        },
+        {
+          "camera": "REF-04",
+          "file": "C-REF-04.png",
+          "sha256": "606720c86815137163110a9337e2572fa450a8b9fe5c2147980b42d24b1f6a25",
+          "linearLumaMedian": 0.0038328266236931086,
+          "linearLumaP95": 0.0370088592171669,
+          "topCenterLinearLumaMedian": 0.0013212530175223947,
+          "nearWhitePixelFraction": 0.0
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "environmentFactor": 0.5,
+      "amberFactor": 1.0,
+      "stageFactor": 1.0,
+      "renders": [
+        {
+          "camera": "REF-02",
+          "file": "D-REF-02.png",
+          "sha256": "f3a5115563727930778eba302191d38d9488ec1030cd600dd42fd206d1092c67",
+          "linearLumaMedian": 0.002825095783919096,
+          "linearLumaP95": 0.03242575377225876,
+          "topCenterLinearLumaMedian": 0.002997024217620492,
+          "nearWhitePixelFraction": 0.0
+        },
+        {
+          "camera": "REF-04",
+          "file": "D-REF-04.png",
+          "sha256": "b5ca648153626963d4f01825ec483825dbea490e0165046050bbc185fbe7572f",
+          "linearLumaMedian": 0.0034696473740041256,
+          "linearLumaP95": 0.036594755947589874,
+          "topCenterLinearLumaMedian": 0.0010822559706866741,
+          "nearWhitePixelFraction": 0.0
+        }
+      ]
+    }
+  ]
+}

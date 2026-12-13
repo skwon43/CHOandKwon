@@ -1,0 +1,572 @@
+{
+  "method": "Three.js CPU skinning of the actual B-03 model with Blender BVH triangle overlap against the ART-03 scene. Transition samples start at the authored approach or end at the authored exit.",
+  "blender": "5.3.0",
+  "inputSha256": {
+    "underground_club_art_03.glb": "aa14970300aeb259ead096c008e34e2c0f6077f06e1bf6cb3e812f8e3d1780c2",
+    "b03.glb": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1",
+    "seat-anchors.json": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800",
+    "world-seat-animation.ts": "90ba71e263a43036eeb8edb3338ff65ac167d54bdebe63d7f75806a5dcd52680"
+  },
+  "trials": [
+    {
+      "seatId": "FrontLoungeRear-03",
+      "phase": "sitting",
+      "progress": 0.25,
+      "elapsed": 0.18,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.0017,
+        0.00612
+      ],
+      "hipFabricGapM": 0.24907
+    },
+    {
+      "seatId": "FrontLoungeRear-03",
+      "phase": "sitting",
+      "progress": 0.5,
+      "elapsed": 0.34,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.02472,
+        0.0255
+      ],
+      "hipFabricGapM": 0.15113
+    },
+    {
+      "seatId": "FrontLoungeRear-03",
+      "phase": "sitting",
+      "progress": 0.75,
+      "elapsed": 0.5,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.00812,
+        0.00697
+      ],
+      "hipFabricGapM": 0.0758
+    },
+    {
+      "seatId": "FrontLoungeRear-03",
+      "phase": "seated",
+      "progress": 1,
+      "elapsed": 0.9,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.001,
+        0.001
+      ],
+      "hipFabricGapM": 0.02418
+    },
+    {
+      "seatId": "FrontLoungeRear-03",
+      "phase": "seated",
+      "progress": 1,
+      "elapsed": 1.6,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.001,
+        0.001
+      ],
+      "hipFabricGapM": 0.02418
+    },
+    {
+      "seatId": "FrontLoungeRear-03",
+      "phase": "seated",
+      "progress": 1,
+      "elapsed": 2.3,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.001,
+        0.001
+      ],
+      "hipFabricGapM": 0.02418
+    },
+    {
+      "seatId": "FrontLoungeRear-03",
+      "phase": "standing",
+      "progress": 0.25,
+      "elapsed": 0.15,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.00266,
+        0.00697
+      ],
+      "hipFabricGapM": 0.07381
+    },
+    {
+      "seatId": "FrontLoungeRear-03",
+      "phase": "standing",
+      "progress": 0.5,
+      "elapsed": 0.29,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.02487,
+        0.0255
+      ],
+      "hipFabricGapM": 0.13684
+    },
+    {
+      "seatId": "FrontLoungeRear-03",
+      "phase": "standing",
+      "progress": 0.75,
+      "elapsed": 0.42,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.0073,
+        0.00612
+      ],
+      "hipFabricGapM": 0.24912
+    },
+    {
+      "seatId": "FrontLoungeEnd-01",
+      "phase": "sitting",
+      "progress": 0.25,
+      "elapsed": 0.18,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.0017,
+        0.00612
+      ],
+      "hipFabricGapM": 0.24911
+    },
+    {
+      "seatId": "FrontLoungeEnd-01",
+      "phase": "sitting",
+      "progress": 0.5,
+      "elapsed": 0.34,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.02472,
+        0.0255
+      ],
+      "hipFabricGapM": 0.15113
+    },
+    {
+      "seatId": "FrontLoungeEnd-01",
+      "phase": "sitting",
+      "progress": 0.75,
+      "elapsed": 0.5,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.00812,
+        0.00697
+      ],
+      "hipFabricGapM": 0.07576
+    },
+    {
+      "seatId": "FrontLoungeEnd-01",
+      "phase": "seated",
+      "progress": 1,
+      "elapsed": 0.9,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.001,
+        0.001
+      ],
+      "hipFabricGapM": 0.02418
+    },
+    {
+      "seatId": "FrontLoungeEnd-01",
+      "phase": "seated",
+      "progress": 1,
+      "elapsed": 1.6,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.001,
+        0.001
+      ],
+      "hipFabricGapM": 0.02418
+    },
+    {
+      "seatId": "FrontLoungeEnd-01",
+      "phase": "seated",
+      "progress": 1,
+      "elapsed": 2.3,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.001,
+        0.001
+      ],
+      "hipFabricGapM": 0.02418
+    },
+    {
+      "seatId": "FrontLoungeEnd-01",
+      "phase": "standing",
+      "progress": 0.25,
+      "elapsed": 0.15,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.00266,
+        0.00697
+      ],
+      "hipFabricGapM": 0.07329
+    },
+    {
+      "seatId": "FrontLoungeEnd-01",
+      "phase": "standing",
+      "progress": 0.5,
+      "elapsed": 0.29,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.02487,
+        0.0255
+      ],
+      "hipFabricGapM": 0.13672
+    },
+    {
+      "seatId": "FrontLoungeEnd-01",
+      "phase": "standing",
+      "progress": 0.75,
+      "elapsed": 0.42,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.0073,
+        0.00612
+      ],
+      "hipFabricGapM": 0.24732
+    },
+    {
+      "seatId": "EastSofa3-01",
+      "phase": "sitting",
+      "progress": 0.25,
+      "elapsed": 0.18,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.0017,
+        0.00612
+      ],
+      "hipFabricGapM": 0.24896
+    },
+    {
+      "seatId": "EastSofa3-01",
+      "phase": "sitting",
+      "progress": 0.5,
+      "elapsed": 0.34,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.02472,
+        0.0255
+      ],
+      "hipFabricGapM": 0.15113
+    },
+    {
+      "seatId": "EastSofa3-01",
+      "phase": "sitting",
+      "progress": 0.75,
+      "elapsed": 0.5,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.00812,
+        0.00697
+      ],
+      "hipFabricGapM": 0.07591
+    },
+    {
+      "seatId": "EastSofa3-01",
+      "phase": "seated",
+      "progress": 1,
+      "elapsed": 0.9,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.001,
+        0.001
+      ],
+      "hipFabricGapM": 0.02418
+    },
+    {
+      "seatId": "EastSofa3-01",
+      "phase": "seated",
+      "progress": 1,
+      "elapsed": 1.6,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.001,
+        0.001
+      ],
+      "hipFabricGapM": 0.02418
+    },
+    {
+      "seatId": "EastSofa3-01",
+      "phase": "seated",
+      "progress": 1,
+      "elapsed": 2.3,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.001,
+        0.001
+      ],
+      "hipFabricGapM": 0.02418
+    },
+    {
+      "seatId": "EastSofa3-01",
+      "phase": "standing",
+      "progress": 0.25,
+      "elapsed": 0.15,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.00266,
+        0.00697
+      ],
+      "hipFabricGapM": 0.07398
+    },
+    {
+      "seatId": "EastSofa3-01",
+      "phase": "standing",
+      "progress": 0.5,
+      "elapsed": 0.29,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.02487,
+        0.0255
+      ],
+      "hipFabricGapM": 0.13755
+    },
+    {
+      "seatId": "EastSofa3-01",
+      "phase": "standing",
+      "progress": 0.75,
+      "elapsed": 0.42,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.0073,
+        0.00612
+      ],
+      "hipFabricGapM": 0.24906
+    },
+    {
+      "seatId": "BarStool2-01",
+      "phase": "sitting",
+      "progress": 0.25,
+      "elapsed": 0.18,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        null,
+        null
+      ],
+      "hipFabricGapM": null
+    },
+    {
+      "seatId": "BarStool2-01",
+      "phase": "sitting",
+      "progress": 0.5,
+      "elapsed": 0.34,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        null,
+        null
+      ],
+      "hipFabricGapM": null
+    },
+    {
+      "seatId": "BarStool2-01",
+      "phase": "sitting",
+      "progress": 0.75,
+      "elapsed": 0.5,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        -0.002,
+        null
+      ],
+      "hipFabricGapM": null
+    },
+    {
+      "seatId": "BarStool2-01",
+      "phase": "seated",
+      "progress": 1,
+      "elapsed": 0.9,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.001,
+        0.001
+      ],
+      "hipFabricGapM": 0.0198
+    },
+    {
+      "seatId": "BarStool2-01",
+      "phase": "seated",
+      "progress": 1,
+      "elapsed": 1.6,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.001,
+        0.001
+      ],
+      "hipFabricGapM": 0.0198
+    },
+    {
+      "seatId": "BarStool2-01",
+      "phase": "seated",
+      "progress": 1,
+      "elapsed": 2.3,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        0.001,
+        0.001
+      ],
+      "hipFabricGapM": 0.0198
+    },
+    {
+      "seatId": "BarStool2-01",
+      "phase": "standing",
+      "progress": 0.25,
+      "elapsed": 0.15,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        null,
+        -0.00142
+      ],
+      "hipFabricGapM": null
+    },
+    {
+      "seatId": "BarStool2-01",
+      "phase": "standing",
+      "progress": 0.5,
+      "elapsed": 0.29,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        null,
+        null
+      ],
+      "hipFabricGapM": null
+    },
+    {
+      "seatId": "BarStool2-01",
+      "phase": "standing",
+      "progress": 0.75,
+      "elapsed": 0.42,
+      "garmentSeatTrianglePairs": 0,
+      "shoeSeatTrianglePairs": 0,
+      "garmentOrShoeAdjacentTrianglePairs": 0,
+      "soleGapM": [
+        null,
+        null
+      ],
+      "hipFabricGapM": null
+    }
+  ],
+  "neighborPairs": [
+    {
+      "test": "front-row",
+      "primaryId": "FrontLoungeRear-03",
+      "neighborId": "FrontLoungeRear-04",
+      "phase": "seated",
+      "progress": 1,
+      "intersectingTrianglePairs": 0,
+      "horizontalProjectedGapM": 0.36251
+    },
+    {
+      "test": "front-corner",
+      "primaryId": "FrontLoungeRear-01",
+      "neighborId": "FrontLoungeEnd-02",
+      "phase": "seated",
+      "progress": 1,
+      "intersectingTrianglePairs": 0,
+      "horizontalProjectedGapM": -0.09089
+    },
+    {
+      "test": "side-row",
+      "primaryId": "EastSofa3-01",
+      "neighborId": "EastSofa3-02",
+      "phase": "seated",
+      "progress": 1,
+      "intersectingTrianglePairs": 0,
+      "horizontalProjectedGapM": 0.32249
+    },
+    {
+      "test": "bar-row",
+      "primaryId": "BarStool2-01",
+      "neighborId": "BarStool3-01",
+      "phase": "seated",
+      "progress": 1,
+      "intersectingTrianglePairs": 0,
+      "horizontalProjectedGapM": 0.53563
+    },
+    {
+      "test": "bar-mount",
+      "primaryId": "BarStool2-01",
+      "neighborId": "BarStool1-01",
+      "phase": "sitting",
+      "progress": 0.5,
+      "intersectingTrianglePairs": 0,
+      "horizontalProjectedGapM": 0.08036
+    },
+    {
+      "test": "bar-dismount",
+      "primaryId": "BarStool2-01",
+      "neighborId": "BarStool3-01",
+      "phase": "standing",
+      "progress": 0.5,
+      "intersectingTrianglePairs": 0,
+      "horizontalProjectedGapM": 0.05404
+    }
+  ]
+}

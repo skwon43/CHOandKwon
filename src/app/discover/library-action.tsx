@@ -15,12 +15,14 @@ export function LibraryAction({
   selected,
   signInHref,
   prominent,
+  onSelectedChange,
 }: {
   kind: LibraryActionKind;
   publicId: string;
   selected: boolean;
   signInHref: string;
   prominent: boolean;
+  onSelectedChange?: (selected: boolean) => void;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -49,6 +51,8 @@ export function LibraryAction({
           setError(
             response.status === 404 ? copy.targetUnavailable : copy.actionFailed,
           );
+        } else if (onSelectedChange) {
+          onSelectedChange(!selected);
         } else {
           router.refresh();
         }

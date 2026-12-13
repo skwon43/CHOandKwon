@@ -1,0 +1,183 @@
+{
+  "source": "40570eeaa5d6ba525506599ad7aeddf09506b020ca183eab9d99bfed39ae1acf",
+  "output": "f5e062d2b6744567e730b5c66a4310e15cafbfc09d29f7f06f2bb2440f04415e",
+  "bytes": 12900976,
+  "binaryChunk": "11d9256f4c5846f6ca3c4c5a6fc7d0991df58f9a306768c421c1897b9e7af9b2",
+  "materialsAdded": 16,
+  "revisions": [
+    {
+      "node": "AR2 Bar | Counter cabinet and stone worktop",
+      "profile": "stone",
+      "from": 0,
+      "to": 81
+    },
+    {
+      "node": "AR2 Bar | Counter cabinet and stone worktop",
+      "profile": "oak",
+      "from": 1,
+      "to": 82
+    },
+    {
+      "node": "AR2 Bar | Counter cabinet and stone worktop",
+      "profile": "frames",
+      "from": 2,
+      "to": 83
+    },
+    {
+      "node": "AR2 Bar | Counter cabinet and stone worktop",
+      "profile": "brass",
+      "from": 3,
+      "to": 84
+    },
+    {
+      "node": "AR2 Bar | Counter cabinet and stone worktop",
+      "profile": "ribbon",
+      "from": 4,
+      "to": 85
+    },
+    {
+      "node": "AR2 Bar | Framed back-bar cabinets and shelves",
+      "profile": "oak",
+      "from": 1,
+      "to": 82
+    },
+    {
+      "node": "AR2 Bar | Framed back-bar cabinets and shelves",
+      "profile": "frames",
+      "from": 2,
+      "to": 83
+    },
+    {
+      "node": "AR2 Bar | Framed back-bar cabinets and shelves",
+      "profile": "brass",
+      "from": 3,
+      "to": 84
+    },
+    {
+      "node": "AR2 Bar | Framed back-bar cabinets and shelves",
+      "profile": "ribbon",
+      "from": 4,
+      "to": 85
+    },
+    {
+      "node": "AR2 Bar | Framed back-bar cabinets and shelves",
+      "profile": "backdrop",
+      "from": 11,
+      "to": 86
+    },
+    {
+      "node": "AR2 Bar | Curated shelf bottles and glasses",
+      "profile": "shelfGlass",
+      "from": 5,
+      "to": 87
+    },
+    {
+      "node": "AR2 Bar | Curated shelf bottles and glasses",
+      "profile": "smoke",
+      "from": 6,
+      "to": 88
+    },
+    {
+      "node": "AR2 Bar | Curated shelf bottles and glasses",
+      "profile": "brass",
+      "from": 3,
+      "to": 84
+    },
+    {
+      "node": "AR2 Bar | Curated shelf bottles and glasses",
+      "profile": "paper",
+      "from": 7,
+      "to": 89
+    },
+    {
+      "node": "AR2 Bar | Curated shelf bottles and glasses",
+      "profile": "olive",
+      "from": 8,
+      "to": 90
+    },
+    {
+      "node": "AR2 Bar | Curated shelf bottles and glasses",
+      "profile": "ceramic",
+      "from": 9,
+      "to": 91
+    },
+    {
+      "node": "AR2 Bar | Curated shelf bottles and glasses",
+      "profile": "amber",
+      "from": 10,
+      "to": 92
+    },
+    {
+      "node": "AR2 Bar | Grouped counter service items and lamps",
+      "profile": "frames",
+      "from": 2,
+      "to": 83
+    },
+    {
+      "node": "AR2 Bar | Grouped counter service items and lamps",
+      "profile": "brass",
+      "from": 3,
+      "to": 84
+    },
+    {
+      "node": "AR2 Bar | Grouped counter service items and lamps",
+      "profile": "pendantOpal",
+      "from": 4,
+      "to": 93
+    },
+    {
+      "node": "AR2 Bar | Grouped counter service items and lamps",
+      "profile": "smoke",
+      "from": 6,
+      "to": 88
+    },
+    {
+      "node": "AR2 Bar | Grouped counter service items and lamps",
+      "profile": "paper",
+      "from": 7,
+      "to": 89
+    },
+    {
+      "node": "AR2 Bar | Grouped counter service items and lamps",
+      "profile": "amber",
+      "from": 10,
+      "to": 92
+    },
+    {
+      "node": "AR2 Bar | Grouped counter service items and lamps",
+      "profile": "olive",
+      "from": 8,
+      "to": 90
+    },
+    {
+      "node": "AR2 Bar | Grouped counter service items and lamps",
+      "profile": "counterGlass",
+      "from": 5,
+      "to": 94
+    },
+    {
+      "node": "Visual | Three brass counter pendants",
+      "profile": "pendantBrass",
+      "from": 3,
+      "to": 95
+    },
+    {
+      "node": "Visual | Three brass counter pendants",
+      "profile": "pendantOpal",
+      "from": 4,
+      "to": 93
+    },
+    {
+      "node": "Visual | Three brass counter pendants",
+      "profile": "frames",
+      "from": 2,
+      "to": 83
+    },
+    {
+      "node": "Polish | Counter toe-kick fixture",
+      "profile": "toeKick",
+      "from": 66,
+      "to": 96
+    }
+  ]
+}

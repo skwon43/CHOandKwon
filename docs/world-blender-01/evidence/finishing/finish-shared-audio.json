@@ -1,0 +1,23 @@
+{
+  "origin": "http://127.0.0.1:3108",
+  "manifestSha256": "e9bf7d1c6a440a592842b8ebbc3ebab59f899af392113b8270cf909c3fe1183f",
+  "browsers": [
+    {
+      "channel": "chrome",
+      "version": "158.0.8127.108"
+    },
+    {
+      "channel": "msedge",
+      "version": "158.0.4370.61"
+    }
+  ],
+  "sharedAudioAndStage": {
+    "pass": true,
+    "fixture": "Original local 220 Hz WAV",
+    "sameTrack": true,
+    "lateClientPositionSeconds": 25.364434,
+    "driftMs": 100.359,
+    "sharedStageClockMs": 40.647,
+    "continuesThroughLocalMuteAndPause": true
+  }
+}

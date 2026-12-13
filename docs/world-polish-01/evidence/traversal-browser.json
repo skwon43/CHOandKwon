@@ -1,0 +1,176 @@
+{
+  "status": "FAIL",
+  "route": "/venue?worldDiagnostics=1",
+  "scope": "Production Next.js on loopback, no app-source patch or external service",
+  "referenceSources": {
+    "polishBaseline": "4a15f1741b2e26bff897effeeba88e9f4483266d"
+  },
+  "method": {
+    "preset": "balanced",
+    "dpr": 1,
+    "frameIntervals": 90,
+    "warmFrames": 45,
+    "profiled": false,
+    "warmFiftyOnly": false,
+    "syntheticRepeats": 3,
+    "realRepeats": 3,
+    "real": "Two simultaneous Better Auth clients in separate browsers, local HTTP polling and real local world and chat endpoints",
+    "synthetic": "One authenticated Chrome page through the same /venue UI and renderer, browser-intercepted world and empty chat transport, deterministic 0/2/10/30/50 B-03 positions",
+    "frames": "Rendered frame timestamps, nearest-rank p95, draw counts from ordinary production diagnostics"
+  },
+  "sizes": [
+    {
+      "viewport": {
+        "width": 1127,
+        "height": 724
+      },
+      "buffer": [
+        732,
+        470
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "buffer": [
+        936,
+        624
+      ]
+    }
+  ],
+  "results": {
+    "polish-candidate": {
+      "manifest": {
+        "schemaVersion": 1,
+        "venue": {
+          "model": {
+            "url": "/world/underground_club_art_03.glb",
+            "bytes": 11214196,
+            "sha256": "ca6f21d78dd21499eb22937c1feff040ce37fe583ceffb868a658fea3074e009"
+          },
+          "plan": {
+            "url": "/world/art-03/club_plan.json",
+            "bytes": 33834,
+            "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+          },
+          "lightmap": {
+            "url": "/world/art-03/house-lightmap.png",
+            "bytes": 786679,
+            "sha256": "25e3427c69c918b2aa0c66478e04359aefc9a2cb0b7d234f165d535d92f9a50c"
+          },
+          "lightmapManifest": {
+            "url": "/world/art-03/house-bake.json",
+            "bytes": 19424,
+            "sha256": "7ea42d0c96f75eced011589d50b42a0119f76e36ecc9a1ad9074fd5a21cd90d2"
+          },
+          "seatAnchors": {
+            "url": "/world/art-03/seat-anchors.json",
+            "bytes": 14647,
+            "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+          },
+          "stageControls": {
+            "url": "/world/art-03/stage-controls.json",
+            "bytes": 4453,
+            "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+          }
+        },
+        "avatar": {
+          "id": "B-03",
+          "faceId": "B-03",
+          "model": {
+            "url": "/world/b03.glb",
+            "bytes": 5095008,
+            "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+          },
+          "rig": "KC Humanoid v1",
+          "joints": 53,
+          "forwardAxis": "+Z",
+          "runtimeYawCorrectionRadians": 3.141592653589793,
+          "clips": {
+            "Idle": 3.2,
+            "Walk": 1.0666666666666667
+          }
+        },
+        "licenses": "/world/LICENSES.txt"
+      },
+      "assets": [
+        {
+          "url": "/world/underground_club_art_03.glb",
+          "bytes": 11214196,
+          "sha256": "ca6f21d78dd21499eb22937c1feff040ce37fe583ceffb868a658fea3074e009"
+        },
+        {
+          "url": "/world/art-03/club_plan.json",
+          "bytes": 33834,
+          "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+        },
+        {
+          "url": "/world/art-03/house-lightmap.png",
+          "bytes": 786679,
+          "sha256": "25e3427c69c918b2aa0c66478e04359aefc9a2cb0b7d234f165d535d92f9a50c"
+        },
+        {
+          "url": "/world/art-03/house-bake.json",
+          "bytes": 19424,
+          "sha256": "7ea42d0c96f75eced011589d50b42a0119f76e36ecc9a1ad9074fd5a21cd90d2"
+        },
+        {
+          "url": "/world/art-03/seat-anchors.json",
+          "bytes": 14647,
+          "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+        },
+        {
+          "url": "/world/art-03/stage-controls.json",
+          "bytes": 4453,
+          "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+        },
+        {
+          "url": "/world/b03.glb",
+          "bytes": 5095008,
+          "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+        }
+      ],
+      "sceneSourceSha256": "93d769cbd129811e7d43de03c755856f21eeb48ce70123a5df191ee365e6b18c",
+      "real": [
+        {
+          "viewport": {
+            "width": 1440,
+            "height": 960
+          },
+          "buffer": [
+            936,
+            624
+          ],
+          "clients": [
+            {
+              "channel": "Chrome",
+              "browser": "158.0.8127.108",
+              "roomRequests": {
+                "get": 1,
+                "post": 46
+              }
+            },
+            {
+              "channel": "Edge",
+              "browser": "158.0.4370.45",
+              "roomRequests": {
+                "get": 1,
+                "post": 25
+              }
+            }
+          ],
+          "timings": [],
+          "regressions": {
+            "traversal": {
+              "error": "x approached -5.7585600000000285 for -4.75"
+            }
+          }
+        }
+      ],
+      "synthetic": []
+    }
+  },
+  "failure": "x approached -5.7585600000000285 for -4.75\n+ actual - expected\n\n+ 'x approached -5.7585600000000285 for -4.75'\n- undefined\n"
+}

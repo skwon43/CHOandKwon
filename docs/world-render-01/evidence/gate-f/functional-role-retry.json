@@ -1,0 +1,32 @@
+{
+  "status": "FAIL",
+  "route": "/venue?worldDiagnostics=1",
+  "origin": "http://127.0.0.1:3115",
+  "manifestSha256": "afc4b596619af1e6e0e91b966d54193a7736af6242e6ba444e3d261a88c293be",
+  "browsers": [
+    {
+      "channel": "chrome",
+      "version": "158.0.8127.108"
+    },
+    {
+      "channel": "msedge",
+      "version": "158.0.4370.61"
+    }
+  ],
+  "checks": {
+    "sharedAudioAndStage": {
+      "pass": true,
+      "fixture": "Original local 220 Hz WAV",
+      "sameTrack": true,
+      "lateClientPositionSeconds": 11.059525,
+      "driftMs": 100.171,
+      "sharedStageClockMs": 48.063,
+      "continuesThroughLocalMuteAndPause": true
+    },
+    "performerAccess": {
+      "pass": false,
+      "error": "page.waitForFunction: Timeout 45000ms exceeded."
+    }
+  },
+  "errors": []
+}

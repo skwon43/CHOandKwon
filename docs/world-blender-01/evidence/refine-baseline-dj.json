@@ -1,0 +1,304 @@
+{
+  "route": "/venue?worldDiagnostics=1",
+  "authentication": "One real local Better Auth account",
+  "expectedCommit": "7cb5b10",
+  "verifiedManifestSha256": "ce8ad80af25753aa6fe366c3572a8081ed3f1256e93e79475690f1c181cd16ec",
+  "verifiedAssets": [
+    {
+      "url": "/world/underground_club_art_03.glb",
+      "bytes": 12192032,
+      "sha256": "0dd1755066e83778f32dc51f44784ec5943fefd4bfd8523ee295e0784e815725"
+    },
+    {
+      "url": "/world/art-03/club_plan.json",
+      "bytes": 33834,
+      "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+    },
+    {
+      "url": "/world/art-03/house-lightmap.png",
+      "bytes": 745506,
+      "sha256": "e8fa0051d8205344e4b4399f7225648e5c0397d1daa8c651c6aba7d93901c765"
+    },
+    {
+      "url": "/world/art-03/house-bake.json",
+      "bytes": 28462,
+      "sha256": "e07316df1adbbf5d95d7ff26af88be3be448fed9f43f5987b7d9bce970e14022"
+    },
+    {
+      "url": "/world/art-03/seat-anchors.json",
+      "bytes": 14647,
+      "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+    },
+    {
+      "url": "/world/art-03/stage-controls.json",
+      "bytes": 4453,
+      "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+    },
+    {
+      "url": "/world/b03.glb",
+      "bytes": 5095008,
+      "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+    }
+  ],
+  "cameraConfigSha256": "8409bb5a3e463fd2a1c05f595e09abab1b94d201a648b3df6f491cbc3a827e9f",
+  "extraCameraConfigSha256": "97cf7bf447e2273d243f9d4d7ff082b31c61474066fb525c42a9c143cae22227",
+  "viewport": {
+    "width": 1536,
+    "height": 864
+  },
+  "quality": "high",
+  "environmentScale": 0.8,
+  "browser": "chrome 158.0.8127.108",
+  "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "stage": {
+    "preset": "STANDBY",
+    "pattern": "Energy Flow",
+    "sampleSeconds": 3.2
+  },
+  "shaderErrors": [],
+  "capabilities": {
+    "fixedPhase": false,
+    "lightmap": false,
+    "material": false,
+    "floorPools": false,
+    "reflections": true,
+    "stageEffects": true
+  },
+  "screenshots": [
+    {
+      "image": "DJ-Standby.png",
+      "sha256": "2ade3aa18b0b6fd832bd906a79f196d181d9fa0418f53b8353ae41ba8064cdd1",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "stage": {
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "sampleSeconds": 3.2
+      },
+      "settings": {
+        "environment": 0.8,
+        "reflections": true,
+        "spots": true,
+        "beams": true,
+        "pools": null,
+        "lightmap": false
+      },
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2037000000059597,
+        4.787100000005961
+      ],
+      "lighting": {
+        "roomEnvironmentIntensity": 0.17920000000000003,
+        "spots": 2,
+        "pools": 5,
+        "beams": 11,
+        "lightmapOnly": null
+      }
+    },
+    {
+      "image": "DJ-Live.png",
+      "sha256": "127c9a6fcbadb88473114a5143f99be6791f466347124bd89a18f187b2c50cc3",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "sampleSeconds": 3.2
+      },
+      "settings": {
+        "environment": 0.8,
+        "reflections": true,
+        "spots": true,
+        "beams": true,
+        "pools": null,
+        "lightmap": false
+      },
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2296999999970213,
+        4.679599999997023
+      ],
+      "lighting": {
+        "roomEnvironmentIntensity": 0.17920000000000003,
+        "spots": 2,
+        "pools": 5,
+        "beams": 11,
+        "lightmapOnly": null
+      }
+    },
+    {
+      "image": "DJ-Live-NoReflection.png",
+      "sha256": "a7733e53c150a3a480c92422a14a44b146a613a8f1f5e3d57aa12bb24b8aac97",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "sampleSeconds": 3.2
+      },
+      "settings": {
+        "environment": 0.8,
+        "reflections": false,
+        "spots": true,
+        "beams": true,
+        "pools": null,
+        "lightmap": false
+      },
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2020000000029833,
+        4.468900000002978
+      ],
+      "lighting": {
+        "roomEnvironmentIntensity": 0.17920000000000003,
+        "spots": 2,
+        "pools": 5,
+        "beams": 11,
+        "lightmapOnly": null
+      }
+    },
+    {
+      "image": "DJ-Live-NoStageSpotsOrPools.png",
+      "sha256": "44b38bd46c355640c40c4a113da5ab0e567580b82e36f294540b180fec2a7554",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "sampleSeconds": 3.2
+      },
+      "settings": {
+        "environment": 0.8,
+        "reflections": true,
+        "spots": false,
+        "beams": true,
+        "pools": false,
+        "lightmap": false
+      },
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.221500000002983,
+        4.547500000002983
+      ],
+      "lighting": {
+        "roomEnvironmentIntensity": 0.17920000000000003,
+        "spots": 0,
+        "pools": 0,
+        "beams": 11,
+        "lightmapOnly": null
+      }
+    },
+    {
+      "image": "DJ-Live-NoReflectionSpotsOrPools.png",
+      "sha256": "28d6ca3d8c526ff58e8e983f1763de3eafa6df9bb585e183c1329a97e144a2d4",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "sampleSeconds": 3.2
+      },
+      "settings": {
+        "environment": 0.8,
+        "reflections": false,
+        "spots": false,
+        "beams": true,
+        "pools": false,
+        "lightmap": false
+      },
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2290999999970227,
+        4.745699999997021
+      ],
+      "lighting": {
+        "roomEnvironmentIntensity": 0.17920000000000003,
+        "spots": 0,
+        "pools": 0,
+        "beams": 11,
+        "lightmapOnly": null
+      }
+    }
+  ]
+}

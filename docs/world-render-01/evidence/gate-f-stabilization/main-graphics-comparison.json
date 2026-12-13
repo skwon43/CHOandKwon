@@ -1,0 +1,59 @@
+{
+  "checkedAt": "2026-12-11T08:21:20.9804213-05:00",
+  "repository": "skwon43/CHOandKwon",
+  "remote": {
+    "command": "git ls-remote --symref origin HEAD refs/heads/main refs/heads/codex/world-social-03 refs/heads/codex/world-blender-01",
+    "exitCode": 0,
+    "output": [
+      "ref: refs/heads/main\tHEAD",
+      "49f2e37cd7a961d402f6179b88ce5f572675da09\tHEAD",
+      "8818b006f446d8145aaaf4f2615d2bfd32af5706\trefs/heads/codex/world-social-03",
+      "49f2e37cd7a961d402f6179b88ce5f572675da09\trefs/heads/main"
+    ],
+    "main": "49f2e37cd7a961d402f6179b88ce5f572675da09",
+    "social": "8818b006f446d8145aaaf4f2615d2bfd32af5706",
+    "publishedGraphicsRefFound": false
+  },
+  "comparison": {
+    "graphics": "911cd17cb8443ab049b5d78d9fdb01ef02f8bd42",
+    "socialIsAncestorOfMain": true,
+    "counts": {
+      "socialOnly": 0,
+      "mainOnlySinceSocial": 9,
+      "mainOnlySinceMergeBase": 29,
+      "graphicsOnlySinceMergeBase": 38
+    },
+    "mergeBase": "e955a883f2b1a17b72a15a5c43cf50447e55bf6f",
+    "virtualTree": "1b36230af6f78ea54460eeed815fb1d28c9939ba",
+    "invocation": "git --git-dir=.data/world-render-01/gate-f/integration-inspect.git merge-tree --write-tree --name-only --messages 49f2e37cd7a961d402f6179b88ce5f572675da09 911cd17cb8443ab049b5d78d9fdb01ef02f8bd42",
+    "exitCode": 1,
+    "output": [
+      "socialIsAncestorExitCode=0",
+      "0\t9",
+      "e955a883f2b1a17b72a15a5c43cf50447e55bf6f",
+      "29\t38",
+      "1b36230af6f78ea54460eeed815fb1d28c9939ba",
+      "DECISIONS.md",
+      "ROADMAP.md",
+      "src/app/venue/world-venue-canvas.tsx",
+      "src/app/venue/world-venue-experience.tsx",
+      "src/venue/preview-scene.ts",
+      "",
+      "Auto-merging DECISIONS.md",
+      "CONFLICT (content): Merge conflict in DECISIONS.md",
+      "Auto-merging ROADMAP.md",
+      "CONFLICT (content): Merge conflict in ROADMAP.md",
+      "Auto-merging src/app/venue/world-venue-canvas.tsx",
+      "CONFLICT (content): Merge conflict in src/app/venue/world-venue-canvas.tsx",
+      "Auto-merging src/app/venue/world-venue-experience.tsx",
+      "CONFLICT (content): Merge conflict in src/app/venue/world-venue-experience.tsx",
+      "Auto-merging src/app/venue/world-venue-hud.tsx",
+      "Auto-merging src/app/venue/world-venue.module.css",
+      "Auto-merging src/venue/preview-scene.ts",
+      "CONFLICT (content): Merge conflict in src/venue/preview-scene.ts",
+      "Auto-merging tests/showcase-browser-fixture.mjs",
+      "mergeTreeExitCode=1"
+    ],
+    "refsInScratch": []
+  }
+}

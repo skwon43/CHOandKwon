@@ -1,0 +1,193 @@
+{
+  "engine": "@biomejs/wasm-nodejs",
+  "version": "2.6.9",
+  "scope": "repository",
+  "records": [
+    {
+      "revision": "8cadd46e2bb65c96eb2416479754bda237460ba9",
+      "listed": 487,
+      "linted": 300,
+      "errors": 0,
+      "warnings": 6,
+      "infos": 0,
+      "parseErrors": 0,
+      "files": [
+        {
+          "file": "tests/world-crowd.test.ts",
+          "errors": 0,
+          "warnings": 4,
+          "infos": 0,
+          "diagnostics": [
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 93
+            },
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 93
+            },
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 94
+            },
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 94
+            }
+          ]
+        },
+        {
+          "file": "tests/world-polish-traversal.test.ts",
+          "errors": 0,
+          "warnings": 2,
+          "infos": 0,
+          "diagnostics": [
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 96
+            },
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 105
+            }
+          ]
+        }
+      ],
+      "runtime": {
+        "src/venue/preview-assets.ts": {
+          "file": "src/venue/preview-assets.ts",
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "diagnostics": []
+        },
+        "src/venue/preview-scene.ts": {
+          "file": "src/venue/preview-scene.ts",
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "diagnostics": []
+        },
+        "src/venue/world-stage-effects.ts": {
+          "file": "src/venue/world-stage-effects.ts",
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "diagnostics": []
+        },
+        "src/venue/world-stage-lighting.ts": {
+          "file": "src/venue/world-stage-lighting.ts",
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "revision": "911cd17cb8443ab049b5d78d9fdb01ef02f8bd42",
+      "listed": 518,
+      "linted": 300,
+      "errors": 0,
+      "warnings": 6,
+      "infos": 0,
+      "parseErrors": 0,
+      "files": [
+        {
+          "file": "tests/world-crowd.test.ts",
+          "errors": 0,
+          "warnings": 4,
+          "infos": 0,
+          "diagnostics": [
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 93
+            },
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 93
+            },
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 94
+            },
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 94
+            }
+          ]
+        },
+        {
+          "file": "tests/world-polish-traversal.test.ts",
+          "errors": 0,
+          "warnings": 2,
+          "infos": 0,
+          "diagnostics": [
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 96
+            },
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 105
+            }
+          ]
+        }
+      ],
+      "runtime": {
+        "src/venue/preview-assets.ts": {
+          "file": "src/venue/preview-assets.ts",
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "diagnostics": []
+        },
+        "src/venue/preview-scene.ts": {
+          "file": "src/venue/preview-scene.ts",
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "diagnostics": []
+        },
+        "src/venue/world-stage-effects.ts": {
+          "file": "src/venue/world-stage-effects.ts",
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "diagnostics": []
+        },
+        "src/venue/world-stage-lighting.ts": {
+          "file": "src/venue/world-stage-lighting.ts",
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "diagnostics": []
+        }
+      }
+    }
+  ]
+}

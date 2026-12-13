@@ -2,7 +2,12 @@
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { WorldBootstrap, WorldPose, WorldSnapshot } from "./world-contract";
+import type {
+  WorldBootstrap,
+  WorldPose,
+  WorldSeatCommand,
+  WorldSnapshot,
+} from "./world-contract";
 
 const endpoint = "/api/venue/world";
 const movingInterval = 135;
@@ -14,6 +19,9 @@ export function useWorldPresence() {
   const [connection, setConnection] = useState<Connection>("joining");
   const [activeConnectionId, setActiveConnectionId] = useState<string | null>(null);
   const incomingPose = useRef<WorldPose | null>(null);
+  const [seatPending, setSeatPending] = useState(false);
+  const pendingSeat = useRef<WorldSeatCommand | null>(null);
+  const seatEngaged = useRef(false);
   const consent = useRef<boolean | null>(null);
   const gesture = useRef(false);
   const schedule = useRef<(delay?: number) => void>(() => {});
@@ -29,6 +37,13 @@ export function useWorldPresence() {
     let busy = false;
     let lastSent = 0;
     let channelToken = "";
+    let seatTransition = false;
+
+    function clearSeatRequest() {
+      if (!pendingSeat.current) return;
+      pendingSeat.current = null;
+      setSeatPending(false);
+    }
 
     async function requestBootstrap() {
       const response = await fetch(endpoint, {
@@ -86,25 +101,28 @@ export function useWorldPresence() {
       const pose = incomingPose.current;
       const consentChange = consent.current;
       const gestureRequested = gesture.current;
+      const seatRequested = pendingSeat.current;
       const message = !joined
         ? { type: "join" as const }
-        : consentChange !== null
-          ? { type: "consent" as const, consent: consentChange }
-          : gestureRequested
-            ? { type: "gesture" as const }
-            : {
-                type: "sync" as const,
-                ...(pose
-                  ? {
-                      pose: {
-                        x: pose.x,
-                        y: pose.y,
-                        heading: pose.heading,
-                        clip: pose.clip,
-                      },
-                    }
-                  : {}),
-              };
+        : seatRequested
+          ? seatRequested
+          : consentChange !== null
+            ? { type: "consent" as const, consent: consentChange }
+            : gestureRequested
+              ? { type: "gesture" as const }
+              : {
+                  type: "sync" as const,
+                  ...(pose
+                    ? {
+                        pose: {
+                          x: pose.x,
+                          y: pose.y,
+                          heading: pose.heading,
+                          clip: pose.clip,
+                        },
+                      }
+                    : {}),
+                };
       lastSent = performance.now();
       try {
         const response = await fetch(endpoint, {
@@ -124,7 +142,14 @@ export function useWorldPresence() {
         if (message.type === "gesture") gesture.current = false;
         if (message.type === "sync" && incomingPose.current === pose)
           incomingPose.current = null;
-        if (!next.active) incomingPose.current = null;
+        const ownSeat = next.active
+          ? next.guests.find(({ id }) => id === next.selfId)?.seat
+          : undefined;
+        seatEngaged.current = !!ownSeat;
+        seatTransition = ownSeat?.phase === "sitting" || ownSeat?.phase === "standing";
+        if (message === seatRequested || !next.active) clearSeatRequest();
+        if (!next.active || ownSeat) incomingPose.current = null;
+        if (ownSeat) gesture.current = false;
         setSnapshot({ ...next, awaitingPose: incomingPose.current !== null });
         setActiveConnectionId(next.active ? connectionId : null);
         setConnection(
@@ -133,10 +158,16 @@ export function useWorldPresence() {
       } catch {
         if (!abort.signal.aborted) setConnection("reconnecting");
         if (message.type === "gesture") gesture.current = false;
+        // A lost response may hide a committed action. Reconcile with the next sync.
+        if (!abort.signal.aborted && message === seatRequested) clearSeatRequest();
       } finally {
         busy = false;
         const pending =
-          incomingPose.current || gesture.current || consent.current !== null;
+          incomingPose.current ||
+          pendingSeat.current ||
+          seatTransition ||
+          gesture.current ||
+          consent.current !== null;
         arm(pending ? movingInterval : idleInterval);
       }
     }
@@ -167,6 +198,7 @@ export function useWorldPresence() {
   }, []);
 
   const publishPose = useCallback((pose: WorldPose) => {
+    if (pendingSeat.current || seatEngaged.current) return;
     const alreadyPending = !!incomingPose.current;
     incomingPose.current = pose;
     if (!alreadyPending) schedule.current();
@@ -176,7 +208,15 @@ export function useWorldPresence() {
     schedule.current();
   }, []);
   const publishGesture = useCallback(() => {
+    if (pendingSeat.current || seatEngaged.current) return;
     gesture.current = true;
+    schedule.current();
+  }, []);
+  const publishSeat = useCallback((command: WorldSeatCommand) => {
+    if (pendingSeat.current) return;
+    incomingPose.current = null;
+    pendingSeat.current = command;
+    setSeatPending(true);
     schedule.current();
   }, []);
   return {
@@ -186,5 +226,7 @@ export function useWorldPresence() {
     publishPose,
     publishConsent,
     publishGesture,
+    publishSeat,
+    seatPending,
   };
 }

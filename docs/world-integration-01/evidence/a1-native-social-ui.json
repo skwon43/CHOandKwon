@@ -1,0 +1,77 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Roster opens the venue quick menu, which sends a friend request; the receiver accepts from the Friends window in lightweight mode.",
+    "Music profile opens a separate direct conversation; Hangul composition and emoji send exactly once without global chat.",
+    "A minimized window retains unread counts, restoring marks them read, and a dragged position survives reopening.",
+    "Fullscreen keeps the direct history and the authorized report dialog inside the venue; a real report receipt is returned.",
+    "Offline delivery persists into an authenticated mobile session with unread badge and a lower sheet.",
+    "Global chat can open a scoped report; touch block confirms, removes the friendship, and hides that sender's public message while the player remains mounted.",
+    "Unblocking does not restore friendship; the detailed profile offers a new friend request."
+  ],
+  "captures": {
+    "desktop-private-messages": {
+      "file": "desktop-private-messages.png",
+      "sha256": "6c4aea66312f32d25157c96d3eb0f2f3afda2159e7c64bb89f64455b8b1137c3"
+    },
+    "desktop-private-received": {
+      "file": "desktop-private-received.png",
+      "sha256": "829eb6f01d9a7bf8ce1b6112ca24edf834a39d7633256037b7075dee21b8e930"
+    },
+    "mobile-direct-sheet": {
+      "file": "mobile-direct-sheet.png",
+      "sha256": "193480c5f69904429d8f30b2b2feed877da29cf8e012feb7bce2b802f85bf739"
+    }
+  },
+  "requests": {
+    "GET /api/venue/world": 3,
+    "POST /api/venue/world": 263,
+    "GET /api/venue/world/social?summary=<value>": 12,
+    "GET /api/venue/world/chat": 9,
+    "GET /api/venue/world/chat?after=<value>": 86,
+    "GET /api/venue/world/social?peer=<value>": 7,
+    "POST /api/venue/world/social": 5,
+    "GET /api/venue/world/social": 18,
+    "GET /api/venue/world/social/messages?peer=<value>": 5,
+    "POST /api/venue/world/social/messages": 7,
+    "GET /api/venue/world/social/messages?peer=<value>&after=<value>": 18,
+    "POST /api/venue/world/reports": 1,
+    "POST /api/venue/world/chat": 3
+  },
+  "relationshipResponses": [
+    {
+      "status": 200,
+      "relation": "none"
+    },
+    {
+      "status": 200,
+      "relation": "outgoing"
+    },
+    {
+      "status": 200,
+      "relation": "friends"
+    },
+    {
+      "status": 200,
+      "relation": "friends"
+    },
+    {
+      "status": 200,
+      "relation": "blocked"
+    },
+    {
+      "status": 200,
+      "relation": "none"
+    },
+    {
+      "status": 200,
+      "relation": "outgoing"
+    }
+  ],
+  "pageErrors": [],
+  "blockedBubble": {
+    "observedBeforeBlock": false,
+    "observedAfterNewBlockedMessage": false
+  },
+  "offOrigin": []
+}

@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "venue": {
+    "model": {
+      "url": "/world/underground_club_art_03.glb",
+      "bytes": 13049312,
+      "sha256": "0c7550f6400e739a627f7d2c61c6f20bbb8a19b8e73b0612d4409b69f7994cb5"
+    },
+    "plan": {
+      "url": "/world/art-03/club_plan.json",
+      "bytes": 33834,
+      "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+    },
+    "lightmap": {
+      "url": "/world/art-03/house-lightmap.png",
+      "bytes": 1550078,
+      "sha256": "23bcb1a9a846ea6c3bc20e99ff442e35d7c35f958032fc8608d4bcd0b5f28a90"
+    },
+    "lightmapManifest": {
+      "url": "/world/art-03/house-bake.json",
+      "bytes": 61855,
+      "sha256": "71f850166a9fa14f7c1bb0e6bad0a56cbabd3aac128b8861eb60278c7e2d3b37"
+    },
+    "seatAnchors": {
+      "url": "/world/art-03/seat-anchors.json",
+      "bytes": 14647,
+      "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+    },
+    "stageControls": {
+      "url": "/world/art-03/stage-controls.json",
+      "bytes": 4453,
+      "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+    }
+  },
+  "avatar": {
+    "id": "B-03",
+    "faceId": "B-03",
+    "model": {
+      "url": "/world/b03.glb",
+      "bytes": 5095008,
+      "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+    },
+    "rig": "KC Humanoid v1",
+    "joints": 53,
+    "forwardAxis": "+Z",
+    "runtimeYawCorrectionRadians": 3.141592653589793,
+    "clips": {
+      "Idle": 3.2,
+      "Walk": 1.0666666666666667
+    }
+  },
+  "licenses": "/world/LICENSES.txt",
+  "renderFinish": {
+    "hdrLightmap": {
+      "url": "/world/art-03/house-lightmap-source.exr",
+      "bytes": 5189865,
+      "sha256": "ecf732b33c9f5d28dda67753b85a454421943fcf71241eeb98beb9cf56ccbc90"
+    },
+    "reflectionProbes": {
+      "stage": {
+        "url": "/world/art-03/probe-stage.png",
+        "bytes": 40477,
+        "sha256": "c763ce7e358c31aa7fca089f82679e1a16b986c714d9bc89bb56b0e913b36082"
+      },
+      "hall": {
+        "url": "/world/art-03/probe-hall.png",
+        "bytes": 34687,
+        "sha256": "67b7fadd10e517950f465aa64aef8b71cbe917ff83c3720386e4226a4c935efb"
+      },
+      "lounge": {
+        "url": "/world/art-03/probe-lounge.png",
+        "bytes": 35304,
+        "sha256": "829624acf35134abf66dd90b6a3ff8682e4cc47d38dbb8477269306046779470"
+      },
+      "bar": {
+        "url": "/world/art-03/probe-bar.png",
+        "bytes": 39092,
+        "sha256": "fa359b2bc0ff8979777c2be17db12f0b88816520ab22255368355410e611d209"
+      }
+    }
+  }
+}

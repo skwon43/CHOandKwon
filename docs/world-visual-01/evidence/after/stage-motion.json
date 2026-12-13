@@ -1,0 +1,47 @@
+{
+  "elapsedSeconds": 18.51830000000447,
+  "observed": [
+    {
+      "startSeconds": 0.0003999999985098839,
+      "preset": "STANDBY",
+      "pattern": "Energy Flow",
+      "drawnFrames": 1037,
+      "beams": 11,
+      "spotlights": 2
+    },
+    {
+      "startSeconds": 4.00189999999851,
+      "preset": "LIVE",
+      "pattern": "Energy Flow",
+      "drawnFrames": 1336,
+      "beams": 11,
+      "spotlights": 2
+    },
+    {
+      "startSeconds": 9.00960000000149,
+      "preset": "LIVE",
+      "pattern": "Geometric Tunnel",
+      "drawnFrames": 1576,
+      "beams": 11,
+      "spotlights": 2
+    },
+    {
+      "startSeconds": 13.01,
+      "preset": "PEAK",
+      "pattern": "Particle Flow",
+      "drawnFrames": 1906,
+      "beams": 11,
+      "spotlights": 2
+    }
+  ],
+  "buffer": [
+    1536,
+    864
+  ],
+  "mimeType": "video/webm;codecs=vp8",
+  "image": "stage-motion.webm",
+  "camera": "REF-02",
+  "seconds": 18.518,
+  "bytes": 8179602,
+  "sha256": "17d55a9ac6e39fdae0626131b23c89733c545a91df16ef4bfe1c429433848b82"
+}

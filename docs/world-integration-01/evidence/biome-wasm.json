@@ -1,0 +1,100 @@
+{
+  "engine": "@biomejs/wasm-nodejs",
+  "version": "2.6.9",
+  "scope": "repository",
+  "records": [
+    {
+      "revision": "5273870356c9dde9e8a9e01eb9ff81104d53e77c",
+      "listed": 593,
+      "linted": 344,
+      "errors": 0,
+      "warnings": 6,
+      "infos": 0,
+      "parseErrors": 0,
+      "files": [
+        {
+          "file": "tests/world-crowd.test.ts",
+          "errors": 0,
+          "warnings": 4,
+          "infos": 0,
+          "diagnostics": [
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 93
+            },
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 93
+            },
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 94
+            },
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 94
+            }
+          ]
+        },
+        {
+          "file": "tests/world-polish-traversal.test.ts",
+          "errors": 0,
+          "warnings": 2,
+          "infos": 0,
+          "diagnostics": [
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 96
+            },
+            {
+              "severity": "warning",
+              "category": "lint/style/noNonNullAssertion",
+              "message": "Forbidden non-null assertion.",
+              "line": 105
+            }
+          ]
+        }
+      ],
+      "runtime": {
+        "src/venue/preview-assets.ts": {
+          "file": "src/venue/preview-assets.ts",
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "diagnostics": []
+        },
+        "src/venue/preview-scene.ts": {
+          "file": "src/venue/preview-scene.ts",
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "diagnostics": []
+        },
+        "src/venue/world-stage-effects.ts": {
+          "file": "src/venue/world-stage-effects.ts",
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "diagnostics": []
+        },
+        "src/venue/world-stage-lighting.ts": {
+          "file": "src/venue/world-stage-lighting.ts",
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "diagnostics": []
+        }
+      }
+    }
+  ]
+}

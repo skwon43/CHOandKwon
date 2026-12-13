@@ -1,0 +1,20 @@
+{
+  "baseline": "9e4f5a3",
+  "architecture": 46,
+  "totalBoxes": 79,
+  "exactParityRays": 37560,
+  "results": [
+    {
+      "camera": "REF-01",
+      "inFrameRemoteActors": 46,
+      "baselineMsPerSyntheticFrame": 0.1835412499999999,
+      "updatedMsPerSyntheticFrame": 0.10147583333333329
+    },
+    {
+      "camera": "REF-07",
+      "inFrameRemoteActors": 49,
+      "baselineMsPerSyntheticFrame": 0.1562149999999993,
+      "updatedMsPerSyntheticFrame": 0.09699125000000018
+    }
+  ]
+}

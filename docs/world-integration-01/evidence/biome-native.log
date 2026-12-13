@@ -1,0 +1,27 @@
+
+> kc-first-stage@0.0.0 lint
+> biome lint .
+
+%USERPROFILE%\.codex\worktrees\world-integration-01\CHOandKwon\node_modules\@biomejs\biome\bin\biome:70
+		throw result.error;
+		^
+
+Error: spawnSync %USERPROFILE%\.codex\worktrees\world-integration-01\CHOandKwon\node_modules\@biomejs\cli-win32-x64\biome.exe UNKNOWN
+    at Object.spawnSync (node:internal/child_process:1119:20)
+    at Object.spawnSync (node:child_process:911:24)
+    at Object.<anonymous> (%USERPROFILE%\.codex\worktrees\world-integration-01\CHOandKwon\node_modules\@biomejs\biome\bin\biome:51:42)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10)
+    at Module.load (node:internal/modules/cjs/loader:1533:32)
+    at Module._load (node:internal/modules/cjs/loader:1335:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  errno: -4094,
+  code: 'UNKNOWN',
+  syscall: 'spawnSync %USERPROFILE%\\.codex\\worktrees\\world-integration-01\\CHOandKwon\\node_modules\\@biomejs\\cli-win32-x64\\biome.exe',
+  path: '%USERPROFILE%\\.codex\\worktrees\\world-integration-01\\CHOandKwon\\node_modules\\@biomejs\\cli-win32-x64\\biome.exe',
+  spawnargs: [ 'lint', '.' ]
+}
+
+Node.js v24.14.1

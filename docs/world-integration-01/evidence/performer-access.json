@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "route": "/venue?worldDiagnostics=1",
+  "origin": "http://127.0.0.1:3124",
+  "manifestSha256": "40c0956a8d3bf6dd80786647ad9820e72a52505ecf52a26e43b36e4d98bfce1a",
+  "browsers": [
+    {
+      "channel": "chrome",
+      "version": "158.0.8127.108"
+    },
+    {
+      "channel": "msedge",
+      "version": "158.0.4370.61"
+    }
+  ],
+  "checks": {
+    "performerAccess": {
+      "pass": true,
+      "input": "Native WASD on the same west stair route",
+      "audience": {
+        "y": 5.950000000000034,
+        "floor": 0,
+        "boundary": "StageAudienceBoundary",
+        "authority": {
+          "role": "audience",
+          "y": 5.950000000000031,
+          "floor": 0
+        }
+      },
+      "performer": {
+        "y": 8.049520000000047,
+        "floor": 0.75,
+        "authority": {
+          "role": "performer",
+          "y": 8.049520000000047,
+          "floor": 0.75
+        },
+        "peerFloor": {
+          "floor": 0.75,
+          "authorityFloor": 0.75
+        }
+      }
+    }
+  },
+  "errors": [],
+  "stageFixture": {
+    "title": "Showcase Test 5c17c8d0",
+    "durationSeconds": 90,
+    "source": "Original 220 Hz local WAV",
+    "status": "live",
+    "liveAtPerformerJoin": true
+  }
+}

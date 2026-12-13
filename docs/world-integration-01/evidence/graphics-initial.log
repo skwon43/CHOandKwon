@@ -1,0 +1,52 @@
+bidirectionalMovement: PASS
+chat: PASS
+Lounge route {
+  label: 'west-hall',
+  up: {
+    frames: 75,
+    rampFrames: 44,
+    maxFloorStepM: 0.0092,
+    reachedLanding: true,
+    maxCameraHeightChangeM: 0.0336
+  },
+  down: {
+    frames: 76,
+    rampFrames: 43,
+    maxFloorStepM: 0.018,
+    reachedLanding: true,
+    maxCameraHeightChangeM: 0.0336
+  },
+  ascentObserved: {
+    x: -9.0003,
+    y: -1.07,
+    renderedFloor: 0.45,
+    authoritativeFloor: 0.45
+  },
+  descentObserved: { x: -4.8873, y: -1.07, renderedFloor: 0, authoritativeFloor: 0 }
+}
+Lounge route {
+  label: 'east-stage-side',
+  up: {
+    frames: 67,
+    rampFrames: 40,
+    maxFloorStepM: 0.0405,
+    reachedLanding: true,
+    maxCameraHeightChangeM: 0.0407
+  },
+  down: {
+    frames: 74,
+    rampFrames: 44,
+    maxFloorStepM: 0.0091,
+    reachedLanding: true,
+    maxCameraHeightChangeM: 0.0336
+  },
+  ascentObserved: {
+    x: 9.0017,
+    y: 3.0099,
+    renderedFloor: 0.45,
+    authoritativeFloor: 0.45
+  },
+  descentObserved: { x: 4.969, y: 3.0099, renderedFloor: 0, authoritativeFloor: 0 }
+}
+traversalCollisionAndSeat: page.waitForFunction: Timeout 10000ms exceeded.
+sharedAudioAndStage: PASS

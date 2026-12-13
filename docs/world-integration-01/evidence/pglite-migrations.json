@@ -1,0 +1,604 @@
+{
+  "status": "PASS",
+  "engine": "PGlite local snapshot",
+  "source": {
+    "file": "%USERPROFILE%\\.codex\\worktrees\\world-polish-01\\CHOandKwon\\.data\\world-render-01\\stabilization\\server-3116\\postgres.tar.gz",
+    "sha256": "e50944374b341e73c3da200141502ffd2634ec88159bdfc0bf0543fb2cdd7477",
+    "bytes": 4952639
+  },
+  "fresh": {
+    "applied": [
+      "0001_phase03_auth.sql",
+      "0002_phase04_tracks.sql",
+      "0003_phase04_track_duration_precision.sql",
+      "0004_phase04_track_duration_float.sql",
+      "0005_phase_shared_deployment_rls.sql",
+      "0006_phase_deployment_uploads.sql",
+      "0007_phase_deployment_runtime.sql",
+      "0008_phase04_showcase.sql",
+      "0009_phase04_showcase_lifecycle.sql",
+      "0010_service02_artist_engagement.sql",
+      "0011_media01_artwork.sql",
+      "0012_service03_performance_history.sql",
+      "0013_service03_showcase_editions.sql",
+      "0014_service03_performance_reservations.sql",
+      "0015_service03_showcase_controls.sql",
+      "0016_world_preview_rooms.sql",
+      "0017_world_chat_messages.sql",
+      "0018_world_social.sql",
+      "0019_world_venue_reports.sql",
+      "0020_secure_migration_ledger.sql"
+    ],
+    "secondRunApplied": [],
+    "ledger": [
+      {
+        "name": "0001_phase03_auth.sql",
+        "checksum": "be21b45e6bd6a98bdef8c6300d5f4fd4ac509ea65fb9b01ced99566ff4e29b1b",
+        "applied_at": "2026-12-11 13:37:01.296+00"
+      },
+      {
+        "name": "0002_phase04_tracks.sql",
+        "checksum": "7c2dfd9572ae782d36fcb18986fb11ef6c08b773860b3f5da30226fd6d6d11cc",
+        "applied_at": "2026-12-11 13:37:01.361+00"
+      },
+      {
+        "name": "0003_phase04_track_duration_precision.sql",
+        "checksum": "224067419e2ed8643a0b25f4e0c88952bc3742c90d5ad90eadf9589267b8ee71",
+        "applied_at": "2026-12-11 13:37:01.374+00"
+      },
+      {
+        "name": "0004_phase04_track_duration_float.sql",
+        "checksum": "f645035157dc4b30178bf6522e47bf67af78e753f4b7a3279a11319aff9afc39",
+        "applied_at": "2026-12-11 13:37:01.399+00"
+      },
+      {
+        "name": "0005_phase_shared_deployment_rls.sql",
+        "checksum": "bbcfef8e91f756fa77f5c14dcd8256bfb3e9d92957f3a3500bdcfeefcb7755cc",
+        "applied_at": "2026-12-11 13:37:01.414+00"
+      },
+      {
+        "name": "0006_phase_deployment_uploads.sql",
+        "checksum": "d860b8cccbf3e8a72d141743783c0aedd702a0b0dfb46fc01a797038d6f23231",
+        "applied_at": "2026-12-11 13:37:01.418+00"
+      },
+      {
+        "name": "0007_phase_deployment_runtime.sql",
+        "checksum": "be85b84fde015cc99211903de62c7535a31f1fd8775fc9dce63f27861bffd06e",
+        "applied_at": "2026-12-11 13:37:01.433+00"
+      },
+      {
+        "name": "0008_phase04_showcase.sql",
+        "checksum": "f20608db5a041485384de73e8eeefd4b9d3b2601e89160e0be0c39184f84310d",
+        "applied_at": "2026-12-11 13:37:01.442+00"
+      },
+      {
+        "name": "0009_phase04_showcase_lifecycle.sql",
+        "checksum": "620c3c0a61a4fbe10b04df1eddcdd0b5602ee0660b2aad77dfb4942800782e3a",
+        "applied_at": "2026-12-11 13:37:01.466+00"
+      },
+      {
+        "name": "0010_service02_artist_engagement.sql",
+        "checksum": "c70fce67b85372efd1068910c2075fc41fa5ead63e3c76104e7ba40b92b63931",
+        "applied_at": "2026-12-11 13:37:01.481+00"
+      },
+      {
+        "name": "0011_media01_artwork.sql",
+        "checksum": "276caa65757a6027d99efc095b49c596d94b717bb935c89a250cedf15e9875ce",
+        "applied_at": "2026-12-11 13:37:01.534+00"
+      },
+      {
+        "name": "0012_service03_performance_history.sql",
+        "checksum": "21eed0de0c844378086d23ceddd8c37ac54060ea10050f5028c1ab6192cf14c5",
+        "applied_at": "2026-12-11 13:37:01.576+00"
+      },
+      {
+        "name": "0013_service03_showcase_editions.sql",
+        "checksum": "eb2f18785cd705dae81d81f4df48aecc6c0af89067d1f322dcca4edc7570a42d",
+        "applied_at": "2026-12-11 13:37:01.586+00"
+      },
+      {
+        "name": "0014_service03_performance_reservations.sql",
+        "checksum": "d6ef85fd1880b9913c4d8d8b40c76bd11cbf235cb8c1208ff1398cb83ea6299f",
+        "applied_at": "2026-12-11 13:37:01.633+00"
+      },
+      {
+        "name": "0015_service03_showcase_controls.sql",
+        "checksum": "800344c799e05bafb15258f507a463e1f3be4af6528256933259d1654de526c1",
+        "applied_at": "2026-12-11 13:37:01.667+00"
+      },
+      {
+        "name": "0016_world_preview_rooms.sql",
+        "checksum": "9ce659b25715efaea8c7da12b4f93b623bf998cddcb898b2369413c397a7d28c",
+        "applied_at": "2026-12-11 13:37:01.692+00"
+      },
+      {
+        "name": "0017_world_chat_messages.sql",
+        "checksum": "a81256c9c799e8db5216fad9fbae542e471f4f1d8fffa6c64e7070801f455e76",
+        "applied_at": "2026-12-11 13:37:01.699+00"
+      },
+      {
+        "name": "0018_world_social.sql",
+        "checksum": "e04b8b08bd692266244fd1a90ca5f07f9dc3e81147068d79c67558c2ac8e9b5c",
+        "applied_at": "2026-12-11 13:37:01.713+00"
+      },
+      {
+        "name": "0019_world_venue_reports.sql",
+        "checksum": "04824f965fe9f5238ea81890cf98977f9c41ec1c088d9e63a05006c53db4728b",
+        "applied_at": "2026-12-11 13:37:01.727+00"
+      },
+      {
+        "name": "0020_secure_migration_ledger.sql",
+        "checksum": "a3e0ea6b84f617fe0ea42e5f2af6e3bd5b32db885a664b3c5ff42b1d268a7893",
+        "applied_at": "2026-12-11 13:37:01.741+00"
+      }
+    ],
+    "contents": {
+      "account": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "artist_follows": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "artist_profiles": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "audio_sessions": {
+        "rows": 1,
+        "sha256": "04ccda13fb2938cbfe73f2190f1f8880fa446397c19409588c397aa9b84a75bd"
+      },
+      "media_assets": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "media_cleanup_jobs": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "media_upload_intents": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "performance_reservations": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "performance_slots": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "performances": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "profiles": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "saved_tracks": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "session": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "showcase_content_operators": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "showcase_control_actions": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "showcase_editions": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "showcase_operation_audit": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "showcase_operators": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "showcases": {
+        "rows": 1,
+        "sha256": "24a6c377fb1088c502ead5019d87000beef3d9441b5e2f95292d4732b9fa3f5d"
+      },
+      "track_upload_intents": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "tracks": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "user": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "verification": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "world_chat_messages": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "world_preview_rooms": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "world_social_messages": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "world_social_pairs": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "world_social_preferences": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "world_venue_report_events": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "world_venue_reports": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "security": [
+      {
+        "name": "kc_migrations",
+        "sequence": false,
+        "rls": true,
+        "public_access": false,
+        "anon_access": false,
+        "authenticated_access": false
+      },
+      {
+        "name": "world_social_messages",
+        "sequence": false,
+        "rls": true,
+        "public_access": false,
+        "anon_access": false,
+        "authenticated_access": false
+      },
+      {
+        "name": "world_social_messages_id_seq",
+        "sequence": true,
+        "rls": false,
+        "public_access": false,
+        "anon_access": false,
+        "authenticated_access": false
+      },
+      {
+        "name": "world_social_pairs",
+        "sequence": false,
+        "rls": true,
+        "public_access": false,
+        "anon_access": false,
+        "authenticated_access": false
+      },
+      {
+        "name": "world_social_preferences",
+        "sequence": false,
+        "rls": true,
+        "public_access": false,
+        "anon_access": false,
+        "authenticated_access": false
+      },
+      {
+        "name": "world_venue_report_events",
+        "sequence": false,
+        "rls": true,
+        "public_access": false,
+        "anon_access": false,
+        "authenticated_access": false
+      },
+      {
+        "name": "world_venue_reports",
+        "sequence": false,
+        "rls": true,
+        "public_access": false,
+        "anon_access": false,
+        "authenticated_access": false
+      },
+      {
+        "name": "world_venue_reports_sequence_seq",
+        "sequence": true,
+        "rls": false,
+        "public_access": false,
+        "anon_access": false,
+        "authenticated_access": false
+      }
+    ]
+  },
+  "upgrade": {
+    "applied": [
+      "0018_world_social.sql",
+      "0019_world_venue_reports.sql",
+      "0020_secure_migration_ledger.sql"
+    ],
+    "secondRunApplied": [],
+    "unchangedLegacyMigrations": 17,
+    "unchangedLegacyTables": 25,
+    "ledger": [
+      {
+        "name": "0001_phase03_auth.sql",
+        "checksum": "be21b45e6bd6a98bdef8c6300d5f4fd4ac509ea65fb9b01ced99566ff4e29b1b",
+        "applied_at": "2026-12-11 13:18:53.788+00"
+      },
+      {
+        "name": "0002_phase04_tracks.sql",
+        "checksum": "7c2dfd9572ae782d36fcb18986fb11ef6c08b773860b3f5da30226fd6d6d11cc",
+        "applied_at": "2026-12-11 13:18:53.845+00"
+      },
+      {
+        "name": "0003_phase04_track_duration_precision.sql",
+        "checksum": "224067419e2ed8643a0b25f4e0c88952bc3742c90d5ad90eadf9589267b8ee71",
+        "applied_at": "2026-12-11 13:18:53.861+00"
+      },
+      {
+        "name": "0004_phase04_track_duration_float.sql",
+        "checksum": "f645035157dc4b30178bf6522e47bf67af78e753f4b7a3279a11319aff9afc39",
+        "applied_at": "2026-12-11 13:18:53.884+00"
+      },
+      {
+        "name": "0005_phase_shared_deployment_rls.sql",
+        "checksum": "bbcfef8e91f756fa77f5c14dcd8256bfb3e9d92957f3a3500bdcfeefcb7755cc",
+        "applied_at": "2026-12-11 13:18:53.898+00"
+      },
+      {
+        "name": "0006_phase_deployment_uploads.sql",
+        "checksum": "d860b8cccbf3e8a72d141743783c0aedd702a0b0dfb46fc01a797038d6f23231",
+        "applied_at": "2026-12-11 13:18:53.902+00"
+      },
+      {
+        "name": "0007_phase_deployment_runtime.sql",
+        "checksum": "be85b84fde015cc99211903de62c7535a31f1fd8775fc9dce63f27861bffd06e",
+        "applied_at": "2026-12-11 13:18:53.916+00"
+      },
+      {
+        "name": "0008_phase04_showcase.sql",
+        "checksum": "f20608db5a041485384de73e8eeefd4b9d3b2601e89160e0be0c39184f84310d",
+        "applied_at": "2026-12-11 13:18:53.923+00"
+      },
+      {
+        "name": "0009_phase04_showcase_lifecycle.sql",
+        "checksum": "620c3c0a61a4fbe10b04df1eddcdd0b5602ee0660b2aad77dfb4942800782e3a",
+        "applied_at": "2026-12-11 13:18:53.951+00"
+      },
+      {
+        "name": "0010_service02_artist_engagement.sql",
+        "checksum": "c70fce67b85372efd1068910c2075fc41fa5ead63e3c76104e7ba40b92b63931",
+        "applied_at": "2026-12-11 13:18:53.965+00"
+      },
+      {
+        "name": "0011_media01_artwork.sql",
+        "checksum": "276caa65757a6027d99efc095b49c596d94b717bb935c89a250cedf15e9875ce",
+        "applied_at": "2026-12-11 13:18:54.003+00"
+      },
+      {
+        "name": "0012_service03_performance_history.sql",
+        "checksum": "21eed0de0c844378086d23ceddd8c37ac54060ea10050f5028c1ab6192cf14c5",
+        "applied_at": "2026-12-11 13:18:54.033+00"
+      },
+      {
+        "name": "0013_service03_showcase_editions.sql",
+        "checksum": "eb2f18785cd705dae81d81f4df48aecc6c0af89067d1f322dcca4edc7570a42d",
+        "applied_at": "2026-12-11 13:18:54.041+00"
+      },
+      {
+        "name": "0014_service03_performance_reservations.sql",
+        "checksum": "d6ef85fd1880b9913c4d8d8b40c76bd11cbf235cb8c1208ff1398cb83ea6299f",
+        "applied_at": "2026-12-11 13:18:54.082+00"
+      },
+      {
+        "name": "0015_service03_showcase_controls.sql",
+        "checksum": "800344c799e05bafb15258f507a463e1f3be4af6528256933259d1654de526c1",
+        "applied_at": "2026-12-11 13:18:54.111+00"
+      },
+      {
+        "name": "0016_world_preview_rooms.sql",
+        "checksum": "9ce659b25715efaea8c7da12b4f93b623bf998cddcb898b2369413c397a7d28c",
+        "applied_at": "2026-12-11 13:18:54.145+00"
+      },
+      {
+        "name": "0017_world_chat_messages.sql",
+        "checksum": "a81256c9c799e8db5216fad9fbae542e471f4f1d8fffa6c64e7070801f455e76",
+        "applied_at": "2026-12-11 13:18:54.152+00"
+      },
+      {
+        "name": "0018_world_social.sql",
+        "checksum": "e04b8b08bd692266244fd1a90ca5f07f9dc3e81147068d79c67558c2ac8e9b5c",
+        "applied_at": "2026-12-11 13:37:08.706+00"
+      },
+      {
+        "name": "0019_world_venue_reports.sql",
+        "checksum": "04824f965fe9f5238ea81890cf98977f9c41ec1c088d9e63a05006c53db4728b",
+        "applied_at": "2026-12-11 13:37:08.818+00"
+      },
+      {
+        "name": "0020_secure_migration_ledger.sql",
+        "checksum": "a3e0ea6b84f617fe0ea42e5f2af6e3bd5b32db885a664b3c5ff42b1d268a7893",
+        "applied_at": "2026-12-11 13:37:08.836+00"
+      }
+    ],
+    "contents": {
+      "account": {
+        "rows": 6,
+        "sha256": "d6b9e59c083d105f97676876128702690a488725dc37beb07e9056879c785059"
+      },
+      "artist_follows": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "artist_profiles": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "audio_sessions": {
+        "rows": 1,
+        "sha256": "296d11251293bc63a5d3a2af450b77d82622063c6e03e0693423c670a5dae488"
+      },
+      "media_assets": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "media_cleanup_jobs": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "media_upload_intents": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "performance_reservations": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "performance_slots": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "performances": {
+        "rows": 1,
+        "sha256": "1e597aacf5fb066dd53112a11031513393d4b4c08c77dc7b7bba146b126d059f"
+      },
+      "profiles": {
+        "rows": 6,
+        "sha256": "d8aa0468091b49b0b52bc1d1b5f9641243ff6adbc3fd57756676e4829b3bc916"
+      },
+      "saved_tracks": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "session": {
+        "rows": 6,
+        "sha256": "c6d18a0aa110766449dc1439c808e983d1c73a8b0e8ce6abd2c973a7751d7564"
+      },
+      "showcase_content_operators": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "showcase_control_actions": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "showcase_editions": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "showcase_operation_audit": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "showcase_operators": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "showcases": {
+        "rows": 1,
+        "sha256": "0f338f3c74aeb2b373d04be5d392a192041a6ac0f934f29f0013c4d611354399"
+      },
+      "track_upload_intents": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "tracks": {
+        "rows": 1,
+        "sha256": "368624bb52a8802235d5ebf4bccf474bfb81666ebcad3f23207af270df0fdd41"
+      },
+      "user": {
+        "rows": 6,
+        "sha256": "300e7aa5b60c867afc1c842ad64c16bf93b275dca84a504b1783cf330dbb6e80"
+      },
+      "verification": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "world_chat_messages": {
+        "rows": 1,
+        "sha256": "2caa0089491c697889bdbb9d2059dc2056e0e7a909f0fb67ba2b11b72a3b32e3"
+      },
+      "world_preview_rooms": {
+        "rows": 1,
+        "sha256": "b20c87a0a290afa37e346130f568c175ab13d311b612829164efb68041c5932f"
+      }
+    },
+    "security": [
+      {
+        "name": "kc_migrations",
+        "sequence": false,
+        "rls": true,
+        "public_access": false,
+        "anon_access": false,
+        "authenticated_access": false
+      },
+      {
+        "name": "world_social_messages",
+        "sequence": false,
+        "rls": true,
+        "public_access": false,
+        "anon_access": false,
+        "authenticated_access": false
+      },
+      {
+        "name": "world_social_messages_id_seq",
+        "sequence": true,
+        "rls": false,
+        "public_access": false,
+        "anon_access": false,
+        "authenticated_access": false
+      },
+      {
+        "name": "world_social_pairs",
+        "sequence": false,
+        "rls": true,
+        "public_access": false,
+        "anon_access": false,
+        "authenticated_access": false
+      },
+      {
+        "name": "world_social_preferences",
+        "sequence": false,
+        "rls": true,
+        "public_access": false,
+        "anon_access": false,
+        "authenticated_access": false
+      },
+      {
+        "name": "world_venue_report_events",
+        "sequence": false,
+        "rls": true,
+        "public_access": false,
+        "anon_access": false,
+        "authenticated_access": false
+      },
+      {
+        "name": "world_venue_reports",
+        "sequence": false,
+        "rls": true,
+        "public_access": false,
+        "anon_access": false,
+        "authenticated_access": false
+      },
+      {
+        "name": "world_venue_reports_sequence_seq",
+        "sequence": true,
+        "rls": false,
+        "public_access": false,
+        "anon_access": false,
+        "authenticated_access": false
+      }
+    ]
+  }
+}

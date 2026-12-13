@@ -1,0 +1,5780 @@
+{
+  "route": "/venue?worldDiagnostics=1",
+  "authentication": "One real local Better Auth account",
+  "expectedCommit": null,
+  "verifiedManifestSha256": "e9bf7d1c6a440a592842b8ebbc3ebab59f899af392113b8270cf909c3fe1183f",
+  "verifiedAssets": [
+    {
+      "url": "/world/underground_club_art_03.glb",
+      "bytes": 12359516,
+      "sha256": "16fd4ebf18989c70553ddc9278b3f823edc3aabdc5f55538024c64a6fe58775a"
+    },
+    {
+      "url": "/world/art-03/club_plan.json",
+      "bytes": 33834,
+      "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+    },
+    {
+      "url": "/world/art-03/house-lightmap.png",
+      "bytes": 760223,
+      "sha256": "781ed99cf55353d5d24e888a0e7a878ebcd7dfebce2effc386f5e4294ef4d202"
+    },
+    {
+      "url": "/world/art-03/house-bake.json",
+      "bytes": 29857,
+      "sha256": "5a9d32c9a7c779e61f4380734ded8d7cc30ea5036d2da426c74e6e7920fe4d21"
+    },
+    {
+      "url": "/world/art-03/seat-anchors.json",
+      "bytes": 14647,
+      "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+    },
+    {
+      "url": "/world/art-03/stage-controls.json",
+      "bytes": 4453,
+      "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+    },
+    {
+      "url": "/world/b03.glb",
+      "bytes": 5095008,
+      "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+    }
+  ],
+  "cameraConfigSha256": "8409bb5a3e463fd2a1c05f595e09abab1b94d201a648b3df6f491cbc3a827e9f",
+  "extraCameraConfigSha256": "0463a36882283ec76914396a7cc061445e95fb1ddcaa95bb3da3ee35f867d085",
+  "viewport": {
+    "width": 1536,
+    "height": 864
+  },
+  "quality": "high",
+  "environmentScale": 0.8,
+  "browser": "chrome 158.0.8127.108",
+  "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "stage": {
+    "preset": "STANDBY",
+    "pattern": "Energy Flow",
+    "sampleSeconds": 3.2
+  },
+  "frozenStagePhase": true,
+  "shaderErrors": [],
+  "floorRegion": {
+    "left": 0.29,
+    "top": 0.52,
+    "width": 0.42,
+    "height": 0.2,
+    "nearWhiteMinRgb": 245
+  },
+  "phases": [
+    0.8,
+    3.2,
+    6.4,
+    9.6,
+    12.8,
+    19.2
+  ],
+  "screenshots": [
+    {
+      "image": "DJ-Standby.png",
+      "sha256": "58c107d118f6086f3b9d8db98fc29d2d8509bec443029056711fcba6d8aea9f5",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "floorRegion": {
+        "pixels": 111585,
+        "nearWhitePixels": 0,
+        "nearWhitePercent": 0,
+        "sRgbLumaP95": 193,
+        "sRgbLumaP99": 210
+      }
+    },
+    {
+      "image": "DJ-Live-0.8.png",
+      "sha256": "a2b663a2e2c903e8dab364fa551028a25d4b6750e06ceb7c89b3b0a778721813",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 0.8,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "floorRegion": {
+        "pixels": 111585,
+        "nearWhitePixels": 0,
+        "nearWhitePercent": 0,
+        "sRgbLumaP95": 180,
+        "sRgbLumaP99": 186
+      }
+    },
+    {
+      "image": "DJ-Live-3.2.png",
+      "sha256": "4d9666b2b6079fcf83556afb990ec735a26a9894d04e2e6f193a5b679cd960df",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "floorRegion": {
+        "pixels": 111585,
+        "nearWhitePixels": 0,
+        "nearWhitePercent": 0,
+        "sRgbLumaP95": 184,
+        "sRgbLumaP99": 195
+      }
+    },
+    {
+      "image": "DJ-Live-6.4.png",
+      "sha256": "3682c7e7bae7c4875dd978f21b835c95892eb40ae2a53a0ef8952218a23f2c1d",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 6.4,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "floorRegion": {
+        "pixels": 111585,
+        "nearWhitePixels": 0,
+        "nearWhitePercent": 0,
+        "sRgbLumaP95": 195,
+        "sRgbLumaP99": 216
+      }
+    },
+    {
+      "image": "DJ-Live-9.6.png",
+      "sha256": "02466b376b88d1d45a17f99af062a2f7763de0448ee5a901763e2aa1771d58e4",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 9.6,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "floorRegion": {
+        "pixels": 111585,
+        "nearWhitePixels": 0,
+        "nearWhitePercent": 0,
+        "sRgbLumaP95": 196,
+        "sRgbLumaP99": 215
+      }
+    },
+    {
+      "image": "DJ-Live-12.8.png",
+      "sha256": "8fc1ab967b0bd4ad1e606896fb46c71a59800b8f46143ce07dadb6dce7f3f8eb",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 12.8,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "floorRegion": {
+        "pixels": 111585,
+        "nearWhitePixels": 0,
+        "nearWhitePercent": 0,
+        "sRgbLumaP95": 194,
+        "sRgbLumaP99": 205
+      }
+    },
+    {
+      "image": "DJ-Live-19.2.png",
+      "sha256": "0471d9bf691be713a11850b1faf91529f0ae9b9504ae8cb8eab78cd7eefe09d7",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 19.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "floorRegion": {
+        "pixels": 111585,
+        "nearWhitePixels": 0,
+        "nearWhitePercent": 0,
+        "sRgbLumaP95": 185,
+        "sRgbLumaP99": 191
+      }
+    },
+    {
+      "image": "DJ-Peak.png",
+      "sha256": "ccc8dde21b0adf099706da085b7e8399caac474dbb1e9402deb8dc1d03391537",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "PEAK",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "floorRegion": {
+        "pixels": 111585,
+        "nearWhitePixels": 0,
+        "nearWhitePercent": 0,
+        "sRgbLumaP95": 177,
+        "sRgbLumaP99": 192
+      }
+    },
+    {
+      "image": "DJ-NoShafts.png",
+      "sha256": "0f0e51ef7f04056e84276a67af4733d47b5a769488bc8bdfebec27424d295024",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 0,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": false,
+        "effects": {
+          "beams": false,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": false,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "floorRegion": {
+        "pixels": 111585,
+        "nearWhitePixels": 0,
+        "nearWhitePercent": 0,
+        "sRgbLumaP95": 197,
+        "sRgbLumaP99": 212
+      }
+    },
+    {
+      "image": "DJ-NoReflection.png",
+      "sha256": "1c547f5b74e338a21ebf9dd62df39b6a2ab742e9720058864add7d873b4bd0b4",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": false,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "floorRegion": {
+        "pixels": 111585,
+        "nearWhitePixels": 0,
+        "nearWhitePercent": 0,
+        "sRgbLumaP95": 184,
+        "sRgbLumaP99": 195
+      }
+    },
+    {
+      "image": "DJ-NoPools.png",
+      "sha256": "1cc9926a5f8c6a231c1b4cecf95b1e8c8e4ef1a838880caef4719b746d998a1b",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 0,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": false,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "floorRegion": {
+        "pixels": 111585,
+        "nearWhitePixels": 0,
+        "nearWhitePercent": 0,
+        "sRgbLumaP95": 182,
+        "sRgbLumaP99": 186
+      }
+    },
+    {
+      "image": "DJ-NoPhysicalSpots.png",
+      "sha256": "97b229a0681330055a4843f166b0231b93ff8fea6475391f4ee75366ff23d647",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 0,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": false,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": false,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "floorRegion": {
+        "pixels": 111585,
+        "nearWhitePixels": 0,
+        "nearWhitePercent": 0,
+        "sRgbLumaP95": 184,
+        "sRgbLumaP99": 195
+      }
+    },
+    {
+      "image": "DJ-NoProceduralLED.png",
+      "sha256": "eff58c79d0e377e03d4d5ba7f4f0e09ce5d51dee6dd01f947aefddbccaa3dc73",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": false
+        }
+      },
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": false
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "floorRegion": {
+        "pixels": 111585,
+        "nearWhitePixels": 0,
+        "nearWhitePercent": 0,
+        "sRgbLumaP95": 184,
+        "sRgbLumaP99": 196
+      }
+    },
+    {
+      "image": "DJ-NoReflectionSpotsOrPools.png",
+      "sha256": "3ab88d26fa2fdf84564f10ca013f073e7792ef85b05da2ffaf7dc2abbca48794",
+      "camera": {
+        "id": "REF-07",
+        "position": [
+          0,
+          2.29,
+          -11.075
+        ],
+        "target": [
+          0,
+          1.7,
+          12.7
+        ],
+        "fov": 61,
+        "view": "Behind the DJ console"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 0,
+        "pools": 0,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": false,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": false,
+        "pools": false,
+        "reflections": false,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "floorRegion": {
+        "pixels": 111585,
+        "nearWhitePixels": 0,
+        "nearWhitePercent": 0,
+        "sRgbLumaP95": 182,
+        "sRgbLumaP99": 186
+      }
+    },
+    {
+      "image": "Hall-Live.png",
+      "sha256": "3ec916f6e15244a8e8c00ec75e7e2989f42dd0802db257f7b9fab7e8f7ac9b8e",
+      "camera": {
+        "id": "REF-02",
+        "position": [
+          0,
+          1.55,
+          6.7
+        ],
+        "target": [
+          0,
+          1.65,
+          -10.55
+        ],
+        "fov": 55,
+        "view": "Centered from the dance floor"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "LIVE",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "image": "Lounge-Composite.png",
+      "sha256": "ff2bf531dae07ac0e24eefbd9532af2f36f96f60c5be7fb7a480794016086245",
+      "camera": {
+        "id": "Lounge-Table",
+        "position": [
+          -9.15,
+          1.3,
+          -0.02
+        ],
+        "target": [
+          -10.53,
+          1.01,
+          -0.83
+        ],
+        "fov": 39,
+        "view": "Black stone and amber table practical"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": null,
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "materials": {
+        "materials": [
+          {
+            "owner": "AR2 Lamp WestTable3",
+            "geometry": "AR2_Lamp_WestTable3_Mesh",
+            "name": "WB1 Metal_Black",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.027000000700354576,
+              0.03099999949336052,
+              0.03400000184774399
+            ],
+            "roughness": 0.5199999809265137,
+            "metalness": 0.2800000011920929,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "AR2 Lamp WestTable3",
+            "geometry": "AR2_Lamp_WestTable3_Mesh_1",
+            "name": "WB1 Metal_Brass",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.4000000059604645,
+              0.25200000405311584,
+              0.11500000208616257
+            ],
+            "roughness": 0.3199999928474426,
+            "metalness": 0.6800000071525574,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "AR2 Lamp WestTable3",
+            "geometry": "AR2_Lamp_WestTable3_Mesh_2",
+            "name": "WB1 Emissive_Amber | Table diffuser",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.9599999785423279,
+              0.550000011920929,
+              0.23499999940395355
+            ],
+            "roughness": 0.4399999976158142,
+            "metalness": 0,
+            "emissive": [
+              1,
+              0.572916691889987,
+              0.2447916715173052
+            ],
+            "emissiveIntensity": 1.3247999658107759,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "AR2 WestSofa3",
+            "geometry": "AR2_WestSofa3_Mesh",
+            "name": "WB1 Metal_Black",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.027000000700354576,
+              0.03099999949336052,
+              0.03400000184774399
+            ],
+            "roughness": 0.5199999809265137,
+            "metalness": 0.2800000011920929,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestSofa3",
+            "geometry": "AR2_WestSofa3_Mesh_1",
+            "name": "ART | WB1 Leather_Black",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              1,
+              1,
+              1
+            ],
+            "roughness": 1,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 15.050972701976626,
+            "textures": {
+              "baseColor": {
+                "name": "ART WB1 Leather_Black Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "normal": {
+                "name": "ART WB1 Leather_Black Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "roughness": {
+                "name": "ART WB1 Leather_Black Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "metallic": {
+                "name": "ART WB1 Leather_Black Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestSofa3",
+            "geometry": "AR2_WestSofa3_Mesh_2",
+            "name": "WB1 Leather | Burnished welt",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.050999999046325684,
+              0.0430000014603138,
+              0.03500000014901161
+            ],
+            "roughness": 0.44999998807907104,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 15.050972701976626,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestSofa3",
+            "geometry": "AR2_WestSofa3_Mesh_3",
+            "name": "WB1 Leather | Charcoal thread",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.08100000023841858,
+              0.07000000029802322,
+              0.05999999865889549
+            ],
+            "roughness": 0.5899999737739563,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 15.050972701976626,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestTable3",
+            "geometry": "AR2_WestTable3_Mesh",
+            "name": "ART | WB1 Stone_Black",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              1,
+              1,
+              1
+            ],
+            "roughness": 1,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 8.907718537904532,
+            "textures": {
+              "baseColor": {
+                "name": "ART WB1 Stone_Black Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "normal": {
+                "name": "ART WB1 Stone_Black Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "roughness": {
+                "name": "ART WB1 Stone_Black Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "metallic": {
+                "name": "ART WB1 Stone_Black Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestTable3",
+            "geometry": "AR2_WestTable3_Mesh_1",
+            "name": "WB1 Metal_Brass",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.4000000059604645,
+              0.25200000405311584,
+              0.11500000208616257
+            ],
+            "roughness": 0.3199999928474426,
+            "metalness": 0.6800000071525574,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestTable3",
+            "geometry": "AR2_WestTable3_Mesh_2",
+            "name": "WB1 Metal_Black",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.027000000700354576,
+              0.03099999949336052,
+              0.03400000184774399
+            ],
+            "roughness": 0.5199999809265137,
+            "metalness": 0.2800000011920929,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Collider_WestSofa3",
+            "geometry": "Collider_WestSofa3",
+            "name": "Scale Guide",
+            "materialType": "MeshStandardMaterial",
+            "visible": false,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.7699999809265137,
+              0.8999999761581421,
+              0.17000000178813934
+            ],
+            "roughness": 0.7900000214576721,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "Collider_WestTable3",
+            "geometry": "Collider_WestTable3",
+            "name": "Scale Guide",
+            "materialType": "MeshStandardMaterial",
+            "visible": false,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.7699999809265137,
+              0.8999999761581421,
+              0.17000000178813934
+            ],
+            "roughness": 0.7900000214576721,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "Solid_OuterWest",
+            "geometry": "Solid_OuterWest",
+            "name": "ART | Board-formed concrete",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.9,
+              0.87,
+              0.82
+            ],
+            "roughness": 0.93,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Board-formed concrete Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Board-formed concrete Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_Main",
+            "geometry": "Walk_Main_1",
+            "name": "ART | Honed charcoal slab",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.81,
+              0.8,
+              0.82
+            ],
+            "roughness": 0.83,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Honed charcoal slab Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Honed charcoal slab Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_Main",
+            "geometry": "Walk_Main_2",
+            "name": "ART | Board-formed concrete",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.9,
+              0.87,
+              0.82
+            ],
+            "roughness": 0.93,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Board-formed concrete Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Board-formed concrete Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_WestDeck",
+            "geometry": "Walk_WestDeck_1",
+            "name": "ART | Honed charcoal slab",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.81,
+              0.8,
+              0.82
+            ],
+            "roughness": 0.83,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Honed charcoal slab Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Honed charcoal slab Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_WestDeck",
+            "geometry": "Walk_WestDeck_2",
+            "name": "ART | Board-formed concrete",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.9,
+              0.87,
+              0.82
+            ],
+            "roughness": 0.93,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Board-formed concrete Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Board-formed concrete Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_WestSeatingRibbon",
+            "geometry": "Walk_WestSeatingRibbon_1",
+            "name": "ART | Honed charcoal slab",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.81,
+              0.8,
+              0.82
+            ],
+            "roughness": 0.83,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Honed charcoal slab Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Honed charcoal slab Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_WestSeatingRibbon",
+            "geometry": "Walk_WestSeatingRibbon_2",
+            "name": "ART | Board-formed concrete",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.9,
+              0.87,
+              0.82
+            ],
+            "roughness": 0.93,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Board-formed concrete Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Board-formed concrete Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh",
+            "name": "WB1 Ceramic | Dark glaze",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.03799999877810478,
+              0.03200000151991844,
+              0.026000000536441803
+            ],
+            "roughness": 0.38999998569488525,
+            "metalness": 0.14000000059604645,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh_1",
+            "name": "WB1 Foliage | Branch",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.07699999958276749,
+              0.05400000140070915,
+              0.029999999329447746
+            ],
+            "roughness": 0.6700000166893005,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh_2",
+            "name": "WB1 Foliage | Olive leaves",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.09099999815225601,
+              0.15000000596046448,
+              0.0560000017285347
+            ],
+            "roughness": 0.5899999737739563,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh_3",
+            "name": "WB1 Metal_Brass",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.4000000059604645,
+              0.25200000405311584,
+              0.11500000208616257
+            ],
+            "roughness": 0.3199999928474426,
+            "metalness": 0.6800000071525574,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh_4",
+            "name": "WB1 Glass | Smoked lowball",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.20999999344348907,
+              0.17000000178813934,
+              0.125
+            ],
+            "roughness": 0.1899999976158142,
+            "metalness": 0.09000000357627869,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh_5",
+            "name": "WB1 Glass | Amber inside tumbler",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.18199999630451202,
+              0.07900000363588333,
+              0.02199999988079071
+            ],
+            "roughness": 0.23499999940395355,
+            "metalness": 0.11999999731779099,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          }
+        ],
+        "lights": [
+          {
+            "name": "ART Bar umbrella",
+            "type": "PointLight",
+            "visible": true,
+            "intensity": 78.26603792488325
+          },
+          {
+            "name": "ART Column wash 1 1.6",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash 1 6.55",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash 1 -3.8",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash 1 -9.2",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash -1 1.6",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash -1 6.55",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash -1 -3.8",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash -1 -9.2",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Entry wash 1",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 50.003300927698746
+          },
+          {
+            "name": "ART Entry wash -1",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 50.003300927698746
+          },
+          {
+            "name": "ART LED cyan spill",
+            "type": "PointLight",
+            "visible": true,
+            "intensity": 106.5287716824711
+          },
+          {
+            "name": "ART LED violet spill",
+            "type": "PointLight",
+            "visible": true,
+            "intensity": 91.31037109983713
+          },
+          {
+            "name": "ART Lounge umbrella",
+            "type": "PointLight",
+            "visible": true,
+            "intensity": 56.525467515175684
+          },
+          {
+            "name": "ART Show Aqua 02",
+            "type": "SpotLight",
+            "visible": true,
+            "intensity": 33.97940595943933
+          },
+          {
+            "name": "ART Show Aqua 04",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 352.19715770358795
+          },
+          {
+            "name": "ART Show Aqua 06",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 293.4976357391189
+          },
+          {
+            "name": "ART Show UV 01",
+            "type": "SpotLight",
+            "visible": true,
+            "intensity": 44.81591970541338
+          },
+          {
+            "name": "ART Show UV 03",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 386.43855415511945
+          },
+          {
+            "name": "ART Show UV 05",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 381.54691868582256
+          },
+          {
+            "name": "ART Show UV 07",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 283.7143648005251
+          }
+        ],
+        "visibleBakedMeshes": 94,
+        "bakedMeshesWithoutUv1": 0,
+        "instancedBakedMeshes": 0,
+        "environmentIntensity": 0.17920000000000003,
+        "environment": true,
+        "toneMapping": 4,
+        "exposure": 1.05
+      }
+    },
+    {
+      "image": "Lounge-BaseColor.png",
+      "sha256": "3980d990138401f726c27203edab2af70d9897a6ee02585dbc2b59fb5fb3ae95",
+      "camera": {
+        "id": "Lounge-Table",
+        "position": [
+          -9.15,
+          1.3,
+          -0.02
+        ],
+        "target": [
+          -10.53,
+          1.01,
+          -0.83
+        ],
+        "fov": 39,
+        "view": "Black stone and amber table practical"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 0,
+        "spotlights": 0,
+        "pools": 0,
+        "ledBars": 2,
+        "shaftGlow": false,
+        "effects": {
+          "beams": false,
+          "spotlights": false,
+          "display": false
+        }
+      },
+      "settings": {
+        "review": {
+          "baseColorOnly": true,
+          "avatars": false
+        },
+        "lightmapOnly": false,
+        "beams": false,
+        "spots": false,
+        "pools": false,
+        "reflections": false,
+        "display": false
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "image": "Lounge-RawAtlas.png",
+      "sha256": "6fa20a6d4b157ca5c79638a2a1fb13582516db07cfab4019eb25b8853f1dcbc2",
+      "camera": {
+        "id": "Lounge-Table",
+        "position": [
+          -9.15,
+          1.3,
+          -0.02
+        ],
+        "target": [
+          -10.53,
+          1.01,
+          -0.83
+        ],
+        "fov": 39,
+        "view": "Black stone and amber table practical"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 0,
+        "spotlights": 0,
+        "pools": 0,
+        "ledBars": 2,
+        "shaftGlow": false,
+        "effects": {
+          "beams": false,
+          "spotlights": false,
+          "display": false
+        }
+      },
+      "settings": {
+        "review": {
+          "avatars": false
+        },
+        "lightmapOnly": true,
+        "beams": false,
+        "spots": false,
+        "pools": false,
+        "reflections": false,
+        "display": false
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "materials": {
+        "materials": [
+          {
+            "owner": "AR2 Lamp WestTable3",
+            "geometry": "AR2_Lamp_WestTable3_Mesh",
+            "name": "WB1 Metal_Black",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.027000000700354576,
+              0.03099999949336052,
+              0.03400000184774399
+            ],
+            "roughness": 0.5199999809265137,
+            "metalness": 0.2800000011920929,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "AR2 Lamp WestTable3",
+            "geometry": "AR2_Lamp_WestTable3_Mesh_1",
+            "name": "WB1 Metal_Brass",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.4000000059604645,
+              0.25200000405311584,
+              0.11500000208616257
+            ],
+            "roughness": 0.3199999928474426,
+            "metalness": 0.6800000071525574,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "AR2 Lamp WestTable3",
+            "geometry": "AR2_Lamp_WestTable3_Mesh_2",
+            "name": "WB1 Emissive_Amber | Table diffuser",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.9599999785423279,
+              0.550000011920929,
+              0.23499999940395355
+            ],
+            "roughness": 0.4399999976158142,
+            "metalness": 0,
+            "emissive": [
+              1,
+              0.572916691889987,
+              0.2447916715173052
+            ],
+            "emissiveIntensity": 1.3247999658107759,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "AR2 WestSofa3",
+            "geometry": "AR2_WestSofa3_Mesh",
+            "name": "WB1 Metal_Black",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.027000000700354576,
+              0.03099999949336052,
+              0.03400000184774399
+            ],
+            "roughness": 0.5199999809265137,
+            "metalness": 0.2800000011920929,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestSofa3",
+            "geometry": "AR2_WestSofa3_Mesh_1",
+            "name": "ART | WB1 Leather_Black",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              1,
+              1,
+              1
+            ],
+            "roughness": 1,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 15.050972701976626,
+            "textures": {
+              "baseColor": {
+                "name": "ART WB1 Leather_Black Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "normal": {
+                "name": "ART WB1 Leather_Black Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "roughness": {
+                "name": "ART WB1 Leather_Black Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "metallic": {
+                "name": "ART WB1 Leather_Black Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestSofa3",
+            "geometry": "AR2_WestSofa3_Mesh_2",
+            "name": "WB1 Leather | Burnished welt",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.050999999046325684,
+              0.0430000014603138,
+              0.03500000014901161
+            ],
+            "roughness": 0.44999998807907104,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 15.050972701976626,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestSofa3",
+            "geometry": "AR2_WestSofa3_Mesh_3",
+            "name": "WB1 Leather | Charcoal thread",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.08100000023841858,
+              0.07000000029802322,
+              0.05999999865889549
+            ],
+            "roughness": 0.5899999737739563,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 15.050972701976626,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestTable3",
+            "geometry": "AR2_WestTable3_Mesh",
+            "name": "ART | WB1 Stone_Black",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              1,
+              1,
+              1
+            ],
+            "roughness": 1,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 8.907718537904532,
+            "textures": {
+              "baseColor": {
+                "name": "ART WB1 Stone_Black Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "normal": {
+                "name": "ART WB1 Stone_Black Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "roughness": {
+                "name": "ART WB1 Stone_Black Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "metallic": {
+                "name": "ART WB1 Stone_Black Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestTable3",
+            "geometry": "AR2_WestTable3_Mesh_1",
+            "name": "WB1 Metal_Brass",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.4000000059604645,
+              0.25200000405311584,
+              0.11500000208616257
+            ],
+            "roughness": 0.3199999928474426,
+            "metalness": 0.6800000071525574,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestTable3",
+            "geometry": "AR2_WestTable3_Mesh_2",
+            "name": "WB1 Metal_Black",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.027000000700354576,
+              0.03099999949336052,
+              0.03400000184774399
+            ],
+            "roughness": 0.5199999809265137,
+            "metalness": 0.2800000011920929,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Collider_WestSofa3",
+            "geometry": "Collider_WestSofa3",
+            "name": "Scale Guide",
+            "materialType": "MeshStandardMaterial",
+            "visible": false,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.7699999809265137,
+              0.8999999761581421,
+              0.17000000178813934
+            ],
+            "roughness": 0.7900000214576721,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "Collider_WestTable3",
+            "geometry": "Collider_WestTable3",
+            "name": "Scale Guide",
+            "materialType": "MeshStandardMaterial",
+            "visible": false,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.7699999809265137,
+              0.8999999761581421,
+              0.17000000178813934
+            ],
+            "roughness": 0.7900000214576721,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "Solid_OuterWest",
+            "geometry": "Solid_OuterWest",
+            "name": "ART | Board-formed concrete",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.9,
+              0.87,
+              0.82
+            ],
+            "roughness": 0.93,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Board-formed concrete Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Board-formed concrete Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_Main",
+            "geometry": "Walk_Main_1",
+            "name": "ART | Honed charcoal slab",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.81,
+              0.8,
+              0.82
+            ],
+            "roughness": 0.83,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Honed charcoal slab Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Honed charcoal slab Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_Main",
+            "geometry": "Walk_Main_2",
+            "name": "ART | Board-formed concrete",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.9,
+              0.87,
+              0.82
+            ],
+            "roughness": 0.93,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Board-formed concrete Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Board-formed concrete Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_WestDeck",
+            "geometry": "Walk_WestDeck_1",
+            "name": "ART | Honed charcoal slab",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.81,
+              0.8,
+              0.82
+            ],
+            "roughness": 0.83,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Honed charcoal slab Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Honed charcoal slab Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_WestDeck",
+            "geometry": "Walk_WestDeck_2",
+            "name": "ART | Board-formed concrete",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.9,
+              0.87,
+              0.82
+            ],
+            "roughness": 0.93,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Board-formed concrete Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Board-formed concrete Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_WestSeatingRibbon",
+            "geometry": "Walk_WestSeatingRibbon_1",
+            "name": "ART | Honed charcoal slab",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.81,
+              0.8,
+              0.82
+            ],
+            "roughness": 0.83,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Honed charcoal slab Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Honed charcoal slab Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_WestSeatingRibbon",
+            "geometry": "Walk_WestSeatingRibbon_2",
+            "name": "ART | Board-formed concrete",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.9,
+              0.87,
+              0.82
+            ],
+            "roughness": 0.93,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Board-formed concrete Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Board-formed concrete Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh",
+            "name": "WB1 Ceramic | Dark glaze",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.03799999877810478,
+              0.03200000151991844,
+              0.026000000536441803
+            ],
+            "roughness": 0.38999998569488525,
+            "metalness": 0.14000000059604645,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh_1",
+            "name": "WB1 Foliage | Branch",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.07699999958276749,
+              0.05400000140070915,
+              0.029999999329447746
+            ],
+            "roughness": 0.6700000166893005,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh_2",
+            "name": "WB1 Foliage | Olive leaves",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.09099999815225601,
+              0.15000000596046448,
+              0.0560000017285347
+            ],
+            "roughness": 0.5899999737739563,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh_3",
+            "name": "WB1 Metal_Brass",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.4000000059604645,
+              0.25200000405311584,
+              0.11500000208616257
+            ],
+            "roughness": 0.3199999928474426,
+            "metalness": 0.6800000071525574,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh_4",
+            "name": "WB1 Glass | Smoked lowball",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.20999999344348907,
+              0.17000000178813934,
+              0.125
+            ],
+            "roughness": 0.1899999976158142,
+            "metalness": 0.09000000357627869,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh_5",
+            "name": "WB1 Glass | Amber inside tumbler",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.18199999630451202,
+              0.07900000363588333,
+              0.02199999988079071
+            ],
+            "roughness": 0.23499999940395355,
+            "metalness": 0.11999999731779099,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          }
+        ],
+        "lights": [
+          {
+            "name": "ART Bar umbrella",
+            "type": "PointLight",
+            "visible": true,
+            "intensity": 78.26603792488325
+          },
+          {
+            "name": "ART Column wash 1 1.6",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash 1 6.55",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash 1 -3.8",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash 1 -9.2",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash -1 1.6",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash -1 6.55",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash -1 -3.8",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash -1 -9.2",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Entry wash 1",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 50.003300927698746
+          },
+          {
+            "name": "ART Entry wash -1",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 50.003300927698746
+          },
+          {
+            "name": "ART LED cyan spill",
+            "type": "PointLight",
+            "visible": true,
+            "intensity": 106.5287716824711
+          },
+          {
+            "name": "ART LED violet spill",
+            "type": "PointLight",
+            "visible": true,
+            "intensity": 91.31037109983713
+          },
+          {
+            "name": "ART Lounge umbrella",
+            "type": "PointLight",
+            "visible": true,
+            "intensity": 56.525467515175684
+          },
+          {
+            "name": "ART Show Aqua 02",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 33.9752878836746
+          },
+          {
+            "name": "ART Show Aqua 04",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 352.19715770358795
+          },
+          {
+            "name": "ART Show Aqua 06",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 293.4976357391189
+          },
+          {
+            "name": "ART Show UV 01",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 44.81048831697083
+          },
+          {
+            "name": "ART Show UV 03",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 386.43855415511945
+          },
+          {
+            "name": "ART Show UV 05",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 381.54691868582256
+          },
+          {
+            "name": "ART Show UV 07",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 283.7143648005251
+          }
+        ],
+        "visibleBakedMeshes": 94,
+        "bakedMeshesWithoutUv1": 0,
+        "instancedBakedMeshes": 0,
+        "environmentIntensity": 0.17920000000000003,
+        "environment": true,
+        "toneMapping": 4,
+        "exposure": 1.05
+      }
+    },
+    {
+      "image": "Lounge-BakedMaterial.png",
+      "sha256": "895fe05b2034f6b18ec90175a7c46b482ac6c61d2a3feb9bd9cd927388d76a53",
+      "camera": {
+        "id": "Lounge-Table",
+        "position": [
+          -9.15,
+          1.3,
+          -0.02
+        ],
+        "target": [
+          -10.53,
+          1.01,
+          -0.83
+        ],
+        "fov": 39,
+        "view": "Black stone and amber table practical"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 0,
+        "spotlights": 0,
+        "pools": 0,
+        "ledBars": 2,
+        "shaftGlow": false,
+        "effects": {
+          "beams": false,
+          "spotlights": false,
+          "display": false
+        }
+      },
+      "settings": {
+        "review": {
+          "environment": "off",
+          "directLights": false,
+          "emissive": false,
+          "transparent": false,
+          "avatars": false
+        },
+        "lightmapOnly": false,
+        "beams": false,
+        "spots": false,
+        "pools": false,
+        "reflections": false,
+        "display": false
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003,
+      "materials": {
+        "materials": [
+          {
+            "owner": "AR2 Lamp WestTable3",
+            "geometry": "AR2_Lamp_WestTable3_Mesh",
+            "name": "WB1 Metal_Black",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.027000000700354576,
+              0.03099999949336052,
+              0.03400000184774399
+            ],
+            "roughness": 0.5199999809265137,
+            "metalness": 0.2800000011920929,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "AR2 Lamp WestTable3",
+            "geometry": "AR2_Lamp_WestTable3_Mesh_1",
+            "name": "WB1 Metal_Brass",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.4000000059604645,
+              0.25200000405311584,
+              0.11500000208616257
+            ],
+            "roughness": 0.3199999928474426,
+            "metalness": 0.6800000071525574,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "AR2 Lamp WestTable3",
+            "geometry": "AR2_Lamp_WestTable3_Mesh_2",
+            "name": "WB1 Emissive_Amber | Table diffuser",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.9599999785423279,
+              0.550000011920929,
+              0.23499999940395355
+            ],
+            "roughness": 0.4399999976158142,
+            "metalness": 0,
+            "emissive": [
+              1,
+              0.572916691889987,
+              0.2447916715173052
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "AR2 WestSofa3",
+            "geometry": "AR2_WestSofa3_Mesh",
+            "name": "WB1 Metal_Black",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.027000000700354576,
+              0.03099999949336052,
+              0.03400000184774399
+            ],
+            "roughness": 0.5199999809265137,
+            "metalness": 0.2800000011920929,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestSofa3",
+            "geometry": "AR2_WestSofa3_Mesh_1",
+            "name": "ART | WB1 Leather_Black",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              1,
+              1,
+              1
+            ],
+            "roughness": 1,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": 15.050972701976626,
+            "textures": {
+              "baseColor": {
+                "name": "ART WB1 Leather_Black Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "normal": {
+                "name": "ART WB1 Leather_Black Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "roughness": {
+                "name": "ART WB1 Leather_Black Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "metallic": {
+                "name": "ART WB1 Leather_Black Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestSofa3",
+            "geometry": "AR2_WestSofa3_Mesh_2",
+            "name": "WB1 Leather | Burnished welt",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.050999999046325684,
+              0.0430000014603138,
+              0.03500000014901161
+            ],
+            "roughness": 0.44999998807907104,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": 15.050972701976626,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestSofa3",
+            "geometry": "AR2_WestSofa3_Mesh_3",
+            "name": "WB1 Leather | Charcoal thread",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.08100000023841858,
+              0.07000000029802322,
+              0.05999999865889549
+            ],
+            "roughness": 0.5899999737739563,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": 15.050972701976626,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestTable3",
+            "geometry": "AR2_WestTable3_Mesh",
+            "name": "ART | WB1 Stone_Black",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              1,
+              1,
+              1
+            ],
+            "roughness": 1,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": 8.907718537904532,
+            "textures": {
+              "baseColor": {
+                "name": "ART WB1 Stone_Black Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "normal": {
+                "name": "ART WB1 Stone_Black Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "roughness": {
+                "name": "ART WB1 Stone_Black Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "metallic": {
+                "name": "ART WB1 Stone_Black Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  256,
+                  256
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestTable3",
+            "geometry": "AR2_WestTable3_Mesh_1",
+            "name": "WB1 Metal_Brass",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.4000000059604645,
+              0.25200000405311584,
+              0.11500000208616257
+            ],
+            "roughness": 0.3199999928474426,
+            "metalness": 0.6800000071525574,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "AR2 WestTable3",
+            "geometry": "AR2_WestTable3_Mesh_2",
+            "name": "WB1 Metal_Black",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.027000000700354576,
+              0.03099999949336052,
+              0.03400000184774399
+            ],
+            "roughness": 0.5199999809265137,
+            "metalness": 0.2800000011920929,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Collider_WestSofa3",
+            "geometry": "Collider_WestSofa3",
+            "name": "Scale Guide",
+            "materialType": "MeshStandardMaterial",
+            "visible": false,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.7699999809265137,
+              0.8999999761581421,
+              0.17000000178813934
+            ],
+            "roughness": 0.7900000214576721,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "Collider_WestTable3",
+            "geometry": "Collider_WestTable3",
+            "name": "Scale Guide",
+            "materialType": "MeshStandardMaterial",
+            "visible": false,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.7699999809265137,
+              0.8999999761581421,
+              0.17000000178813934
+            ],
+            "roughness": 0.7900000214576721,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 1,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "Solid_OuterWest",
+            "geometry": "Solid_OuterWest",
+            "name": "ART | Board-formed concrete",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.9,
+              0.87,
+              0.82
+            ],
+            "roughness": 0.93,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Board-formed concrete Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Board-formed concrete Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_Main",
+            "geometry": "Walk_Main_1",
+            "name": "ART | Honed charcoal slab",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.81,
+              0.8,
+              0.82
+            ],
+            "roughness": 0.83,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Honed charcoal slab Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Honed charcoal slab Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_Main",
+            "geometry": "Walk_Main_2",
+            "name": "ART | Board-formed concrete",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.9,
+              0.87,
+              0.82
+            ],
+            "roughness": 0.93,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Board-formed concrete Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Board-formed concrete Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_WestDeck",
+            "geometry": "Walk_WestDeck_1",
+            "name": "ART | Honed charcoal slab",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.81,
+              0.8,
+              0.82
+            ],
+            "roughness": 0.83,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Honed charcoal slab Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Honed charcoal slab Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_WestDeck",
+            "geometry": "Walk_WestDeck_2",
+            "name": "ART | Board-formed concrete",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.9,
+              0.87,
+              0.82
+            ],
+            "roughness": 0.93,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Board-formed concrete Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Board-formed concrete Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_WestSeatingRibbon",
+            "geometry": "Walk_WestSeatingRibbon_1",
+            "name": "ART | Honed charcoal slab",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.81,
+              0.8,
+              0.82
+            ],
+            "roughness": 0.83,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Honed charcoal slab Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Honed charcoal slab Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Honed charcoal slab Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "Walk_WestSeatingRibbon",
+            "geometry": "Walk_WestSeatingRibbon_2",
+            "name": "ART | Board-formed concrete",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": true,
+            "baseColor": [
+              0.9,
+              0.87,
+              0.82
+            ],
+            "roughness": 0.93,
+            "metalness": 1,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": 6.143254164072092,
+            "textures": {
+              "baseColor": {
+                "name": "ART Board-formed concrete Base Color",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "normal": {
+                "name": "ART Board-formed concrete Normal",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "roughness": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "metallic": {
+                "name": "ART Board-formed concrete Roughness Metallic",
+                "colorSpace": "none",
+                "channel": 0,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              },
+              "emissive": null,
+              "lightmap": {
+                "name": "",
+                "colorSpace": "srgb",
+                "channel": 1,
+                "flipY": false,
+                "dimensions": [
+                  1024,
+                  1024
+                ]
+              }
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh",
+            "name": "WB1 Ceramic | Dark glaze",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.03799999877810478,
+              0.03200000151991844,
+              0.026000000536441803
+            ],
+            "roughness": 0.38999998569488525,
+            "metalness": 0.14000000059604645,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh_1",
+            "name": "WB1 Foliage | Branch",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.07699999958276749,
+              0.05400000140070915,
+              0.029999999329447746
+            ],
+            "roughness": 0.6700000166893005,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh_2",
+            "name": "WB1 Foliage | Olive leaves",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.09099999815225601,
+              0.15000000596046448,
+              0.0560000017285347
+            ],
+            "roughness": 0.5899999737739563,
+            "metalness": 0,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh_3",
+            "name": "WB1 Metal_Brass",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.4000000059604645,
+              0.25200000405311584,
+              0.11500000208616257
+            ],
+            "roughness": 0.3199999928474426,
+            "metalness": 0.6800000071525574,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh_4",
+            "name": "WB1 Glass | Smoked lowball",
+            "materialType": "MeshStandardMaterial",
+            "visible": false,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.20999999344348907,
+              0.17000000178813934,
+              0.125
+            ],
+            "roughness": 0.1899999976158142,
+            "metalness": 0.09000000357627869,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          },
+          {
+            "owner": "WB1 | West lounge table service",
+            "geometry": "WB1_|_West_lounge_table_service_Mesh_5",
+            "name": "WB1 Glass | Amber inside tumbler",
+            "materialType": "MeshStandardMaterial",
+            "visible": true,
+            "instanced": false,
+            "uv1": false,
+            "baseColor": [
+              0.18199999630451202,
+              0.07900000363588333,
+              0.02199999988079071
+            ],
+            "roughness": 0.23499999940395355,
+            "metalness": 0.11999999731779099,
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "emissiveIntensity": 0,
+            "lightMapIntensity": null,
+            "textures": {
+              "baseColor": null,
+              "normal": null,
+              "roughness": null,
+              "metallic": null,
+              "emissive": null,
+              "lightmap": null
+            }
+          }
+        ],
+        "lights": [
+          {
+            "name": "ART Bar umbrella",
+            "type": "PointLight",
+            "visible": true,
+            "intensity": 78.26603792488325
+          },
+          {
+            "name": "ART Column wash 1 1.6",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash 1 6.55",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash 1 -3.8",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash 1 -9.2",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash -1 1.6",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash -1 6.55",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash -1 -3.8",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Column wash -1 -9.2",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 33.69787636001473
+          },
+          {
+            "name": "ART Entry wash 1",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 50.003300927698746
+          },
+          {
+            "name": "ART Entry wash -1",
+            "type": "PointLight",
+            "visible": false,
+            "intensity": 50.003300927698746
+          },
+          {
+            "name": "ART LED cyan spill",
+            "type": "PointLight",
+            "visible": true,
+            "intensity": 106.5287716824711
+          },
+          {
+            "name": "ART LED violet spill",
+            "type": "PointLight",
+            "visible": true,
+            "intensity": 91.31037109983713
+          },
+          {
+            "name": "ART Lounge umbrella",
+            "type": "PointLight",
+            "visible": true,
+            "intensity": 56.525467515175684
+          },
+          {
+            "name": "ART Show Aqua 02",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 33.9752878836746
+          },
+          {
+            "name": "ART Show Aqua 04",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 352.19715770358795
+          },
+          {
+            "name": "ART Show Aqua 06",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 293.4976357391189
+          },
+          {
+            "name": "ART Show UV 01",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 44.81048831697083
+          },
+          {
+            "name": "ART Show UV 03",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 386.43855415511945
+          },
+          {
+            "name": "ART Show UV 05",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 381.54691868582256
+          },
+          {
+            "name": "ART Show UV 07",
+            "type": "SpotLight",
+            "visible": false,
+            "intensity": 283.7143648005251
+          }
+        ],
+        "visibleBakedMeshes": 94,
+        "bakedMeshesWithoutUv1": 0,
+        "instancedBakedMeshes": 0,
+        "environmentIntensity": 0.17920000000000003,
+        "environment": true,
+        "toneMapping": 4,
+        "exposure": 1.05
+      }
+    },
+    {
+      "image": "Lounge-MinusLightmap.png",
+      "sha256": "b0b777df75019570cc8c0a825a970cc267731c1bfbde88d541ce419b394c2087",
+      "camera": {
+        "id": "Lounge-Table",
+        "position": [
+          -9.15,
+          1.3,
+          -0.02
+        ],
+        "target": [
+          -10.53,
+          1.01,
+          -0.83
+        ],
+        "fov": 39,
+        "view": "Black stone and amber table practical"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": {
+          "lightmap": false
+        },
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "image": "Lounge-MinusEnvironment.png",
+      "sha256": "38780dd061d149763fb29a79a4beb48ee266da3645fb626f5bb9af69aed3a6dd",
+      "camera": {
+        "id": "Lounge-Table",
+        "position": [
+          -9.15,
+          1.3,
+          -0.02
+        ],
+        "target": [
+          -10.53,
+          1.01,
+          -0.83
+        ],
+        "fov": 39,
+        "view": "Black stone and amber table practical"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": {
+          "environment": "off"
+        },
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "image": "Lounge-EnvironmentDiffuse.png",
+      "sha256": "52f3ea1a1dbd418e80a4f78f0889ed660ff649dc8bebda08afd1a74e5c26abb0",
+      "camera": {
+        "id": "Lounge-Table",
+        "position": [
+          -9.15,
+          1.3,
+          -0.02
+        ],
+        "target": [
+          -10.53,
+          1.01,
+          -0.83
+        ],
+        "fov": 39,
+        "view": "Black stone and amber table practical"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": {
+          "environment": "diffuse"
+        },
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "image": "Lounge-EnvironmentSpecular.png",
+      "sha256": "2ed4907cfe53357efcdbb15a5646ed4da64147eae0b2504ab14b2249ac30caf7",
+      "camera": {
+        "id": "Lounge-Table",
+        "position": [
+          -9.15,
+          1.3,
+          -0.02
+        ],
+        "target": [
+          -10.53,
+          1.01,
+          -0.83
+        ],
+        "fov": 39,
+        "view": "Black stone and amber table practical"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": {
+          "environment": "specular"
+        },
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "image": "Lounge-MinusDirectLight.png",
+      "sha256": "c39851b6d4d9afb846252b0c55dd75bd27ab9347781184326f57f20b2a432db1",
+      "camera": {
+        "id": "Lounge-Table",
+        "position": [
+          -9.15,
+          1.3,
+          -0.02
+        ],
+        "target": [
+          -10.53,
+          1.01,
+          -0.83
+        ],
+        "fov": 39,
+        "view": "Black stone and amber table practical"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": {
+          "directLights": false
+        },
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "image": "Lounge-MinusEmissive.png",
+      "sha256": "4702fcbc61a725f126cb1925dccbc94298759bdb93a91c756ff7c3ed25092f8f",
+      "camera": {
+        "id": "Lounge-Table",
+        "position": [
+          -9.15,
+          1.3,
+          -0.02
+        ],
+        "target": [
+          -10.53,
+          1.01,
+          -0.83
+        ],
+        "fov": 39,
+        "view": "Black stone and amber table practical"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": {
+          "emissive": false
+        },
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "image": "Lounge-MinusTransparent.png",
+      "sha256": "1e1fc28194e377c44800589bf81b89d1d9edc0c5ed98a99dd385167487b715e9",
+      "camera": {
+        "id": "Lounge-Table",
+        "position": [
+          -9.15,
+          1.3,
+          -0.02
+        ],
+        "target": [
+          -10.53,
+          1.01,
+          -0.83
+        ],
+        "fov": 39,
+        "view": "Black stone and amber table practical"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": {
+          "transparent": false
+        },
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "image": "Lounge-MinusToneMapping.png",
+      "sha256": "cec9538e2ccb1994a4f627ff61cbbddb64a5382cc0d29003d121e9c5171a96ce",
+      "camera": {
+        "id": "Lounge-Table",
+        "position": [
+          -9.15,
+          1.3,
+          -0.02
+        ],
+        "target": [
+          -10.53,
+          1.01,
+          -0.83
+        ],
+        "fov": 39,
+        "view": "Black stone and amber table practical"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": {
+          "toneMapping": false
+        },
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "image": "Lounge-MinusAvatars.png",
+      "sha256": "ff2bf531dae07ac0e24eefbd9532af2f36f96f60c5be7fb7a480794016086245",
+      "camera": {
+        "id": "Lounge-Table",
+        "position": [
+          -9.15,
+          1.3,
+          -0.02
+        ],
+        "target": [
+          -10.53,
+          1.01,
+          -0.83
+        ],
+        "fov": 39,
+        "view": "Black stone and amber table practical"
+      },
+      "viewport": [
+        1536,
+        864
+      ],
+      "stage": {
+        "preset": "STANDBY",
+        "pattern": "Energy Flow",
+        "patternIndex": 0,
+        "previousPatternIndex": 0,
+        "patternMix": 1,
+        "elapsedSeconds": 3.2,
+        "quality": "high",
+        "reduced": false,
+        "beams": 11,
+        "spotlights": 2,
+        "pools": 5,
+        "ledBars": 2,
+        "shaftGlow": true,
+        "effects": {
+          "beams": true,
+          "spotlights": true,
+          "display": true
+        }
+      },
+      "settings": {
+        "review": {
+          "avatars": false
+        },
+        "lightmapOnly": false,
+        "beams": true,
+        "spots": true,
+        "pools": true,
+        "reflections": true,
+        "display": true
+      },
+      "roomEnvironmentIntensity": 0.17920000000000003
+    }
+  ]
+}

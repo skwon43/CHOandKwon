@@ -1,0 +1,413 @@
+{
+  "route": "/venue?worldDiagnostics=1",
+  "authentication": "One real local Better Auth account",
+  "expectedCommit": null,
+  "verifiedManifestSha256": "e9bf7d1c6a440a592842b8ebbc3ebab59f899af392113b8270cf909c3fe1183f",
+  "verifiedAssets": [
+    {
+      "url": "/world/underground_club_art_03.glb",
+      "bytes": 12359516,
+      "sha256": "16fd4ebf18989c70553ddc9278b3f823edc3aabdc5f55538024c64a6fe58775a"
+    },
+    {
+      "url": "/world/art-03/club_plan.json",
+      "bytes": 33834,
+      "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+    },
+    {
+      "url": "/world/art-03/house-lightmap.png",
+      "bytes": 760223,
+      "sha256": "781ed99cf55353d5d24e888a0e7a878ebcd7dfebce2effc386f5e4294ef4d202"
+    },
+    {
+      "url": "/world/art-03/house-bake.json",
+      "bytes": 29857,
+      "sha256": "5a9d32c9a7c779e61f4380734ded8d7cc30ea5036d2da426c74e6e7920fe4d21"
+    },
+    {
+      "url": "/world/art-03/seat-anchors.json",
+      "bytes": 14647,
+      "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+    },
+    {
+      "url": "/world/art-03/stage-controls.json",
+      "bytes": 4453,
+      "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+    },
+    {
+      "url": "/world/b03.glb",
+      "bytes": 5095008,
+      "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+    }
+  ],
+  "cameraConfigSha256": "8409bb5a3e463fd2a1c05f595e09abab1b94d201a648b3df6f491cbc3a827e9f",
+  "extraCameraConfigSha256": "0463a36882283ec76914396a7cc061445e95fb1ddcaa95bb3da3ee35f867d085",
+  "viewport": {
+    "width": 1536,
+    "height": 864
+  },
+  "quality": "high",
+  "environmentScale": 0.8,
+  "browser": "chrome 158.0.8127.108",
+  "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "stage": {
+    "preset": "STANDBY",
+    "pattern": "Energy Flow",
+    "sampleSeconds": 3.2
+  },
+  "frozenStagePhase": true,
+  "shaderErrors": [],
+  "screenshots": [
+    {
+      "id": "REF-01",
+      "position": [
+        0,
+        1.73,
+        14.22
+      ],
+      "target": [
+        0,
+        1.8,
+        -10.55
+      ],
+      "fov": 50,
+      "view": "Centered from the entrance",
+      "image": "REF-01.png",
+      "sha256": "0b7509aad076bff6a9ade98a0d741ed32b248ce4c268a0192260d2ff731c17de",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-02",
+      "position": [
+        0,
+        1.55,
+        6.7
+      ],
+      "target": [
+        0,
+        1.65,
+        -10.55
+      ],
+      "fov": 55,
+      "view": "Centered from the dance floor",
+      "image": "REF-02.png",
+      "sha256": "a827faa8cde503083b77a446290c8af230b1b8519af086433730cf82eb8ec788",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-03",
+      "position": [
+        -4.05,
+        1.64,
+        -2.15
+      ],
+      "target": [
+        0.35,
+        2.2,
+        -10.18
+      ],
+      "fov": 56,
+      "view": "Front-left three-quarter stage",
+      "image": "REF-03.png",
+      "sha256": "bb9eac04b1fe354dc582916ab1628aae8832a2b3595a74d33ef7ee3b9c5d9d86",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-04",
+      "position": [
+        -10.85,
+        2.05,
+        7.65
+      ],
+      "target": [
+        -1.1,
+        1.92,
+        -9.7
+      ],
+      "fov": 59,
+      "view": "Standing at the west lounge",
+      "image": "REF-04.png",
+      "sha256": "7f33133b842d259334dc5412f81fff9b1b6e955ebb22c9295b45bcbae2aba57a",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-05",
+      "position": [
+        8.47,
+        1.75,
+        15.62
+      ],
+      "target": [
+        8.25,
+        1.8,
+        -4.2
+      ],
+      "fov": 59,
+      "view": "Bar counter and stage",
+      "image": "REF-05.png",
+      "sha256": "732f8423858c662ac8f880d0369ebe0e5b66784818191529bb4585c718aed3ab",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-06",
+      "position": [
+        -11.06,
+        1.59,
+        0.06
+      ],
+      "target": [
+        -0.95,
+        1.85,
+        -10.96
+      ],
+      "fov": 61,
+      "view": "Seated eye level at WestSofa3-01",
+      "image": "REF-06.png",
+      "sha256": "0b9ebef4a240bc0b5e82a6155e58905322e5255e97db78724fa883c2885c74a4",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-07",
+      "position": [
+        0,
+        2.29,
+        -11.075
+      ],
+      "target": [
+        0,
+        1.7,
+        12.7
+      ],
+      "fov": 61,
+      "view": "Behind the DJ console",
+      "image": "REF-07.png",
+      "sha256": "0c10302039fe382f0eea4876546957dd0f300a8574e83d51f94282e3a80a824e",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "REF-08",
+      "position": [
+        0,
+        1.48,
+        3.8
+      ],
+      "target": [
+        0,
+        6.78,
+        -8.3
+      ],
+      "fov": 64,
+      "view": "Center hall, pitched up toward trusses",
+      "image": "REF-08.png",
+      "sha256": "035a9ccfef5fba3e824e3786a403773abf5d2fec98aa245158ec03c6a64a66f7",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "Lounge-Cushions",
+      "position": [
+        -9.83,
+        1.49,
+        2.29
+      ],
+      "target": [
+        -11.3,
+        1.03,
+        0.48
+      ],
+      "fov": 43,
+      "view": "West sofa stitching and leather",
+      "image": "Lounge-Cushions.png",
+      "sha256": "6a6347e9f12184e36ec0eb03e23a7d2abdd0741c490a67c3a5a0b98acb7b8ff5",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "Lounge-Table",
+      "position": [
+        -9.15,
+        1.3,
+        -0.02
+      ],
+      "target": [
+        -10.53,
+        1.01,
+        -0.83
+      ],
+      "fov": 39,
+      "view": "Black stone and amber table practical",
+      "image": "Lounge-Table.png",
+      "sha256": "ff2bf531dae07ac0e24eefbd9532af2f36f96f60c5be7fb7a480794016086245",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "Bar-Detail",
+      "position": [
+        9,
+        1.75,
+        14.25
+      ],
+      "target": [
+        11.45,
+        1.88,
+        12.55
+      ],
+      "fov": 50,
+      "view": "Unmodified bar reference for the next gate",
+      "image": "Bar-Detail.png",
+      "sha256": "ffa300a8a30723f43c0d8eee819bf32961585a3856557622ee6e93ab7cbc9910",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "Ceiling-Fixture",
+      "position": [
+        -2.4,
+        2.04,
+        -6.8
+      ],
+      "target": [
+        -2.85,
+        4.3,
+        -7.88
+      ],
+      "fov": 45,
+      "view": "Unmodified suspended fixture reference",
+      "image": "Ceiling-Fixture.png",
+      "sha256": "fafafa1909c853d821412cb9716bbb42f574df5c7ce545b403378f6f4a26c67d",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    },
+    {
+      "id": "Floor-Highlights",
+      "position": [
+        -3.08,
+        1.28,
+        2.58
+      ],
+      "target": [
+        0.05,
+        0.06,
+        -4.58
+      ],
+      "fov": 44,
+      "view": "Dance floor and highlights toward the stage",
+      "image": "Floor-Highlights.png",
+      "sha256": "8ccfde016ee02bd3d0d8c9d7cbc6c56d88cf2882739017a1a3f6ef2cef846f96",
+      "buffer": [
+        1536,
+        864
+      ],
+      "stageElapsedSeconds": [
+        3.2,
+        3.2
+      ],
+      "environmentScale": 0.8,
+      "roomEnvironmentIntensity": 0.17920000000000003
+    }
+  ]
+}

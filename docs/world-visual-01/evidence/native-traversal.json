@@ -1,0 +1,254 @@
+{
+  "status": "PASS",
+  "route": "/venue?worldDiagnostics=1",
+  "scope": "Production Next.js on loopback, no app-source patch or external service",
+  "referenceSources": {
+    "polishBaseline": "2e1448a406d7d1f25776419b1bbf69bb883ffe11"
+  },
+  "method": {
+    "preset": "balanced",
+    "dpr": 1,
+    "frameIntervals": 90,
+    "warmFrames": 45,
+    "profiled": false,
+    "warmFiftyOnly": false,
+    "syntheticRepeats": 3,
+    "realRepeats": 3,
+    "real": "Two simultaneous Better Auth clients in separate browsers, local HTTP polling and real local world and chat endpoints",
+    "synthetic": "One authenticated Chrome page through the same /venue UI and renderer, browser-intercepted world and empty chat transport, deterministic 0/2/10/30/50 B-03 positions",
+    "frames": "Rendered frame timestamps, nearest-rank p95, draw counts from ordinary production diagnostics"
+  },
+  "sizes": [
+    {
+      "viewport": {
+        "width": 1127,
+        "height": 724
+      },
+      "buffer": [
+        732,
+        470
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "buffer": [
+        936,
+        624
+      ]
+    }
+  ],
+  "results": {
+    "polish-candidate": {
+      "manifest": {
+        "schemaVersion": 1,
+        "venue": {
+          "model": {
+            "url": "/world/underground_club_art_03.glb",
+            "bytes": 11499772,
+            "sha256": "9c9441d8d4dca386af8f3cf9f5ee6fa708c50d2434e221a12071b853daffac11"
+          },
+          "plan": {
+            "url": "/world/art-03/club_plan.json",
+            "bytes": 33834,
+            "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+          },
+          "lightmap": {
+            "url": "/world/art-03/house-lightmap.png",
+            "bytes": 745430,
+            "sha256": "8d2cbbcc8f9e4dc8f9a3c470fde461fcc85a5c9b1c18ac29511119d3b0a1f1b4"
+          },
+          "lightmapManifest": {
+            "url": "/world/art-03/house-bake.json",
+            "bytes": 24667,
+            "sha256": "6769367caf7d39aa8373a83e8e463042b101b9701f2eaf87698207075b6da2a7"
+          },
+          "seatAnchors": {
+            "url": "/world/art-03/seat-anchors.json",
+            "bytes": 14647,
+            "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+          },
+          "stageControls": {
+            "url": "/world/art-03/stage-controls.json",
+            "bytes": 4453,
+            "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+          }
+        },
+        "avatar": {
+          "id": "B-03",
+          "faceId": "B-03",
+          "model": {
+            "url": "/world/b03.glb",
+            "bytes": 5095008,
+            "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+          },
+          "rig": "KC Humanoid v1",
+          "joints": 53,
+          "forwardAxis": "+Z",
+          "runtimeYawCorrectionRadians": 3.141592653589793,
+          "clips": {
+            "Idle": 3.2,
+            "Walk": 1.0666666666666667
+          }
+        },
+        "licenses": "/world/LICENSES.txt"
+      },
+      "assets": [
+        {
+          "url": "/world/underground_club_art_03.glb",
+          "bytes": 11499772,
+          "sha256": "9c9441d8d4dca386af8f3cf9f5ee6fa708c50d2434e221a12071b853daffac11"
+        },
+        {
+          "url": "/world/art-03/club_plan.json",
+          "bytes": 33834,
+          "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+        },
+        {
+          "url": "/world/art-03/house-lightmap.png",
+          "bytes": 745430,
+          "sha256": "8d2cbbcc8f9e4dc8f9a3c470fde461fcc85a5c9b1c18ac29511119d3b0a1f1b4"
+        },
+        {
+          "url": "/world/art-03/house-bake.json",
+          "bytes": 24667,
+          "sha256": "6769367caf7d39aa8373a83e8e463042b101b9701f2eaf87698207075b6da2a7"
+        },
+        {
+          "url": "/world/art-03/seat-anchors.json",
+          "bytes": 14647,
+          "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+        },
+        {
+          "url": "/world/art-03/stage-controls.json",
+          "bytes": 4453,
+          "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+        },
+        {
+          "url": "/world/b03.glb",
+          "bytes": 5095008,
+          "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+        }
+      ],
+      "sceneSourceSha256": "cfe8d30434bee5b2632fe74daa9978d6e92a8483d5656800afb10cf99ba5c16c",
+      "real": [
+        {
+          "viewport": {
+            "width": 1440,
+            "height": 960
+          },
+          "buffer": [
+            936,
+            624
+          ],
+          "clients": [
+            {
+              "channel": "Chrome",
+              "browser": "158.0.8127.108",
+              "roomRequests": {
+                "get": 1,
+                "post": 171
+              }
+            },
+            {
+              "channel": "Edge",
+              "browser": "158.0.4370.45",
+              "roomRequests": {
+                "get": 1,
+                "post": 91
+              }
+            }
+          ],
+          "timings": [],
+          "regressions": {
+            "traversal": {
+              "input": "Native WASD events on /venue",
+              "routes": [
+                {
+                  "label": "west-hall",
+                  "up": {
+                    "frames": 78,
+                    "rampFrames": 48,
+                    "maxFloorStepM": 0.018,
+                    "reachedLanding": true,
+                    "maxCameraHeightChangeM": 0.0336
+                  },
+                  "down": {
+                    "frames": 93,
+                    "rampFrames": 65,
+                    "maxFloorStepM": 0.0091,
+                    "reachedLanding": true,
+                    "maxCameraHeightChangeM": 0.0336
+                  },
+                  "ascentObserved": {
+                    "x": -8.9729,
+                    "y": -1.0696,
+                    "renderedFloor": 0.45,
+                    "authoritativeFloor": 0.45
+                  },
+                  "descentObserved": {
+                    "x": -4.972,
+                    "y": -1.0696,
+                    "renderedFloor": 0,
+                    "authoritativeFloor": 0
+                  }
+                },
+                {
+                  "label": "east-stage-side",
+                  "up": {
+                    "frames": 84,
+                    "rampFrames": 52,
+                    "maxFloorStepM": 0.0104,
+                    "reachedLanding": true,
+                    "maxCameraHeightChangeM": 0.034
+                  },
+                  "down": {
+                    "frames": 80,
+                    "rampFrames": 51,
+                    "maxFloorStepM": 0.018,
+                    "reachedLanding": true,
+                    "maxCameraHeightChangeM": 0.0336
+                  },
+                  "ascentObserved": {
+                    "x": 8.9291,
+                    "y": 2.9508,
+                    "renderedFloor": 0.45,
+                    "authoritativeFloor": 0.45
+                  },
+                  "descentObserved": {
+                    "x": 4.9612,
+                    "y": 2.9508,
+                    "renderedFloor": 0,
+                    "authoritativeFloor": 0
+                  }
+                }
+              ],
+              "guard": {
+                "collision": "WestTerraceEdge2",
+                "position": [
+                  -7.8613,
+                  -4.7294,
+                  0
+                ],
+                "observer": {
+                  "x": -7.6994,
+                  "y": -4.7294,
+                  "renderedFloor": 0,
+                  "authoritativeFloor": 0
+                }
+              },
+              "seat": {
+                "seatId": "FrontLoungeRear-05",
+                "sharedSeatedPose": true,
+                "sharedStandAndExit": true
+              }
+            }
+          }
+        }
+      ],
+      "synthetic": []
+    }
+  }
+}

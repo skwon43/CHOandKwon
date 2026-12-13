@@ -1,0 +1,1179 @@
+{
+  "blender_version": "5.3.0",
+  "scope": "Exported GLB static probes in Blender. No seated animation, browser, or network simulation.",
+  "position_tolerance_m": 0.035,
+  "proxy_tolerance_m": 0.002,
+  "checks": {
+    "walk_surface_triangles_preserved": true,
+    "proxy_bounds_match_candidate_plan": true,
+    "all_candidate_public_routes_pass": true,
+    "no_new_route_geometry_intersections": true,
+    "no_lost_route_support_samples": true,
+    "no_reduced_proxy_clearance_beyond_tolerance": true,
+    "protected_plan_metadata_preserved": true,
+    "all_seat_cushions_and_standing_anchors_pass": true,
+    "only_dj_booth_proxy_added": true,
+    "performer_workspace_and_stage_controls_pass": true
+  },
+  "new_route_intersections": {},
+  "baseline": {
+    "sha256": "86049b6cf8ea61aefef916d908fa79794f866842e530e3ec7aedb1286832bcd5",
+    "walk_surface_fingerprints": {
+      "EastDeck": "522ecb922205d2335d13bf1d6bfa4e9e502a7c75d6e6c8abb91497ac5af43a81",
+      "EastRamp": "38a03ae73461086493006e2f2ec74d0c9603a78f1dbb7a32d6c3a1cb5f1cda28",
+      "EastSeatingRibbon": "a8dc7d467f64dac54c6555d1ffe424737ed2ffc713f2539c7dc8b79f965a05f5",
+      "EastStep1": "266a328e9e6309fdabfeb86121e86b5fb4bb8b557d34f56394d33ac1020d5133",
+      "EastStep2": "ba4505a3a36595ae7b47f7af20dbef5ce8c3b895c24f6f94bf51edc847e68c0c",
+      "EastStep3": "8f2bfb35ec72e24d62e7152a1cc33bd54659af6dffdf84e14009e11a65708d30",
+      "Main": "cea2cc278cff8e631e00281910ad8e5e2beb27a305287feecc532916f143c16e",
+      "Stage": "8f52f06567dc040b90cb1702901065c7a985a49878fa11711927b3a34d971625",
+      "StageEastStep1": "14cd30e3a9c9b25df4f6575a7338130bbde310d501c8463439e263a6364009bf",
+      "StageEastStep2": "28f10278097edf2a84af896301fcd391e165bb391642127ede07a7ba67b5277c",
+      "StageEastStep3": "571ee0b96f53759f9e7a5a3502a5b6fa760dc8dd2be70b8bbbda2a42a5bf3542",
+      "StageEastStep4": "c984aa9d472921b3ba6c7293c4039b11970754d6cef79dc91302610148571922",
+      "StageEastStep5": "fc83e78ad6347240670cec56fcfcf068c9e0f14c033d71736a2c64d61144ba6c",
+      "StageWestStep1": "9478ca01749410938db0855071dca3d97b75ba1b3c704d7973806456c45bbbf8",
+      "StageWestStep2": "05af6761cbc2e21dfb347d7d6a8993cb3aea88d68e690952a24ca1f3afd460ec",
+      "StageWestStep3": "a8f3c2b1bcf1c30f51eb1607910e0f61692bfc493db14697d18dba54d74d6156",
+      "StageWestStep4": "0da49744fa98a8792048c99127d7e148bea5449f518e638021ba413e4e13bf02",
+      "StageWestStep5": "364c4da2f999a752d1ccc0529a4ad26156d041db5b66372f87f2ec812dd078f2",
+      "WestDeck": "fdeed3e4f247a7ce4ef7fef69df00f18ef7d0986c2dda1c879ba49312fb23611",
+      "WestRamp": "0b0e81245d003af6bb1bfc8280c61bcba36e30d376b98b3ae9cc3a0070795b04",
+      "WestSeatingRibbon": "a38e37c0986bd5d0b91273a3478c452ce4ef24546aa0f00e99f4bd626b6ece41",
+      "WestStep1": "fac566c02dddfd2fa51080ee8b805c2d26d5183fea8c81c65a30b827dcfb3c4b",
+      "WestStep2": "a0b6e85a95979e3c6f2619082e4bf599c8e4e020b145270fa8da47e9188c7890",
+      "WestStep3": "8d9debaa3cf490de51b1b45e9f2a8251cd27977ca154a8ef858ddef80f733921"
+    },
+    "collider_count": 54,
+    "proxy_plan_discrepancies": {},
+    "routes": {
+      "Entry": {
+        "purpose": "\uc785\uad6c \u2192 \ub85c\ube44 \u2192 \ub304\uc2a4 \ud50c\ub85c\uc5b4",
+        "length_m": 6.85,
+        "required_clear_width_m": 3.6,
+        "collider_limited_clear_width_m": 4.6,
+        "limiting_collider": "PortalEast",
+        "avatar_diameters_across_required_width": 6.0,
+        "visible_geometry_intersections": [],
+        "minimum_observed_headroom_m": 3.7,
+        "support_samples": 355,
+        "missing_support_count": 0,
+        "example_missing_samples_m": [],
+        "measured_max_grade_percent": 0.0,
+        "measured_max_riser_m": null,
+        "pass": true
+      },
+      "DanceLoop": {
+        "purpose": "\ub304\uc2a4 \ud50c\ub85c\uc5b4\ub97c \ub458\ub7ec\ubcf4\ub294 \uad00\uac1d \ub8e8\ud504",
+        "length_m": 58.5,
+        "required_clear_width_m": 1.3,
+        "collider_limited_clear_width_m": 1.4,
+        "limiting_collider": "StageAudienceBoundary",
+        "avatar_diameters_across_required_width": 2.16667,
+        "visible_geometry_intersections": [],
+        "minimum_observed_headroom_m": 5.0675,
+        "support_samples": 2955,
+        "missing_support_count": 0,
+        "example_missing_samples_m": [],
+        "measured_max_grade_percent": 1e-05,
+        "measured_max_riser_m": null,
+        "pass": true
+      },
+      "LoungeWest": {
+        "purpose": "\uc88c\uce21 1:12 \uacbd\uc0ac\ub85c \u2192 \uc0c1\ubd80 \ub77c\uc6b4\uc9c0 \ud1b5\ub85c",
+        "length_m": 28.21872,
+        "required_clear_width_m": 1.6,
+        "collider_limited_clear_width_m": 1.74,
+        "limiting_collider": "FrontLoungeTable",
+        "avatar_diameters_across_required_width": 2.66667,
+        "visible_geometry_intersections": [],
+        "minimum_observed_headroom_m": 5.295,
+        "support_samples": 1440,
+        "missing_support_count": 0,
+        "example_missing_samples_m": [],
+        "measured_max_grade_percent": 8.33348,
+        "measured_max_riser_m": null,
+        "pass": true
+      },
+      "LoungeEast": {
+        "purpose": "\uc6b0\uce21 1:12 \uacbd\uc0ac\ub85c \u2192 \uc0c1\ubd80 \ub77c\uc6b4\uc9c0 \ud1b5\ub85c",
+        "length_m": 28.21872,
+        "required_clear_width_m": 1.6,
+        "collider_limited_clear_width_m": 1.72,
+        "limiting_collider": "BarStool4",
+        "avatar_diameters_across_required_width": 2.66667,
+        "visible_geometry_intersections": [],
+        "minimum_observed_headroom_m": 5.295,
+        "support_samples": 1440,
+        "missing_support_count": 0,
+        "example_missing_samples_m": [],
+        "measured_max_grade_percent": 8.33348,
+        "measured_max_riser_m": null,
+        "pass": true
+      },
+      "Bar": {
+        "purpose": "\ub85c\ube44 \u2192 \ubc14 \uc8fc\ubb38 \uc811\uadfc\uc810",
+        "length_m": 10.42,
+        "required_clear_width_m": 1.3,
+        "collider_limited_clear_width_m": 2.5,
+        "limiting_collider": "PortalEast",
+        "avatar_diameters_across_required_width": 2.16667,
+        "visible_geometry_intersections": [],
+        "minimum_observed_headroom_m": 5.6,
+        "support_samples": 535,
+        "missing_support_count": 0,
+        "example_missing_samples_m": [],
+        "measured_max_grade_percent": 1e-05,
+        "measured_max_riser_m": null,
+        "pass": true
+      },
+      "FrontLounge": {
+        "purpose": "\ub85c\ube44 \u2192 \uace1\uba74 \ub77c\uc6b4\uc9c0 \uc785\uad6c",
+        "length_m": 5.65,
+        "required_clear_width_m": 1.2,
+        "collider_limited_clear_width_m": 2.5,
+        "limiting_collider": "PortalWest",
+        "avatar_diameters_across_required_width": 2.0,
+        "visible_geometry_intersections": [],
+        "minimum_observed_headroom_m": 6.0,
+        "support_samples": 295,
+        "missing_support_count": 0,
+        "example_missing_samples_m": [],
+        "measured_max_grade_percent": 0.0,
+        "measured_max_riser_m": null,
+        "pass": true
+      },
+      "LoungeWestSteps": {
+        "purpose": "\ub304\uc2a4 \ud50c\ub85c\uc5b4 \u2194 \uc88c\uce21 \ub77c\uc6b4\uc9c0, \uacc4\ub2e8 \uc120\ud0dd",
+        "length_m": 3.11707,
+        "required_clear_width_m": 1.5,
+        "collider_limited_clear_width_m": 2.9,
+        "limiting_collider": "StageAudienceBoundary",
+        "avatar_diameters_across_required_width": 2.5,
+        "visible_geometry_intersections": [],
+        "minimum_observed_headroom_m": 4.7675,
+        "support_samples": 185,
+        "missing_support_count": 0,
+        "example_missing_samples_m": [],
+        "measured_max_grade_percent": null,
+        "measured_max_riser_m": 0.15,
+        "pass": true
+      },
+      "LoungeEastSteps": {
+        "purpose": "\ub304\uc2a4 \ud50c\ub85c\uc5b4 \u2194 \uc6b0\uce21 \ub77c\uc6b4\uc9c0, \uacc4\ub2e8 \uc120\ud0dd",
+        "length_m": 3.06707,
+        "required_clear_width_m": 1.5,
+        "collider_limited_clear_width_m": 2.9,
+        "limiting_collider": "StageAudienceBoundary",
+        "avatar_diameters_across_required_width": 2.5,
+        "visible_geometry_intersections": [],
+        "minimum_observed_headroom_m": 4.7675,
+        "support_samples": 185,
+        "missing_support_count": 0,
+        "example_missing_samples_m": [],
+        "measured_max_grade_percent": null,
+        "measured_max_riser_m": 0.15,
+        "pass": true
+      }
+    },
+    "performer": null,
+    "seats": {}
+  },
+  "candidate": {
+    "sha256": "aa14970300aeb259ead096c008e34e2c0f6077f06e1bf6cb3e812f8e3d1780c2",
+    "walk_surface_fingerprints": {
+      "EastDeck": "522ecb922205d2335d13bf1d6bfa4e9e502a7c75d6e6c8abb91497ac5af43a81",
+      "EastRamp": "38a03ae73461086493006e2f2ec74d0c9603a78f1dbb7a32d6c3a1cb5f1cda28",
+      "EastSeatingRibbon": "a8dc7d467f64dac54c6555d1ffe424737ed2ffc713f2539c7dc8b79f965a05f5",
+      "EastStep1": "266a328e9e6309fdabfeb86121e86b5fb4bb8b557d34f56394d33ac1020d5133",
+      "EastStep2": "ba4505a3a36595ae7b47f7af20dbef5ce8c3b895c24f6f94bf51edc847e68c0c",
+      "EastStep3": "8f2bfb35ec72e24d62e7152a1cc33bd54659af6dffdf84e14009e11a65708d30",
+      "Main": "cea2cc278cff8e631e00281910ad8e5e2beb27a305287feecc532916f143c16e",
+      "Stage": "8f52f06567dc040b90cb1702901065c7a985a49878fa11711927b3a34d971625",
+      "StageEastStep1": "14cd30e3a9c9b25df4f6575a7338130bbde310d501c8463439e263a6364009bf",
+      "StageEastStep2": "28f10278097edf2a84af896301fcd391e165bb391642127ede07a7ba67b5277c",
+      "StageEastStep3": "571ee0b96f53759f9e7a5a3502a5b6fa760dc8dd2be70b8bbbda2a42a5bf3542",
+      "StageEastStep4": "c984aa9d472921b3ba6c7293c4039b11970754d6cef79dc91302610148571922",
+      "StageEastStep5": "fc83e78ad6347240670cec56fcfcf068c9e0f14c033d71736a2c64d61144ba6c",
+      "StageWestStep1": "9478ca01749410938db0855071dca3d97b75ba1b3c704d7973806456c45bbbf8",
+      "StageWestStep2": "05af6761cbc2e21dfb347d7d6a8993cb3aea88d68e690952a24ca1f3afd460ec",
+      "StageWestStep3": "a8f3c2b1bcf1c30f51eb1607910e0f61692bfc493db14697d18dba54d74d6156",
+      "StageWestStep4": "0da49744fa98a8792048c99127d7e148bea5449f518e638021ba413e4e13bf02",
+      "StageWestStep5": "364c4da2f999a752d1ccc0529a4ad26156d041db5b66372f87f2ec812dd078f2",
+      "WestDeck": "fdeed3e4f247a7ce4ef7fef69df00f18ef7d0986c2dda1c879ba49312fb23611",
+      "WestRamp": "0b0e81245d003af6bb1bfc8280c61bcba36e30d376b98b3ae9cc3a0070795b04",
+      "WestSeatingRibbon": "a38e37c0986bd5d0b91273a3478c452ce4ef24546aa0f00e99f4bd626b6ece41",
+      "WestStep1": "fac566c02dddfd2fa51080ee8b805c2d26d5183fea8c81c65a30b827dcfb3c4b",
+      "WestStep2": "a0b6e85a95979e3c6f2619082e4bf599c8e4e020b145270fa8da47e9188c7890",
+      "WestStep3": "8d9debaa3cf490de51b1b45e9f2a8251cd27977ca154a8ef858ddef80f733921"
+    },
+    "collider_count": 55,
+    "proxy_plan_discrepancies": {},
+    "routes": {
+      "Entry": {
+        "purpose": "\uc785\uad6c \u2192 \ub85c\ube44 \u2192 \ub304\uc2a4 \ud50c\ub85c\uc5b4",
+        "length_m": 6.85,
+        "required_clear_width_m": 3.6,
+        "collider_limited_clear_width_m": 4.6,
+        "limiting_collider": "PortalEast",
+        "avatar_diameters_across_required_width": 6.0,
+        "visible_geometry_intersections": [],
+        "minimum_observed_headroom_m": 3.7,
+        "support_samples": 355,
+        "missing_support_count": 0,
+        "example_missing_samples_m": [],
+        "measured_max_grade_percent": 0.0,
+        "measured_max_riser_m": null,
+        "pass": true
+      },
+      "DanceLoop": {
+        "purpose": "\ub304\uc2a4 \ud50c\ub85c\uc5b4\ub97c \ub458\ub7ec\ubcf4\ub294 \uad00\uac1d \ub8e8\ud504",
+        "length_m": 58.5,
+        "required_clear_width_m": 1.3,
+        "collider_limited_clear_width_m": 1.4,
+        "limiting_collider": "StageAudienceBoundary",
+        "avatar_diameters_across_required_width": 2.16667,
+        "visible_geometry_intersections": [],
+        "minimum_observed_headroom_m": 5.0675,
+        "support_samples": 2955,
+        "missing_support_count": 0,
+        "example_missing_samples_m": [],
+        "measured_max_grade_percent": 1e-05,
+        "measured_max_riser_m": null,
+        "pass": true
+      },
+      "LoungeWest": {
+        "purpose": "\uc88c\uce21 1:12 \uacbd\uc0ac\ub85c \u2192 \uc0c1\ubd80 \ub77c\uc6b4\uc9c0 \ud1b5\ub85c",
+        "length_m": 28.21872,
+        "required_clear_width_m": 1.6,
+        "collider_limited_clear_width_m": 1.66,
+        "limiting_collider": "FrontLoungeTable",
+        "avatar_diameters_across_required_width": 2.66667,
+        "visible_geometry_intersections": [],
+        "minimum_observed_headroom_m": 5.295,
+        "support_samples": 1440,
+        "missing_support_count": 0,
+        "example_missing_samples_m": [],
+        "measured_max_grade_percent": 8.33348,
+        "measured_max_riser_m": null,
+        "pass": true
+      },
+      "LoungeEast": {
+        "purpose": "\uc6b0\uce21 1:12 \uacbd\uc0ac\ub85c \u2192 \uc0c1\ubd80 \ub77c\uc6b4\uc9c0 \ud1b5\ub85c",
+        "length_m": 28.21872,
+        "required_clear_width_m": 1.6,
+        "collider_limited_clear_width_m": 1.712,
+        "limiting_collider": "BarStool4",
+        "avatar_diameters_across_required_width": 2.66667,
+        "visible_geometry_intersections": [],
+        "minimum_observed_headroom_m": 5.295,
+        "support_samples": 1440,
+        "missing_support_count": 0,
+        "example_missing_samples_m": [],
+        "measured_max_grade_percent": 8.33348,
+        "measured_max_riser_m": null,
+        "pass": true
+      },
+      "Bar": {
+        "purpose": "\ub85c\ube44 \u2192 \ubc14 \uc8fc\ubb38 \uc811\uadfc\uc810",
+        "length_m": 10.42,
+        "required_clear_width_m": 1.3,
+        "collider_limited_clear_width_m": 2.5,
+        "limiting_collider": "PortalEast",
+        "avatar_diameters_across_required_width": 2.16667,
+        "visible_geometry_intersections": [],
+        "minimum_observed_headroom_m": 5.6,
+        "support_samples": 535,
+        "missing_support_count": 0,
+        "example_missing_samples_m": [],
+        "measured_max_grade_percent": 1e-05,
+        "measured_max_riser_m": null,
+        "pass": true
+      },
+      "FrontLounge": {
+        "purpose": "\ub85c\ube44 \u2192 \uace1\uba74 \ub77c\uc6b4\uc9c0 \uc785\uad6c",
+        "length_m": 5.65,
+        "required_clear_width_m": 1.2,
+        "collider_limited_clear_width_m": 2.5,
+        "limiting_collider": "PortalWest",
+        "avatar_diameters_across_required_width": 2.0,
+        "visible_geometry_intersections": [],
+        "minimum_observed_headroom_m": 6.0,
+        "support_samples": 295,
+        "missing_support_count": 0,
+        "example_missing_samples_m": [],
+        "measured_max_grade_percent": 0.0,
+        "measured_max_riser_m": null,
+        "pass": true
+      },
+      "LoungeWestSteps": {
+        "purpose": "\ub304\uc2a4 \ud50c\ub85c\uc5b4 \u2194 \uc88c\uce21 \ub77c\uc6b4\uc9c0, \uacc4\ub2e8 \uc120\ud0dd",
+        "length_m": 3.11707,
+        "required_clear_width_m": 1.5,
+        "collider_limited_clear_width_m": 2.34,
+        "limiting_collider": "WestTable4",
+        "avatar_diameters_across_required_width": 2.5,
+        "visible_geometry_intersections": [],
+        "minimum_observed_headroom_m": 4.7675,
+        "support_samples": 185,
+        "missing_support_count": 0,
+        "example_missing_samples_m": [],
+        "measured_max_grade_percent": null,
+        "measured_max_riser_m": 0.15,
+        "pass": true
+      },
+      "LoungeEastSteps": {
+        "purpose": "\ub304\uc2a4 \ud50c\ub85c\uc5b4 \u2194 \uc6b0\uce21 \ub77c\uc6b4\uc9c0, \uacc4\ub2e8 \uc120\ud0dd",
+        "length_m": 3.06707,
+        "required_clear_width_m": 1.5,
+        "collider_limited_clear_width_m": 2.44,
+        "limiting_collider": "EastTable4",
+        "avatar_diameters_across_required_width": 2.5,
+        "visible_geometry_intersections": [],
+        "minimum_observed_headroom_m": 4.7675,
+        "support_samples": 185,
+        "missing_support_count": 0,
+        "example_missing_samples_m": [],
+        "measured_max_grade_percent": null,
+        "measured_max_riser_m": 0.15,
+        "pass": true
+      }
+    },
+    "performer": {
+      "standing": {
+        "floor_error_m": 0.0,
+        "proxy_radius_clearance_m": 0.535,
+        "nearest_proxy": "DJBooth",
+        "visual_intersections": [],
+        "pass": true
+      },
+      "landing_paths": {
+        "West": {
+          "purpose": "Performer landing to DJ controls",
+          "length_m": 8.76,
+          "required_clear_width_m": 0.65,
+          "collider_limited_clear_width_m": 1.07,
+          "limiting_collider": "DJBooth",
+          "avatar_diameters_across_required_width": 1.08333,
+          "visible_geometry_intersections": [],
+          "minimum_observed_headroom_m": 4.3175,
+          "support_samples": 460,
+          "missing_support_count": 0,
+          "example_missing_samples_m": [],
+          "measured_max_grade_percent": 0.0,
+          "measured_max_riser_m": null,
+          "pass": true
+        },
+        "East": {
+          "purpose": "Performer landing to DJ controls",
+          "length_m": 8.76,
+          "required_clear_width_m": 0.65,
+          "collider_limited_clear_width_m": 1.07,
+          "limiting_collider": "DJBooth",
+          "avatar_diameters_across_required_width": 1.08333,
+          "visible_geometry_intersections": [],
+          "minimum_observed_headroom_m": 4.3175,
+          "support_samples": 460,
+          "missing_support_count": 0,
+          "example_missing_samples_m": [],
+          "measured_max_grade_percent": 0.0,
+          "measured_max_riser_m": null,
+          "pass": true
+        }
+      },
+      "control_nodes": {
+        "stage.led.wall": true,
+        "stage.light.media-cyan": true,
+        "stage.light.media-violet": true,
+        "stage.light.spot-01": true,
+        "stage.light.spot-02": true,
+        "stage.light.spot-03": true,
+        "stage.light.spot-04": true,
+        "stage.light.spot-05": true,
+        "stage.light.spot-06": true,
+        "stage.light.spot-07": true,
+        "stage.dj.console": true,
+        "stage.dj.monitor-l": true,
+        "stage.dj.monitor-r": true
+      },
+      "pass": true
+    },
+    "seats": {
+      "FrontLoungeRear-01": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 FrontLoungeRear",
+        "expected_proxy": "FrontLoungeRear",
+        "cushion_proxies": [
+          "FrontLoungeRear"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.375,
+          "nearest_proxy": "FrontLoungeRear",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.405,
+          "nearest_proxy": "FrontLoungeRear",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "FrontLoungeRear-02": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 FrontLoungeRear",
+        "expected_proxy": "FrontLoungeRear",
+        "cushion_proxies": [
+          "FrontLoungeRear"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.375,
+          "nearest_proxy": "FrontLoungeRear",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.405,
+          "nearest_proxy": "FrontLoungeRear",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "FrontLoungeRear-03": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 FrontLoungeRear",
+        "expected_proxy": "FrontLoungeRear",
+        "cushion_proxies": [
+          "FrontLoungeRear"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.375,
+          "nearest_proxy": "FrontLoungeRear",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.405,
+          "nearest_proxy": "FrontLoungeRear",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "FrontLoungeRear-04": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 FrontLoungeRear",
+        "expected_proxy": "FrontLoungeRear",
+        "cushion_proxies": [
+          "FrontLoungeRear"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.375,
+          "nearest_proxy": "FrontLoungeRear",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.405,
+          "nearest_proxy": "FrontLoungeRear",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "FrontLoungeRear-05": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 FrontLoungeRear",
+        "expected_proxy": "FrontLoungeRear",
+        "cushion_proxies": [
+          "FrontLoungeRear"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.375,
+          "nearest_proxy": "FrontLoungeRear",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.405,
+          "nearest_proxy": "FrontLoungeRear",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "FrontLoungeEnd-01": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 FrontLoungeEnd",
+        "expected_proxy": "FrontLoungeEnd",
+        "cushion_proxies": [
+          "FrontLoungeEnd"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.38,
+          "nearest_proxy": "FrontLoungeTable",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "FrontLoungeTable",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "FrontLoungeEnd-02": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 FrontLoungeEnd",
+        "expected_proxy": "FrontLoungeEnd",
+        "cushion_proxies": [
+          "FrontLoungeEnd"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.41231,
+          "nearest_proxy": "FrontLoungeTable",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.37108,
+          "nearest_proxy": "FrontLoungeTable",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "WestSofa1-01": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 WestSofa1",
+        "expected_proxy": "WestSofa1",
+        "cushion_proxies": [
+          "WestSofa1"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "WestSofa1",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "WestSofa1",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "WestSofa1-02": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 WestSofa1",
+        "expected_proxy": "WestSofa1",
+        "cushion_proxies": [
+          "WestSofa1"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "WestSofa1",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "WestSofa1",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "WestSofa2-01": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 WestSofa2",
+        "expected_proxy": "WestSofa2",
+        "cushion_proxies": [
+          "WestSofa2"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "WestSofa2",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "WestSofa2",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "WestSofa2-02": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 WestSofa2",
+        "expected_proxy": "WestSofa2",
+        "cushion_proxies": [
+          "WestSofa2"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "WestSofa2",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "WestSofa2",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "WestSofa3-01": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 WestSofa3",
+        "expected_proxy": "WestSofa3",
+        "cushion_proxies": [
+          "WestSofa3"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "WestSofa3",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "WestSofa3",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "WestSofa3-02": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 WestSofa3",
+        "expected_proxy": "WestSofa3",
+        "cushion_proxies": [
+          "WestSofa3"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "WestSofa3",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "WestSofa3",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "WestSofa4-01": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 WestSofa4",
+        "expected_proxy": "WestSofa4",
+        "cushion_proxies": [
+          "WestSofa4"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "WestSofa4",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "WestSofa4",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "WestSofa4-02": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 WestSofa4",
+        "expected_proxy": "WestSofa4",
+        "cushion_proxies": [
+          "WestSofa4"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "WestSofa4",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "WestSofa4",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "WestSofa5-01": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 WestSofa5",
+        "expected_proxy": "WestSofa5",
+        "cushion_proxies": [
+          "WestSofa5"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "WestSofa5",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "WestSofa5",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "WestSofa5-02": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 WestSofa5",
+        "expected_proxy": "WestSofa5",
+        "cushion_proxies": [
+          "WestSofa5"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "WestSofa5",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "WestSofa5",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "EastSofa1-01": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 EastSofa1",
+        "expected_proxy": "EastSofa1",
+        "cushion_proxies": [
+          "EastSofa1"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "EastSofa1",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "EastSofa1",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "EastSofa1-02": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 EastSofa1",
+        "expected_proxy": "EastSofa1",
+        "cushion_proxies": [
+          "EastSofa1"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "EastSofa1",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "EastSofa1",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "EastSofa2-01": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 EastSofa2",
+        "expected_proxy": "EastSofa2",
+        "cushion_proxies": [
+          "EastSofa2"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "EastSofa2",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "EastSofa2",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "EastSofa2-02": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 EastSofa2",
+        "expected_proxy": "EastSofa2",
+        "cushion_proxies": [
+          "EastSofa2"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "EastSofa2",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "EastSofa2",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "EastSofa3-01": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 EastSofa3",
+        "expected_proxy": "EastSofa3",
+        "cushion_proxies": [
+          "EastSofa3"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "EastSofa3",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "EastSofa3",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "EastSofa3-02": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 EastSofa3",
+        "expected_proxy": "EastSofa3",
+        "cushion_proxies": [
+          "EastSofa3"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "EastSofa3",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "EastSofa3",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "EastSofa4-01": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 EastSofa4",
+        "expected_proxy": "EastSofa4",
+        "cushion_proxies": [
+          "EastSofa4"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "EastSofa4",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "EastSofa4",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "EastSofa4-02": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 EastSofa4",
+        "expected_proxy": "EastSofa4",
+        "cushion_proxies": [
+          "EastSofa4"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "EastSofa4",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "EastSofa4",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "EastSofa5-01": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 EastSofa5",
+        "expected_proxy": "EastSofa5",
+        "cushion_proxies": [
+          "EastSofa5"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "EastSofa5",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "EastSofa5",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "EastSofa5-02": {
+        "seat_type": "sofa",
+        "cushion_mesh": "AR2 EastSofa5",
+        "expected_proxy": "EastSofa5",
+        "cushion_proxies": [
+          "EastSofa5"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.45,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.36,
+          "nearest_proxy": "EastSofa5",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.39,
+          "nearest_proxy": "EastSofa5",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "BarStool1-01": {
+        "seat_type": "bar-stool",
+        "cushion_mesh": "AR2 Bar | Stool 1 finished asset",
+        "expected_proxy": "BarStool1",
+        "cushion_proxies": [
+          "BarStool1"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.75,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.376,
+          "nearest_proxy": "BarStool1",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.386,
+          "nearest_proxy": "BarStool1",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "BarStool2-01": {
+        "seat_type": "bar-stool",
+        "cushion_mesh": "AR2 Bar | Stool 2 finished asset",
+        "expected_proxy": "BarStool2",
+        "cushion_proxies": [
+          "BarStool2"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.75,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.376,
+          "nearest_proxy": "BarStool2",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.386,
+          "nearest_proxy": "BarStool2",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "BarStool3-01": {
+        "seat_type": "bar-stool",
+        "cushion_mesh": "AR2 Bar | Stool 3 finished asset",
+        "expected_proxy": "BarStool3",
+        "cushion_proxies": [
+          "BarStool3"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.75,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.376,
+          "nearest_proxy": "BarStool3",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.386,
+          "nearest_proxy": "BarStool3",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      },
+      "BarStool4-01": {
+        "seat_type": "bar-stool",
+        "cushion_mesh": "AR2 Bar | Stool 4 finished asset",
+        "expected_proxy": "BarStool4",
+        "cushion_proxies": [
+          "BarStool4"
+        ],
+        "cushion_error_m": 0.0,
+        "seat_height_m": 0.75,
+        "approach": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.376,
+          "nearest_proxy": "BarStool4",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "exit": {
+          "floor_error_m": 0.0,
+          "proxy_radius_clearance_m": 0.386,
+          "nearest_proxy": "BarStool4",
+          "visual_intersections": [],
+          "pass": true
+        },
+        "pass": true
+      }
+    }
+  }
+}

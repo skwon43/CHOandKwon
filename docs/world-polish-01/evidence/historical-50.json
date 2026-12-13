@@ -1,0 +1,1065 @@
+{
+  "status": "PASS",
+  "route": "/venue?worldDiagnostics=1",
+  "scope": "Production Next.js on loopback, no app-source patch or external service",
+  "referenceSources": {
+    "polishBaseline": "4a15f1741b2e26bff897effeeba88e9f4483266d"
+  },
+  "method": {
+    "preset": "balanced",
+    "dpr": 1,
+    "frameIntervals": 90,
+    "warmFrames": 45,
+    "profiled": false,
+    "warmFiftyOnly": true,
+    "syntheticRepeats": 3,
+    "realRepeats": 3,
+    "real": "Two simultaneous Better Auth clients in separate browsers, local HTTP polling and real local world and chat endpoints",
+    "synthetic": "One authenticated Chrome page through the same /venue UI and renderer, browser-intercepted world and empty chat transport, deterministic 0/2/10/30/50 B-03 positions",
+    "frames": "Rendered frame timestamps, nearest-rank p95, draw counts from ordinary production diagnostics"
+  },
+  "sizes": [
+    {
+      "viewport": {
+        "width": 1127,
+        "height": 724
+      },
+      "buffer": [
+        732,
+        470
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "buffer": [
+        936,
+        624
+      ]
+    }
+  ],
+  "results": {
+    "polish-baseline": {
+      "manifest": {
+        "schemaVersion": 1,
+        "venue": {
+          "model": {
+            "url": "/world/underground_club_art_03.glb",
+            "bytes": 11018948,
+            "sha256": "aa14970300aeb259ead096c008e34e2c0f6077f06e1bf6cb3e812f8e3d1780c2"
+          },
+          "plan": {
+            "url": "/world/art-03/club_plan.json",
+            "bytes": 26151,
+            "sha256": "d33ead937700656103304eca80f7fe31cba1492a6c5d66a80957ec6cc04709cc"
+          },
+          "lightmap": {
+            "url": "/world/house-lightmap.png",
+            "bytes": 610241,
+            "sha256": "0954cca008bd7d34d6d60128fae93aabd66c448f5f9eb87e14f8fd2927923978"
+          },
+          "lightmapManifest": {
+            "url": "/world/art-03/house-bake.json",
+            "bytes": 5629,
+            "sha256": "48cd6be1381614feb2380edea3aa42abdc6fee2ca0379c1da76efebd4d580822"
+          },
+          "seatAnchors": {
+            "url": "/world/art-03/seat-anchors.json",
+            "bytes": 14647,
+            "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+          },
+          "stageControls": {
+            "url": "/world/art-03/stage-controls.json",
+            "bytes": 4453,
+            "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+          }
+        },
+        "avatar": {
+          "id": "B-03",
+          "faceId": "B-03",
+          "model": {
+            "url": "/world/b03.glb",
+            "bytes": 5095008,
+            "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+          },
+          "rig": "KC Humanoid v1",
+          "joints": 53,
+          "forwardAxis": "+Z",
+          "runtimeYawCorrectionRadians": 3.141592653589793,
+          "clips": {
+            "Idle": 3.2,
+            "Walk": 1.0666666666666667
+          }
+        },
+        "licenses": "/world/LICENSES.txt"
+      },
+      "assets": [
+        {
+          "url": "/world/underground_club_art_03.glb",
+          "bytes": 11018948,
+          "sha256": "aa14970300aeb259ead096c008e34e2c0f6077f06e1bf6cb3e812f8e3d1780c2"
+        },
+        {
+          "url": "/world/art-03/club_plan.json",
+          "bytes": 26151,
+          "sha256": "d33ead937700656103304eca80f7fe31cba1492a6c5d66a80957ec6cc04709cc"
+        },
+        {
+          "url": "/world/house-lightmap.png",
+          "bytes": 610241,
+          "sha256": "0954cca008bd7d34d6d60128fae93aabd66c448f5f9eb87e14f8fd2927923978"
+        },
+        {
+          "url": "/world/art-03/house-bake.json",
+          "bytes": 5629,
+          "sha256": "48cd6be1381614feb2380edea3aa42abdc6fee2ca0379c1da76efebd4d580822"
+        },
+        {
+          "url": "/world/art-03/seat-anchors.json",
+          "bytes": 14647,
+          "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+        },
+        {
+          "url": "/world/art-03/stage-controls.json",
+          "bytes": 4453,
+          "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+        },
+        {
+          "url": "/world/b03.glb",
+          "bytes": 5095008,
+          "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+        }
+      ],
+      "sceneSourceSha256": "e3e5ce95cd73218489298276589dc53adef4b8e1a8788d3a40dbb1a1e37b1bd1",
+      "real": [],
+      "synthetic": [
+        {
+          "viewport": {
+            "width": 1440,
+            "height": 960
+          },
+          "buffer": [
+            936,
+            624
+          ],
+          "conditions": [
+            {
+              "count": 50,
+              "repeat": 1,
+              "fps": 26.732,
+              "frameP95Ms": 50.1,
+              "drawCalls": 522,
+              "triangles": 1874426,
+              "camera": {
+                "position": [
+                  0,
+                  -15.82546631367434,
+                  1.5546116347421117
+                ],
+                "target": [
+                  0,
+                  -12.85,
+                  1.44
+                ],
+                "yaw": 0,
+                "pitch": 0.25,
+                "distance": 1.1099726761429805,
+                "requestedDistance": 4.7,
+                "lastCollision": "camera_boundary"
+              },
+              "drawingBuffer": [
+                936,
+                624
+              ],
+              "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "interior": {
+                "batches": 46,
+                "sourceMeshes": 112
+              },
+              "building": {
+                "batches": 8,
+                "sourceMeshes": 32
+              },
+              "actorTiers": {
+                "near": 19,
+                "mid": 31
+              },
+              "frames": [
+                33.3,
+                33.4,
+                33.4,
+                50.1,
+                33.1,
+                33.5,
+                49.9,
+                33.3,
+                33.4,
+                50,
+                33.4,
+                33.2,
+                33.4,
+                50.1,
+                33.3,
+                49.9,
+                33.5,
+                33.2,
+                49.9,
+                33.7,
+                33.1,
+                50.2,
+                49.8,
+                50,
+                16.6,
+                50,
+                33.3,
+                33.3,
+                50.1,
+                50,
+                50,
+                50,
+                33.2,
+                33.4,
+                33.3,
+                33.6,
+                33.3,
+                33.1,
+                33.4,
+                33.3,
+                33.3,
+                50.3,
+                33.4,
+                16.5,
+                33.2,
+                50.1,
+                16.7,
+                49.9,
+                33.3,
+                33.3,
+                33.4,
+                33.3,
+                16.7,
+                49.9,
+                33.4,
+                50,
+                33.4,
+                33.3,
+                33.3,
+                50.1,
+                33.2,
+                33.4,
+                33.4,
+                33.2,
+                33.3,
+                50,
+                33.3,
+                33.5,
+                50,
+                33.3,
+                33.4,
+                49.8,
+                33.4,
+                33.4,
+                33.3,
+                33.4,
+                50.1,
+                16.5,
+                33.3,
+                33.4,
+                50,
+                33.3,
+                33.4,
+                49.9,
+                33.3,
+                33.4,
+                33.3,
+                33.5,
+                49.9,
+                33.4
+              ]
+            },
+            {
+              "count": 50,
+              "repeat": 2,
+              "fps": 26.086,
+              "frameP95Ms": 50.2,
+              "drawCalls": 522,
+              "triangles": 1874426,
+              "camera": {
+                "position": [
+                  0,
+                  -15.82546631367434,
+                  1.5546116347421117
+                ],
+                "target": [
+                  0,
+                  -12.85,
+                  1.44
+                ],
+                "yaw": 0,
+                "pitch": 0.25,
+                "distance": 1.1099726761429805,
+                "requestedDistance": 4.7,
+                "lastCollision": "camera_boundary"
+              },
+              "drawingBuffer": [
+                936,
+                624
+              ],
+              "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "interior": {
+                "batches": 46,
+                "sourceMeshes": 112
+              },
+              "building": {
+                "batches": 8,
+                "sourceMeshes": 32
+              },
+              "actorTiers": {
+                "near": 19,
+                "mid": 31
+              },
+              "frames": [
+                33.4,
+                50,
+                33.2,
+                33.4,
+                50,
+                50.1,
+                33.3,
+                50,
+                33.3,
+                33.4,
+                49.9,
+                50.1,
+                50,
+                33.4,
+                50,
+                49.9,
+                50.2,
+                33.2,
+                33.3,
+                33.5,
+                33.1,
+                33.5,
+                33.4,
+                49.7,
+                33.5,
+                33.2,
+                33.5,
+                33.2,
+                33.4,
+                33.4,
+                33.3,
+                50.1,
+                33.2,
+                16.6,
+                33.3,
+                33.5,
+                50.1,
+                33.5,
+                49.6,
+                33.4,
+                33.5,
+                33.1,
+                33.4,
+                50,
+                33.3,
+                33.4,
+                33.3,
+                50,
+                49.9,
+                33.6,
+                33.3,
+                33.3,
+                50,
+                33.2,
+                33.4,
+                33.3,
+                50.1,
+                33.2,
+                33.3,
+                50,
+                33.4,
+                33.4,
+                50.4,
+                32.8,
+                33.3,
+                33.4,
+                33.3,
+                50.2,
+                33.2,
+                49.9,
+                33.4,
+                50,
+                33.3,
+                50.3,
+                49.8,
+                33.3,
+                33.3,
+                16.7,
+                66.7,
+                50,
+                33.2,
+                33.5,
+                33.4,
+                33.2,
+                33.4,
+                33.4,
+                33.3,
+                33.2,
+                33.5,
+                33.2
+              ]
+            },
+            {
+              "count": 50,
+              "repeat": 3,
+              "fps": 26.087,
+              "frameP95Ms": 50.1,
+              "drawCalls": 522,
+              "triangles": 1874426,
+              "camera": {
+                "position": [
+                  0,
+                  -15.82546631367434,
+                  1.5546116347421117
+                ],
+                "target": [
+                  0,
+                  -12.85,
+                  1.44
+                ],
+                "yaw": 0,
+                "pitch": 0.25,
+                "distance": 1.1099726761429805,
+                "requestedDistance": 4.7,
+                "lastCollision": "camera_boundary"
+              },
+              "drawingBuffer": [
+                936,
+                624
+              ],
+              "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "interior": {
+                "batches": 46,
+                "sourceMeshes": 112
+              },
+              "building": {
+                "batches": 8,
+                "sourceMeshes": 32
+              },
+              "actorTiers": {
+                "near": 19,
+                "mid": 31
+              },
+              "frames": [
+                33.2,
+                33.2,
+                50.1,
+                33.4,
+                33.2,
+                33.4,
+                33.3,
+                33.3,
+                33.4,
+                50.1,
+                33.2,
+                50,
+                33.4,
+                49.9,
+                16.7,
+                50.1,
+                33.2,
+                33.4,
+                50,
+                50,
+                33.4,
+                33.2,
+                50,
+                50.1,
+                33.3,
+                50.1,
+                50,
+                50.1,
+                33.2,
+                50,
+                33.4,
+                49.7,
+                33.6,
+                33.4,
+                33.2,
+                49.9,
+                33.4,
+                33.3,
+                33.3,
+                50.1,
+                50,
+                33.5,
+                50,
+                49.7,
+                33.5,
+                33.3,
+                33.5,
+                33.1,
+                33.5,
+                33.1,
+                50.1,
+                33.2,
+                50,
+                33.5,
+                49.8,
+                33.4,
+                50.1,
+                33.2,
+                50.1,
+                33.3,
+                16.7,
+                50,
+                33.3,
+                33.5,
+                49.9,
+                33.3,
+                50,
+                33.3,
+                33.3,
+                33.4,
+                33.3,
+                33.3,
+                16.7,
+                50.1,
+                16.7,
+                50,
+                33.3,
+                33.3,
+                33.3,
+                33.5,
+                33.2,
+                33.3,
+                50,
+                33.3,
+                16.7,
+                50.1,
+                50.2,
+                33.1,
+                50.2,
+                16.6
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "polish-candidate": {
+      "manifest": {
+        "schemaVersion": 1,
+        "venue": {
+          "model": {
+            "url": "/world/underground_club_art_03.glb",
+            "bytes": 11214196,
+            "sha256": "ca6f21d78dd21499eb22937c1feff040ce37fe583ceffb868a658fea3074e009"
+          },
+          "plan": {
+            "url": "/world/art-03/club_plan.json",
+            "bytes": 33834,
+            "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+          },
+          "lightmap": {
+            "url": "/world/art-03/house-lightmap.png",
+            "bytes": 786679,
+            "sha256": "25e3427c69c918b2aa0c66478e04359aefc9a2cb0b7d234f165d535d92f9a50c"
+          },
+          "lightmapManifest": {
+            "url": "/world/art-03/house-bake.json",
+            "bytes": 19424,
+            "sha256": "7ea42d0c96f75eced011589d50b42a0119f76e36ecc9a1ad9074fd5a21cd90d2"
+          },
+          "seatAnchors": {
+            "url": "/world/art-03/seat-anchors.json",
+            "bytes": 14647,
+            "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+          },
+          "stageControls": {
+            "url": "/world/art-03/stage-controls.json",
+            "bytes": 4453,
+            "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+          }
+        },
+        "avatar": {
+          "id": "B-03",
+          "faceId": "B-03",
+          "model": {
+            "url": "/world/b03.glb",
+            "bytes": 5095008,
+            "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+          },
+          "rig": "KC Humanoid v1",
+          "joints": 53,
+          "forwardAxis": "+Z",
+          "runtimeYawCorrectionRadians": 3.141592653589793,
+          "clips": {
+            "Idle": 3.2,
+            "Walk": 1.0666666666666667
+          }
+        },
+        "licenses": "/world/LICENSES.txt"
+      },
+      "assets": [
+        {
+          "url": "/world/underground_club_art_03.glb",
+          "bytes": 11214196,
+          "sha256": "ca6f21d78dd21499eb22937c1feff040ce37fe583ceffb868a658fea3074e009"
+        },
+        {
+          "url": "/world/art-03/club_plan.json",
+          "bytes": 33834,
+          "sha256": "1f545ddd7c3cbfa81c29fe5105eac3aacbe86f749c2f3571fc28c03c6c969b5a"
+        },
+        {
+          "url": "/world/art-03/house-lightmap.png",
+          "bytes": 786679,
+          "sha256": "25e3427c69c918b2aa0c66478e04359aefc9a2cb0b7d234f165d535d92f9a50c"
+        },
+        {
+          "url": "/world/art-03/house-bake.json",
+          "bytes": 19424,
+          "sha256": "7ea42d0c96f75eced011589d50b42a0119f76e36ecc9a1ad9074fd5a21cd90d2"
+        },
+        {
+          "url": "/world/art-03/seat-anchors.json",
+          "bytes": 14647,
+          "sha256": "cf8ac09fa67df8152d623301197f955c43159126d17f409f00e83c91efe9b800"
+        },
+        {
+          "url": "/world/art-03/stage-controls.json",
+          "bytes": 4453,
+          "sha256": "897503e2bfed0d81b4d8e921e00ed45b28d665438b181ddcbc7b27dc2b42ad79"
+        },
+        {
+          "url": "/world/b03.glb",
+          "bytes": 5095008,
+          "sha256": "2e39f6c2ee49de97fa22b0d50434037f6e8c40cfffc592f2df9be3c876756cf1"
+        }
+      ],
+      "sceneSourceSha256": "93d769cbd129811e7d43de03c755856f21eeb48ce70123a5df191ee365e6b18c",
+      "real": [],
+      "synthetic": [
+        {
+          "viewport": {
+            "width": 1440,
+            "height": 960
+          },
+          "buffer": [
+            936,
+            624
+          ],
+          "conditions": [
+            {
+              "count": 50,
+              "repeat": 1,
+              "fps": 25.958,
+              "frameP95Ms": 50.1,
+              "drawCalls": 541,
+              "triangles": 1748543,
+              "camera": {
+                "position": [
+                  0,
+                  -15.82546631367434,
+                  1.5546116347421117
+                ],
+                "target": [
+                  0,
+                  -12.85,
+                  1.44
+                ],
+                "yaw": 0,
+                "pitch": 0.25,
+                "distance": 1.1099726761429805,
+                "requestedDistance": 4.7,
+                "lastCollision": "camera_boundary"
+              },
+              "drawingBuffer": [
+                936,
+                624
+              ],
+              "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "interior": {
+                "batches": 46,
+                "sourceMeshes": 112
+              },
+              "building": {
+                "batches": 8,
+                "sourceMeshes": 32
+              },
+              "actorTiers": {
+                "near": 19,
+                "mid": 31
+              },
+              "frames": [
+                50,
+                49.9,
+                50,
+                33.5,
+                49.9,
+                50,
+                50,
+                33.3,
+                49.9,
+                50.1,
+                33.3,
+                50,
+                50.1,
+                50,
+                33.4,
+                50,
+                49.9,
+                50.2,
+                49.7,
+                33.4,
+                33.3,
+                33.3,
+                50.2,
+                49.9,
+                33.3,
+                50.3,
+                49.9,
+                49.8,
+                33.4,
+                49.9,
+                33.3,
+                33.4,
+                49.9,
+                33.6,
+                49.8,
+                33.3,
+                33.4,
+                49.9,
+                33.5,
+                33.4,
+                33.2,
+                33.4,
+                49.9,
+                33.3,
+                33.5,
+                33.2,
+                33.4,
+                33.3,
+                33.4,
+                33.4,
+                33.2,
+                33.3,
+                33.5,
+                33.2,
+                33.3,
+                33.3,
+                50,
+                16.7,
+                33.4,
+                16.6,
+                33.4,
+                33.3,
+                33.3,
+                50,
+                33.4,
+                33.2,
+                33.4,
+                16.6,
+                50,
+                33.4,
+                33.3,
+                33.3,
+                33.4,
+                33.4,
+                33.2,
+                33.4,
+                33.3,
+                50.1,
+                16.6,
+                33.3,
+                33.4,
+                50,
+                33.4,
+                33.3,
+                33.3,
+                50,
+                33.3,
+                33.3,
+                33.4,
+                50.6
+              ]
+            },
+            {
+              "count": 50,
+              "repeat": 2,
+              "fps": 29.188,
+              "frameP95Ms": 50,
+              "drawCalls": 541,
+              "triangles": 1748543,
+              "camera": {
+                "position": [
+                  0,
+                  -15.82546631367434,
+                  1.5546116347421117
+                ],
+                "target": [
+                  0,
+                  -12.85,
+                  1.44
+                ],
+                "yaw": 0,
+                "pitch": 0.25,
+                "distance": 1.1099726761429805,
+                "requestedDistance": 4.7,
+                "lastCollision": "camera_boundary"
+              },
+              "drawingBuffer": [
+                936,
+                624
+              ],
+              "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "interior": {
+                "batches": 46,
+                "sourceMeshes": 112
+              },
+              "building": {
+                "batches": 8,
+                "sourceMeshes": 32
+              },
+              "actorTiers": {
+                "near": 19,
+                "mid": 31
+              },
+              "frames": [
+                33.3,
+                33.4,
+                50,
+                33.3,
+                33.3,
+                33.3,
+                33.4,
+                50.1,
+                33.3,
+                33.3,
+                33.3,
+                33.4,
+                33.2,
+                33.4,
+                16.7,
+                50,
+                33.4,
+                33.2,
+                33.5,
+                33.2,
+                33.3,
+                33.4,
+                50,
+                16.7,
+                33.3,
+                33.3,
+                33.5,
+                33.2,
+                33.4,
+                33.3,
+                33.4,
+                33.2,
+                33.5,
+                33.3,
+                33.3,
+                33.3,
+                33.3,
+                33.3,
+                33.4,
+                33.3,
+                16.7,
+                33.3,
+                33.3,
+                50,
+                33.4,
+                16.6,
+                33.3,
+                33.4,
+                33.3,
+                33.4,
+                33.3,
+                33.3,
+                33.3,
+                33.4,
+                33.3,
+                33.4,
+                33.2,
+                33.5,
+                33.3,
+                33.3,
+                33.4,
+                33.2,
+                33.4,
+                33.3,
+                33.4,
+                33.3,
+                50,
+                33.5,
+                33.3,
+                33.2,
+                33.3,
+                33.5,
+                33.2,
+                50.1,
+                33.3,
+                33.4,
+                33.2,
+                33.3,
+                50,
+                33.6,
+                33.2,
+                33.3,
+                33.3,
+                33.3,
+                33.5,
+                33.2,
+                50.1,
+                33.2,
+                16.9,
+                49.9
+              ]
+            },
+            {
+              "count": 50,
+              "repeat": 3,
+              "fps": 26.724,
+              "frameP95Ms": 50.1,
+              "drawCalls": 541,
+              "triangles": 1748543,
+              "camera": {
+                "position": [
+                  0,
+                  -15.82546631367434,
+                  1.5546116347421117
+                ],
+                "target": [
+                  0,
+                  -12.85,
+                  1.44
+                ],
+                "yaw": 0,
+                "pitch": 0.25,
+                "distance": 1.1099726761429805,
+                "requestedDistance": 4.7,
+                "lastCollision": "camera_boundary"
+              },
+              "drawingBuffer": [
+                936,
+                624
+              ],
+              "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "interior": {
+                "batches": 46,
+                "sourceMeshes": 112
+              },
+              "building": {
+                "batches": 8,
+                "sourceMeshes": 32
+              },
+              "actorTiers": {
+                "near": 19,
+                "mid": 31
+              },
+              "frames": [
+                50.1,
+                33.3,
+                49.9,
+                49.9,
+                33.5,
+                50.1,
+                49.9,
+                33.3,
+                33.4,
+                33.3,
+                50.1,
+                49.9,
+                33.3,
+                50.1,
+                33.7,
+                66.2,
+                33.3,
+                50.1,
+                33.3,
+                33.4,
+                50,
+                33.4,
+                49.9,
+                33.2,
+                33.4,
+                33.3,
+                50.1,
+                33.2,
+                33.3,
+                33.4,
+                33.3,
+                16.7,
+                33.3,
+                33.4,
+                33.3,
+                33.4,
+                33.2,
+                33.4,
+                50,
+                33.5,
+                33.2,
+                33.4,
+                49.9,
+                33.4,
+                33.4,
+                33.3,
+                49.9,
+                33.4,
+                33.4,
+                50,
+                33.2,
+                33.4,
+                33.3,
+                33.4,
+                50.1,
+                33.4,
+                33.3,
+                49.9,
+                33.3,
+                33.4,
+                33.3,
+                33.3,
+                33.3,
+                33.3,
+                33.3,
+                16.6,
+                33.4,
+                33.3,
+                33.3,
+                33.6,
+                33.1,
+                33.5,
+                33.3,
+                50,
+                33.2,
+                33.4,
+                33.3,
+                50.1,
+                33.4,
+                33.3,
+                33.2,
+                33.3,
+                33.4,
+                33.3,
+                49.9,
+                33.5,
+                33.4,
+                33.5,
+                49.7,
+                34.5
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

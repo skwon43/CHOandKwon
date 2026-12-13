@@ -1,0 +1,2718 @@
+{
+  "status": "FAIL",
+  "origin": "http://127.0.0.1:3140",
+  "route": "/venue?worldDiagnostics=1",
+  "manifestSha256": "40c0956a8d3bf6dd80786647ad9820e72a52505ecf52a26e43b36e4d98bfce1a",
+  "authenticatedAccounts": 3,
+  "checks": {},
+  "syncTraces": {
+    "Integration seated artist": [
+      {
+        "type": "sync",
+        "at": 1797072414404,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072414852,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072415260,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072415831,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072416411,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072416896,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072417379,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072417840,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072418317,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072418803,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": 0,
+          "y": -14.323760000000005,
+          "heading": 0,
+          "clip": "Walk"
+        },
+        "at": 1797072419120,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0,
+          "y": -14.32376,
+          "floor": 0,
+          "clip": "Walk"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": 0,
+          "y": -13.874119999999998,
+          "heading": 0,
+          "clip": "Idle"
+        },
+        "at": 1797072419334,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0,
+          "y": -13.874120000000001,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -0.5997600000000078,
+          "y": -13.874119999999998,
+          "heading": 1.4417285091662908,
+          "clip": "Walk"
+        },
+        "at": 1797072419643,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -0.5997600000000078,
+          "y": -13.874120000000001,
+          "floor": 0,
+          "clip": "Walk"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -1.1394,
+          "y": -13.874119999999998,
+          "heading": 1.557172258117349,
+          "clip": "Walk"
+        },
+        "at": 1797072419866,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -1.1394000000000002,
+          "y": -13.874120000000001,
+          "floor": 0,
+          "clip": "Walk"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -1.9198799999999976,
+          "y": -13.874119999999998,
+          "heading": 1.5702691197935994,
+          "clip": "Walk"
+        },
+        "at": 1797072420089,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -1.919879999999997,
+          "y": -13.874120000000001,
+          "floor": 0,
+          "clip": "Walk"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -2.9998799999999965,
+          "y": -13.874119999999998,
+          "heading": 1.5707904700541442,
+          "clip": "Walk"
+        },
+        "at": 1797072420350,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -2.8454799999999962,
+          "y": -13.874120000000001,
+          "floor": 0,
+          "clip": "Walk"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -3.8397600000000063,
+          "y": -13.874119999999998,
+          "heading": 1.5707961498481993,
+          "clip": "Walk"
+        },
+        "at": 1797072420536,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -3.6450799999999943,
+          "y": -13.874120000000001,
+          "floor": 0,
+          "clip": "Walk"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -4.619520000000002,
+          "y": -13.874119999999998,
+          "heading": 1.570796319927064,
+          "clip": "Walk"
+        },
+        "at": 1797072420810,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -4.5742799999999955,
+          "y": -13.874120000000001,
+          "floor": 0,
+          "clip": "Walk"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -5.4594,
+          "y": -13.874119999999998,
+          "heading": 1.5707963265874023,
+          "clip": "Walk"
+        },
+        "at": 1797072421050,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -5.459399999999996,
+          "y": -13.874120000000001,
+          "floor": 0,
+          "clip": "Walk"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -6.239520000000002,
+          "y": -13.874119999999998,
+          "heading": 1.570796326786855,
+          "clip": "Walk"
+        },
+        "at": 1797072421331,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.239520000000006,
+          "y": -13.874120000000001,
+          "floor": 0,
+          "clip": "Walk"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -6.479640000000005,
+          "y": -13.874119999999998,
+          "heading": -0.4191069521497792,
+          "clip": "Idle"
+        },
+        "at": 1797072421534,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.479640000000003,
+          "y": -13.874120000000001,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sit",
+        "at": 1797072421862,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.479640000000003,
+          "y": -13.874120000000001,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072422029,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.479640000000003,
+          "y": -13.874120000000001,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072422271,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.479640000000003,
+          "y": -13.874120000000001,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072422448,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.479640000000003,
+          "y": -13.874120000000001,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072422651,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072423042,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072425036,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072427527,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072428008,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072428562,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072430502,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072430936,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072433507,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072433957,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072436751,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072437230,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072437666,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072438148,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072438601,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072439026,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072439439,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072439820,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072440230,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072440673,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072441183,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072441678,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072442209,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072442730,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072443246,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072443677,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072444118,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072444517,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072444892,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072445285,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072445713,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072446139,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072446548,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072446960,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072447328,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072447727,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072448128,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072448547,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072448952,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072452165,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0,
+          "clip": "Idle",
+          "seat": "FrontLoungeRear-05"
+        }
+      }
+    ],
+    "Integration viewer": [
+      {
+        "type": "sync",
+        "intended": {
+          "x": -0.72,
+          "y": -13.939999999999985,
+          "heading": -2.964710243002784,
+          "clip": "Idle"
+        },
+        "at": 1797072414414,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -0.72,
+          "y": -13.93999999999998,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -1.1404800000000044,
+          "y": -13.939999999999985,
+          "heading": 1.8485504647355504,
+          "clip": "Walk"
+        },
+        "at": 1797072414583,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -1.1404800000000044,
+          "y": -13.93999999999998,
+          "floor": 0,
+          "clip": "Walk"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -1.7398800000000043,
+          "y": -13.939999999999985,
+          "heading": 1.5936528447532996,
+          "clip": "Walk"
+        },
+        "at": 1797072414838,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -1.7398800000000036,
+          "y": -13.93999999999998,
+          "floor": 0,
+          "clip": "Walk"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -1.9800000000000004,
+          "y": -13.939999999999985,
+          "heading": 1.5773481038992168,
+          "clip": "Idle"
+        },
+        "at": 1797072415033,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -1.9800000000000002,
+          "y": -13.939999999999987,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -2.459160000000002,
+          "y": -13.939999999999985,
+          "heading": 1.570803998137188,
+          "clip": "Walk"
+        },
+        "at": 1797072415378,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -2.459160000000003,
+          "y": -13.939999999999987,
+          "floor": 0,
+          "clip": "Walk"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -3.2994000000000017,
+          "y": -13.939999999999985,
+          "heading": 1.5707965582178225,
+          "clip": "Walk"
+        },
+        "at": 1797072415599,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -3.2994000000000003,
+          "y": -13.939999999999987,
+          "floor": 0,
+          "clip": "Walk"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -4.079520000000003,
+          "y": -13.939999999999985,
+          "heading": 1.5707963322292844,
+          "clip": "Idle"
+        },
+        "at": 1797072415866,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -4.079520000000002,
+          "y": -13.939999999999987,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -4.560120000000004,
+          "y": -13.939999999999985,
+          "heading": 1.5707963268122016,
+          "clip": "Idle"
+        },
+        "at": 1797072416344,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -4.560120000000003,
+          "y": -13.939999999999987,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -5.160240000000006,
+          "y": -13.939999999999985,
+          "heading": 1.5707963267949168,
+          "clip": "Walk"
+        },
+        "at": 1797072416657,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -5.160240000000007,
+          "y": -13.939999999999987,
+          "floor": 0,
+          "clip": "Walk"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -5.160240000000006,
+          "y": -13.939999999999985,
+          "heading": 1.5707963267949088,
+          "clip": "Idle"
+        },
+        "at": 1797072416892,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -5.160240000000006,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -5.640120000000002,
+          "y": -13.939999999999985,
+          "heading": 1.5707963267948968,
+          "clip": "Idle"
+        },
+        "at": 1797072417162,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -5.6401200000000005,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -6.180120000000004,
+          "y": -13.939999999999985,
+          "heading": 1.5707963267948966,
+          "clip": "Walk"
+        },
+        "at": 1797072417426,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.180120000000002,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Walk"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -6.180120000000004,
+          "y": -13.939999999999985,
+          "heading": 1.5707963267948966,
+          "clip": "Idle"
+        },
+        "at": 1797072417685,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.180120000000004,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -6.720120000000002,
+          "y": -13.939999999999985,
+          "heading": 1.5707963267948966,
+          "clip": "Idle"
+        },
+        "at": 1797072417985,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -6.72012,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -7.140239999999994,
+          "y": -13.939999999999985,
+          "heading": 1.5707963267948966,
+          "clip": "Idle"
+        },
+        "at": 1797072418321,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.140239999999997,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "intended": {
+          "x": -7.380359999999997,
+          "y": -13.939999999999985,
+          "heading": 1.5707963267948966,
+          "clip": "Idle"
+        },
+        "at": 1797072418616,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072419022,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072419424,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072419851,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072420311,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072420817,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072421297,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072421837,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072422296,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072422708,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072423120,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072425065,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072427528,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072428006,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072430249,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072430497,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072430945,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072433514,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072433967,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072436719,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072437222,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072437656,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072438148,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072438605,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072438968,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072439355,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072439791,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072440217,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072440677,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072441167,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072441678,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072442195,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072442676,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072443086,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072443479,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072443875,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072444280,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072444672,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072445081,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072445444,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072445844,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072446230,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072446654,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072447059,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072447448,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072447826,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072448197,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072448619,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072448988,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072452163,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      }
+    ],
+    "Integration unblocked listener": [
+      {
+        "type": "join",
+        "at": 1797072413297,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072413710,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072414133,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072414535,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072414938,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072415378,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072415864,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072416398,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072416888,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072417378,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072417821,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072418317,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072418776,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072419174,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072419569,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072419961,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072420353,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072420809,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072421296,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072421837,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072422297,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072422706,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072423122,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072425061,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072427509,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072428004,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072428563,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072430497,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072430924,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072433507,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072433955,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072436708,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072437221,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072437643,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072438059,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072438483,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072438888,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072439282,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072439789,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072440217,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072440671,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072441158,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072441677,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072442195,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072442714,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072443224,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072443621,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072444012,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072444400,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072444783,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072445157,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072445535,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072445931,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072446319,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072446764,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072447167,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072447542,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072447939,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072448340,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072448852,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      },
+      {
+        "type": "sync",
+        "at": 1797072452161,
+        "http": 200,
+        "active": true,
+        "authority": {
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "clip": "Idle"
+        }
+      }
+    ]
+  },
+  "browser": "158.0.8127.108",
+  "error": "page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\"",
+  "lastState": {
+    "Integration seated artist": {
+      "player": {
+        "id": "6a154b04-681a-41f3-8672-6c12a34b79e4",
+        "x": -6.479640000000005,
+        "y": -13.874119999999998,
+        "floor": 0,
+        "heading": -1.5707963267948966,
+        "clip": "Idle",
+        "lastCollision": null,
+        "seat": {
+          "phase": "seated",
+          "seatId": "FrontLoungeRear-05",
+          "startedAt": 1797072422455
+        },
+        "clipTime": 1.791499618530282,
+        "effect": null,
+        "seatAnimation": "Sofa Sit Idle",
+        "seatProgress": 1
+      },
+      "seatPrompt": {
+        "seatId": "FrontLoungeRear-05",
+        "state": "seated"
+      },
+      "actors": [
+        {
+          "id": "6a154b04-681a-41f3-8672-6c12a34b79e4",
+          "displayName": "Integration seated artist",
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0.45,
+          "heading": -3.464102069410249e-7,
+          "seat": {
+            "phase": "seated",
+            "seatId": "FrontLoungeRear-05",
+            "startedAt": 1797072422455
+          },
+          "clip": "Idle",
+          "clipTime": 1.791499618530282,
+          "effect": null,
+          "seatAnimation": "Sofa Sit Idle",
+          "seatProgress": 1,
+          "tier": "near",
+          "target": {
+            "x": -6.48,
+            "y": -14.59982,
+            "floor": 0,
+            "heading": -3.4641020694102485e-7,
+            "clip": "Idle"
+          }
+        },
+        {
+          "id": "5bff7468-4d1d-42e6-9bca-27b2aa127f05",
+          "displayName": "Integration viewer",
+          "x": -7.380359999999998,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "heading": 1.5707963267948966,
+          "seat": null,
+          "clip": "Idle",
+          "clipTime": 2.5848995708465647,
+          "effect": null,
+          "seatAnimation": null,
+          "seatProgress": null,
+          "tier": "near",
+          "target": {
+            "x": -7.380359999999998,
+            "y": -13.939999999999985,
+            "floor": 0,
+            "heading": 1.5707963267948966,
+            "clip": "Idle"
+          }
+        },
+        {
+          "id": "346c1edd-b8b0-4067-9122-7aeb63f2ea05",
+          "displayName": "Integration unblocked listener",
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "heading": 0,
+          "seat": null,
+          "clip": "Idle",
+          "clipTime": 3.1266995231628476,
+          "effect": null,
+          "seatAnimation": null,
+          "seatProgress": null,
+          "tier": "near",
+          "target": {
+            "x": 0.72,
+            "y": -14.75,
+            "floor": 0,
+            "heading": 0,
+            "clip": "Idle"
+          }
+        }
+      ],
+      "selection": {
+        "selectedId": null,
+        "hoveredId": null,
+        "ringVisible": false
+      }
+    },
+    "Integration viewer": {
+      "player": {
+        "id": "5bff7468-4d1d-42e6-9bca-27b2aa127f05",
+        "x": -7.380359999999997,
+        "y": -13.939999999999985,
+        "floor": 0,
+        "heading": 1.5707963267948966,
+        "clip": "Idle",
+        "lastCollision": null,
+        "seat": null,
+        "clipTime": 2.88339957084656,
+        "effect": null,
+        "seatAnimation": null,
+        "seatProgress": null
+      },
+      "seatPrompt": {
+        "seatId": "FrontLoungeRear-04",
+        "seatType": "sofa",
+        "state": "available"
+      },
+      "actors": [
+        {
+          "id": "5bff7468-4d1d-42e6-9bca-27b2aa127f05",
+          "displayName": "Integration viewer",
+          "x": -7.380359999999997,
+          "y": -13.939999999999985,
+          "floor": 0,
+          "heading": 1.5707963267948966,
+          "seat": null,
+          "clip": "Idle",
+          "clipTime": 2.88339957084656,
+          "effect": null,
+          "seatAnimation": null,
+          "seatProgress": null,
+          "tier": "near",
+          "target": {
+            "x": -7.380359999999998,
+            "y": -13.939999999999985,
+            "floor": 0,
+            "heading": 1.5707963267948966,
+            "clip": "Idle"
+          }
+        },
+        {
+          "id": "6a154b04-681a-41f3-8672-6c12a34b79e4",
+          "displayName": "Integration seated artist",
+          "x": -6.48,
+          "y": -14.59982,
+          "floor": 0.45,
+          "heading": -3.464102069410249e-7,
+          "seat": {
+            "phase": "seated",
+            "seatId": "FrontLoungeRear-05",
+            "startedAt": 1797072422455
+          },
+          "clip": "Idle",
+          "clipTime": 2.7081996185302746,
+          "effect": null,
+          "seatAnimation": "Sofa Sit Idle",
+          "seatProgress": 1,
+          "tier": "near",
+          "target": {
+            "x": -6.48,
+            "y": -14.59982,
+            "floor": 0,
+            "heading": -3.4641020694102485e-7,
+            "clip": "Idle"
+          }
+        },
+        {
+          "id": "346c1edd-b8b0-4067-9122-7aeb63f2ea05",
+          "displayName": "Integration unblocked listener",
+          "x": 0.72,
+          "y": -14.75,
+          "floor": 0,
+          "heading": 0,
+          "seat": null,
+          "clip": "Idle",
+          "clipTime": 1.3083994754791264,
+          "effect": null,
+          "seatAnimation": null,
+          "seatProgress": null,
+          "tier": "near",
+          "target": {
+            "x": 0.72,
+            "y": -14.75,
+            "floor": 0,
+            "heading": 0,
+            "clip": "Idle"
+          }
+        }
+      ],
+      "selection": {
+        "selectedId": null,
+        "hoveredId": null,
+        "ringVisible": false
+      }
+    },
+    "Integration unblocked listener": null
+  }
+}

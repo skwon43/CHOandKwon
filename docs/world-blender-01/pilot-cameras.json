@@ -1,0 +1,12 @@
+{
+  "coordinates": "glTF world metres, +X east, +Y up, +Z toward entrance",
+  "fieldOfView": "vertical degrees",
+  "cameras": [
+    { "id": "Lounge-Cushions", "position": [-9.83, 1.49, 2.29], "target": [-11.30, 1.03, 0.48], "fov": 43, "view": "West sofa stitching and leather" },
+    { "id": "Lounge-Seated", "position": [-9.57, 1.61, 1.92], "target": [-11.19, 1.16, 0.30], "fov": 43, "view": "B-03 on WestSofa3-01" },
+    { "id": "Lounge-Table", "position": [-9.15, 1.30, -0.02], "target": [-10.53, 1.01, -0.83], "fov": 39, "view": "Black stone and amber table practical" },
+    { "id": "Bar-Detail", "position": [9.00, 1.75, 14.25], "target": [11.45, 1.88, 12.55], "fov": 50, "view": "Unmodified bar reference for the next gate" },
+    { "id": "Ceiling-Fixture", "position": [-2.40, 2.04, -6.80], "target": [-2.85, 4.30, -7.88], "fov": 45, "view": "Unmodified suspended fixture reference" },
+    { "id": "Floor-Highlights", "position": [-3.08, 1.28, 2.58], "target": [0.05, 0.06, -4.58], "fov": 44, "view": "Dance floor and highlights toward the stage" }
+  ]
+}
