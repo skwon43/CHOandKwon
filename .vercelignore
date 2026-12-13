@@ -7,7 +7,7 @@ tests/
 **/*.exr
 **/__pycache__/
 
-# The venue shares four Studio runtime modules.
+# The venue shares Studio runtime modules.
 docs/*
 !docs/world-02-a/
 docs/world-02-a/*
@@ -17,3 +17,4 @@ docs/world-02-a/studio/*
 !docs/world-02-a/studio/camera.ts
 !docs/world-02-a/studio/art-light.ts
 !docs/world-02-a/studio/quality.ts
+!docs/world-02-a/studio/optimized-crowd.ts
