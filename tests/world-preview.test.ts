@@ -3,6 +3,7 @@ import {
   WORLD_ART_03_MANIFEST,
   WORLD_BASE_MANIFEST,
   worldArtManifestForMode,
+  worldClientManifestMatches,
 } from "../src/venue/world-art-release";
 import { assertWorldPreviewStorage, worldMode } from "../src/venue/world-environment";
 import {
@@ -47,6 +48,13 @@ describe("isolated world deployment", () => {
     expect(worldMode(preview)).toBe("preview");
     expect(
       worldMode({ ...preview, VERCEL_ENV: "production", WORLD_LOCAL_PREVIEW: "1" }),
+    ).toBeNull();
+    expect(
+      worldMode({
+        VERCEL: "1",
+        VERCEL_ENV: "production",
+        WORLD_ART_03_PRODUCTION_ENABLED: "1",
+      }),
     ).toBeNull();
     expect(worldMode({ ...preview, VERCEL_GIT_COMMIT_REF: "release-02" })).toBeNull();
     expect(worldMode({ ...preview, WORLD_PREVIEW_PARTICIPANTS: "" })).toBeNull();
@@ -139,38 +147,133 @@ describe("authoritative venue room", () => {
   });
 
   it.each([
-    ["local", WORLD_ART_03_MANIFEST, 9.12],
-    ["preview", WORLD_BASE_MANIFEST, 9.42],
-    ["production", WORLD_BASE_MANIFEST, 9.42],
-  ] as const)("selects a matching stage collision plan for %s", (mode, manifest, y) => {
-    expect(worldArtManifestForMode(mode)).toBe(manifest);
+    ["local", {}, WORLD_ART_03_MANIFEST, 9.12],
+    ["preview", {}, WORLD_BASE_MANIFEST, 9.42],
+    ["preview", { previewEnabled: true }, WORLD_ART_03_MANIFEST, 9.12],
+    ["production", {}, WORLD_BASE_MANIFEST, 9.42],
+    ["production", { productionEnabled: true }, WORLD_ART_03_MANIFEST, 9.12],
+  ] as const)(
+    "selects a matching stage collision plan for %s",
+    (mode, flags, manifest, y) => {
+      expect(worldArtManifestForMode(mode, flags)).toBe(manifest);
+      const state = emptyWorldRoom();
+      const update = (message: WorldMessage, now: number) =>
+        updateWorldRoom({
+          state,
+          identity: actor,
+          message,
+          role: "performer",
+          mode,
+          now,
+          env: {
+            WORLD_ART_03_PREVIEW_ENABLED:
+              "previewEnabled" in flags && flags.previewEnabled ? "1" : undefined,
+            WORLD_ART_03_PRODUCTION_ENABLED:
+              "productionEnabled" in flags && flags.productionEnabled ? "1" : undefined,
+          },
+          eventId: "effect",
+        });
+      update({ type: "join", connectionId: a }, 1000);
+      const member = state.members[actor.publicId];
+      const stageApproach = { x: 0, y: 9.12, floor: 0.75 };
+      Object.assign(member.guest, stageApproach);
+      member.pose = { ...stageApproach, surface: "Stage" };
+
+      const result = update(
+        {
+          type: "sync",
+          connectionId: a,
+          pose: { x: 0, y: 9.42, heading: 0, clip: "Walk" },
+        },
+        1100,
+      );
+      expect(result.snapshot.guests[0].y).toBeCloseTo(y);
+    },
+  );
+
+  it("treats a missing production client manifest as the baseline release", () => {
+    expect(worldClientManifestMatches(WORLD_BASE_MANIFEST, null)).toBe(true);
+    expect(worldClientManifestMatches(WORLD_ART_03_MANIFEST, null)).toBe(false);
+    expect(
+      worldClientManifestMatches(WORLD_ART_03_MANIFEST, WORLD_ART_03_MANIFEST),
+    ).toBe(true);
+    expect(worldClientManifestMatches(WORLD_BASE_MANIFEST, WORLD_ART_03_MANIFEST)).toBe(
+      false,
+    );
+  });
+
+  it("clears incompatible active seats and reconnects on an ART-03 rollback", () => {
     const state = emptyWorldRoom();
-    const update = (message: WorldMessage, now: number) =>
+    const update = (message: WorldMessage, now: number, art03Enabled: boolean) =>
       updateWorldRoom({
         state,
         identity: actor,
         message,
-        role: "performer",
-        mode,
+        role: "audience",
+        mode: "production",
         now,
-        env: {},
-        eventId: "effect",
+        env: {
+          WORLD_ART_03_PRODUCTION_ENABLED: art03Enabled ? "1" : undefined,
+        },
+        eventId: "release-transition",
       });
-    update({ type: "join", connectionId: a }, 1000);
-    const member = state.members[actor.publicId];
-    const stageApproach = { x: 0, y: 9.12, floor: 0.75 };
-    Object.assign(member.guest, stageApproach);
-    member.pose = { ...stageApproach, surface: "Stage" };
 
-    const result = update(
-      {
-        type: "sync",
-        connectionId: a,
-        pose: { x: 0, y: 9.42, heading: 0, clip: "Walk" },
-      },
-      1100,
-    );
-    expect(result.snapshot.guests[0].y).toBeCloseTo(y);
+    update({ type: "join", connectionId: a }, 1000, true);
+    const seated = state.members[actor.publicId];
+    seated.guest.seat = {
+      seatId: "ART-03-seat",
+      phase: "seated",
+      startedAt: 1000,
+    };
+    state.gesture = {
+      id: "gesture",
+      actorId: actor.publicId,
+      targetId: partner.publicId,
+      startedAt: 1000,
+    };
+
+    const rollback = update({ type: "sync", connectionId: a }, 1100, false);
+    expect(rollback.snapshot.active).toBe(false);
+    expect(rollback.snapshot.guests).toEqual([]);
+    expect(rollback.snapshot.seatsEnabled).toBeUndefined();
+    expect(state.members).toEqual({});
+    expect(state.gesture).toBeNull();
+    expect(state.assetManifest).toBe(WORLD_BASE_MANIFEST);
+
+    const rejoined = update({ type: "join", connectionId: b }, 1200, false);
+    expect(rejoined.snapshot.active).toBe(true);
+    expect(rejoined.snapshot.guests[0].seat).toBeUndefined();
+  });
+
+  it("reconnects active baseline clients before moving them onto ART-03", () => {
+    const state = emptyWorldRoom();
+    const update = (message: WorldMessage, now: number, art03Enabled: boolean) =>
+      updateWorldRoom({
+        state,
+        identity: actor,
+        message,
+        role: "audience",
+        mode: "production",
+        now,
+        env: {
+          WORLD_ART_03_PRODUCTION_ENABLED: art03Enabled ? "1" : undefined,
+        },
+        eventId: "release-transition",
+      });
+
+    update({ type: "join", connectionId: a }, 1000, false);
+    expect(state.assetManifest).toBe(WORLD_BASE_MANIFEST);
+
+    const transition = update({ type: "sync", connectionId: a }, 1100, true);
+    expect(transition.snapshot.active).toBe(false);
+    expect(transition.snapshot.guests).toEqual([]);
+    expect(state.members).toEqual({});
+    expect(state.assetManifest).toBe(WORLD_ART_03_MANIFEST);
+
+    const rejoined = update({ type: "join", connectionId: b }, 1200, true);
+    expect(rejoined.snapshot.active).toBe(true);
+    expect(rejoined.snapshot.seatsEnabled).toBe(true);
+    expect(rejoined.snapshot.guests[0].seat).toBeUndefined();
   });
 
   it("shares the optional effect after partner consent and enforces cooldown", () => {

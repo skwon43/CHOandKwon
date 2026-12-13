@@ -31,7 +31,10 @@ export default async function VenuePage() {
     if (member.error) notFound();
     return (
       <WorldVenueExperience
-        assetManifest={worldArtManifestForMode(mode)}
+        assetManifest={worldArtManifestForMode(mode, {
+          previewEnabled: process.env.WORLD_ART_03_PREVIEW_ENABLED === "1",
+          productionEnabled: process.env.WORLD_ART_03_PRODUCTION_ENABLED === "1",
+        })}
         diagnosticsAllowed={mode === "local"}
       />
     );

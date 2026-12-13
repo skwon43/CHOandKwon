@@ -2,6 +2,7 @@
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { WorldArtManifestUrl } from "./world-art-release";
 import type {
   WorldBootstrap,
   WorldPose,
@@ -14,7 +15,7 @@ const movingInterval = 135;
 const idleInterval = 340;
 type Connection = "joining" | "connected" | "reconnecting" | "replaced";
 
-export function useWorldPresence() {
+export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
   const [snapshot, setSnapshot] = useState<WorldSnapshot | null>(null);
   const [connection, setConnection] = useState<Connection>("joining");
   const [activeConnectionId, setActiveConnectionId] = useState<string | null>(null);
@@ -35,6 +36,7 @@ export function useWorldPresence() {
     let client: SupabaseClient | undefined;
     let joined = false;
     let busy = false;
+    let reloadPending = false;
     let lastSent = 0;
     let channelToken = "";
     let seatTransition = false;
@@ -45,13 +47,24 @@ export function useWorldPresence() {
       setSeatPending(false);
     }
 
+    function reloadForReleaseChange() {
+      if (reloadPending) return;
+      reloadPending = true;
+      window.location.reload();
+    }
+
     async function requestBootstrap() {
       const response = await fetch(endpoint, {
         cache: "no-store",
         signal: abort.signal,
       });
       if (!response.ok) return;
-      const { realtime } = (await response.json()) as WorldBootstrap;
+      const bootstrap = (await response.json()) as WorldBootstrap;
+      if (bootstrap.assetManifest !== assetManifest) {
+        reloadForReleaseChange();
+        return;
+      }
+      const { realtime } = bootstrap;
       if (!realtime || abort.signal.aborted) return;
       channelToken = realtime.token;
       if (client) {
@@ -73,7 +86,7 @@ export function useWorldPresence() {
     }
 
     function arm(delay = movingInterval) {
-      if (abort.signal.aborted || busy) return;
+      if (abort.signal.aborted || busy || reloadPending) return;
       const now = performance.now();
       const at = Math.max(now + delay, lastSent + movingInterval);
       if (at >= scheduledAt) return;
@@ -90,7 +103,10 @@ export function useWorldPresence() {
       void fetch(endpoint, {
         method: "POST",
         keepalive: true,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-World-Asset-Manifest": assetManifest,
+        },
         body: JSON.stringify({ type: "leave", connectionId }),
       }).catch(() => {});
     }
@@ -129,9 +145,16 @@ export function useWorldPresence() {
           method: "POST",
           cache: "no-store",
           signal: abort.signal,
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "X-World-Asset-Manifest": assetManifest,
+          },
           body: JSON.stringify({ connectionId, ...message }),
         });
+        if (response.status === 409) {
+          reloadForReleaseChange();
+          return;
+        }
         if (!response.ok) throw new Error(`World session ${response.status}`);
         const next = (await response.json()) as WorldSnapshot;
         if (abort.signal.aborted) return;
@@ -195,7 +218,7 @@ export function useWorldPresence() {
       void client?.removeAllChannels();
       schedule.current = () => {};
     };
-  }, []);
+  }, [assetManifest]);
 
   const publishPose = useCallback((pose: WorldPose) => {
     if (pendingSeat.current || seatEngaged.current) return;

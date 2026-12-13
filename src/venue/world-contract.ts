@@ -1,3 +1,5 @@
+import type { WorldArtManifestUrl } from "./world-art-release";
+
 export type WorldPose = {
   x: number;
   y: number;
@@ -60,7 +62,10 @@ export type WorldRealtime = {
   token: string;
 };
 
-export type WorldBootstrap = { realtime: WorldRealtime | null };
+export type WorldBootstrap = {
+  assetManifest: WorldArtManifestUrl;
+  realtime: WorldRealtime | null;
+};
 
 export const WORLD_PREVIEW_BRANCH = "world-multiplayer-preview";
 export const WORLD_PREVIEW_TOPIC = "preview:release-world-01";
