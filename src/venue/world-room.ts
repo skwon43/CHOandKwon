@@ -8,7 +8,11 @@ import {
   type StudioPlan,
   type StudioPose,
 } from "./studio-motion";
-import { WORLD_ART_03_MANIFEST, worldArtManifestForMode } from "./world-art-release";
+import {
+  WORLD_ART_03_MANIFEST,
+  type WorldArtManifestUrl,
+  worldArtManifestForMode,
+} from "./world-art-release";
 import type {
   WorldGesture,
   WorldGuest,
@@ -67,6 +71,7 @@ export type WorldRoomState = {
   members: Record<string, WorldMember>;
   gesture: WorldGesture | null;
   sequence?: number;
+  assetManifest?: WorldArtManifestUrl;
 };
 export function emptyWorldRoom(): WorldRoomState {
   return { members: {}, gesture: null, sequence: 0 };
@@ -105,9 +110,23 @@ export function updateWorldRoom({
   eventId: string;
   env?: Readonly<Record<string, string | undefined>>;
 }) {
-  const seatsEnabled = worldArtManifestForMode(mode) === WORLD_ART_03_MANIFEST;
+  const assetManifest = worldArtManifestForMode(mode, {
+    previewEnabled: env.WORLD_ART_03_PREVIEW_ENABLED === "1",
+    productionEnabled: env.WORLD_ART_03_PRODUCTION_ENABLED === "1",
+  });
+  const seatsEnabled = assetManifest === WORLD_ART_03_MANIFEST;
   const plan: StudioPlan = seatsEnabled ? art03Plan : baselinePlan;
   const { publicId, displayName } = identity;
+  let changed = false;
+  if (state.assetManifest !== assetManifest) {
+    const resetRoom = state.assetManifest !== undefined || seatsEnabled;
+    if (resetRoom) {
+      state.members = {};
+      state.gesture = null;
+    }
+    state.assetManifest = assetManifest;
+    changed = true;
+  }
   const { members } = state;
   let sequence =
     state.sequence ??
@@ -117,7 +136,6 @@ export function updateWorldRoom({
     state.sequence = sequence;
     return sequence;
   }
-  let changed = false;
   for (const [id, member] of Object.entries(members)) {
     if (member.expiresAt > now) continue;
     delete members[id];

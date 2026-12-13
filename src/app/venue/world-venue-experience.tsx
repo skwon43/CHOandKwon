@@ -92,7 +92,7 @@ export default function WorldVenueExperience({
     publishGesture,
     publishSeat,
     seatPending,
-  } = useWorldPresence();
+  } = useWorldPresence(assetManifest);
   const { player, setVenueDockTarget } = useShowcasePlayer();
   const shell = useRef<HTMLElement>(null);
   const dockTarget = useRef<HTMLDivElement | null>(null);
