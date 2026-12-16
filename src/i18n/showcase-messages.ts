@@ -1,4 +1,6 @@
 const english = {
+  outputLevel: "Mic output · −60 to 0 dBFS",
+  rawAudio: "Vocal effects unavailable. Sending the original microphone audio.",
   sessionLabel: "Community showcase",
   noLivePerformance: "No performance is live right now.",
   description: "Artists' original tracks play in queue order.",
@@ -57,6 +59,8 @@ export const showcaseMessages = {
   en: english,
   ja: {
     ...english,
+    outputLevel: "マイク出力 · −60 ～ 0 dBFS",
+    rawAudio: "エフェクトが利用できないため、マイクの原音を送信中です。",
     sessionLabel: "コミュニティ・ショーケース",
     noLivePerformance: "現在ライブ中のパフォーマンスはありません。",
     description: "アーティストのオリジナル曲を順番に再生します。",
@@ -95,6 +99,8 @@ export const showcaseMessages = {
   },
   ko: {
     ...english,
+    outputLevel: "마이크 출력 · −60 ~ 0 dBFS",
+    rawAudio: "보컬 효과를 사용할 수 없어 마이크 원음을 송출 중입니다.",
     sessionLabel: "커뮤니티 쇼케이스",
     noLivePerformance: "현재 진행 중인 공연이 없습니다.",
     description: "아티스트가 등록한 음원을 대기열 순서로 재생합니다.",

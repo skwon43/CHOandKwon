@@ -86,6 +86,7 @@ export function vocalCaptureConstraints(
 }
 
 export type LiveVocalChain = {
+  monitor: (target: { current: HTMLMeterElement | null }) => void;
   stream: MediaStream;
   update: (settings: VocalSettings) => void;
   close: () => Promise<void>;
@@ -150,11 +151,34 @@ export async function createLiveVocalChain(
   }
 
   update(initial);
-  await context.resume();
+  try {
+    await context.resume();
+  } catch (error) {
+    await context.close();
+    throw error;
+  }
+  let timer: number | undefined;
   return {
+    monitor(target) {
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 4096;
+      dry.connect(analyser);
+      wet.connect(analyser);
+      const samples = new Float32Array(analyser.fftSize);
+      window.clearInterval(timer);
+      timer = window.setInterval(() => {
+        if (!target.current) return;
+        analyser.getFloatTimeDomainData(samples);
+        let peak = 0;
+        for (const value of samples) peak = Math.max(peak, Math.abs(value));
+        target.current.value = Math.max(-60, 20 * Math.log10(peak));
+      }, 80);
+    },
     stream: destination.stream,
     update,
     async close() {
+      window.clearInterval(timer);
+      for (const track of destination.stream.getTracks()) track.stop();
       source.disconnect();
       await context.close();
     },

@@ -336,6 +336,20 @@ describe("authenticated world chat", () => {
     expect(Number(limited.headers.get("Retry-After"))).toBeGreaterThan(1);
   });
 
+  test("expires public chat on initial, history and reconnect reads", async () => {
+    const account = await addMember("Listener");
+    await setRoom([account]);
+    const [, fresh] = await seedMessages(account, [
+      { text: "Expired", time: new Date(Date.now() - 86401000) },
+      { text: "Fresh", time: new Date() },
+    ]);
+    for (const query of ["", "?after=0", `?before=${fresh.id + 1}`]) {
+      const page = await (await GET(request(account, query))).json();
+      expect(page.messages).toMatchObject([{ text: "Fresh" }]);
+      expect(page.hasMore).toBe(false);
+    }
+  });
+
   test("paginates before and after across reconnects and isolates other rooms", async () => {
     const account = await addMember("Listener");
     await setRoom([account]);

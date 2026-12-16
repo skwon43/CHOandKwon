@@ -80,6 +80,8 @@ export function useLivePerformance(
     displayName: string;
   } | null>(null);
   const remoteAudioRef = useRef<HTMLAudioElement>(null);
+  const meterRef = useRef<HTMLMeterElement>(null);
+  const [rawAudio, setRawAudio] = useState(false);
   const gatesRef = useRef({
     receiveVoice,
     allowMicrophone,
@@ -121,7 +123,7 @@ export function useLivePerformance(
       );
       if (active) setMicrophoneDevices(devices);
     }
-    void refreshDevices();
+    void refreshDevices().catch(() => undefined);
     navigator.mediaDevices.addEventListener("devicechange", refreshDevices);
     return () => {
       active = false;
@@ -555,6 +557,7 @@ export function useLivePerformance(
       capturing = true;
       setMicrophoneStoppedOnLeave(false);
       setMicrophone("requesting");
+      setRawAudio(false);
       let captured: MediaStream | null = null;
       const marker = {
         type: "performer-ready",
@@ -585,10 +588,13 @@ export function useLivePerformance(
             return;
           }
           vocalChain = createdChain;
+          createdChain.update(vocalSettingsRef.current);
+          createdChain.monitor(meterRef);
           updateVocalChainRef.current = createdChain.update;
           localStream = createdChain.stream;
         } catch {
           // Preserve the existing raw microphone path when Web Audio is unavailable.
+          setRawAudio(true);
           localStream = captured;
         }
         for (const track of localStream.getAudioTracks()) {
@@ -599,9 +605,16 @@ export function useLivePerformance(
         captured = null;
         joinedWire = true;
         const ownedStream = localStream;
-        for (const track of ownedStream.getTracks()) {
+        for (const track of new Set([
+          ...ownedStream.getTracks(),
+          ...localSourceStream.getTracks(),
+        ])) {
+          if (track.readyState === "ended") throw new Error("Microphone disconnected");
           track.addEventListener("ended", () => {
-            if (localStream === ownedStream) stopMicrophone();
+            if (localStream === ownedStream) {
+              stopMicrophone();
+              setMicrophone("error");
+            }
           });
         }
         if (channel) await send(marker);
@@ -725,6 +738,8 @@ export function useLivePerformance(
     transportConnected: Boolean(transportConnected && bootstrap && performanceId),
     microphone: allowMicrophone ? microphone : ("idle" as const),
     microphoneStoppedOnLeave,
+    meterRef,
+    rawAudio,
     microphoneDevices,
     selectedMicrophoneId,
     setSelectedMicrophoneId,

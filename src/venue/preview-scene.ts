@@ -1268,7 +1268,14 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         event.ctrlKey ||
         event.metaKey ||
         event.altKey ||
-        isInterface(event.target)
+        (isInterface(event.target) &&
+          (!/^[wasd]$/i.test(event.key) ||
+            !(event.target instanceof Element) ||
+            Boolean(
+              event.target.closest(
+                "textarea, select, input:not([type=range]):not([type=checkbox]), [contenteditable], [role=textbox], [aria-modal=true], dialog",
+              ),
+            )))
       )
         return;
       const key = event.key.toLowerCase();

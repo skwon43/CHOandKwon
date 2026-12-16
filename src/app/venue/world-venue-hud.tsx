@@ -274,7 +274,6 @@ export default function WorldVenueHud({
     openedBy.current = trigger;
     if (narrowChat) setChatPreference("hidden");
     setPanel(next);
-    onPanelChange(true);
   }
 
   return (
@@ -396,7 +395,7 @@ export default function WorldVenueHud({
         className={styles.leaveDialog}
         aria-labelledby={leaveTitleId}
         onClose={() => {
-          onPanelChange(panel !== null);
+          onPanelChange(false);
           leaveTrigger.current?.focus({ preventScroll: true });
         }}
       >

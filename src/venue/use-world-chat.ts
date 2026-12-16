@@ -43,6 +43,23 @@ export function useWorldChat(
   const [appliedVisibility, setAppliedVisibility] = useState(visibilityKey);
   const previousVisibility = useRef(visibilityKey);
   const [messages, setMessages] = useState<WorldChatMessage[]>([]);
+  const clockOffset = useRef(0);
+  useEffect(() => {
+    if (!messages.length) return;
+    const expire = () => {
+      const cutoff = Date.now() + clockOffset.current - 86400000;
+      setMessages((rows) => rows.filter((row) => row.sentAt > cutoff));
+    };
+    const timer = window.setTimeout(
+      expire,
+      Math.max(0, messages[0].sentAt + 86400000 - Date.now() - clockOffset.current),
+    );
+    document.addEventListener("visibilitychange", expire);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", expire);
+    };
+  }, [messages]);
   const [bubbles, setBubbles] = useState<WorldAvatarChatBubble[]>([]);
   const [status, setStatus] = useState<ChatStatus>("connecting");
   const [unread, setUnread] = useState(0);
@@ -148,6 +165,7 @@ export function useWorldChat(
         if (signal.aborted) return;
         emptyReads = cursor !== null && !page?.messages.length ? emptyReads + 1 : 0;
         if (page) {
+          clockOffset.current = page.serverTime - Date.now();
           after.current = page.messages.at(-1)?.id ?? cursor ?? 0;
           addMessages(page.messages);
           if (cursor === null) {
@@ -173,8 +191,8 @@ export function useWorldChat(
       } catch {
         if (!signal.aborted) {
           setStatus("reconnecting");
-          delay = Math.min(1200 * 2 ** failures, 8000);
-          failures = Math.min(failures + 1, 3);
+          delay = Math.min(400 * 2 ** failures, 8000) + Math.random() * 200;
+          failures = Math.min(failures + 1, 5);
         }
       } finally {
         polling = false;
@@ -251,6 +269,7 @@ export function useWorldChat(
       if (!response.ok) return draft.current === payload ? "failed" : "sent";
       const result = (await response.json()) as ChatResponse;
       if (signal.aborted) return draft.current === payload ? "failed" : "sent";
+      clockOffset.current = result.serverTime - Date.now();
       addMessages([result.message]);
       if (result.serverTime - result.message.sentAt < bubbleLifetime) {
         showBubbles([result.message]);
@@ -270,7 +289,7 @@ export function useWorldChat(
     unread: appliedVisibility === visibilityKey ? unread : 0,
     setFollowing,
     status: connectionId || status === "connecting" ? status : "reconnecting",
-    canSend: Boolean(connectionId && status === "ready"),
+    canSend: Boolean(connectionId && selfId),
     hasOlder,
     loadingOlder: loadingOlder && Boolean(connectionId),
     historyFailed,
