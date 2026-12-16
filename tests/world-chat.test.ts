@@ -4,6 +4,7 @@ import { sql } from "kysely";
 import { afterAll, afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { GET, POST } from "../src/app/api/venue/world/chat/route";
 import { database } from "../src/db/database";
+import { GET as cleanupChat } from "../src/app/api/maintenance/chat/route";
 import {
   shouldSubmitWorldChatKey,
   WORLD_CHAT_CONNECTION_HEADER,
@@ -347,6 +348,44 @@ describe("authenticated world chat", () => {
       const page = await (await GET(request(account, query))).json();
       expect(page.messages).toMatchObject([{ text: "Fresh" }]);
       expect(page.hasMore).toBe(false);
+    }
+  });
+
+  test("protects cleanup and deletes only expired public messages", async () => {
+    vi.stubEnv("CRON_SECRET", "local-cleanup-test-secret");
+    try {
+      const account = await addMember("Listener");
+      await seedMessages(account, [
+        { text: "Expired", time: new Date(Date.now() - 86401000) },
+        { text: "Fresh", time: new Date() },
+      ]);
+      expect(
+        (await cleanupChat(new Request("http://localhost/api/maintenance/chat")))
+          .status,
+      ).toBe(401);
+      const response = await cleanupChat(
+        new Request("http://localhost/api/maintenance/chat", {
+          headers: { authorization: "Bearer local-cleanup-test-secret" },
+        }),
+      );
+      expect(await response.json()).toEqual({ removed: 1, batchLimitReached: false });
+      const remaining = await database
+        .selectFrom("world_chat_messages")
+        .select("body")
+        .execute();
+      expect(remaining).toEqual([{ body: "Fresh" }]);
+      vi.stubEnv("CRON_SECRET", "");
+      expect(
+        (
+          await cleanupChat(
+            new Request("http://localhost/api/maintenance/chat", {
+              headers: { authorization: "Bearer " },
+            }),
+          )
+        ).status,
+      ).toBe(401);
+    } finally {
+      vi.unstubAllEnvs();
     }
   });
 

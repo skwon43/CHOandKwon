@@ -449,3 +449,7 @@ Chrome 158과 Edge 158을 동일한 Windows·격리 로컬 서버에서 순차 �
 
 - 같은 Iris Xe에서 Gate F와 통합판을 반복 교차 측정한다. 프레임 간격과 CPU·GPU 시각을 연결하고, 이름표의 건축물 가림 검사를 최적화한다. [안정화 검수](docs/world-integration-01/STABILITY_A1_KO.md)
 - 다음 아바타 검수는 B-03에 공용 모션을 먼저 적용하는 실험으로 진행한다. [AVATAR-02 인수 계약](docs/world-integration-01/AVATAR_02_INTAKE_KO.md)
+
+## 공연장 안정화 · 2026-12-16
+
+전체 채팅 24시간 조회 제한과 인증된 일일 정리 API, 첫 조회 대기를 줄인 전송, 일반 패널의 이동 허용, 마이크 출력 계측과 입력 장치 종료 처리를 추가했다. Chrome·Edge 채팅 컨트롤 회귀 및 합성 음성 측정을 완료했다. 운영 정리 작업은 `CRON_SECRET` 설정 및 배포 후 실행된다. [검증 및 남은 보안 작업](docs/venue-stability-01.md)

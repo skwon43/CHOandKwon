@@ -1,6 +1,7 @@
 {
   "framework": "nextjs",
   "buildCommand": "npm run build",
+  "crons": [{ "path": "/api/maintenance/chat", "schedule": "0 3 * * *" }],
   "git": {
     "deploymentEnabled": {
       "release-02": false,
