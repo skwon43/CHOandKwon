@@ -114,6 +114,7 @@ export async function readWorldChatPage(
     .select(messageColumns)
     .select(sql<Date>`clock_timestamp()`.as("serverTime"))
     .where("room_key", "=", access.roomKey)
+    .where("sent_at", ">", sql<Date>`now() - interval '24 hours'`)
     .where("sender_user_id", "not in", worldBlockedPeerIds(database, access.userId));
   const forward = cursor?.direction === "after";
   if (cursor) query = query.where("id", forward ? ">" : "<", cursor.id);
@@ -171,7 +172,11 @@ export async function sendWorldChatMessage(
         .where("client_id", "=", input.clientId)
         .executeTakeFirst();
       if (existing) {
-        if (existing.text !== input.text) return { status: "conflict" } as const;
+        if (
+          existing.text !== input.text ||
+          now.getTime() - existing.sentAt.getTime() >= 86400000
+        )
+          return { status: "conflict" } as const;
         return {
           status: "ok",
           message: serializeMessage(existing, true),

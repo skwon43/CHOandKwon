@@ -200,7 +200,7 @@ function ShowcaseRoom() {
     error: showcaseCopy.audienceVoiceError,
   }[live.voice];
   const microphoneStatus = {
-    idle: showcaseCopy.audienceVoiceWaiting,
+    idle: showcaseCopy.microphoneStart,
     requesting: showcaseCopy.microphoneRequesting,
     live: showcaseCopy.microphoneLive,
     error: showcaseCopy.microphoneError,
@@ -241,6 +241,23 @@ function ShowcaseRoom() {
                 <p>{showcaseCopy.performerLive}</p>
                 <p className={styles.liveHint}>{showcaseCopy.headphoneHint}</p>
                 <p className={styles.liveHint}>{showcaseCopy.microphoneLeaveHint}</p>
+                {live.microphone === "live" &&
+                  (live.rawAudio ? (
+                    <p role="alert">{showcaseCopy.rawAudio}</p>
+                  ) : (
+                    <label style={{ width: "100%" }}>
+                      {showcaseCopy.outputLevel}
+                      <meter
+                        ref={live.meterRef}
+                        min={-60}
+                        max={0}
+                        low={-12}
+                        high={-3}
+                        optimum={-18}
+                        style={{ width: "100%", display: "block" }}
+                      />
+                    </label>
+                  ))}
                 <details className={styles.vocalControls}>
                   <summary>{showcaseCopy.vocalControls}</summary>
                   <div className={styles.vocalGrid}>
@@ -271,7 +288,9 @@ function ShowcaseRoom() {
                       <span>{showcaseCopy.microphoneDevice}</span>
                       <select
                         value={live.selectedMicrophoneId}
-                        disabled={live.microphone !== "idle"}
+                        disabled={
+                          live.microphone === "live" || live.microphone === "requesting"
+                        }
                         onChange={(event) =>
                           live.setSelectedMicrophoneId(event.currentTarget.value)
                         }
