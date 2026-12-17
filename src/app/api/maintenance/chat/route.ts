@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { purgeExpiredLiveSignals } from "../../../../showcase/live-room";
 import { purgeExpiredWorldChat } from "../../../../venue/world-chat-retention";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,7 @@ export async function GET(request: Request) {
   ) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
+  await purgeExpiredLiveSignals();
   return Response.json(await purgeExpiredWorldChat(), {
     headers: { "Cache-Control": "private, no-store" },
   });

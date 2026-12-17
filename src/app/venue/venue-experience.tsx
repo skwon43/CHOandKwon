@@ -5,7 +5,7 @@ import { type KeyboardEvent, useCallback, useState, useSyncExternalStore } from 
 import { defaultLocale } from "../../i18n/messages";
 import { venueMessages } from "../../i18n/venue-messages";
 import { avatarColors } from "../../venue/presence";
-import { usePresence } from "../../venue/use-presence";
+import { useLocalPresence } from "../../venue/use-local-presence";
 import AudioRoom from "../audio-poc/audio-room";
 import styles from "./venue.module.css";
 
@@ -27,7 +27,7 @@ function subscribeToMotion(change: () => void) {
 }
 
 export default function VenueExperience() {
-  const { snapshot, connection, position, move } = usePresence();
+  const { snapshot, connection, position, move } = useLocalPresence(true);
   const reducedMotion = useSyncExternalStore(
     subscribeToMotion,
     () => window.matchMedia(reducedMotionQuery).matches,

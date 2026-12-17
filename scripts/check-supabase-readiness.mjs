@@ -43,6 +43,8 @@ const expectedTables = [
   "world_social_messages",
   "world_venue_reports",
   "world_venue_report_events",
+  "showcase_live_signals",
+  "legacy_venue_rooms",
   "kc_migrations",
 ];
 
@@ -65,6 +67,8 @@ const clientLockedTables = [
   "world_social_messages",
   "world_venue_reports",
   "world_venue_report_events",
+  "showcase_live_signals",
+  "legacy_venue_rooms",
   "kc_migrations",
 ];
 

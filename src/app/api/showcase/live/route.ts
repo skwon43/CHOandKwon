@@ -1,81 +1,92 @@
+import { createHash } from "node:crypto";
+import { isSameOrigin } from "../../../../auth/request-origin";
 import { getSession } from "../../../../auth/server";
+import { getPresenceProfile } from "../../../../profile/repository";
+import { publishLiveSignal, readLiveSignals } from "../../../../showcase/live-room";
+import { liveSignalSchema } from "../../../../showcase/live-signals";
 import {
   canBroadcastLivePerformance,
   getLivePerformanceAudio,
 } from "../../../../showcase/repository";
-import { publishLiveSignal, readLiveSignals } from "../../../../showcase/live-room";
-import { liveSignalSchema } from "../../../../showcase/live-signals";
 
 const headers = { "Cache-Control": "private, no-store" };
+const uuid =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const v4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-function sameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
-  const expected = host ? `${new URL(request.url).protocol}//${host}` : null;
-  return !origin || !expected || origin === expected;
+function error(message: string, status: number) {
+  return Response.json({ error: message }, { status, headers });
+}
+
+function connectionId(request: Request, performanceId: string, sessionId?: string) {
+  const key = request.headers.get("x-kc-voice-key");
+  if (!key || !v4.test(key)) return null;
+  const bytes = createHash("sha256")
+    .update(JSON.stringify([key, performanceId, sessionId ?? null]))
+    .digest()
+    .subarray(0, 16);
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = bytes.toString("hex");
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20),
+  ].join("-");
 }
 
 export async function GET(request: Request) {
-  const url = new URL(request.url);
-  const performanceId = url.searchParams.get("performanceId");
-  const connectionId = url.searchParams.get("connectionId");
-  const after = Number.parseInt(url.searchParams.get("after") ?? "0", 10);
+  const query = new URL(request.url).searchParams;
+  const performanceId = query.get("performanceId");
+  const after = Number(query.get("after") ?? "0");
   if (
     !performanceId ||
-    !connectionId ||
-    !zUuid(performanceId) ||
-    !zUuid(connectionId) ||
-    !Number.isSafeInteger(after) ||
-    after < 0
-  ) {
-    return Response.json(
-      { error: "Invalid live room query" },
-      { status: 400, headers },
-    );
-  }
-  if (!(await getLivePerformanceAudio(performanceId))) {
-    return Response.json(
-      { error: "Performance is not live" },
-      { status: 404, headers },
-    );
-  }
-  return Response.json(readLiveSignals(performanceId, connectionId, after), {
-    headers,
-  });
+    !uuid.test(performanceId) ||
+    !Number.isInteger(after) ||
+    after < 0 ||
+    after > 2147483647
+  )
+    return error("Invalid live room query", 400);
+  if (!(await getLivePerformanceAudio(performanceId)))
+    return error("Performance is not live", 404);
+  const session = await getSession(request.headers);
+  const id = connectionId(request, performanceId, session?.session.id);
+  if (!id) return error("Missing live connection", 403);
+  const expected = query.get("connectionId");
+  if (expected && expected !== id) return error("Live connection changed", 403);
+  return Response.json(
+    { connectionId: id, ...(await readLiveSignals(performanceId, id, after)) },
+    { headers },
+  );
 }
 
 export async function POST(request: Request) {
-  if (!sameOrigin(request))
-    return Response.json({ error: "Forbidden" }, { status: 403, headers });
+  if (request.headers.get("sec-fetch-site") === "cross-site" || !isSameOrigin(request))
+    return error("Forbidden", 403);
   const parsed = liveSignalSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success)
-    return Response.json({ error: "Invalid live signal" }, { status: 400, headers });
-  if (!(await getLivePerformanceAudio(parsed.data.performanceId))) {
-    return Response.json(
-      { error: "Performance is not live" },
-      { status: 404, headers },
-    );
-  }
-  if (parsed.data.type === "performer-ready" || parsed.data.type === "offer") {
-    const session = await getSession(request.headers);
-    if (
-      !session ||
-      !(await canBroadcastLivePerformance(parsed.data.performanceId, session.user.id))
-    ) {
-      return Response.json(
-        { error: "Only the live artist may broadcast" },
-        { status: 403, headers },
-      );
-    }
-  }
-  return Response.json(
-    { sequence: publishLiveSignal(parsed.data) },
-    { status: 201, headers },
+  if (!parsed.success) return error("Invalid live signal", 400);
+  const message = parsed.data;
+  if (!(await getLivePerformanceAudio(message.performanceId)))
+    return error("Performance is not live", 404);
+  const session = await getSession(request.headers);
+  const artist = Boolean(
+    session &&
+      (await canBroadcastLivePerformance(message.performanceId, session.user.id)),
   );
-}
-
-function zUuid(value: string) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  if ((message.type === "performer-ready" || message.type === "offer") && !artist)
+    return error("Only the live artist may broadcast", 403);
+  if ((message.type === "answer" || message.type === "listener-ready") && artist)
+    return error("Only listeners may send this signal", 403);
+  const id = connectionId(request, message.performanceId, session?.session.id);
+  if (!id || message.senderId !== id) return error("Live connection changed", 403);
+  if (message.type === "reaction")
+    message.displayName = session
+      ? (await getPresenceProfile(session.user)).displayName
+      : "Audience";
+  const result = await publishLiveSignal(message, artist);
+  if (result.status === "ended") return error("Performance is not live", 404);
+  if (result.status === "limited") return error("Too many live signals", 429);
+  return Response.json({ sequence: result.sequence }, { status: 201, headers });
 }

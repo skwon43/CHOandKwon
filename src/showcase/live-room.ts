@@ -1,50 +1,79 @@
+import "server-only";
+
+import { sql } from "kysely";
+import { database } from "../db/database";
 import type { LiveSignal } from "./live-signals";
 
-type StoredSignal = {
-  sequence: number;
-  createdAt: number;
-  message: LiveSignal;
-};
-type LiveRoom = { sequence: number; messages: StoredSignal[] };
-type LiveRoomGlobals = typeof globalThis & {
-  kcShowcaseLiveRooms?: Map<string, LiveRoom>;
-};
+const expiredBefore = sql<Date>`clock_timestamp() - interval '30 seconds'`;
 
-const globals = globalThis as LiveRoomGlobals;
-const rooms = globals.kcShowcaseLiveRooms ?? new Map<string, LiveRoom>();
-const retentionMs = 60_000;
-const maximumMessages = 500;
-
-export function publishLiveSignal(message: LiveSignal) {
-  const room = rooms.get(message.performanceId) ?? { sequence: 0, messages: [] };
-  room.sequence += 1;
-  const now = Date.now();
-  room.messages.push({ sequence: room.sequence, createdAt: now, message });
-  room.messages = room.messages
-    .filter((entry) => entry.createdAt > now - retentionMs)
-    .slice(-maximumMessages);
-  rooms.set(message.performanceId, room);
-  return room.sequence;
+export async function publishLiveSignal(message: LiveSignal, artist: boolean) {
+  return database.transaction().execute(async (tx) => {
+    // Serializing inserts per performance keeps committed IDs in cursor order.
+    const performance = await tx
+      .selectFrom("performances")
+      .select("public_id")
+      .where("public_id", "=", message.performanceId)
+      .where("status", "in", ["scheduled", "live"])
+      .where("starts_at", "<=", sql<Date>`clock_timestamp()`)
+      .where("ends_at", ">", sql<Date>`clock_timestamp()`)
+      .forUpdate()
+      .executeTakeFirst();
+    if (!performance) return { status: "ended" } as const;
+    await tx
+      .deleteFrom("showcase_live_signals")
+      .where("performance_id", "=", message.performanceId)
+      .where("sent_at", "<=", expiredBefore)
+      .execute();
+    const recent = await tx
+      .selectFrom("showcase_live_signals")
+      .select("id")
+      .where("performance_id", "=", message.performanceId)
+      .where("sender_id", "=", message.senderId)
+      .where("sent_at", ">", sql<Date>`clock_timestamp() - interval '1 second'`)
+      .limit(artist ? 60 : 8)
+      .execute();
+    if (recent.length >= (artist ? 60 : 8)) return { status: "limited" } as const;
+    const entry = await tx
+      .insertInto("showcase_live_signals")
+      .values({
+        performance_id: message.performanceId,
+        sender_id: message.senderId,
+        target_id: "targetId" in message ? message.targetId : null,
+        message: JSON.stringify(message),
+      })
+      .returning("id")
+      .executeTakeFirstOrThrow();
+    return { status: "published", sequence: entry.id } as const;
+  });
 }
 
-export function readLiveSignals(
+export async function purgeExpiredLiveSignals() {
+  await database
+    .deleteFrom("showcase_live_signals")
+    .where("sent_at", "<=", expiredBefore)
+    .execute();
+}
+
+export async function readLiveSignals(
   performanceId: string,
   connectionId: string,
   after: number,
 ) {
-  const room = rooms.get(performanceId);
-  if (!room) return { cursor: 0, messages: [] as LiveSignal[] };
+  const rows = await database
+    .selectFrom("showcase_live_signals")
+    .select(["id", "message"])
+    .where("performance_id", "=", performanceId)
+    .where("id", ">", after)
+    .where("sent_at", ">", expiredBefore)
+    .where("sender_id", "!=", connectionId)
+    .where((eb) =>
+      eb.or([eb("target_id", "is", null), eb("target_id", "=", connectionId)]),
+    )
+    .orderBy("id")
+    .limit(100)
+    .execute();
   return {
-    cursor: room.sequence,
-    messages: room.messages
-      .filter(
-        (entry) =>
-          entry.sequence > after &&
-          entry.message.senderId !== connectionId &&
-          (!("targetId" in entry.message) || entry.message.targetId === connectionId),
-      )
-      .map((entry) => entry.message),
+    cursor: rows.at(-1)?.id ?? after,
+    messages: rows.map(({ message }) => message),
   };
 }
-
-globals.kcShowcaseLiveRooms = rooms;

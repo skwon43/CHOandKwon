@@ -2,6 +2,8 @@
 
 ## RELEASE-SEC-01 Realtime 권한 검증
 
+아래 분석은 공개 Broadcast를 쓰던 구현 기준이다. 교체된 코드의 범위와 마이그레이션 및 운영 검증 상태는 [현재 인수 기록](REALTIME_AUTHORIZATION_KO.md)을 참고한다.
+
 **위험도 높음. 공개 운영 차단.** 현재 공연의 녹음 음원 접근 제어는 서버 타임라인과 별도의 인가 경로를 사용한다. 공연자 마이크를 여는 정상 UI도 로그인한 활성 공연자인지 서버에서 확인한다. 그러나 Supabase 모드의 공연 신호와 공연장 Presence 클라이언트는 공개 채널을 사용한다. 사용자가 실제로 어떤 역할을 부여받았는지 Supabase 채널이 확인하는 연결은 현재 코드에서 구성되지 않는다. 이 검토는 정적 코드 확인이며 실제 Supabase 설정과 외부 연결은 `NOT_RUN`이다. [Supabase Realtime Authorization](https://supabase.com/docs/guides/realtime/authorization) · [Supabase Realtime Settings](https://supabase.com/docs/guides/realtime/settings)
 
 | 위험 | 현재 검증 경계 |

@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { sql } from "kysely";
 import { afterAll, afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { GET as cleanupChat } from "../src/app/api/maintenance/chat/route";
 import { GET, POST } from "../src/app/api/venue/world/chat/route";
 import { database } from "../src/db/database";
-import { GET as cleanupChat } from "../src/app/api/maintenance/chat/route";
 import {
   shouldSubmitWorldChatKey,
   WORLD_CHAT_CONNECTION_HEADER,
@@ -15,6 +15,9 @@ import { emptyWorldRoom, updateWorldRoom } from "../src/venue/world-room";
 import { worldRoomKey } from "../src/venue/world-server";
 
 vi.mock("server-only", () => ({}));
+vi.mock("../src/showcase/live-room", () => ({
+  purgeExpiredLiveSignals: async () => {},
+}));
 
 vi.mock("../src/db/database", async () => {
   const { PGlite } = await import("@electric-sql/pglite");

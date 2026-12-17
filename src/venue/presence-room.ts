@@ -10,10 +10,13 @@ import {
 export const VENUE_LEASE_MS = 4_000;
 const MAX_GUESTS = 64;
 
-export function createPresenceRoom() {
-  const members = new Map<string, { guest: Guest; expiresAt: number }>();
+type Member = { guest: Guest; expiresAt: number };
+export type PresenceMembers = [string, Member][];
+export function createPresenceRoom(initial: PresenceMembers = []) {
+  const members = new Map<string, Member>(initial);
 
   return {
+    state: () => Array.from(members.entries()),
     sync(
       membershipKey: string,
       identity: PresenceIdentity | null,

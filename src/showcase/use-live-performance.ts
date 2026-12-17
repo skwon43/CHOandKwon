@@ -1,6 +1,5 @@
 "use client";
 
-import { createClient, type RealtimeChannel } from "@supabase/supabase-js";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PresenceIdentity } from "../venue/presence";
 import { type LiveReaction, type LiveSignal, liveSignalSchema } from "./live-signals";
@@ -15,10 +14,7 @@ import {
 } from "./live-vocal-chain";
 
 type Bootstrap = {
-  mode: "local" | "realtime";
   identity: PresenceIdentity | null;
-  supabaseUrl?: string;
-  publishableKey?: string;
   iceServers: string[];
 };
 type LiveOptions = {
@@ -186,7 +182,8 @@ export function useLivePerformance(
   useEffect(() => {
     if (!performanceId || !bootstrap) return;
     const activePerformanceId = performanceId;
-    const connectionId = crypto.randomUUID();
+    const connectionKey = crypto.randomUUID();
+    let connectionId = "";
     const lifetime = new AbortController();
     const peers = new Map<
       string,
@@ -201,8 +198,6 @@ export function useLivePerformance(
     let pendingCapture: MediaStream | null = null;
     let captureGeneration = 0;
     let capturing = false;
-    let channel: RealtimeChannel | null = null;
-    let subscribed = false;
     let joinedWire = false;
     let resetListener = false;
     let resetInFlight = false;
@@ -240,29 +235,18 @@ export function useLivePerformance(
       );
     }
 
-    async function sendLocal(message: LiveSignal, leaving = false) {
+    async function send(message: LiveSignal, leaving = false) {
+      if (!connectionId || (lifetime.signal.aborted && !leaving)) return;
       const response = await fetch("/api/showcase/live", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-kc-voice-key": connectionKey,
+        },
         body: JSON.stringify(message),
         ...(leaving ? { keepalive: true } : { signal: lifetime.signal }),
       });
-      if (!response.ok) throw new Error("Local live signal failed");
-    }
-
-    async function send(message: LiveSignal, leaving = false) {
-      if (lifetime.signal.aborted && !leaving) return;
-      if (channel) {
-        if (!subscribed) return;
-        const result = await channel.send({
-          type: "broadcast",
-          event: "signal",
-          payload: message,
-        });
-        if (result !== "ok") throw new Error("Realtime signal failed");
-      } else {
-        await sendLocal(message, leaving);
-      }
+      if (!response.ok) throw new Error("Live signal failed");
     }
 
     function leaveVoice() {
@@ -405,7 +389,7 @@ export function useLivePerformance(
         !canReceive() ||
         receivedStream ||
         !navigator.onLine ||
-        (channel && !subscribed) ||
+        !connectionId ||
         resetInFlight
       )
         return;
@@ -484,19 +468,32 @@ export function useLivePerformance(
       try {
         const query = new URLSearchParams({
           performanceId: activePerformanceId,
-          connectionId,
           after: String(cursor),
         });
+        if (connectionId) query.set("connectionId", connectionId);
         const response = await fetch(`/api/showcase/live?${query}`, {
+          headers: { "x-kc-voice-key": connectionKey },
           cache: "no-store",
           signal: request.signal,
         });
-        if (!response.ok) throw new Error("Live room poll failed");
-        const body = (await response.json()) as { cursor: number; messages: unknown[] };
         if (lifetime.signal.aborted || pollRequest !== request) return;
+        if (response.status === 403 || response.status === 404) {
+          stopMicrophone();
+          closeAudiencePeer();
+        }
+        if (!response.ok) throw new Error("Live room poll failed");
+        const body = (await response.json()) as {
+          connectionId: string;
+          cursor: number;
+          messages: unknown[];
+        };
+        if (lifetime.signal.aborted || pollRequest !== request) return;
+        const firstPoll = !connectionId;
+        connectionId = body.connectionId;
         cursor = body.cursor;
         setTransportConnected(true);
         for (const value of body.messages) consume(value);
+        if (firstPoll) listenerReady();
       } catch {
         if (!lifetime.signal.aborted && pollRequest === request)
           setTransportConnected(false);
@@ -511,7 +508,7 @@ export function useLivePerformance(
     }
 
     function online() {
-      if (!channel) void poll();
+      void poll();
       listenerReady();
     }
 
@@ -530,29 +527,15 @@ export function useLivePerformance(
       offline();
     }
 
-    if (
-      bootstrap.mode === "realtime" &&
-      bootstrap.supabaseUrl &&
-      bootstrap.publishableKey
-    ) {
-      const supabase = createClient(bootstrap.supabaseUrl, bootstrap.publishableKey, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
-      channel = supabase.channel(`showcase-live:${activePerformanceId}`, {
-        config: { broadcast: { self: false, ack: true } },
-      });
-      channel
-        .on("broadcast", { event: "signal" }, ({ payload }) => consume(payload))
-        .subscribe((status) => {
-          if (lifetime.signal.aborted) return;
-          subscribed = status === "SUBSCRIBED";
-          setTransportConnected(subscribed && navigator.onLine);
-          if (subscribed) listenerReady();
-        });
-    }
-
     startMicrophoneRef.current = async () => {
-      if (!canCapture() || localStream || capturing || !navigator.onLine) return;
+      if (
+        !connectionId ||
+        !canCapture() ||
+        localStream ||
+        capturing ||
+        !navigator.onLine
+      )
+        return;
       const reservation = ++captureGeneration;
       capturing = true;
       setMicrophoneStoppedOnLeave(false);
@@ -574,9 +557,6 @@ export function useLivePerformance(
         });
         if (!canCapture() || captureGeneration !== reservation) return;
         pendingCapture = captured;
-        // The existing live API checks the signed-in artist and active performance in both modes.
-        await sendLocal(marker);
-        if (!canCapture() || captureGeneration !== reservation) return;
         localSourceStream = captured;
         try {
           const createdChain = await createLiveVocalChain(
@@ -617,7 +597,7 @@ export function useLivePerformance(
             }
           });
         }
-        if (channel) await send(marker);
+        await send(marker);
         if (canCapture() && captureGeneration === reservation) setMicrophone("live");
         void navigator.mediaDevices
           .enumerateDevices()
@@ -678,7 +658,6 @@ export function useLivePerformance(
       window.removeEventListener("offline", offline);
       window.removeEventListener("pagehide", leavePage);
       window.removeEventListener("pageshow", online);
-      if (channel) void channel.unsubscribe();
       stopMicrophone();
       closeAudiencePeer();
       startMicrophoneRef.current = async () => undefined;

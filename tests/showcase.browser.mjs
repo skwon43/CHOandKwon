@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { chromium } from "playwright";
 
 const base = new URL(process.argv[2] ?? "http://127.0.0.1:3000");
@@ -76,13 +77,22 @@ try {
   const secondArtist = await secondContext.newPage();
   const listener = await listenerContext.newPage();
   await firstContext.grantPermissions(["microphone"], { origin: base.origin });
+  await firstArtist.addInitScript(() => {
+    const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    window.showcaseTestMicrophoneTracks = [];
+    navigator.mediaDevices.getUserMedia = async (...args) => {
+      const stream = await original(...args);
+      window.showcaseTestMicrophoneTracks.push(...stream.getAudioTracks());
+      return stream;
+    };
+  });
   for (const page of [firstArtist, secondArtist, listener])
     page.setDefaultTimeout(10_000);
 
   await register(firstArtist, `showcase-one-${unique}@example.test`, "Showcase One");
   await register(secondArtist, `showcase-two-${unique}@example.test`, "Showcase Two");
 
-  const firstTrack = await upload(firstArtist, "Showcase First", 12);
+  const firstTrack = await upload(firstArtist, "Showcase First", 16);
   const secondTrack = await upload(secondArtist, "Showcase Second", 3);
   assert.ok(firstTrack?.publicId);
   assert.ok(secondTrack?.publicId);
@@ -107,6 +117,41 @@ try {
   );
   assert.equal(schedule.track.id, schedule.schedule[0].id);
 
+  const signalUrl = new URL("/api/showcase/live", base);
+  signalUrl.searchParams.set("performanceId", schedule.track.id);
+  const voiceHeaders = { "x-kc-voice-key": randomUUID() };
+  const guestVoice = await listenerContext.request.get(signalUrl.href, {
+    headers: voiceHeaders,
+  });
+  assert.equal(guestVoice.status(), 200);
+  const { connectionId } = await guestVoice.json();
+  const accountVoice = await secondContext.request.get(signalUrl.href, {
+    headers: voiceHeaders,
+  });
+  assert.equal(accountVoice.status(), 200);
+  assert.notEqual((await accountVoice.json()).connectionId, connectionId);
+  signalUrl.searchParams.set("connectionId", connectionId);
+  assert.equal((await listenerContext.request.get(signalUrl.href)).status(), 403);
+  assert.equal(
+    (
+      await secondContext.request.get(signalUrl.href, { headers: voiceHeaders })
+    ).status(),
+    403,
+  );
+  assert.equal(
+    (
+      await listenerContext.request.post(signalUrl.href, {
+        headers: voiceHeaders,
+        data: {
+          type: "performer-ready",
+          performanceId: schedule.track.id,
+          senderId: connectionId,
+        },
+      })
+    ).status(),
+    403,
+  );
+
   const audioRange = await listener.evaluate(async (id) => {
     const response = await fetch(`/api/showcase/performances/${id}/audio`, {
       headers: { Range: "bytes=0-9" },
@@ -120,7 +165,15 @@ try {
 
   await firstArtist.goto(new URL("/venue", base).href);
   await firstArtist.getByRole("heading", { name: "Showcase First" }).waitFor();
+  const microphoneReady = firstArtist.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/api/showcase/live" &&
+      response.request().method() === "POST" &&
+      response.request().postDataJSON()?.type === "performer-ready",
+  );
   await firstArtist.getByRole("button", { name: "Start microphone" }).click();
+  const microphoneResponse = await microphoneReady;
+  assert.equal(microphoneResponse.status(), 201);
   await listener.getByRole("button", { name: "Join listening", exact: true }).click();
   await firstArtist
     .getByText("Your microphone is live for connected audience members.")
@@ -162,6 +215,26 @@ try {
 
   await listener.getByRole("heading", { name: "Showcase First" }).waitFor();
   await listener.getByRole("heading", { name: "Performance schedule" }).waitFor();
+  assert.equal(
+    await firstArtist.evaluate(async () => {
+      return (
+        await fetch("/api/auth/sign-out", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}",
+        })
+      ).status;
+    }),
+    200,
+  );
+  await firstArtist.waitForFunction(
+    () => {
+      const tracks = window.showcaseTestMicrophoneTracks;
+      return tracks.length > 0 && tracks.every((track) => track.readyState === "ended");
+    },
+    undefined,
+    { timeout: 5000 },
+  );
   await listener.getByRole("heading", { name: "Showcase Second" }).waitFor({
     timeout: 20_000,
   });
@@ -181,6 +254,7 @@ try {
         scheduledAudioHiddenUntilLive: true,
         activeAudioRangePlayback: true,
         liveMicrophoneWebRtc: true,
+        revokedSessionStopsCapture: true,
         audienceReactionDelivered: true,
         trackCannotBeDeletedDuringPerformance: true,
         automaticTrackTransition: true,

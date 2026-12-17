@@ -271,6 +271,22 @@ export type Database = WorldSocialDatabase &
     showcase_content_operators: ShowcaseOperatorTable;
     showcase_operation_audit: ShowcaseOperationAuditTable;
     showcase_control_actions: ShowcaseControlActionTable;
+    showcase_live_signals: {
+      id: ColumnType<number, never, never>;
+      performance_id: string;
+      sender_id: string;
+      target_id: string | null;
+      message: ColumnType<import("../showcase/live-signals").LiveSignal, string, never>;
+      sent_at: DefaultTimestamp;
+    };
+    legacy_venue_rooms: {
+      room_key: string;
+      state: ColumnType<
+        import("../venue/presence-room").PresenceMembers,
+        string,
+        string
+      >;
+    };
     world_preview_rooms: {
       room_key: string;
       state: ColumnType<import("../venue/world-room").WorldRoomState, string, string>;
