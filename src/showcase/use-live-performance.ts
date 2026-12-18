@@ -12,6 +12,7 @@ import {
   vocalCaptureConstraints,
   vocalPresets,
 } from "./live-vocal-chain";
+import { captureMicrophoneError, type MicrophoneError } from "./microphone-error";
 
 type Bootstrap = {
   identity: PresenceIdentity | null;
@@ -78,6 +79,7 @@ export function useLivePerformance(
   const remoteAudioRef = useRef<HTMLAudioElement>(null);
   const meterRef = useRef<HTMLMeterElement>(null);
   const [rawAudio, setRawAudio] = useState(false);
+  const [microphoneError, setMicrophoneError] = useState<MicrophoneError>("device");
   const gatesRef = useRef({
     receiveVoice,
     allowMicrophone,
@@ -244,7 +246,10 @@ export function useLivePerformance(
           "x-kc-voice-key": connectionKey,
         },
         body: JSON.stringify(message),
-        ...(leaving ? { keepalive: true } : { signal: lifetime.signal }),
+        signal: leaving
+          ? AbortSignal.timeout(5_000)
+          : AbortSignal.any([lifetime.signal, AbortSignal.timeout(5_000)]),
+        ...(leaving ? { keepalive: true } : {}),
       });
       if (!response.ok) throw new Error("Live signal failed");
     }
@@ -536,12 +541,19 @@ export function useLivePerformance(
         !navigator.onLine
       )
         return;
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setMicrophoneError("unavailable");
+        setMicrophone("error");
+        return;
+      }
       const reservation = ++captureGeneration;
       capturing = true;
       setMicrophoneStoppedOnLeave(false);
       setMicrophone("requesting");
       setRawAudio(false);
       let captured: MediaStream | null = null;
+      let captureStarted = false;
+      let announcing = false;
       const marker = {
         type: "performer-ready",
         performanceId: activePerformanceId,
@@ -556,6 +568,7 @@ export function useLivePerformance(
           video: false,
         });
         if (!canCapture() || captureGeneration !== reservation) return;
+        captureStarted = true;
         pendingCapture = captured;
         localSourceStream = captured;
         try {
@@ -593,10 +606,12 @@ export function useLivePerformance(
           track.addEventListener("ended", () => {
             if (localStream === ownedStream) {
               stopMicrophone();
+              setMicrophoneError("device");
               setMicrophone("error");
             }
           });
         }
+        announcing = true;
         await send(marker);
         if (canCapture() && captureGeneration === reservation) setMicrophone("live");
         void navigator.mediaDevices
@@ -607,9 +622,16 @@ export function useLivePerformance(
             ),
           )
           .catch(() => undefined);
-      } catch {
+      } catch (error) {
         if (canCapture() && captureGeneration === reservation) {
           stopMicrophone();
+          setMicrophoneError(
+            announcing
+              ? "signal"
+              : captureStarted
+                ? "device"
+                : captureMicrophoneError(error),
+          );
           setMicrophone("error");
         }
       } finally {
@@ -716,6 +738,7 @@ export function useLivePerformance(
     isPerformer,
     transportConnected: Boolean(transportConnected && bootstrap && performanceId),
     microphone: allowMicrophone ? microphone : ("idle" as const),
+    microphoneError,
     microphoneStoppedOnLeave,
     meterRef,
     rawAudio,

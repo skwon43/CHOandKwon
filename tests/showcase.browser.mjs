@@ -92,7 +92,7 @@ try {
   await register(firstArtist, `showcase-one-${unique}@example.test`, "Showcase One");
   await register(secondArtist, `showcase-two-${unique}@example.test`, "Showcase Two");
 
-  const firstTrack = await upload(firstArtist, "Showcase First", 16);
+  const firstTrack = await upload(firstArtist, "Showcase First", 30);
   const secondTrack = await upload(secondArtist, "Showcase Second", 3);
   assert.ok(firstTrack?.publicId);
   assert.ok(secondTrack?.publicId);
@@ -184,6 +184,26 @@ try {
   await listener.getByRole("button", { name: /Applause/ }).click();
   await firstArtist.getByText("Audience · Applause").waitFor();
 
+  const hasVoiceTrack = () => {
+    const audio = document.querySelector('[data-playback-engine="voice"]');
+    return (
+      audio?.srcObject instanceof MediaStream &&
+      audio.srcObject.getAudioTracks().some((track) => track.readyState === "live")
+    );
+  };
+  await listener.waitForFunction(hasVoiceTrack);
+  await listenerContext.setOffline(true);
+  await listener.waitForFunction(() => !navigator.onLine);
+  await listener.waitForFunction(() => {
+    const audio = document.querySelector('[data-playback-engine="voice"]');
+    return !audio?.srcObject;
+  });
+  const restoredAt = performance.now();
+  await listenerContext.setOffline(false);
+  await listener.waitForFunction(() => navigator.onLine);
+  await listener.waitForFunction(hasVoiceTrack, undefined, { timeout: 10_000 });
+  const voiceReconnectMs = Math.round(performance.now() - restoredAt);
+
   assert.equal(
     await listener.evaluate(
       async (id) => (await fetch(`/api/showcase/performances/${id}/audio`)).status,
@@ -236,7 +256,7 @@ try {
     { timeout: 5000 },
   );
   await listener.getByRole("heading", { name: "Showcase Second" }).waitFor({
-    timeout: 20_000,
+    timeout: 35_000,
   });
   await listener.waitForFunction(() => {
     const audio = document.querySelector('[data-playback-engine="showcase"]');
@@ -255,6 +275,7 @@ try {
         activeAudioRangePlayback: true,
         liveMicrophoneWebRtc: true,
         revokedSessionStopsCapture: true,
+        voiceReconnectMs,
         audienceReactionDelivered: true,
         trackCannotBeDeletedDuringPerformance: true,
         automaticTrackTransition: true,

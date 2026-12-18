@@ -13,7 +13,18 @@ const english = {
   microphoneStop: "Stop microphone",
   microphoneRequesting: "Requesting microphone permission…",
   microphoneLive: "Your microphone is live for connected audience members.",
-  microphoneError: "Microphone access failed. Check browser permission and retry.",
+  microphoneErrors: {
+    permission:
+      "Microphone access was blocked. Check this browser’s site permission and your system microphone privacy settings.",
+    missingInput:
+      "The selected microphone is unavailable. Select another input and try again.",
+    unavailable:
+      "This browser cannot access a microphone here. Open the venue in a desktop browser.",
+    device:
+      "The microphone could not start or disconnected. Check your input device and try again.",
+    signal:
+      "The microphone opened, but the venue could not start the broadcast. Wait for the connection and try again.",
+  },
   headphoneHint: "Use headphones to prevent the backing track from feeding back.",
   microphoneLeaveHint: "Leaving the venue stops your microphone.",
   vocalControls: "Live vocal controls",
@@ -72,6 +83,17 @@ export const showcaseMessages = {
     microphoneStart: "マイクを開始",
     microphoneStop: "マイクを停止",
     microphoneLive: "マイク音声を観客に送信しています。",
+    microphoneErrors: {
+      permission:
+        "マイクへのアクセスが拒否されました。サイトとシステムのマイク設定を確認してください。",
+      missingInput: "選択したマイクを使用できません。別の入力を選んでください。",
+      unavailable:
+        "このブラウザーではマイクを使えません。デスクトップブラウザーで会場を開いてください。",
+      device:
+        "マイクを開始できなかったか、切断されました。入力機器を確認してください。",
+      signal:
+        "マイクは使用できましたが、配信を開始できませんでした。接続を待って再試行してください。",
+    },
     microphoneLeaveHint: "会場を退出するとマイクが停止します。",
     vocalControls: "ライブボーカル設定",
     vocalPreset: "ボーカルプリセット",
@@ -113,7 +135,18 @@ export const showcaseMessages = {
     microphoneStop: "마이크 중지",
     microphoneRequesting: "마이크 권한을 요청하는 중…",
     microphoneLive: "연결된 관객에게 마이크 음성을 전송하고 있습니다.",
-    microphoneError: "마이크를 사용할 수 없습니다. 브라우저 권한을 확인해 주세요.",
+    microphoneErrors: {
+      permission:
+        "마이크 접근이 차단됐습니다. 브라우저의 사이트 권한과 시스템 마이크 개인정보 설정을 확인해 주세요.",
+      missingInput:
+        "선택한 마이크를 사용할 수 없습니다. 다른 입력 장치를 선택해 주세요.",
+      unavailable:
+        "현재 브라우저에서 마이크에 접근할 수 없습니다. 데스크톱 브라우저에서 공연장을 열어 주세요.",
+      device:
+        "마이크를 시작하지 못했거나 연결이 끊겼습니다. 입력 장치를 확인한 뒤 다시 시도해 주세요.",
+      signal:
+        "마이크는 열렸지만 공연장 송출을 시작하지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.",
+    },
     headphoneHint: "반주가 마이크로 다시 들어가지 않도록 헤드폰을 사용해 주세요.",
     microphoneLeaveHint: "공연장을 나가면 마이크가 종료됩니다.",
     vocalControls: "라이브 보컬 설정",

@@ -203,7 +203,7 @@ function ShowcaseRoom() {
     idle: showcaseCopy.microphoneStart,
     requesting: showcaseCopy.microphoneRequesting,
     live: showcaseCopy.microphoneLive,
-    error: showcaseCopy.microphoneError,
+    error: showcaseCopy.microphoneErrors[live.microphoneError],
   }[live.microphone];
 
   return (

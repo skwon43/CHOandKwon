@@ -20,8 +20,40 @@
 ## 배포 순서
 
 1. 격리된 Preview용 Supabase를 지정하고 해당 환경의 DB 및 API가 같은 프로젝트를 가리키는지 확인한다.
-2. 해당 DB에 `npm run db:migrate:supabase`로 0021을 적용한 뒤 `npm run release:check:supabase`를 실행한다. 연결된 현재 환경에서는 읽기 전용 검사에서 0021과 새 테이블이 아직 없음을 확인했다. 현재 `.env.local`만으로는 대상이 격리된 Preview인지 확인되지 않았다.
+2. 해당 DB에 `npm run db:migrate:supabase`로 0021을 적용한 뒤 `npm run release:check:supabase`를 실행한다. 승인받은 Supabase 연결에는 0021을 적용했다. 원장의 21개 마이그레이션과 33개 테이블의 RLS, 새 테이블과 시퀀스의 브라우저 역할 접근 차단, 초기 공연장 행을 확인했다. 이 연결과 Vercel Preview의 DB 대상이 같은지는 별도로 확인해야 한다.
 3. Vercel Preview를 해당 DB로 빌드하고 공연자 계정 1개, 관객 계정 1개와 게스트로 마이크 시작·수신, 공연 종료, 로그아웃, 네트워크 복구를 확인한다. 두 실제 기기와 서로 다른 네트워크에서 지연과 청감도 확인한다.
 4. Production DB에도 0021을 먼저 적용한 뒤 같은 코드를 배포한다. Production의 `CRON_SECRET` 설정과 UTC 03시 정리 작업 실행을 확인한다. Vercel의 환경 변수는 로컬 파일과 별도로 확인한다.
 
 로컬은 `.env.local`에서 공유 서비스 연결을 비운 테스트 환경에 `npm run db:migrate`를 실행하고 `npm run dev`로 열 수 있다. 기존 공유 DB를 사용하는 개발 환경은 먼저 대상 DB에 0021이 적용돼 있어야 한다.
+
+## Vercel Preview 확인 · 2026-12-18
+
+- Vercel에서 `codex/release-sec-01`의 `299a687`이 Preview 환경에서 Ready 상태임을 확인했다. [배포 상세](https://vercel.com/tntechskwon-6722s-projects/kc-first-stage/F8CTc1RssaY75mSZBcMJApnph4Dw)
+- 로그인된 Chrome에서 Preview 랜딩과 경량 공연장이 열렸고, 공연장 연결 표시는 Connected였다. 방문 당시 활성 공연이 없었다. [Preview 공연장](https://kc-first-stage-pqms7rfnj-tntechskwon-6722s-projects.vercel.app/venue)
+- 독립 브라우저는 Vercel Deployment Protection 로그인 화면으로 이동했다. 두 브라우저의 마이크 송출·수신과 재접속은 아직 측정하지 않았다. 테스트 계정의 공연을 시작하기 전 Preview의 Supabase 대상과 기존 테스트 트랙을 확인한다.
+- 웹 검증은 활성 공연 중에 관객의 음성 트랙이 실제 재생되는지 확인한다. 이후 관객 브라우저의 네트워크를 끊었다 연결하고 음성 재생이 돌아오기까지 걸린 시간을 기록한다.
+
+## 최신 3D Preview 배포 준비
+
+- `world-multiplayer-preview`를 최신 ART-03과 서버 마이크 신호 인가를 모두 포함하는 `299a687`로 fast-forward했다.
+- 해당 브랜치의 Git 자동 배포는 기존 `vercel.json`에서 꺼져 있다. Vercel에서 3D Preview 전용 Supabase 참조, 참여 계정 및 Realtime 설정을 확인하지 못했다. 연결된 Supabase 목록에서도 FIRST STAGE 전용 테스트 프로젝트는 확인되지 않았다.
+- `0021` 적용을 확인한 연결과 별개로, 3D Preview가 사용할 DB를 확인하고 해당 DB의 마이그레이션을 검증해야 한다. Test2와 기존 테스트 트랙의 대상 DB 확인 후 3D Preview 배포와 마이크 검증을 진행한다.
+
+## 격리 테스트 데이터 준비
+
+- 기존 공유 DB에서 Test2의 활성 테스트 트랙 `asdasd`(MP3, 127.6초)와 비공개 Storage 원본을 읽기 전용으로 확인했다.
+- 별도 Supabase가 준비되면 해당 트랙 한 개와 검증에 필요한 메타데이터만 옮긴다. Test2 공연자와 관객의 Preview 계정은 별도 로그인으로 준비한다. 운영 계정의 비밀번호 해시, 세션, 공연 이력은 복사하지 않는다.
+- Preview용 Supabase에 0001~0021과 비공개 Storage 설정을 적용하고 DB·API 프로젝트 일치를 검증한 뒤, Vercel의 변수는 `world-multiplayer-preview`에만 지정한다.
+
+## Production 실측 · 2026-12-18
+
+- Vercel Production `299a687`이 Ready·Current 상태이며 운영 도메인에 연결됐다. Test2 세션으로 `/venue`에 입장해 SUBLEVEL 01의 3D 아바타, 무대, 관객석 렌더링과 Connected를 확인했다.
+- 운영 Studio에서 기존 트랙 `asdasd`(127.6초)를 1회 시작했다. 별도 Chrome 관객 세션도 같은 공연을 표시했다. 청취 종료 후 다시 참여해 약 0.83초 후 54.1초 위치와 청취 활성 상태가 표시됐다. 이 수치는 UI 스냅샷 기준이며 네트워크 단절 복구나 음성 수신을 뜻하지 않는다.
+- 공연자의 내장 브라우저에서 Start microphone을 누른 뒤 권한 대기가 끝나고 Microphone access failed가 표시됐다. 마이크 트랙이 연결되지 않아 관객 음성 수신 및 음성 네트워크 재접속은 미검증이다. 실제 마이크 허용이 가능한 Chrome에서 같은 공연자 흐름을 다시 확인해야 한다.
+
+## Production 마이크 재시도
+
+- Test1 공연자와 Chrome의 Test2 관객이 같은 3D 공연장에 접속했다. 기존 곡 `asdasd`를 시작했으나 내장 브라우저에서는 마이크 시작이 다시 실패했다. 해당 공연에 서버가 저장한 공연자 시작 신호는 없었다.
+- 관객 Chrome은 DevTools의 Network 패널을 여는 도중 응답하지 않아 Production의 관객 음성 수신과 네트워크 복구 시간을 측정하지 못했다.
+- 마이크 권한 차단, 입력 없음 또는 장치 오류, 브라우저 미지원, 서버 송출 오류를 별도 메시지로 표시한다. 라이브 신호 요청에는 5초 제한을 두어 서버 응답이 없을 때 다시 시작할 수 있게 했다.
+- 격리된 Chrome 159 브라우저 회귀에서 관객을 오프라인으로 전환해 음성 트랙이 제거되는 것을 확인했고, 네트워크 복귀 후 1,046ms에 다시 음성 트랙을 수신했다. 가상 마이크를 사용했으며 Production의 실제 마이크 수신은 별도로 확인해야 한다.
