@@ -457,3 +457,5 @@ Chrome 158과 Edge 158을 동일한 Windows·격리 로컬 서버에서 순차 �
 ## RELEASE-SEC-01 · 공연장 발신 권한 강화
 
 마이크 신호와 경량 공연장의 브라우저 공개 Broadcast 경로를 서버 API와 PostgreSQL 기반 전송으로 교체했다. 공연자 권한, 세션에 묶인 연결 ID, 상대 연결에 한정한 신호 조회를 서버에서 검사한다. 적용 및 운영 검증 상태는 [인수 기록](docs/release-01/REALTIME_AUTHORIZATION_KO.md)에 정리했다.
+
+- Production `0cf0f57`의 SUBLEVEL 01에서 실물 마이크 송출과 별도 브라우저의 Opus 수신을 확인했다. 관객 네트워크 복귀 명령부터 새 음성 트랙까지 2,568ms였다. [Production 검증 기록](docs/release-01/REALTIME_AUTHORIZATION_KO.md) · [교차 기기·회선 검증 절차](docs/release-01/LIVE_VOICE_FIELD_TEST_KO.md)
