@@ -11,7 +11,6 @@ import { homeMessages } from "../i18n/home-messages";
 import { defaultLocale } from "../i18n/messages";
 import { publicShowcaseMessages } from "../i18n/public-showcase-messages";
 import { showcaseMessages } from "../i18n/showcase-messages";
-import { venueMessages } from "../i18n/venue-messages";
 import { getPublicArtwork, type PublicArtworkLookup } from "../media/public-artwork";
 import { getShowcaseSession } from "../showcase/repository";
 import type { ShowcasePerformanceView } from "../showcase/types";
@@ -25,16 +24,16 @@ import {
   ServiceNotice,
   ServiceStatus,
 } from "./service-ui";
-import SiteNavigation from "./site-navigation";
 import { LocalPerformanceTime } from "./showcases/public-performance-view";
 import { publicPerformanceHref } from "./showcases/public-schedule-links";
+import SiteNavigation from "./site-navigation";
+import Portal from "./stage-portal";
 
 export const dynamic = "force-dynamic";
 
 const copy = homeMessages[defaultLocale];
 const discovery = discoveryMessages[defaultLocale];
 const showcase = showcaseMessages[defaultLocale];
-const venue = venueMessages[defaultLocale];
 const scheduleCopy = publicShowcaseMessages[defaultLocale];
 const catalogQuery = { q: "", page: 1 };
 const duration = new Intl.NumberFormat(defaultLocale, {
@@ -46,24 +45,36 @@ const duration = new Intl.NumberFormat(defaultLocale, {
 function Hero({ performance }: { performance?: ShowcasePerformanceView }) {
   return (
     <section className={styles.hero} aria-labelledby="welcome-heading">
+      <Portal />
       <div className={styles.heroMedia}>
         <Image
-          src="/first-stage-live.jpg"
+          src="/sublevel-01-hero.webp"
           alt=""
           fill
           preload
-          unoptimized
-          sizes="(max-width: 767px) calc(100vw - 40px), 1312px"
+          sizes="100vw"
           className={styles.heroImage}
         />
       </div>
       <div className={styles.heroContent}>
-        {performance && <ServiceStatus tone="live">{copy.liveNow}</ServiceStatus>}
-        <h1 id="welcome-heading">
+        <p className={styles.heroVenue}>{copy.transmission}</p>
+        <h1
+          id="welcome-heading"
+          aria-label={`${copy.headlineFirst} ${copy.headlineSecond}`}
+        >
           {copy.headlineFirst}
-          <br /> {copy.headlineSecond}
+          <br /> <span>{copy.headlineSecond}</span>
         </h1>
         <p className={styles.heroIntro}>{copy.intro}</p>
+        <div className={styles.actions}>
+          <ServiceLink href="/venue" tone="primary" className={styles.heroAction}>
+            {copy.connect}
+            <span aria-hidden="true">↗</span>
+          </ServiceLink>
+          <ServiceLink href="/discover" tone="secondary" className={styles.heroAction}>
+            {discovery.discover}
+          </ServiceLink>
+        </div>
         {performance && (
           <div className={styles.heroPerformance}>
             {(performance.coverUrl || performance.artistAvatarUrl) && (
@@ -72,31 +83,19 @@ function Hero({ performance }: { performance?: ShowcasePerformanceView }) {
                 className={styles.heroArt}
               />
             )}
-            <p className={styles.heroTrack}>
-              <Link href={artistHref(performance.artistPublicId)} prefetch={false}>
-                {performance.artistName}
-              </Link>
-              <Link href={publicPerformanceHref(performance.id)} prefetch={false}>
-                {performance.title}
-              </Link>
-            </p>
+            <div className={styles.heroNow}>
+              <ServiceStatus tone="live">{copy.liveNow}</ServiceStatus>
+              <p className={styles.heroTrack}>
+                <Link href={artistHref(performance.artistPublicId)} prefetch={false}>
+                  {performance.artistName}
+                </Link>
+                <Link href={publicPerformanceHref(performance.id)} prefetch={false}>
+                  {performance.title}
+                </Link>
+              </p>
+            </div>
           </div>
         )}
-        <div className={styles.actions}>
-          {performance && (
-            <ServiceLink href="/venue" tone="primary" prefetch={false}>
-              {venue.enter}
-            </ServiceLink>
-          )}
-          <ServiceLink href="/discover" tone={performance ? "secondary" : "primary"}>
-            {discovery.discover}
-          </ServiceLink>
-          {!performance && (
-            <ServiceLink href="/discover/artists" tone="secondary">
-              {discovery.browseArtists}
-            </ServiceLink>
-          )}
-        </div>
       </div>
     </section>
   );
@@ -120,11 +119,6 @@ function Lineup({
         <ServiceLink href="/showcases" tone="quiet">
           {scheduleCopy.title}
         </ServiceLink>
-        {!live && (
-          <ServiceLink href="/venue" tone="quiet" prefetch={false}>
-            {venue.enter}
-          </ServiceLink>
-        )}
       </header>
       {upcoming?.length ? (
         <ol className={styles.lineup}>
@@ -280,17 +274,27 @@ function DiscoverArtists({
   );
 }
 
-async function HomeContents() {
-  const requestHeaders = await headers();
-  const [trackRead, artistRead, showcaseRead, sessionRead] = await Promise.allSettled([
-    listPublicTracks(catalogQuery),
-    listPublicArtists(catalogQuery),
-    getShowcaseSession(),
-    getSession(requestHeaders),
-  ]);
+async function HomeStage() {
+  const [showcaseRead] = await Promise.allSettled([getShowcaseSession()]);
   const schedule =
     showcaseRead.status === "fulfilled" ? showcaseRead.value.schedule : null;
   const live = schedule?.find((performance) => performance.status === "live");
+
+  return (
+    <>
+      <Hero performance={live} />
+      <Lineup schedule={schedule} live={live} />
+    </>
+  );
+}
+
+async function HomeCatalog() {
+  const requestHeaders = await headers();
+  const [trackRead, artistRead, sessionRead] = await Promise.allSettled([
+    listPublicTracks(catalogQuery),
+    listPublicArtists(catalogQuery),
+    getSession(requestHeaders),
+  ]);
   const signedIn = sessionRead.status === "fulfilled" && Boolean(sessionRead.value);
   const tracks = trackRead.status === "fulfilled" ? trackRead.value : null;
   const artists = artistRead.status === "fulfilled" ? artistRead.value : null;
@@ -301,8 +305,6 @@ async function HomeContents() {
 
   return (
     <>
-      <Hero performance={live} />
-      <Lineup schedule={schedule} live={live} />
       <NewMusic result={tracks} artwork={artwork} />
       <DiscoverArtists result={artists} artwork={artwork} />
       {signedIn && (
@@ -341,10 +343,13 @@ export default function Home() {
     <div className="service-site">
       <SiteNavigation />
       <main id="main-content" tabIndex={-1} className={`content-width ${styles.home}`}>
+        <Suspense fallback={<Hero />}>
+          <HomeStage />
+        </Suspense>
         <Suspense
           fallback={<ServiceNotice tone="loading">{copy.loading}</ServiceNotice>}
         >
-          <HomeContents />
+          <HomeCatalog />
         </Suspense>
       </main>
     </div>

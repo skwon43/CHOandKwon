@@ -8,8 +8,9 @@
   inset-block-end: 0;
   z-index: 30;
   padding-block-end: env(safe-area-inset-bottom, 0);
-  border-block-start: 1px solid var(--stage-border);
-  background: var(--stage-surface);
+  border-block-start: 1px solid #ff353566;
+  background: #100f14;
+  box-shadow: 0 -8px 36px #05041266;
   color: var(--stage-text);
   font-family: var(--stage-body);
 }
@@ -135,7 +136,8 @@
 
 @media (width <= 36rem) {
   .dockInner {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
     width: calc(100% - 1.5rem);
   }
 
@@ -341,4 +343,58 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 1.7rem;
+  flex: none;
+}
+.meter i {
+  width: 3px;
+  height: 30%;
+  border-radius: 2px;
+  background: #b997ff;
+}
+.meter i:nth-child(2) {
+  height: 75%;
+  background: #d483ea;
+  animation-delay: -0.35s;
+}
+.meter i:nth-child(3) {
+  height: 100%;
+  background: #ff77ad;
+  animation-delay: -0.19s;
+}
+.meter i:nth-child(4) {
+  height: 59%;
+  background: #ff907d;
+  animation-delay: -0.46s;
+}
+.meter i:nth-child(5) {
+  height: 42%;
+  background: #ffb27a;
+  animation-delay: -0.27s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dock[data-playback="playing"] .meter i {
+    animation-name: pulseBar;
+    animation-duration: 0.54s;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+  }
+  @keyframes pulseBar {
+    to {
+      transform: scaleY(0.25);
+    }
+  }
+}
+.dock:not(.immersive) {
+  background: linear-gradient(110deg, #1e162b, #0c0a11 52%, #201321);
+  border-top-color: #654969;
+}
+.dock:not(.immersive) :global(.service-button) {
+  border-radius: 2rem;
 }

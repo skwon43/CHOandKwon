@@ -37,7 +37,7 @@ const memberLinks = {
 };
 const heroLinks = {
   "Discover music": "/discover",
-  "Enter the venue": "/venue",
+  CONNECT: "/venue",
   "Try shared listening": "/audio-poc",
 };
 const nextTrackTitle = "Home Test Upcoming Artist Track";
@@ -85,7 +85,7 @@ async function openHome(context) {
   assert.equal(page.url(), base.href);
   await main(page)
     .getByRole("heading", {
-      name: "Good music. Better together.",
+      name: "THE UNDERGROUND IS ONLINE.",
       level: 1,
       exact: true,
     })
@@ -128,6 +128,16 @@ async function verifyViewport(page, viewport) {
     "page",
   );
   await verifyLinks(main(page), heroLinks);
+  const entry = main(page).getByRole("link", { name: "CONNECT", exact: true });
+  assert.equal(await entry.getAttribute("data-tone"), "primary");
+  const entryBounds = await entry.boundingBox();
+  assert.ok(
+    entryBounds &&
+      entryBounds.x >= 0 &&
+      entryBounds.x + entryBounds.width <= viewport.width &&
+      entryBounds.y + entryBounds.height <= viewport.height,
+    `Venue entry should be visible without scrolling at ${viewport.width}px`,
+  );
   await assertIdleAudio(page);
   const blockedControls = await page
     .locator(".service-nav-link, .service-button")
@@ -375,13 +385,27 @@ try {
     await page.goto(base.href);
     await verifyViewport(page, viewport);
     await assertCatalogAndShowcase(page, liveTrack);
+    const entry = main(page).getByRole("link", {
+      name: "CONNECT",
+      exact: true,
+    });
+    const dock = page.getByRole("button", { name: "Join listening", exact: true });
+    await dock.waitFor();
+    assert.equal(
+      await entry.evaluate((link) => {
+        const { left, right, top, bottom } = link.getBoundingClientRect();
+        return [top + 1, (top + bottom) / 2, bottom - 1].every((y) =>
+          link.contains(document.elementFromPoint((left + right) / 2, y)),
+        );
+      }),
+      true,
+      `The live player must not obscure venue entry at ${viewport.width}px`,
+    );
     assert.deepEqual(audioRequests, [], "Landing pages should never request audio.");
     await screenshot(page, `home-live-${viewport.width}x${viewport.height}.png`);
 
     if (viewport.width === 1440) {
-      await main(page)
-        .getByRole("link", { name: "Enter the venue", exact: true })
-        .click();
+      await main(page).getByRole("link", { name: "CONNECT", exact: true }).click();
       await page.waitForURL(url("/venue"));
       await page.getByRole("heading", { name: liveTrack.title, exact: true }).waitFor();
       const audio = page.locator(showcaseAudioSelector);

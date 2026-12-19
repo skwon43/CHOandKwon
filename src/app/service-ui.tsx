@@ -73,6 +73,10 @@ export function ServiceArtwork({
   loading?: "lazy" | "eager";
   onImageStatus?: (loaded: boolean) => void;
 }) {
+  const palette = Array.from(name).reduce(
+    (value, char) => (value * 31 + char.charCodeAt(0)) % 5,
+    0,
+  );
   const initials = name
     .trim()
     .split(/\s+/u)
@@ -86,6 +90,7 @@ export function ServiceArtwork({
       aria-hidden="true"
       className={className ? `service-artwork ${className}` : "service-artwork"}
       data-kind={kind}
+      data-palette={palette}
     >
       {kind !== "banner" && <span>{initials}</span>}
       {src && (
