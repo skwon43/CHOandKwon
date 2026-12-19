@@ -1,9 +1,16 @@
 import "server-only";
 
 import { betterAuth } from "better-auth";
+import { after } from "next/server";
 import { database } from "../db/database";
 import { getOwnProfile } from "../profile/repository";
 import { getAuthOrigins } from "./origins";
+import {
+  passwordResetEmailConfig,
+  sendPasswordResetEmail,
+} from "./password-reset-email";
+
+const resetEmail = passwordResetEmailConfig();
 
 const isProductionBuild = process.env.npm_lifecycle_event === "build";
 const { baseURL: runtimeOrigin, trustedOrigins } = getAuthOrigins({
@@ -42,6 +49,19 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 10,
     maxPasswordLength: 128,
+    resetPasswordTokenExpiresIn: 30 * 60,
+    revokeSessionsOnPasswordReset: true,
+    ...(resetEmail && {
+      sendResetPassword: async ({ user, url }) => {
+        after(async () => {
+          try {
+            await sendPasswordResetEmail(resetEmail, user.email, url);
+          } catch {
+            console.error("Password reset email delivery failed");
+          }
+        });
+      },
+    }),
   },
   session: {
     expiresIn: sessionDuration,

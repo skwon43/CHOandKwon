@@ -5,7 +5,9 @@ import { authClient } from "../../auth/client";
 import { DEFAULT_AUTH_RETURN_TO } from "../../auth/return-to";
 import { authMessages } from "../../i18n/auth-messages";
 import { defaultLocale } from "../../i18n/messages";
+import { passwordRecoveryMessages } from "../../i18n/password-recovery-messages";
 import { usePlaybackAccess } from "../playback/showcase-player";
+import { ServiceLink } from "../service-ui";
 import styles from "./auth.module.css";
 
 const copy = authMessages[defaultLocale];
@@ -14,10 +16,18 @@ function localTimeZone() {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 }
 
-export default function AuthForm({ returnTo }: { returnTo: string }) {
+export default function AuthForm({
+  returnTo,
+  preferSignIn,
+  passwordRecoveryEnabled,
+}: {
+  returnTo: string;
+  preferSignIn: boolean;
+  passwordRecoveryEnabled: boolean;
+}) {
   const { resetForAuth } = usePlaybackAccess();
   const [mode, setMode] = useState<"signin" | "signup">(
-    returnTo === DEFAULT_AUTH_RETURN_TO ? "signup" : "signin",
+    preferSignIn || returnTo !== DEFAULT_AUTH_RETURN_TO ? "signin" : "signup",
   );
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
@@ -169,6 +179,11 @@ export default function AuthForm({ returnTo }: { returnTo: string }) {
         <button className={styles.submit} type="submit" disabled={pending}>
           {mode === "signup" ? copy.signUp : copy.signIn}
         </button>
+        {mode === "signin" && passwordRecoveryEnabled && (
+          <ServiceLink href="/auth/recover" tone="quiet">
+            {passwordRecoveryMessages[defaultLocale].link}
+          </ServiceLink>
+        )}
       </form>
     </div>
   );

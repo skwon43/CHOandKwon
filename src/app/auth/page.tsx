@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { passwordResetEmailConfig } from "../../auth/password-reset-email";
 import { getAuthReturnTo } from "../../auth/return-to";
 import { authMessages } from "../../i18n/auth-messages";
 import { defaultLocale, messages } from "../../i18n/messages";
@@ -17,16 +18,21 @@ export const metadata: Metadata = {
 export default async function AuthPage({
   searchParams,
 }: {
-  searchParams: Promise<{ returnTo?: string | string[] }>;
+  searchParams: Promise<{ returnTo?: string | string[]; mode?: string | string[] }>;
 }) {
-  const returnTo = getAuthReturnTo((await searchParams).returnTo);
+  const search = await searchParams;
+  const returnTo = getAuthReturnTo(search.returnTo);
   return (
     <div className="service-site">
       <SiteNavigation />
       <main id="main-content" tabIndex={-1} className={styles.shell}>
         <h1>{copy.authTitle}</h1>
         <p className={styles.intro}>{copy.authDescription}</p>
-        <AuthForm returnTo={returnTo} />
+        <AuthForm
+          returnTo={returnTo}
+          preferSignIn={search.mode === "signin"}
+          passwordRecoveryEnabled={Boolean(passwordResetEmailConfig())}
+        />
       </main>
     </div>
   );

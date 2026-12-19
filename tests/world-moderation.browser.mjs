@@ -31,6 +31,14 @@ const childEnv = Object.fromEntries(
 );
 Object.assign(childEnv, {
   NEXT_TELEMETRY_DISABLED: "1",
+  DATABASE_URL: "",
+  POSTGRES_URL: "",
+  SUPABASE_DATABASE_URL: "",
+  SUPABASE_URL: "",
+  SUPABASE_SECRET_KEY: "",
+  SUPABASE_SERVICE_ROLE_KEY: "",
+  SUPABASE_PUBLISHABLE_KEY: "",
+  SUPABASE_ANON_KEY: "",
   WORLD_LOCAL_PREVIEW: "1",
   BETTER_AUTH_URL: origin,
   BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
