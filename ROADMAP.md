@@ -465,3 +465,10 @@ Chrome 158과 Edge 158을 동일한 Windows·격리 로컬 서버에서 순차 �
 - 새 계정은 프로필에서 Studio의 업로드 양식으로 바로 이동할 수 있다. 업로드가 끝나면 완료 메시지에서 방금 등록한 곡으로 이동하고, 3D 무대의 아티스트 이름은 공개 프로필로 연결한다.
 - Chrome 159의 독립된 두 세션과 임시 PGlite DB에서 랜딩 → 신규 가입 → 음원 등록 → Studio의 공연 시작 → SUBLEVEL 01 관객 재생 → 무대에서 아티스트 프로필 열기 → 팔로우 → 새로고침 및 My library 저장까지 통과했다. 음원은 프로젝트의 합성 WAV를 사용했다.
 - 브라우저 재현에는 외부 DB 연결이 없는 새 로컬 서버의 `WORLD_LOCAL_PREVIEW=1`을 사용한다. 서버 주소에 `KC_SHOWCASE_TEST_ORIGIN`을 맞춘 후 `npm run test:first-performance -- http://127.0.0.1:3489`를 실행한다. Production Storage 업로드 및 서로 다른 기기·회선은 이번 검증에 포함하지 않았다.
+
+### Production 첫 공연 검증
+
+- [Vercel Production 배포](https://vercel.com/tntechskwon-6722s-projects/kc-first-stage/xNvz9i8kADwAxUuzM4FLd6ftoK48)에서 기능 커밋 `e4f4733`을 확인했다. Windows Chrome 159의 격리된 세션 두 개에서 신규 공연자와 관객 계정으로 실측했다.
+- 공연자 프로필의 업로드 링크로 이동해 자체 제작 WAV를 등록했다. 업로드 요청 발급 HTTP 201, Supabase Storage 직접 업로드 HTTP 200, 최종 등록 HTTP 201을 확인했다.
+- 업로드 완료 링크에서 등록한 곡을 열어 공연을 시작했다. 관객의 SUBLEVEL 01 무대에 같은 곡이 표시됐고 오디오 요소가 실제로 재생됐다. 무대의 아티스트 링크에서 팔로우한 뒤 새로고침과 My library에서 상태가 유지됐다.
+- 검증용 곡은 공연 종료 후 비활성화했다. 임시 계정 두 개의 비밀번호를 새 무작위 값으로 변경하고 세션을 종료했다. 이 회차에서는 실제 마이크와 교차 기기·회선은 측정하지 않았다.
