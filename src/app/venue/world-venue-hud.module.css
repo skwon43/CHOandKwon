@@ -7,12 +7,12 @@
     var(--showcase-dock-size, var(--world-bottom-space, 5rem)) +
     var(--hud-gap)
   );
-  --hud-surface: #11121aee;
-  --hud-border: #f0e7ff29;
+  --hud-surface: #0e0e20f2;
+  --hud-border: #b0a4ff52;
   --hud-text: #f4f0fa;
   --hud-muted: #ada9b9;
-  --hud-accent: #bfa9ff;
-  --hud-online: #84e0d2;
+  --hud-accent: #cbaaff;
+  --hud-online: #72f6ee;
   position: absolute;
   z-index: 2;
   inset: 0;

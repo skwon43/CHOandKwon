@@ -5,9 +5,10 @@
 }
 
 .heading {
-  font-size: clamp(2.125rem, 5vw, 2.75rem);
+  font-size: clamp(2.55rem, 6vw, 5.7rem);
   font-family: var(--stage-heading);
-  font-weight: 450;
+  font-weight: 810;
+  text-wrap: balance;
   letter-spacing: -0.05em;
   line-height: 1.1;
   overflow-wrap: anywhere;
@@ -115,13 +116,14 @@
   gap: var(--stage-space-3);
   padding: var(--stage-space-2) var(--stage-space-3);
   border: 1px solid var(--stage-border);
-  background: var(--stage-surface);
+  border-radius: var(--stage-radius);
+  background: #12111ce6;
 }
 
 .trackArt {
   grid-area: art;
   align-self: start;
-  width: clamp(2.75rem, 4vw, 4rem);
+  width: clamp(3.2rem, 6vw, 5.6rem);
 }
 
 .trackInfo {
@@ -213,6 +215,7 @@
 }
 
 .profileHero {
+  border-radius: 1.5rem;
   display: grid;
   grid-template-columns: minmax(0, min(34%, 26.25rem)) minmax(0, 1fr);
   align-items: center;
@@ -221,7 +224,7 @@
   padding: clamp(1rem, 2.8vw, 2.5rem);
   border: 1px solid var(--stage-border);
   background:
-    radial-gradient(ellipse at top left, #272021, transparent 70%), var(--stage-surface);
+    radial-gradient(ellipse at top left, #452657, transparent 70%), var(--stage-surface);
 }
 
 .profileIdentity {
@@ -320,4 +323,17 @@
   .searchFields > button {
     justify-self: start;
   }
+}
+
+.trackList .trackRow:is(:hover, :focus-within) {
+  border-color: #9b75d8;
+  background: linear-gradient(110deg, #2b1d40, #14111c 85%);
+}
+.artistLink .artistArt {
+  width: 90%;
+  justify-self: center;
+}
+.artistLink .itemTitle {
+  text-align: center;
+  font-size: 1.2rem;
 }

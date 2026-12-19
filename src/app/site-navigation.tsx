@@ -8,10 +8,12 @@ import { DEFAULT_AUTH_RETURN_TO, getAuthReturnTo } from "../auth/return-to";
 import { authMessages } from "../i18n/auth-messages";
 import { libraryMessages } from "../i18n/library-messages";
 import { defaultLocale, messages } from "../i18n/messages";
-import { serviceMessages } from "../i18n/service-messages";
 import { publicShowcaseMessages } from "../i18n/public-showcase-messages";
+import { serviceMessages } from "../i18n/service-messages";
 import { usePlaybackAccess } from "./playback/showcase-player";
 import { ServiceNotice } from "./service-ui";
+
+import StageRibbon from "./stage-ribbon";
 
 const copy = serviceMessages[defaultLocale];
 const authCopy = authMessages[defaultLocale];
@@ -87,6 +89,7 @@ export default function SiteNavigation({
       <Link
         key={href}
         className="service-nav-link"
+        data-destination={href === "/venue" ? "venue" : undefined}
         href={href}
         aria-current={current}
         prefetch={false}
@@ -98,6 +101,7 @@ export default function SiteNavigation({
 
   return (
     <header className="service-header">
+      {pathname !== "/" && pathname !== "/venue" && <StageRibbon />}
       <a className="service-skip-link" href="#main-content">
         {copy.skipToContent}
       </a>
@@ -107,8 +111,10 @@ export default function SiteNavigation({
           {brand.productName}
         </Link>
         <nav className="service-nav" aria-label={copy.primaryNavigation}>
-          <div className="service-nav-group">{primaryRoutes.map(navLink)}</div>
-          <div className="service-nav-group">
+          <div className="service-nav-group service-nav-primary">
+            {primaryRoutes.map(navLink)}
+          </div>
+          <div className="service-nav-group service-nav-account">
             {session.data?.user ? (
               <>
                 {accountRoutes.map(navLink)}

@@ -372,13 +372,13 @@ async function routeSequence(page, artist, name, capture = true) {
     samples.push({ route, ...sample });
   }
   for (const [key, link, route, heading] of [
-    ["home", null, "/", "Good music. Better together."],
+    ["home", null, "/", "THE UNDERGROUND IS ONLINE."],
     ["discover", "Discover", "/discover", "Discover music"],
     ["artist", artist.name, `/discover/artists/${artist.publicId}`, artist.name],
     ["library", "My library", "/library", "My library"],
     ["studio", "Studio", "/tracks", "Studio"],
     ["venue", "Live", "/venue", "Basement room"],
-    ["exit-venue", "Leave venue", "/", "Good music. Better together."],
+    ["exit-venue", "Leave venue", "/", "THE UNDERGROUND IS ONLINE."],
   ]) {
     if (link) {
       const locator =

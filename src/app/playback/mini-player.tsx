@@ -97,6 +97,15 @@ export function MiniPlayer({
     >
       <div className={styles.dockInner}>
         <div className={styles.identity}>
+          {!immersive && (
+            <span className={styles.meter} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+          )}
           {performance && (
             <PerformanceArtwork performance={performance} className={styles.cover} />
           )}
