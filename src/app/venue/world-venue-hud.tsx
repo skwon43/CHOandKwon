@@ -437,7 +437,20 @@ export default function WorldVenueHud({
               stageTitle
             )}
           </h2>
-          {onStage && <p>{onStage.artistName}</p>}
+          {onStage && (
+            <p>
+              {onStage.artistPublicId ? (
+                <Link
+                  href={`/discover/artists/${encodeURIComponent(onStage.artistPublicId)}`}
+                  prefetch={false}
+                >
+                  {onStage.artistName}
+                </Link>
+              ) : (
+                onStage.artistName
+              )}
+            </p>
+          )}
         </div>
         {track && (
           <span
@@ -690,7 +703,9 @@ export default function WorldVenueHud({
                     data-testid="world-stage-motion"
                     checked={stageMotion.reduced}
                     disabled={lite || stageMotion.systemReduced}
-                    onChange={(event) => stageMotion.onChange(event.currentTarget.checked)}
+                    onChange={(event) =>
+                      stageMotion.onChange(event.currentTarget.checked)
+                    }
                   />
                   <span>{copy.stageReducedMotion}</span>
                 </label>

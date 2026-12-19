@@ -34,6 +34,7 @@
     "test:player": "node tests/player.browser.mjs",
     "test:tracks-persistence": "node tests/tracks-persistence.browser.mjs",
     "test:showcase": "node tests/showcase.browser.mjs",
+    "test:first-performance": "node tests/first-performance.browser.mjs",
     "test:watch": "vitest"
   },
   "dependencies": {

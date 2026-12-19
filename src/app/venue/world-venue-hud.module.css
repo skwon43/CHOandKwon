@@ -467,6 +467,11 @@
   font-size: 0.72rem;
 }
 
+.stageCopy p a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .stageCopy a:hover {
   color: var(--hud-accent);
   text-decoration: underline;

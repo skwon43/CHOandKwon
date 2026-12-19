@@ -232,3 +232,8 @@
     justify-self: start;
   }
 }
+
+.uploadResult a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

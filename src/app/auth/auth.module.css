@@ -127,6 +127,13 @@
   margin-bottom: 1rem;
 }
 
+.profileActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
 .secondary {
   min-height: 2.55rem;
   padding: 0.45rem 0.75rem;

@@ -9,6 +9,7 @@ import styles from "../auth/auth.module.css";
 import MediaEditor from "../media-editor";
 import mediaStyles from "../media-editor.module.css";
 import { usePlaybackAccess } from "../playback/showcase-player";
+import { ServiceLink } from "../service-ui";
 
 const copy = authMessages[defaultLocale];
 
@@ -86,9 +87,14 @@ export default function ProfileManager() {
           <p>{profile.email}</p>
           <p className={styles.identity}>Public ID: {profile.publicId}</p>
         </div>
-        <button className={styles.secondary} type="button" onClick={signOut}>
-          {copy.signOut}
-        </button>
+        <div className={styles.profileActions}>
+          <ServiceLink href="/tracks#upload-audio" tone="primary">
+            {copy.uploadTrack}
+          </ServiceLink>
+          <button className={styles.secondary} type="button" onClick={signOut}>
+            {copy.signOut}
+          </button>
+        </div>
       </div>
       <form className={`${styles.card} ${styles.form}`} onSubmit={submit}>
         <div className={styles.fields}>

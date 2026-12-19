@@ -459,3 +459,9 @@ Chrome 158과 Edge 158을 동일한 Windows·격리 로컬 서버에서 순차 �
 마이크 신호와 경량 공연장의 브라우저 공개 Broadcast 경로를 서버 API와 PostgreSQL 기반 전송으로 교체했다. 공연자 권한, 세션에 묶인 연결 ID, 상대 연결에 한정한 신호 조회를 서버에서 검사한다. 적용 및 운영 검증 상태는 [인수 기록](docs/release-01/REALTIME_AUTHORIZATION_KO.md)에 정리했다.
 
 - Production `0cf0f57`의 SUBLEVEL 01에서 실물 마이크 송출과 별도 브라우저의 Opus 수신을 확인했다. 관객 네트워크 복귀 명령부터 새 음성 트랙까지 2,568ms였다. [Production 검증 기록](docs/release-01/REALTIME_AUTHORIZATION_KO.md) · [교차 기기·회선 검증 절차](docs/release-01/LIVE_VOICE_FIELD_TEST_KO.md)
+
+## 첫 공연 흐름 검증
+
+- 새 계정은 프로필에서 Studio의 업로드 양식으로 바로 이동할 수 있다. 업로드가 끝나면 완료 메시지에서 방금 등록한 곡으로 이동하고, 3D 무대의 아티스트 이름은 공개 프로필로 연결한다.
+- Chrome 159의 독립된 두 세션과 임시 PGlite DB에서 랜딩 → 신규 가입 → 음원 등록 → Studio의 공연 시작 → SUBLEVEL 01 관객 재생 → 무대에서 아티스트 프로필 열기 → 팔로우 → 새로고침 및 My library 저장까지 통과했다. 음원은 프로젝트의 합성 WAV를 사용했다.
+- 브라우저 재현에는 외부 DB 연결이 없는 새 로컬 서버의 `WORLD_LOCAL_PREVIEW=1`을 사용한다. 서버 주소에 `KC_SHOWCASE_TEST_ORIGIN`을 맞춘 후 `npm run test:first-performance -- http://127.0.0.1:3489`를 실행한다. Production Storage 업로드 및 서로 다른 기기·회선은 이번 검증에 포함하지 않았다.

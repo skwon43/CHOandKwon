@@ -38,6 +38,7 @@ const english = {
   saving: "Saving…",
   delete: "Delete",
   uploaded: "Track uploaded and validated.",
+  goToUploadedTrack: "Go to uploaded track",
   uploadFailed: "The track could not be uploaded.",
   storageUnavailable:
     "Track storage is not fully configured. Add the Supabase publishable key before uploading.",
@@ -56,6 +57,7 @@ export const trackMessages = {
     studioIntro:
       "オリジナル楽曲を管理し、みんなと楽しむステージへの出演を準備しましょう。",
     uploadTitle: "音源をアップロード",
+    goToUploadedTrack: "登録したトラックへ移動",
     uploadIntro: "ファイルを確認してからスタジオに追加します。",
     humanMade: "人間による制作",
     aiAssisted: "AI支援による制作",
@@ -82,6 +84,7 @@ export const trackMessages = {
     studioTitle: "스튜디오",
     studioIntro: "오리지널 음악을 관리하고 함께하는 무대를 준비하세요.",
     uploadTitle: "음원 업로드",
+    goToUploadedTrack: "업로드한 트랙으로 이동",
     uploadIntro: "파일을 검사한 뒤 스튜디오에 등록합니다.",
     humanMade: "인간 제작",
     aiAssisted: "AI 보조 제작",

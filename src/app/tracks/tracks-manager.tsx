@@ -67,7 +67,11 @@ export default function TracksManager() {
   const [loading, setLoading] = useState(true);
   const [uploadMode, setUploadMode] = useState<UploadMode | null>(null);
   const [pending, setPending] = useState<PendingAction | null>(null);
-  const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
+  const [notice, setNotice] = useState<{
+    error: boolean;
+    text: string;
+    trackHref?: string;
+  } | null>(null);
   const queueRequests = useRef(new Map<string, string>());
   const withdrawalRequests = useRef(new Map<string, string>());
   const loadTracks = useCallback(async () => {
@@ -156,9 +160,14 @@ export default function TracksManager() {
         } | null;
         throw new Error(body?.error ?? copy.uploadFailed);
       }
+      const uploaded = (await response.json()) as { publicId: string };
       formElement.reset();
       await loadTracks();
-      setNotice({ error: false, text: copy.uploaded });
+      setNotice({
+        error: false,
+        text: copy.uploaded,
+        trackHref: `#track-name-${encodeURIComponent(uploaded.publicId)}`,
+      });
     } catch (error) {
       setNotice({
         error: true,
@@ -338,7 +347,7 @@ export default function TracksManager() {
     <div className={styles.workspace}>
       <section className={styles.music} aria-labelledby="studio-music">
         <h2 id="studio-music">{copy.yourTracks}</h2>
-        {notice && (
+        {notice && !notice.trackHref && (
           <ServiceNotice tone={notice.error ? "error" : "success"}>
             {notice.text}
           </ServiceNotice>
@@ -401,6 +410,12 @@ export default function TracksManager() {
             >
               {pending?.action === "upload" ? copy.validating : copy.upload}
             </ServiceButton>
+            {notice?.trackHref && (
+              <ServiceNotice tone="success" className={styles.uploadResult}>
+                <span>{notice.text}</span>{" "}
+                <a href={notice.trackHref}>{copy.goToUploadedTrack}</a>
+              </ServiceNotice>
+            )}
           </form>
         </ServiceCard>
         {loading ? (
@@ -475,7 +490,9 @@ function TrackEditor({
           onImageStatus={setCoverStored}
         />
         <div className={styles.trackIdentity}>
-          <h3 id={headingId}>{track.title}</h3>
+          <h3 id={headingId} tabIndex={-1}>
+            {track.title}
+          </h3>
           <p>
             {track.filename} · {duration.format(track.durationSeconds)} ·{" "}
             {fileSize.format(track.fileSize / 1_000_000)}
