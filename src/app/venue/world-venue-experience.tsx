@@ -68,6 +68,9 @@ function socialPeer({ publicId, ...person }: WorldSocialPerson): SocialPeer {
 }
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const bubblePreferenceKey = "world-venue-chat-bubbles";
+
+import { type CameraMode, distanceGain } from "../../venue/world-show";
+
 const stagePreferenceKey = "world-venue-reduced-stage-motion";
 
 function subscribeToMotion(notify: () => void) {
@@ -87,13 +90,17 @@ export default function WorldVenueExperience({
     snapshot,
     connection,
     activeConnectionId,
+    changeStyle,
+    publishProgram,
+    directShow,
     publishPose,
     publishConsent,
     publishGesture,
     publishSeat,
     seatPending,
   } = useWorldPresence(assetManifest);
-  const { player, setVenueDockTarget } = useShowcasePlayer();
+  const { player, currentPerformance, setVenueDockTarget, live, setVenueGain } =
+    useShowcasePlayer();
   const shell = useRef<HTMLElement>(null);
   const dockTarget = useRef<HTMLDivElement | null>(null);
   const renderer: WorldRendererRef = useRef(null);
@@ -110,6 +117,21 @@ export default function WorldVenueExperience({
   const [quality, setQuality] = useState<WorldQuality>("auto");
   const [renderResolution, setRenderResolution] =
     useState<WorldRenderResolution | null>(null);
+  const [clean, setClean] = useState(false);
+  useEffect(() => {
+    if (!clean) return;
+    const exit = (e: KeyboardEvent) => {
+      if (e.key === "Escape" || e.key.toLowerCase() === "h") {
+        e.stopPropagation();
+        setClean(false);
+      }
+      if (e.key === "Enter" || e.key === "/") e.stopPropagation();
+    };
+    window.addEventListener("keydown", exit, true);
+    return () => window.removeEventListener("keydown", exit, true);
+  }, [clean]);
+  const [cameraMode, setCameraMode] = useState<CameraMode>("follow");
+  const [distanceSound, setDistanceSound] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [chatFocused, setChatFocused] = useState(false);
   const [seatPrompt, setSeatPrompt] = useState<WorldSeatPrompt | null>(null);
@@ -174,6 +196,29 @@ export default function WorldVenueExperience({
   );
   const lite = unavailable || (preference ? preference === "lite" : reducedMotion);
   const reducedStageMotion = requestedStageReduction || reducedMotion;
+  const listener = snapshot?.active
+    ? snapshot.guests.find((g) => g.id === snapshot.selfId)
+    : undefined;
+  const gain =
+    distanceSound && !lite && listener ? distanceGain(listener.x, -listener.y) : 1;
+  useEffect(() => {
+    setVenueGain(gain);
+  }, [gain, setVenueGain]);
+  useEffect(() => () => setVenueGain(1), [setVenueGain]);
+  useEffect(() => {
+    if (ready && !lite) renderer.current?.changeCamera(cameraMode);
+  }, [cameraMode, ready, lite]);
+  useEffect(() => {
+    if (live.lastReaction) renderer.current?.cheer();
+  }, [live.lastReaction]);
+  const artwork =
+    currentPerformance?.coverUrl ?? currentPerformance?.artistAvatarUrl ?? "";
+  useEffect(() => {
+    if (ready && !lite) renderer.current?.artwork(artwork);
+  }, [ready, lite, artwork]);
+  useEffect(() => {
+    if (ready && !lite) renderer.current?.spatial(distanceSound);
+  }, [ready, lite, distanceSound]);
   const inputBlocked = panelOpen || chatFocused || confirmation !== null;
   const readyForPlay = ready && connection === "connected";
   const localSeat = snapshot?.guests.find(({ id }) => id === snapshot.selfId)?.seat;
@@ -182,7 +227,18 @@ export default function WorldVenueExperience({
     : lite
       ? null
       : seatPrompt;
-  const onUnavailable = useCallback(() => setUnavailable(true), []);
+  const retriedGpu = useRef(false);
+  const retryTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(retryTimer.current), []);
+  const onUnavailable = useCallback((lost = false) => {
+    setReady(false);
+    setRenderResolution(null);
+    setUnavailable(true);
+    if (!lost || retriedGpu.current) return;
+    retriedGpu.current = true;
+    setQuality("low");
+    retryTimer.current = window.setTimeout(() => setUnavailable(false), 1800);
+  }, []);
   const onReady = useCallback(() => setReady(true), []);
   const requestSeat = useCallback(
     (command: WorldSeatCommand) => {
@@ -498,6 +554,7 @@ export default function WorldVenueExperience({
   return (
     <main
       className={styles.shell}
+      data-clean={clean && !lite}
       id="main-content"
       tabIndex={-1}
       ref={shell}
@@ -523,6 +580,7 @@ export default function WorldVenueExperience({
               renderer={renderer}
               quality={quality}
               reducedStageMotion={reducedStageMotion}
+              musicElement={player.audioRef}
               getSharedClock={player.getSharedClock}
               diagnosticsAllowed={diagnosticsAllowed}
               inputBlocked={inputBlocked}
@@ -545,7 +603,33 @@ export default function WorldVenueExperience({
           </>
         )}
       </section>
+      {clean && !lite && (
+        <button
+          type="button"
+          className={styles.restore}
+          onClick={() => setClean(false)}
+        >
+          HUD · Esc
+        </button>
+      )}
       <WorldVenueHud
+        controls={{
+          cameraMode,
+          hide: () => {
+            setClean(true);
+            shell.current?.focus();
+          },
+          photo: () => renderer.current?.photo(),
+          clip: () => renderer.current?.clip() ?? false,
+          dance: (index) => renderer.current?.chooseDance(index),
+          setCameraMode,
+          distanceSound,
+          setDistanceSound,
+          changeStyle,
+          publishProgram,
+          directShow,
+          metrics: () => renderer.current?.metrics(),
+        }}
         snapshot={snapshot}
         connection={connection}
         lite={lite}
@@ -571,6 +655,11 @@ export default function WorldVenueExperience({
           setReady(false);
           setRenderResolution(null);
           setSeatPrompt(null);
+          window.clearTimeout(retryTimer.current);
+          if (unavailable) {
+            setUnavailable(false);
+            setQuality("low");
+          }
           setPreference(lite ? "3d" : "lite");
         }}
         onConsent={publishConsent}

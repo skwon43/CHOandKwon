@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { isSameOrigin } from "../../../../auth/request-origin";
-import { database } from "../../../../db/database";
-import { isCurrentVenuePerformer } from "../../../../showcase/repository";
+import { database, persistDatabase } from "../../../../db/database";
+import { currentWorldShow } from "../../../../showcase/repository";
 import {
   worldArtManifestForMode,
   worldClientManifestMatches,
@@ -73,38 +73,71 @@ export async function POST(request: Request) {
   const parsed = worldMessage.safeParse(body);
   if (!parsed.success) return deny(400);
 
-  const role = (await isCurrentVenuePerformer(member.userId, new Date()))
-    ? "performer"
-    : "audience";
   const roomKey = worldRoomKey(member.mode);
   const result = await database.transaction().execute(async (transaction) => {
-    await transaction
-      .insertInto("world_preview_rooms")
-      .values({ room_key: roomKey, state: JSON.stringify(emptyWorldRoom()) })
-      .onConflict((conflict) => conflict.column("room_key").doNothing())
-      .execute();
-    const { state } = await transaction
-      .selectFrom("world_preview_rooms")
-      .select("state")
-      .where("room_key", "=", roomKey)
-      .forUpdate()
-      .executeTakeFirstOrThrow();
+    const lockRoom = () =>
+      transaction
+        .selectFrom("world_preview_rooms")
+        .select("state")
+        .where("room_key", "=", roomKey)
+        .forUpdate();
+    let room = await lockRoom().executeTakeFirst();
+    if (!room) {
+      await transaction
+        .insertInto("world_preview_rooms")
+        .values({ room_key: roomKey, state: JSON.stringify(emptyWorldRoom()) })
+        .onConflict((c) => c.column("room_key").doNothing())
+        .execute();
+      room = await lockRoom().executeTakeFirstOrThrow();
+    }
+    const { state } = room;
+    const message = parsed.data;
+    const before = state.members[member.identity.publicId];
+    const expiry = before?.expiresAt ?? 0;
+    const savedStyle =
+      message.type === "join"
+        ? await transaction
+            .selectFrom("venue_avatar_styles")
+            .select(["outfit", "tone", "hair", "cut", "shape"])
+            .where("user_id", "=", member.userId)
+            .executeTakeFirst()
+        : undefined;
+    const now = Date.now();
+    const show = await currentWorldShow(transaction, member.userId, new Date(now));
     const next = updateWorldRoom({
       state,
       identity: member.identity,
-      role,
-      message: parsed.data,
+      role: show.performer ? "performer" : "audience",
+      performanceId: show.performanceId,
+      showStart: show.showStart,
+      showEnd: show.showEnd,
+      message,
+      savedStyle,
       mode: member.mode,
-      now: Date.now(),
+      now,
       eventId: randomUUID(),
     });
-    await transaction
-      .updateTable("world_preview_rooms")
-      .set({ state: JSON.stringify(next.state) })
-      .where("room_key", "=", roomKey)
-      .execute();
-    return next;
+    const save =
+      message.type === "sync" && next.snapshot.active ? message.style : undefined;
+    if (save) {
+      await transaction
+        .insertInto("venue_avatar_styles")
+        .values({ ...save, user_id: member.userId })
+        .onConflict((c) =>
+          c.column("user_id").doUpdateSet({ ...save, updated_at: new Date(now) }),
+        )
+        .execute();
+    }
+    // No write for a pure heartbeat until at most four seconds of the lease remain.
+    if (next.changed || message.type !== "sync" || message.pose || expiry - now <= 4000)
+      await transaction
+        .updateTable("world_preview_rooms")
+        .set({ state: JSON.stringify(next.state) })
+        .where("room_key", "=", roomKey)
+        .execute();
+    return { ...next, stored: !!save };
   });
+  if (result.stored) await persistDatabase();
   if (member.mode === "preview" && result.changed) await notifyWorldChange();
   return Response.json(result.snapshot, { headers });
 }

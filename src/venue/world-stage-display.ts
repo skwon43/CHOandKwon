@@ -1,4 +1,5 @@
-import { Color, ShaderMaterial } from "three";
+import { CanvasTexture, ShaderMaterial, SRGBColorSpace, Vector4 } from "three";
+import { createClubLook } from "./world-club";
 
 const vertexShader = `
 varying vec2 panelUv;
@@ -10,12 +11,18 @@ void main() {
 
 const fragmentShader = `
 uniform float time;
+uniform sampler2D sleeve;
+uniform float showSleeve;
+uniform float response;
 uniform float previousTime;
 uniform float pattern;
 uniform float previousPattern;
 uniform float patternMix;
 uniform float level;
 uniform float detail;
+uniform vec4 music;
+uniform float resonance;
+uniform vec3 shape;
 uniform vec3 violet;
 uniform vec3 teal;
 varying vec2 panelUv;
@@ -73,8 +80,8 @@ vec3 energyFlow(vec2 p, float seconds) {
 }
 
 vec3 paint(float id, vec2 p, float seconds) {
-  float bands;
-  float tint;
+  float bands=0.;
+  float tint=0.;
   if (id < 0.5) {
     return energyFlow(p, seconds);
   } else if (id < 1.5) {
@@ -107,12 +114,77 @@ vec3 paint(float id, vec2 p, float seconds) {
   return mix(violet, teal, clamp(tint, 0.0, 1.0)) * bands;
 }
 
+// Backlit disc behind the performer, with rippling diffraction fringes.
+vec3 eclipse(vec2 p) {
+  vec2 q = vec2(p.x * 0.81, p.y - 0.062);
+  float radius = length(q);
+  float angle = atan(q.y, q.x + 0.00001);
+  float orbit = time * 0.48;
+  float arc = sin(angle * 3.0 - orbit) * 0.55 + sin(angle * 7.0 + orbit * 2.0) * 0.25;
+  float rim = radius - (0.225 + music.x * 0.048 + music.w * 0.035);
+  float wave = rim + arc * (0.009 + music.y * 0.02);
+  float hue = smoothstep(-0.38, 0.38, q.x + q.y * 0.44 + arc * 0.14);
+  vec3 light = mix(violet,teal,hue);
+  float halo = exp(-abs(wave) * 13.0);
+  float core = exp(-abs(wave) * 130.0);
+  float rays = 0.5 + 0.5 * sin(angle * 91.0 + arc * 7.0 + orbit);
+  float corona = exp(-abs(wave) * (23.0 - 12.0 * music.z)) * rays;
+  float flank = abs(p.x);
+  float curve = p.y - 0.03 - 0.17 * sin(flank * 3.8 - orbit + music.y * 0.6);
+  float ripples = curve + (0.11 + 0.08 * music.x) * sin(5.0 * flank + curve * 4.5 + orbit);
+  float ribbons = pow(0.5 + 0.5 * cos(ripples * 91.0 + time), 7.0)
+    * exp(-abs(curve) * 6.0) * smoothstep(0.26,0.64,flank);
+  float streak = exp(-abs(q.y) * 110.0) * exp(-abs(q.x) * 1.2);
+  float mask = smoothstep(-0.028, 0.012, wave);
+  vec3 plasma = light * (halo * 1.3 + corona * detail + ribbons * (0.6 + music.y));
+  plasma += (light + vec3(0.65)) * (core * 1.6 + streak * 0.58);
+  return plasma * mask + light * 0.12 * exp(-abs(wave) * 16.0);
+}
+
 void main() {
   vec2 p = (panelUv - 0.5) * vec2(3.5, 1.0);
   vec3 artwork = paint(pattern, p, time);
   if (patternMix < 0.999) {
     artwork = mix(paint(previousPattern, p, previousTime), artwork, patternMix);
   }
+  if (resonance > 0.001) {
+    float blend = 0.78 * resonance;
+    vec3 corona = eclipse(p);
+    float slot = mix(previousPattern, pattern, patternMix);
+    float reveal = smoothstep(0.0, 1.0, slot);
+    artwork = artwork * (1.0 - blend + 0.44 * reveal * resonance)
+      + corona * resonance * (1.0 - 0.58 * reveal);
+  }
+  // A cut-out solar disc, receding frames and a bank of tungsten slats.
+  float weight = dot(shape,vec3(1.));
+  if(weight>0.001){
+    vec2 q=vec2(p.x*0.82,p.y-0.02);
+    float radius=length(q);
+    float sun=0.327+music.x*0.055+music.w*0.036;
+    float mask=1.-smoothstep(sun-0.006,sun,radius);
+    float slice=smoothstep(0.1,0.23,fract((q.y+0.48)*16.-time*0.09));
+    vec3 solar=mix(violet,teal,smoothstep(-0.13,0.42,q.y))*mask*(0.46+0.95*slice);
+    solar+=violet*(exp(-abs(radius-sun)*7.)*0.75+0.18*exp(-abs(q.y)*6.));
+    float tunnel=max(abs(q.x)*0.52,abs(q.y));
+    float line=abs(fract(log(max(0.03,tunnel))*2.75-time*0.57-music.x*0.18)-0.5);
+    float edgeWidth=clamp(fwidth(tunnel)*6./max(0.1,tunnel),0.035,0.25);
+    vec3 grid=mix(teal,violet,tunnel*2.)*smoothstep(0.04,0.29,tunnel)
+      *(1.-smoothstep(0.,edgeWidth,line)+0.25*exp(-line*7.));
+    float x=abs(p.x)*6.;
+    float slit=abs(fract(x)-0.5);
+    float envelope=0.5+0.5*cos(floor(x)*1.36-time*2.1);
+    vec3 shutters=mix(violet,teal,envelope*envelope)*(0.3+envelope)
+       *(1.-smoothstep(0.02,0.115+0.18*music.y,slit)+0.24*exp(-slit*4.))
+       * smoothstep(0.1,0.4,abs(p.x));
+    artwork=artwork*(1.-0.965*weight)+solar*shape.x+grid*shape.y+shutters*shape.z;
+  }
+  if(showSleeve>0.){
+    vec2 artUV=p/0.86+0.5;
+    float border=max(abs(artUV.x-0.5),abs(artUV.y-0.5));
+    artwork=mix(artwork,texture2D(sleeve,artUV).rgb*2.8,showSleeve*(1.-smoothstep(.485,.5,border)));
+  }
+  float wave=abs(abs(p.x)-(1.-response)*1.94);
+  artwork+=teal*exp(-wave*11.)*response*.88;
   vec2 edge = abs(panelUv - 0.5) * 2.0;
   float frame = (1.0 - smoothstep(0.90, 1.0, edge.x))
     * (1.0 - smoothstep(0.93, 1.0, edge.y));
@@ -125,8 +197,11 @@ void main() {
 }
 `;
 
-export function createWorldStageDisplay() {
+export function createWorldStageDisplay(look = createClubLook()) {
   const uniforms = {
+    sleeve: { value: null as CanvasTexture | null },
+    showSleeve: { value: 0 },
+    response: { value: 0 },
     time: { value: 0 },
     previousTime: { value: 0 },
     pattern: { value: 0 },
@@ -134,11 +209,20 @@ export function createWorldStageDisplay() {
     patternMix: { value: 1 },
     level: { value: 0.45 },
     detail: { value: 0 },
-    violet: { value: new Color("#a06aff") },
-    teal: { value: new Color("#24d9ff") },
+    music: { value: new Vector4() },
+    resonance: { value: 0 },
+    shape: { value: look.shape },
+    violet: { value: look.base },
+    teal: { value: look.accent },
   };
   return {
     uniforms,
+    setImage(image: HTMLCanvasElement | null) {
+      uniforms.sleeve.value?.dispose();
+      const tex = image ? new CanvasTexture(image) : null;
+      if (tex) tex.colorSpace = SRGBColorSpace;
+      uniforms.sleeve.value = tex;
+    },
     material: new ShaderMaterial({
       uniforms,
       vertexShader,
@@ -152,6 +236,7 @@ const barFragment = `
 uniform float time;
 uniform float level;
 uniform float side;
+uniform vec4 music;
 uniform vec3 violet;
 uniform vec3 teal;
 varying vec2 panelUv;
@@ -162,6 +247,8 @@ void main() {
   float wave = 0.5 + 0.5 * sin(panelUv.y * 4.6 + side * 0.76 - time * 0.32);
   vec3 tube = mix(violet, teal, 0.06 + 0.38 * wave);
   vec3 core = mix(tube, vec3(0.78, 0.81, 1.0), width * 0.43);
+  float sweep = 1.0 - smoothstep(0.015, 0.16, abs(panelUv.y - (music.y + 0.15 * side)));
+  core += vec3(0.86, 0.96, 1.0) * (music.z * sweep * 1.9 + music.w * 0.5);
   gl_FragColor = vec4(tube * 0.05 + core * width * ends * (0.39 + level * 0.86), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -172,9 +259,9 @@ export function createWorldStageBar(
   display: ReturnType<typeof createWorldStageDisplay>,
   side: -1 | 1,
 ) {
-  const { time, level, violet, teal } = display.uniforms;
+  const { time, level, violet, teal, music } = display.uniforms;
   return new ShaderMaterial({
-    uniforms: { time, level, violet, teal, side: { value: side } },
+    uniforms: { time, level, violet, teal, music, side: { value: side } },
     vertexShader,
     fragmentShader: barFragment,
     name: "Sublevel stage LED bars",

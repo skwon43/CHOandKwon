@@ -151,7 +151,7 @@ function bakeGeometry(source: Source, far: boolean) {
   return geometry;
 }
 
-export function createCrowdPoseCache(asset: AvatarAsset) {
+export function createCrowdPoseCache(asset: AvatarAsset, tintGroup?: (name: string) => string | null) {
   const sampleRig = clone(asset.root);
   const mixer = new AnimationMixer(sampleRig);
   let activeAction = mixer.clipAction(asset.idle).play();
@@ -175,12 +175,13 @@ export function createCrowdPoseCache(asset: AvatarAsset) {
           ["position", "normal", "uv", "skinIndex", "skinWeight"].includes(name));
       return { mesh, material, merged: false, cluster: compatibleUV ? clusterGeometry(mesh.geometry, true) : undefined };
     }
-    const key = materialSignature(material);
+    const tint = tintGroup?.(material.name);
+    const key = (tint ?? "") + materialSignature(material);
     let merged = mergedMaterials.get(key);
     if (!merged) {
       merged = material.clone();
       merged.color.setRGB(1, 1, 1);
-      merged.vertexColors = true;
+      merged.vertexColors = !tint;
       mergedMaterials.set(key, merged);
     }
     return { mesh, material: merged, merged: true, cluster: clusterGeometry(mesh.geometry) };

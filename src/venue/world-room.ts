@@ -26,6 +26,33 @@ import {
   seatReservationsBlockWalk,
 } from "./world-seat-room";
 
+import { advanceProgram, changeDesk, commands, type ShowDesk } from "./world-show";
+
+const styleSchema = z
+  .object({
+    outfit: z.number().int().min(0).max(11),
+    tone: z.number().int().min(0).max(7),
+    hair: z.number().int().min(0).max(5),
+    cut: z.number().int().min(0).max(3),
+    shape: z.number().int().min(0).max(3),
+  })
+  .strict();
+
+const programSchema = z
+  .object({
+    bpm: z.union([z.literal(0), z.number().min(72).max(180)]),
+    offset: z.number().min(-0.5).max(0.5),
+    drops: z.array(z.number().int().min(4).max(600)).max(10),
+    cues: z
+      .array(
+        z
+          .object({ at: z.number().int().min(0).max(600), action: z.enum(commands) })
+          .strict(),
+      )
+      .max(12),
+  })
+  .strict()
+  .refine(({ cues }) => cues.every((cue, i) => !i || cue.at > cues[i - 1].at));
 const leaseMs = 5_000;
 const playerSpeed = 3.6;
 
@@ -35,13 +62,27 @@ const motion = z
     y: z.number().finite().min(-40).max(40),
     heading: z.number().finite().min(-Math.PI).max(Math.PI),
     clip: z.enum(["Idle", "Walk"]),
+    dance: z.number().int().min(1).max(5).optional(),
   })
   .strict();
 const sessionInput = { connectionId: z.string().uuid() };
 export const worldMessage = z.discriminatedUnion("type", [
   z.object({ ...sessionInput, type: z.literal("join") }).strict(),
   z
-    .object({ ...sessionInput, type: z.literal("sync"), pose: motion.optional() })
+    .object({
+      ...sessionInput,
+      type: z.literal("sync"),
+      pose: motion.optional(),
+      style: styleSchema.optional(),
+      program: z
+        .object({ performanceId: z.string().min(1).max(80), plan: programSchema })
+        .strict()
+        .optional(),
+      command: z
+        .object({ performanceId: z.string().min(1).max(80), action: z.enum(commands) })
+        .strict()
+        .optional(),
+    })
     .strict(),
   z.object({ ...sessionInput, type: z.literal("leave") }).strict(),
   z
@@ -71,6 +112,7 @@ export type WorldRoomState = {
   members: Record<string, WorldMember>;
   gesture: WorldGesture | null;
   sequence?: number;
+  desk?: ShowDesk;
   assetManifest?: WorldArtManifestUrl;
 };
 export function emptyWorldRoom(): WorldRoomState {
@@ -95,6 +137,10 @@ export function updateWorldRoom({
   state,
   identity,
   role,
+  performanceId,
+  showStart,
+  showEnd,
+  savedStyle,
   message,
   mode,
   now,
@@ -104,6 +150,10 @@ export function updateWorldRoom({
   state: WorldRoomState;
   identity: PresenceIdentity;
   role: WorldGuest["role"];
+  performanceId?: string;
+  showStart?: number;
+  showEnd?: number;
+  savedStyle?: WorldGuest["style"];
   message: WorldMessage;
   mode: "local" | "preview" | "production";
   now: number;
@@ -126,6 +176,15 @@ export function updateWorldRoom({
     }
     state.assetManifest = assetManifest;
     changed = true;
+  }
+  if (state.desk && state.desk.performanceId !== performanceId) {
+    delete state.desk;
+    changed = true;
+  }
+  if (state.desk && showStart !== undefined) {
+    const next = advanceProgram(state.desk, showStart, now);
+    changed ||= next !== state.desk;
+    state.desk = next;
   }
   const { members } = state;
   let sequence =
@@ -191,6 +250,7 @@ export function updateWorldRoom({
       consent: false,
       guest: {
         id: publicId,
+        ...(savedStyle ? { style: savedStyle } : {}),
         displayName,
         role,
         x: pose.x,
@@ -217,6 +277,46 @@ export function updateWorldRoom({
       self = undefined;
     } else {
       self.expiresAt = now + leaseMs;
+      if (message.type === "sync" && message.program) {
+        const { plan } = message.program;
+        if (
+          role === "performer" &&
+          performanceId &&
+          message.program.performanceId === performanceId &&
+          showStart !== undefined &&
+          showEnd !== undefined &&
+          plan.cues.every((c) => showStart + 1000 * c.at < showEnd)
+        ) {
+          const current =
+            state.desk ?? changeDesk(undefined, performanceId, "Auto", now);
+          state.desk = {
+            ...current,
+            program: plan,
+            cursor: plan.cues.filter((c) => showStart + 1000 * c.at <= now).length,
+          };
+          changed = true;
+        } else rejected = "invalid-program";
+      }
+      if (message.type === "sync" && message.command) {
+        if (
+          role === "performer" &&
+          performanceId &&
+          message.command.performanceId === performanceId
+        ) {
+          const desk = changeDesk(
+            state.desk,
+            performanceId,
+            message.command.action,
+            now,
+          );
+          changed ||= desk.changedAt !== state.desk?.changedAt;
+          state.desk = desk;
+        } else rejected = "not-performing";
+      }
+      if (message.type === "sync" && message.style) {
+        self.guest = { ...self.guest, style: message.style, sequence: nextSequence() };
+        changed = true;
+      }
       if (seatCommand && seatsEnabled) {
         const { update, rejection } = requestWorldSeat(
           plan,
@@ -269,12 +369,15 @@ export function updateWorldRoom({
             ? "Idle"
             : self.guest.clip;
       const previous = self.guest;
+      const dance =
+        (message.type === "sync" ? message.pose?.dance : undefined) ?? previous.dance;
       if (intent) self.movedAt = now;
       if (
         walked ||
         placement.floor !== previous.floor ||
         previous.role !== role ||
         previous.clip !== clip ||
+        previous.dance !== dance ||
         Math.abs(previous.heading - heading) > 0.003 ||
         previous.displayName !== displayName
       ) {
@@ -285,6 +388,7 @@ export function updateWorldRoom({
           role,
           heading,
           clip,
+          ...(dance ? { dance } : {}),
           x: placement.x,
           y: placement.y,
           floor: placement.floor,
@@ -338,6 +442,7 @@ export function updateWorldRoom({
       : null;
   const snapshot: WorldSnapshot = {
     selfId: publicId,
+    ...(active && state.desk ? { desk: state.desk } : {}),
     active,
     guests: Object.values(members).map(({ guest }) => guest),
     ...(seatsEnabled ? { seatsEnabled: true, serverTime: now } : {}),

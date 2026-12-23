@@ -28,6 +28,7 @@ export default function WorldVenueCanvas({
   renderer,
   quality,
   reducedStageMotion,
+  musicElement,
   getSharedClock,
   diagnosticsAllowed,
   inputBlocked,
@@ -47,13 +48,14 @@ export default function WorldVenueCanvas({
   renderer: WorldRendererRef;
   quality: WorldQuality;
   reducedStageMotion: boolean;
+  musicElement: RefObject<HTMLAudioElement | null>;
   getSharedClock: () => ClockSample | null;
   diagnosticsAllowed: boolean;
   inputBlocked: boolean;
   chatBubbles?: readonly WorldAvatarChatBubble[];
   selectedGuestId: string | null;
   onSelectGuest: (id: string, anchor: { x: number; y: number }) => void;
-  onUnavailable: () => void;
+  onUnavailable: (lost?: boolean) => void;
   onReady: () => void;
   onRenderResolution: (resolution: WorldRenderResolution) => void;
   onPose: (pose: WorldPose) => void;
@@ -82,6 +84,7 @@ export default function WorldVenueCanvas({
         chatLabelClassName: bubbleStyles.nameplate,
         onSelectGuest,
         diagnostics,
+        musicElement,
         getSharedClock,
       });
       if (!renderer.current) onUnavailable();
@@ -96,6 +99,7 @@ export default function WorldVenueCanvas({
     assetManifest,
     renderer,
     diagnosticsAllowed,
+    musicElement,
     getSharedClock,
     onUnavailable,
     onReady,

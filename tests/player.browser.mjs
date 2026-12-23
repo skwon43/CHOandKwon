@@ -700,6 +700,12 @@ async function verifyMobile(chrome, viewer, artist) {
 }
 
 async function openLiveVoiceControls(page) {
+  // The legacy venue used by this route suite renders AudioRoom inline.
+  // The 3D venue opens the same controls in the HUD (first-performance.browser.mjs).
+  if (await page.getByRole("heading", { name: "Basement room", exact: true }).count()) {
+    await page.getByRole("button", { name: "Start microphone", exact: true }).waitFor();
+    return;
+  }
   const trigger = page.getByTestId("world-live-controls");
   await trigger.waitFor();
   assert.equal(await trigger.getAttribute("data-microphone"), "idle");

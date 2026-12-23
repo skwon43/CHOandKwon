@@ -92,6 +92,12 @@ export type LiveVocalChain = {
   close: () => Promise<void>;
 };
 
+export function vocalCeiling(sample: number) {
+  const amplitude = Math.abs(sample);
+  return amplitude <= 0.76
+    ? sample
+    : Math.sign(sample) * (0.76 + 0.21 * Math.tanh((amplitude - 0.76) / 0.21));
+}
 function impulse(context: AudioContext) {
   const length = Math.round(context.sampleRate * 0.55);
   const buffer = context.createBuffer(2, length, context.sampleRate);
@@ -120,6 +126,11 @@ export async function createLiveVocalChain(
   const convolver = context.createConvolver();
   const wet = context.createGain();
   const destination = context.createMediaStreamDestination();
+  const guard = context.createWaveShaper();
+  guard.curve = Float32Array.from({ length: 4097 }, (_, i) =>
+    vocalCeiling(i / 2048 - 1),
+  );
+  guard.connect(destination);
 
   highpass.type = "highpass";
   highpass.Q.value = 0.7;
@@ -132,8 +143,8 @@ export async function createLiveVocalChain(
 
   source.connect(input).connect(highpass).connect(warmth).connect(presence);
   presence.connect(compressor);
-  compressor.connect(dry).connect(destination);
-  compressor.connect(convolver).connect(wet).connect(destination);
+  compressor.connect(dry).connect(guard);
+  compressor.connect(convolver).connect(wet).connect(guard);
 
   function update(settings: VocalSettings) {
     const now = context.currentTime;
@@ -161,9 +172,8 @@ export async function createLiveVocalChain(
   return {
     monitor(target) {
       const analyser = context.createAnalyser();
-      analyser.fftSize = 4096;
-      dry.connect(analyser);
-      wet.connect(analyser);
+      analyser.fftSize = 2048;
+      guard.connect(analyser);
       const samples = new Float32Array(analyser.fftSize);
       window.clearInterval(timer);
       timer = window.setInterval(() => {
@@ -180,6 +190,8 @@ export async function createLiveVocalChain(
       window.clearInterval(timer);
       for (const track of destination.stream.getTracks()) track.stop();
       source.disconnect();
+      guard.disconnect();
+      convolver.disconnect();
       await context.close();
     },
   };

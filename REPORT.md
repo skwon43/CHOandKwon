@@ -1,5 +1,15 @@
 # KC / FIRST STAGE 프로젝트 인수인계
 
+**SUBLEVEL 01 웹 작업 인계 · 기능 커밋 [f06adf7](https://github.com/skwon43/CHOandKwon/commit/f06adf7d038522608f63f47ade3cea7e88bfdad1)**
+
+[파트너용 작업 순서와 Blender 규격](docs/SUBLEVEL_ASSET_HANDOFF_KO.md) · [로컬 검증 결과](ROADMAP.md) · [운영 점검 이력](docs/release-01/OPERATIONS_READINESS_KO.md)
+
+- 음악 반응형 3D, 공연자 연출 예약, 아바타 외형과 춤, 카메라·촬영·마이크 개선을 반영했다. 사업 모델과 Stage Credits는 변경하지 않았다.
+- 배포 전에 대상 DB의 `0022_venue_avatar_styles.sql` 적용 여부를 확인한다. 이번 인계 범위는 격리된 로컬 DB와 브랜치까지다. 운영 적용 및 장시간·다중 회선 검증은 남았다.
+- 파트너의 첫 작업은 기존 리그와 호환되는 GLB 한 벌을 별도 경로로 전달하는 것이다. 웹에서 외형과 춤을 연결한 후 함께 검증한다.
+
+## 이전 인수 기록
+
 **기준 상태 · 2026-12-06 · WORLD-SOCIAL-03과 LIVE-VOCAL-CONTROLS-01 통합 · Supabase 0001~0020 검증 · Phase 05 Stage Credits 미착수**
 
 > 이 문서의 Phase 00~04 표는 단계별 최초 인수 기록이다. 이후 SERVICE-01~03, MEDIA-01, PLAYER-01, WORLD-01~SOCIAL-01과 AUDIO-FIX-01이 통합됐다. 현재 판단은 [ROADMAP.md](ROADMAP.md)의 2026-12-05 안정화 기록과 각 `docs/` 보고서를 함께 사용한다.

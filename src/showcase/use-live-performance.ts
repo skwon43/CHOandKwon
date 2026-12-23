@@ -561,10 +561,13 @@ export function useLivePerformance(
       } as const;
       try {
         captured = await navigator.mediaDevices.getUserMedia({
-          audio: vocalCaptureConstraints(
-            vocalSettingsRef.current,
-            selectedMicrophoneRef.current,
-          ),
+          audio: {
+            ...vocalCaptureConstraints(
+              vocalSettingsRef.current,
+              selectedMicrophoneRef.current,
+            ),
+            latency: { ideal: 0.012 },
+          } as MediaTrackConstraints,
           video: false,
         });
         if (!canCapture() || captureGeneration !== reservation) return;

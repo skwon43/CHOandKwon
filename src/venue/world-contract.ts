@@ -1,11 +1,13 @@
 import type { WorldArtManifestUrl } from "./world-art-release";
 
+import type { ShowDesk, Style } from "./world-show";
 export type WorldPose = {
   x: number;
   y: number;
   floor: number;
   heading: number;
   clip: "Idle" | "Walk";
+  dance?: number;
 };
 
 export type WorldSeatState = {
@@ -32,6 +34,7 @@ export type WorldGuest = WorldPose & {
   displayName: string;
   role: "audience" | "performer";
   sequence: number;
+  style?: Style;
   seat?: WorldSeatState;
 };
 
@@ -47,6 +50,7 @@ export type WorldSnapshot = {
   active: boolean;
   guests: WorldGuest[];
   awaitingPose?: boolean;
+  desk?: ShowDesk;
   seatsEnabled?: boolean;
   serverTime?: number;
   seatRejection?: WorldSeatRejection;

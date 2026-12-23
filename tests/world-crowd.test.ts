@@ -31,7 +31,11 @@ it("updates shared idle instances in place and removes them when the crowd shrin
   actor.position.set(0, 0, -12);
 
   try {
+    const backRow = new Vector3(0, 0, -7);
+    crowd.begin(camera, 724, 28, 0);
+    expect(crowd.classify(backRow, undefined, "balanced")).toBe("mid");
     crowd.begin(camera, 724, 8, 0);
+    expect(crowd.classify(backRow, undefined, "balanced")).toBe("near");
     expect(crowd.classify(actor.position, undefined, "balanced")).toBe("mid");
     expect(crowd.classify(new Vector3(0, 0, 5), undefined, "balanced")).toBe("outside");
     crowd.place("mid", actor);
@@ -74,7 +78,9 @@ it("batches remote walks separately and retains UVs and pose changes in simplifi
   const crowd = createWorldCrowd({
     root,
     idle: new AnimationClip("Idle", 1, []),
-    walk: new AnimationClip("Walk", 1, [new NumberKeyframeTrack("Body.position[y]", [0, 0.5, 1], [0, 0.2, 0])]),
+    walk: new AnimationClip("Walk", 1, [
+      new NumberKeyframeTrack("Body.position[y]", [0, 0.5, 1], [0, 0.2, 0]),
+    ]),
   });
   const camera = new PerspectiveCamera(55, 1.6, 0.05, 100);
   const actor = new Group();
@@ -86,12 +92,25 @@ it("batches remote walks separately and retains UVs and pose changes in simplifi
     crowd.place("mid", actor, "walk");
     crowd.place("mid", actor, "walk");
     crowd.end();
-    const [idle, walking] = crowd.root.children.filter((child): child is InstancedMesh => child instanceof InstancedMesh);
+    const [idle, walking] = crowd.root.children.filter(
+      (child): child is InstancedMesh => child instanceof InstancedMesh,
+    );
     expect(idle.count).toBe(1);
     expect(walking.count).toBe(2);
-    expect(walking.geometry.attributes.uv.count).toBe(walking.geometry.attributes.position.count);
-    expect(walking.geometry.index!.count).toBeLessThan(geometry.index!.count);
-    expect(walking.geometry.boundingSphere!.center.y - idle.geometry.boundingSphere!.center.y).toBeCloseTo(0.2);
+    expect(walking.geometry.attributes.uv.count).toBe(
+      walking.geometry.attributes.position.count,
+    );
+    if (
+      !walking.geometry.index ||
+      !geometry.index ||
+      !walking.geometry.boundingSphere ||
+      !idle.geometry.boundingSphere
+    )
+      throw new Error("Missing indexed crowd geometry or bounds");
+    expect(walking.geometry.index.count).toBeLessThan(geometry.index.count);
+    expect(
+      walking.geometry.boundingSphere.center.y - idle.geometry.boundingSphere.center.y,
+    ).toBeCloseTo(0.2);
 
     crowd.begin(camera, 724, 16, 0.5, "balanced");
     crowd.place("mid", actor, "walk");
