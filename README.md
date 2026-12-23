@@ -2,6 +2,10 @@
 
 신진·독립 아티스트가 첫 관객을 만나는 공동 청취 및 공연 프로젝트다. 홈페이지는 현재 공연과 대기열, 새로 등록된 공개 음악, 아티스트를 보여준다. `Discover music`으로 음악을 탐색하고 `Enter the venue`로 공동 공연장에 들어갈 수 있다. 하단의 `Try shared listening`은 공동 청취 데모를 연다.
 
+**SUBLEVEL 01 파트너 안내** · [인수인계 및 Blender 규격](docs/SUBLEVEL_ASSET_HANDOFF_KO.md) · [검증 내역](ROADMAP.md)
+
+이 브랜치의 3D 공연장은 `0022_venue_avatar_styles.sql`이 필요하다. DB 적용 전 자동 배포에 주의한다. 그래픽만 확인하려면 `npm ci` 후 `npm run soundcheck`를 실행한다.
+
 ## 현재 상태
 
 **현재 `main`에는 음악·아티스트 탐색, 보관함, Studio, 이미지, 전역 플레이어, 일정·무료 예약, 3D 공동 공연장과 인증 채팅이 통합돼 있다. Stage Credits 경제 구현은 별도 승인 전까지 보류한다.**
@@ -242,3 +246,23 @@ npm run test:home -- http://127.0.0.1:3001
 | [DESIGN.md](DESIGN.md) | 시각 방향, 랜딩과 공연장 원칙 |
 | [REPORT.md](REPORT.md) | Phase 00~04 개발 보고 요약과 인수인계 |
 | [Virtual_Concert_Platform.md](Virtual_Concert_Platform.md) | 저장소의 초기 기획 및 플랫폼 탐색 기록. 현재 제품 범위는 [PRODUCT.md](PRODUCT.md) 기준 |
+
+## SUBLEVEL 01 로컬 사운드체크와 3D 검증
+
+프로젝트 루트에서 `npm run soundcheck`를 실행하고 [로컬 사운드체크](http://127.0.0.1:4490/tools/soundcheck/)에서 Play demo를 누른다. 이 페이지는 모의 관객과 로컬 음악만 사용한다. 숫자 1~5로 춤을 바꾸고 LIVE DESK에서 Analyze, LED art, Cinema, Free, PNG, 12s silent를 확인한다. 자유 카메라는 WASD와 R·Q를 사용한다.
+
+실제 계정, 마이크와 연출 예약 검사는 위의 격리 서버 설정을 사용한다. 각 시나리오마다 새 임시 DB와 별도 저장 경로를 만든다. 빌드 후 서버에 `WORLD_LOCAL_PREVIEW=1`을 설정하고 `scripts/migrate-database.mjs`로 0022까지 적용한 뒤 서버를 실행한다. 실제 Supabase가 설정된 개발 서버에서는 실행하지 않는다. 다음은 테스트 터미널에서 사용하는 명령이다.
+
+```powershell
+$env:KC_SHOWCASE_TEST_ORIGIN="http://127.0.0.1:3001"
+$env:KC_CHECK_STAGE_MUSIC="1"
+$env:KC_CHECK_VENUE_MIC="0"
+node tests/first-performance.browser.mjs $env:KC_SHOWCASE_TEST_ORIGIN
+# 각각 새 격리 서버에서 독립 실행
+$env:KC_CHECK_VENUE_MIC="1"
+node tests/first-performance.browser.mjs $env:KC_SHOWCASE_TEST_ORIGIN
+node tests/world-extras.browser.mjs $env:KC_SHOWCASE_TEST_ORIGIN
+node tests/world-load.browser.mjs $env:KC_SHOWCASE_TEST_ORIGIN
+```
+
+첫 검사는 공연자와 관객의 동기화, 두 번째는 Chrome 가상 마이크, 세 번째는 모바일 크기·파일 내용·그래픽 복구, 네 번째는 22개 API 계정을 확인한다. 기존 `test:player`는 별도 서버에서 `WORLD_LOCAL_PREVIEW=0`으로 실행한다. 세부 실측과 한계는 [ROADMAP.md](ROADMAP.md)에 있다.
