@@ -605,7 +605,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   const localGuest = () => snapshot?.guests.find(({ id }) => id === snapshot?.selfId);
   let chosenDance: number | undefined;
   function chooseDance(index: number) {
-    if (Number.isInteger(index) && index >= 1 && index <= 5) {
+    if (Number.isInteger(index) && index >= 0 && index <= 5) {
       chosenDance = index;
       options.onDanceChange?.(index);
     }
@@ -1404,15 +1404,25 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           actor.tier === "near" &&
           !(angle === "eyes" && !cameraPreview && guest.id === localId);
         if (!avatar.root.visible) avatar.clearDance();
+        const own = guest.id === localId;
+        const move = own ? chosenDance : guest.dance;
+        // Explicit local input remains available with motion reduction. Suppress
+        // automatic and remote dancing for viewers who prefer reduced motion.
+        const rhythm =
+          actor.tier === "outside" ||
+          renderReview?.freezeAnimations ||
+          (!own && (stageMotionReduced || reducedMotion.matches))
+            ? undefined
+            : groove.forMove(move, guest.role === "audience", danceLive, presentedTime);
         if (actor.tier === "near") {
           avatar.tick(
             guest.id === localId ? clip : guest.clip,
             renderReview?.freezeAnimations ? 0 : dt,
             event,
             gestureAge,
-            groove.frame,
-            danceLive && guest.role === "audience",
-            guest.id === localId ? chosenDance : guest.dance,
+            rhythm ?? groove.frame,
+            !!rhythm,
+            move,
             seat,
           );
         } else if (actor.tier !== "outside") {
@@ -1421,7 +1431,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
             avatar.root,
             guest.clip === "Walk" ? "walk" : "idle",
             avatar.seed,
-            danceLive && guest.role === "audience" ? groove.frame : undefined,
+            rhythm,
             avatar.skinSeed,
           );
         }
@@ -1574,6 +1584,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   window.addEventListener(
     "keydown",
     (event) => {
+      // With Num Lock off, key can be "Clear" or a navigation key.
+      const key = /^(Digit|Numpad)[0-5]$/.test(event.code)
+        ? event.code.slice(-1)
+        : event.key.toLowerCase();
       if (
         inputBlocked ||
         event.defaultPrevented ||
@@ -1584,7 +1598,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         event.metaKey ||
         event.altKey ||
         (isInterface(event.target) &&
-          (!/^[wasd1-5]$/i.test(event.key) ||
+          (!/^[wasd0-5]$/.test(key) ||
             !(event.target instanceof Element) ||
             Boolean(
               event.target.closest(
@@ -1593,8 +1607,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
             )))
       )
         return;
-      const key = event.key.toLowerCase();
-      if (/^[1-5]$/.test(key) && !event.repeat && !event.shiftKey) {
+      if (/^[0-5]$/.test(key) && !event.repeat && !event.shiftKey) {
         if (
           event.target instanceof Element &&
           event.target.closest(

@@ -27,6 +27,25 @@ it("tracks 120 BPM and resets on seeking", () => {
   rhythm.update(0.2, quietStage, true);
   expect(rhythm.frame.energy).toBe(0);
 });
+it("keeps manual moves on the room clock in standby and on the live beat during a set", () => {
+  const rhythm = createGroove();
+  expect(rhythm.forMove(undefined, true, false, 1200)).toBeUndefined();
+  for (const move of [1, 2, 3, 4, 5]) {
+    const start = rhythm.forMove(move, false, false, 1200);
+    expect(start?.energy).toBeGreaterThan(0);
+    expect(start?.beat).toBe(2);
+    expect(rhythm.forMove(move, false, false, 1800)?.beat).toBe(3);
+  }
+  rhythm.update(1.5, quietStage, true);
+  expect(rhythm.forMove(2, true, true, 1800)?.beat).toBe(rhythm.frame.beat);
+  expect(rhythm.forMove(2, true, true, 1800)?.energy).toBeGreaterThan(0);
+  expect(rhythm.forMove(undefined, true, true, 1800)).toBe(rhythm.frame);
+  expect(rhythm.frame.energy).toBe(0);
+  expect(rhythm.forMove(undefined, false, true, 1800)).toBeUndefined();
+  expect(rhythm.forMove(0, true, true, 1800)).toBeUndefined();
+  expect(rhythm.forMove(0, true, false, 1800)).toBeUndefined();
+});
+
 it("keeps a planted foot level while bouncing and restores the idle pose", () => {
   const root = new Group();
   root.rotation.y = 1.24;

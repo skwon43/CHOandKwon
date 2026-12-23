@@ -8,12 +8,28 @@ const tau = Math.PI * 2;
 // Do not jump the animation when a sync sample or a kick arrives late.
 export function createGroove() {
   const frame: Groove = { beat: 0, energy: 0, period: 0.6, accent: 0 };
+  // Reuse one fallback frame for every dancer, independent of the audio analyser.
+  const manual: Groove = { ...frame };
   let previous = -1,
     last = -1,
     delay = 0,
     armed = true;
   return {
     frame,
+    forMove(
+      move: number | undefined,
+      automatic: boolean,
+      live: boolean,
+      roomMs: number,
+    ) {
+      if (move === 0) return;
+      if (move === undefined) return automatic && live ? frame : undefined;
+      manual.period = live ? frame.period : 0.6;
+      manual.beat = live ? frame.beat : roomMs / 600;
+      manual.energy = live ? Math.max(0.72, frame.energy) : 0.85;
+      manual.accent = live ? frame.accent : 0;
+      return manual;
+    },
     update(
       t: number,
       levels: MusicLevels,

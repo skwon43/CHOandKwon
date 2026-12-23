@@ -111,13 +111,13 @@ describe("authoritative venue room", () => {
       clip: "Idle" as const,
     };
     const msg = { type: "sync" as const, connectionId: a };
-    for (const dance of [0, 6, 2.8, "1"])
+    for (const dance of [-1, 6, 2.8, "1"])
       expect(worldMessage.safeParse({ ...msg, pose: { ...pose, dance } }).success).toBe(
         false,
       );
-    for (const dance of [1, 2, 3, 4, 5]) {
-      room(actor, { ...msg, pose: { ...pose, dance } }, 1100 + dance * 200);
-      const peers = room(partner, { type: "sync", connectionId: b }, 1200 + dance * 200)
+    for (const [step, dance] of [1, 2, 3, 4, 5, 0].entries()) {
+      room(actor, { ...msg, pose: { ...pose, dance } }, 1100 + step * 200);
+      const peers = room(partner, { type: "sync", connectionId: b }, 1200 + step * 200)
         .snapshot.guests;
       expect(peers.find((g) => g.id === actor.publicId)?.dance).toBe(dance);
     }

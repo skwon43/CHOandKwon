@@ -38,6 +38,7 @@ const copy = {
     hide: "Hide HUD",
     error: "Video capture unavailable",
     dance: "Dance",
+    stopDance: "Stop",
     eyes: "First person",
     stage: "Stage",
     distance: "Sound follows distance",
@@ -72,6 +73,7 @@ const copy = {
     hide: "HUD 숨기기",
     error: "녹화 불가",
     dance: "춤",
+    stopDance: "정지",
     eyes: "1인칭",
     stage: "무대 감상",
     distance: "거리에 따라 음량 조절",
@@ -106,6 +108,7 @@ const copy = {
     hide: "HUDを隠す",
     error: "録画不可",
     dance: "ダンス",
+    stopDance: "停止",
     eyes: "一人称",
     stage: "ステージ",
     distance: "距離に合わせて音量を調整",
@@ -206,6 +209,9 @@ export function RoomControls({
             {n}
           </button>
         ))}
+        <button type="button" onClick={() => controls.dance(0)}>
+          0 · {copy.stopDance}
+        </button>
       </div>
       {stats && (
         <output className={styles.meter}>

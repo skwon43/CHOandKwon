@@ -26,7 +26,7 @@ const english = {
   stageReducedMotion: "Reduce stage motion and intensity",
   worldLoading: "Loading the 3D club…",
   worldControls:
-    "Focus the 3D view to use WASD. Drag to look around and scroll to adjust camera distance. While listening, stand still and press 1–5 to change your dance.",
+    "Focus the 3D view to use WASD. Drag to look around and scroll to adjust camera distance. Stand still and press 1–5 to dance, even between sets. Press 0 to stop.",
   worldReplaced: "Your other venue tab is active. Reopen this tab to take control.",
   worldConsent: "Allow the private two-person test effect",
   sitOnSofa: "Sit on sofa",
@@ -71,7 +71,7 @@ export const venueMessages = {
     stageReducedMotion: "ステージ演出の動きと明るさを抑える",
     worldLoading: "3D会場を読み込み中…",
     worldControls:
-      "3D画面を選び、WASDで移動、ドラッグで視点変更、スクロールで距離を調整できます。音楽を聴きながら立ち止まり、1〜5キーでダンスを切り替えられます。",
+      "3D画面を選び、WASDで移動、ドラッグで視点変更、スクロールで距離を調整できます。開演前でも、立ち止まって1〜5キーで踊れます。0キーで停止します。",
     worldReplaced: "別のタブで操作中です。このタブを開き直すと操作を切り替えられます。",
     worldConsent: "2人限定のテスト演出を許可する",
     sitOnSofa: "ソファに座る",
@@ -113,7 +113,7 @@ export const venueMessages = {
     stageReducedMotion: "무대 움직임과 조명 밝기 줄이기",
     worldLoading: "3D 공연장을 불러오는 중…",
     worldControls:
-      "3D 화면을 선택한 뒤 WASD로 이동하고 드래그로 시점을 돌리세요. 휠로 카메라 거리를 조절합니다. 음악을 듣는 동안 제자리에 서서 숫자키 1~5로 춤을 바꿀 수 있습니다.",
+      "3D 화면을 선택한 뒤 WASD로 이동하고 드래그로 시점을 돌리세요. 휠로 카메라 거리를 조절합니다. 공연 대기 중에도 제자리에서 1~5를 눌러 춤추고 0으로 멈출 수 있습니다.",
     worldReplaced:
       "다른 공연장 탭에서 조작 중입니다. 이 탭을 다시 열면 조작을 가져올 수 있습니다.",
     worldConsent: "두 사람의 비공개 테스트 연출 허용",

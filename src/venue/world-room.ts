@@ -62,7 +62,7 @@ const motion = z
     y: z.number().finite().min(-40).max(40),
     heading: z.number().finite().min(-Math.PI).max(Math.PI),
     clip: z.enum(["Idle", "Walk"]),
-    dance: z.number().int().min(1).max(5).optional(),
+    dance: z.number().int().min(0).max(5).optional(),
   })
   .strict();
 const sessionInput = { connectionId: z.string().uuid() };
@@ -388,7 +388,7 @@ export function updateWorldRoom({
           role,
           heading,
           clip,
-          ...(dance ? { dance } : {}),
+          dance,
           x: placement.x,
           y: placement.y,
           floor: placement.floor,

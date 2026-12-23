@@ -7,6 +7,7 @@ export type WorldPose = {
   floor: number;
   heading: number;
   clip: "Idle" | "Walk";
+  /** Omitted for automatic movement, 0 for still, 1–5 for a selected dance. */
   dance?: number;
 };
 
