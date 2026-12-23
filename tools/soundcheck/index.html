@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>SUBLEVEL 01 / Soundcheck</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080910;color:white;font:12px system-ui}
+#room{position:fixed;inset:0;overflow:hidden;touch-action:none}canvas{display:block;width:100%;height:100%}
+header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:22px 3vw;pointer-events:none}
+header{top:0;background:linear-gradient(#060611b3,transparent);font:600 11px monospace;letter-spacing:2px}
+header span{margin-left:auto;color:#87faeb}footer{bottom:0;background:linear-gradient(transparent,#03040de6);justify-content:center;padding-top:60px}
+button,label,select{pointer-events:auto;cursor:pointer;font:600 12px system-ui;background:#101020df;color:white;border:1px solid #ffffff40;padding:10px 9px;border-radius:6px}
+button:hover,label:hover,select:hover{border-color:#85ffea}
+#play{background:#87faeb;color:#080910;min-width:115px}
+.name{display:none}#track{text-align:center;flex-basis:100%;color:#ddd;text-shadow:0 1px 4px black}
+#timeline{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:12px;font:11px monospace;color:#e7efff}
+input[type=range]{height:12px;cursor:pointer;pointer-events:auto;accent-color:#87faeb}
+#seek{width:min(46vw,380px)}#volume{width:min(14vw,85px)}
+#track{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#moves{position:fixed;left:18px;top:50%;transform:translateY(-50%);display:grid;gap:5px}
+#moves button{text-align:left;background:#090a13bd;border-color:#ffffff27;padding:8px 13px}
+#moves button[aria-pressed=true]{color:#121217;background:#87faeb}
+@media(max-width:700px){#moves{top:80px;left:50%;transform:translateX(-50%);display:flex}#moves button{white-space:nowrap;padding:6px}}
+@media(max-width:700px){button,label,select{padding:9px}header{letter-spacing:1px}}
+#console{position:fixed;right:2.2vw;top:11vh;max-width:min(208px,90vw);max-height:57vh;overflow:auto;background:#0a0b10e6;border:1px solid #ffffff32;border-radius:10px;backdrop-filter:blur(10px)}
+#console summary{padding:12px;cursor:pointer;font:600 11px monospace;letter-spacing:1px}
+#console section{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 12px 12px}
+#console button{font-size:11px;padding:9px 6px}
+#console b,#meters{grid-column:1/-1;color:#87faeb;letter-spacing:1px;font:600 10px monospace;margin:9px 0 3px}
+#console button[aria-pressed=true]{color:#0d1413;background:#87faeb}
+@media(max-width:700px){#console{top:118px}}
+</style>
+<main id="room"></main>
+<header>FIRST STAGE &nbsp; / &nbsp; SUBLEVEL 01 <span id="signal">LOADING</span></header>
+<nav id="moves" aria-label="Dance moves">
+<button data-move="1">1 &nbsp; Nod</button>
+<button data-move="2">2 &nbsp; Rock</button>
+<button data-move="3">3 &nbsp; Roll</button>
+<button data-move="4">4 &nbsp; Pump</button>
+<button data-move="5">5 &nbsp; Club</button>
+</nav>
+<details id="console"><summary>LIVE DESK</summary><section>
+<b>CAMERA</b><button data-camera="stage">Stage</button><button data-camera="eyes">First person</button>
+<button data-camera="follow">Follow</button><button id="space" aria-pressed="false">Distance FX</button>
+<button data-camera="cinema">Cinema</button><button data-camera="free" title="WASD · R / Q">Free</button>
+<button id="photo">PNG</button><button id="film">12s silent</button>
+<b>SHOW CUES</b><button data-act="Blackout">Blackout</button><button data-act="Spotlight">Spotlight</button>
+<button data-act="Laser" aria-pressed="true">Lasers</button><button id="cheer">Cheer</button>
+<button data-act="Cover">LED art</button><button id="analyze">Analyze</button><b id="analysis" aria-live="polite"></b><output id="meters"></output></section></details>
+<footer>
+<div id="track">Basement Signal &middot; Local soundcheck</div>
+<div id="timeline"><output id="time">0:00</output><input type="range" id="seek" aria-label="Seek" min="0" max="1" step="0.01" value="0"><span>VOL</span><input type="range" aria-label="Volume" id="volume" min="0" max="1" step="0.01" value="0.55"></div>
+<button id="play" disabled>Play demo</button>
+<button id="intro" disabled>Replay intro</button>
+<label>Open audio<input hidden type="file" id="file" accept="audio/*"></label>
+<button id="reactive">Reactive: ON</button>
+<button id="crowd">Crowd: 22</button>
+<button id="fit" disabled>Outfit</button>
+<button id="face" disabled>Look</button>
+<button id="fog" disabled>Floor fog</button>
+<button id="view">Walk / WASD</button>
+<select id="look" aria-label="Lighting scene" disabled><option value="Auto">Auto / Lights</option><option>Redline</option><option>Acid</option><option>Halogen</option><option>Ultraviolet</option></select>
+<select id="quality" aria-label="Quality"><option value="high">High</option><option value="balanced" selected>Balanced</option><option value="low">Low</option><option value="auto">Auto</option></select>
+</footer><audio loop src="/audio/basement-signal.wav"></audio>
+<script type="module" src="./main.js"></script></html>

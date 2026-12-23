@@ -17,6 +17,9 @@ import {
   chooseCrowdTier,
   createCrowdPoseCache,
 } from "../../docs/world-02-a/studio/optimized-crowd";
+import { isSkin, skinTint } from "./world-appearance";
+import type { Groove } from "./world-dance";
+import { clothingPart, outfitFor } from "./world-outfits";
 
 type SharedTier = Exclude<CrowdTier, "near">;
 type Motion = "idle" | "walk";
@@ -26,7 +29,9 @@ const samples = { idle: { mid: 6, far: 4 }, walk: { mid: 8, far: 5 } } as const;
 
 export function createWorldCrowd(asset: AvatarAsset) {
   const root = new Group();
-  const cache = createCrowdPoseCache(asset);
+  const cache = createCrowdPoseCache(asset, clothingPart);
+  const pose = new Matrix4();
+  const sway = new Matrix4();
   const batches = new Map<string, Batch>();
   const active = new Map<string, Batch>();
   const bounds = new Box3().setFromObject(asset.root, true);
@@ -41,6 +46,7 @@ export function createWorldCrowd(asset: AvatarAsset) {
   let capacity = 0;
   let time = 0;
   let simplifyMid = true;
+  let distanceScale = 1;
 
   function clear() {
     for (const { meshes } of active.values()) {
@@ -74,7 +80,12 @@ export function createWorldCrowd(asset: AvatarAsset) {
       projectionScale = viewportHeight * Math.abs(camera.projectionMatrix.elements[5]);
       capacity = 2 ** Math.ceil(Math.log2(participants));
       time = elapsed;
-      simplifyMid = quality !== "high";
+      simplifyMid = quality !== "high" || participants >= 20;
+      // Keep the closest dancers on their full rigs and batch more of the back rows.
+      distanceScale =
+        1 +
+        Math.min(1, Math.max(0, (participants - 12) / 16)) *
+          (quality === "high" ? 0.82 : 0.54);
     },
     classify(
       position: Vector3,
@@ -88,9 +99,16 @@ export function createWorldCrowd(asset: AvatarAsset) {
       if (!cache.supported) return "near" as const;
       point.copy(viewSphere.center).applyMatrix4(view.matrixWorldInverse);
       const pixels = (projectionScale * modelHeight) / (2 * Math.max(0.01, -point.z));
-      return chooseCrowdTier(previous, point.length(), pixels, quality);
+      return chooseCrowdTier(previous, point.length() * distanceScale, pixels, quality);
     },
-    place(tier: SharedTier, actor: Object3D, motion: Motion = "idle") {
+    place(
+      tier: SharedTier,
+      actor: Object3D,
+      motion: Motion = "idle",
+      seed = 0,
+      groove?: Groove,
+      appearanceSeed = seed,
+    ) {
       const activeKey = `${tier}/${motion}`;
       let batch = active.get(activeKey);
       if (!batch) {
@@ -118,7 +136,20 @@ export function createWorldCrowd(asset: AvatarAsset) {
         active.set(activeKey, batch);
       }
       actor.updateMatrix();
-      for (const mesh of batch.meshes) mesh.setMatrixAt(batch.count, actor.matrix);
+      pose.copy(actor.matrix);
+      if (groove && motion === "idle") {
+        const angle =
+          0.049 * groove.energy * Math.sin(Math.PI * groove.beat + (seed % 7));
+        pose.multiply(sway.makeRotationZ(angle));
+      }
+      const style = outfitFor(seed);
+      for (const mesh of batch.meshes) {
+        mesh.setMatrixAt(batch.count, pose);
+        const part = !Array.isArray(mesh.material) && clothingPart(mesh.material.name);
+        if (part) mesh.setColorAt(batch.count, style[part]);
+        else if (!Array.isArray(mesh.material) && isSkin(mesh.material.name))
+          mesh.setColorAt(batch.count, skinTint(appearanceSeed));
+      }
       batch.count += 1;
     },
     end() {
@@ -127,6 +158,7 @@ export function createWorldCrowd(asset: AvatarAsset) {
           mesh.visible = true;
           mesh.count = count;
           mesh.instanceMatrix.needsUpdate = true;
+          if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
         }
       }
     },

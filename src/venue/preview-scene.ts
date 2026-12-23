@@ -31,9 +31,11 @@ import {
   getStudioSpawn,
   hasStudioLineOfSight,
   moveStudioPlayer,
-  studioSupportHeight,
   type StudioPose,
+  studioSupportHeight,
 } from "./studio-motion";
+import { appearanceFor, createAppearanceKit } from "./world-appearance";
+import { createArrangement } from "./world-arrangement";
 import { WORLD_ART_03_MANIFEST, type WorldArtManifestUrl } from "./world-art-release";
 import {
   createWorldAvatarChat,
@@ -41,6 +43,7 @@ import {
   type WorldAvatarChatBubble,
 } from "./world-avatar-chat";
 import { createWorldAvatarPicker } from "./world-avatar-picking";
+import { createWorldContactShadows } from "./world-contact-shadows";
 import type {
   WorldGesture,
   WorldGuest,
@@ -49,8 +52,16 @@ import type {
   WorldSnapshot,
 } from "./world-contract";
 import { createWorldCrowd } from "./world-crowd";
-import { createWorldContactShadows } from "./world-contact-shadows";
-import { createWorldLightmapReview, readWorldRenderReview, type WorldRenderReview } from "./world-lightmap-review";
+import { createDancer, createGroove, type Groove } from "./world-dance";
+import { createFogJets } from "./world-fog-jets";
+import {
+  createWorldLightmapReview,
+  readWorldRenderReview,
+  type WorldRenderReview,
+} from "./world-lightmap-review";
+import { createStageMeter, quietStage } from "./world-music";
+import { createNight } from "./world-night";
+import { createWardrobe, guestSeed } from "./world-outfits";
 import {
   createAutoWorldResolution,
   WORLD_RENDER_SCALES,
@@ -68,16 +79,20 @@ import {
   type WorldSeatPrompt,
 } from "./world-seat-render";
 import { blocksReservedSeatWalk, type WorldSeatAnchor } from "./world-seats";
-import { mergeWorldStaticSurfaces } from "./world-static-surfaces";
-import { createWorldStageLighting, readStageEffectSelection } from "./world-stage-lighting";
+import { type CameraMode, styleSeed } from "./world-show";
+import {
+  createWorldStageLighting,
+  readStageEffectSelection,
+} from "./world-stage-lighting";
 import { createWorldStageReflection } from "./world-stage-reflections";
-import { createWorldZoneReflections } from "./world-zone-reflections";
 import {
   readWorldStageCue,
   WORLD_STAGE_PATTERNS,
   WORLD_STAGE_PRESETS,
   type WorldStagePreview,
 } from "./world-stage-timeline";
+import { mergeWorldStaticSurfaces } from "./world-static-surfaces";
+import { createWorldZoneReflections } from "./world-zone-reflections";
 
 export type { WorldAvatarChatBubble } from "./world-avatar-chat";
 
@@ -91,9 +106,13 @@ export type WorldRenderResolution = {
   cssHeight: number;
 };
 
+import { createCapture } from "./world-capture";
+import { createFinish } from "./world-finish";
+import { frameGate } from "./world-gpu";
+
 type SceneOptions = {
   assetManifest?: WorldArtManifestUrl;
-  onUnavailable(): void;
+  onUnavailable(lost?: boolean): void;
   onReady(): void;
   onRenderResolution(resolution: WorldRenderResolution): void;
   onPose(pose: WorldPose): void;
@@ -103,8 +122,10 @@ type SceneOptions = {
   onSeatPrompt?(prompt: WorldSeatPrompt | null): void;
   chatBubbleClassName: string;
   chatLabelClassName: string;
+  musicElement?: { readonly current: HTMLAudioElement | null };
   getSharedClock?(): ClockSample | null;
   diagnostics?: boolean;
+  onDanceChange?(move: number): void;
 };
 
 const speed = 3.6;
@@ -136,6 +157,8 @@ function createGuestAvatar(
   layer: HTMLElement,
   labelClassName: string,
   seatsEnabled: boolean,
+  wardrobe: ReturnType<typeof createWardrobe>,
+  appearanceKit: ReturnType<typeof createAppearanceKit>,
   selectLabel?: (label: HTMLElement) => void,
 ) {
   const root = new Group();
@@ -147,6 +170,12 @@ function createGuestAvatar(
   effectRoot.add(rig);
   root.position.set(guest.x, guest.floor, -guest.y);
   root.rotation.y = guest.heading;
+  const seed = guestSeed(guest.id);
+  let fit = guest.style?.outfit ?? seed;
+  wardrobe.dress(rig, fit);
+  let appearanceSeed = guest.style ? styleSeed(guest.style) : seed;
+  appearanceKit.apply(rig, appearanceSeed);
+  const dancer = createDancer(root, seed);
   const seating = seatsEnabled ? createWorldSeatAnimation(rig) : undefined;
 
   const mixer = new AnimationMixer(rig);
@@ -232,6 +261,25 @@ function createGuestAvatar(
   return {
     root,
     label,
+    get seed() {
+      return fit;
+    },
+    get skinSeed() {
+      return appearanceSeed;
+    },
+    changeOutfit(index: number, nextAppearance?: number) {
+      fit = index;
+      if (nextAppearance !== undefined) appearanceSeed = nextAppearance;
+      wardrobe.dress(rig, fit);
+      appearanceKit.apply(rig, appearanceSeed);
+      hitMeshes.length = 0;
+      rig.traverseVisible((object) => {
+        if (object instanceof Mesh) hitMeshes.push(object);
+      });
+    },
+    clearDance() {
+      dancer.restore();
+    },
     get hitMeshes() {
       // Three caches the standing bounds used by SkinnedMesh.raycast. Refresh
       // them for a changed seat pose only when a pointer needs the hit meshes.
@@ -250,8 +298,13 @@ function createGuestAvatar(
       dt: number,
       event: WorldGesture | null,
       age: number,
+      groove: Groove,
+      dance: boolean,
+      move: number | undefined,
       seat?: ReturnType<typeof renderWorldSeat>,
     ) {
+      if (dancer.active) hitBoundsStale = true;
+      dancer.restore();
       if (armPosed && arm) {
         arm.quaternion.copy(previousArmPose);
         armPosed = false;
@@ -265,13 +318,17 @@ function createGuestAvatar(
       }
       mixer.update(dt);
       animateGesture(seat ? null : event, age);
+      dancer.apply(groove, dt, dance && !seat && !effect && clip === "Idle", move);
+      if (dancer.active) hitBoundsStale = true;
       if (seat)
         seating?.apply(seat.anchor, seat.phase, seat.progress, seat.standingOrigin);
       const nextSeat = seating ? seat : undefined;
       const nextAnimation = nextSeat?.animation ?? null;
       const nextProgress = nextSeat?.progress ?? null;
-      hitBoundsStale ||= nextSeat?.anchor !== hitSeatAnchor ||
-        nextAnimation !== seatAnimation || nextProgress !== seatProgress;
+      hitBoundsStale ||=
+        nextSeat?.anchor !== hitSeatAnchor ||
+        nextAnimation !== seatAnimation ||
+        nextProgress !== seatProgress;
       hitSeatAnchor = nextSeat?.anchor;
       seatAnimation = nextAnimation;
       seatProgress = nextProgress;
@@ -281,6 +338,10 @@ function createGuestAvatar(
     },
     appearance() {
       return {
+        outfit: fit % 12,
+        features: appearanceFor(appearanceSeed),
+        dancing: dancer.active,
+        dance: dancer.move,
         clip: current.getClip().name,
         clipTime: current.time,
         effect,
@@ -321,7 +382,11 @@ function addAvatarLighting(scene: Scene, art03: boolean) {
   const sky = new HemisphereLight("#c3d4f4", art03 ? "#615062" : "#514650", 0.68);
   const key = new DirectionalLight("#fff4e9", art03 ? 0.54 : 0.46);
   const rim = new DirectionalLight("#98a7fb", art03 ? 0.41 : 0.26);
-  const amber = new PointLight(art03 ? "#ffc99e" : "#ffb777", art03 ? 58 : 28, art03 ? 23 : 17);
+  const amber = new PointLight(
+    art03 ? "#ffc99e" : "#ffb777",
+    art03 ? 58 : 28,
+    art03 ? 23 : 17,
+  );
   key.position.set(-4.5, 10, 5.8);
   rim.position.set(3, 4, -8);
   if (art03) amber.position.set(0, 7.2, 3.5);
@@ -350,7 +415,9 @@ function playGestureSound(context: AudioContext) {
 }
 
 export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) {
-  const startup: Record<string, number> | undefined = options.diagnostics ? {} : undefined;
+  const startup: Record<string, number> | undefined = options.diagnostics
+    ? {}
+    : undefined;
   const startupBegan = startup ? performance.now() : 0;
   let startupCheckpoint = startupBegan;
   function measureStartup(phase: string) {
@@ -366,7 +433,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     if (unavailable) return;
     unavailable = true;
     loadError = error;
-    options.onUnavailable();
+    options.onUnavailable(error === "WebGL context lost.");
   };
   let quality: WorldQuality = "auto";
   let autoResolution = createAutoWorldResolution();
@@ -382,6 +449,18 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     return {
       update(_snapshot: WorldSnapshot | null) {},
       setChatBubbles(_messages: readonly WorldAvatarChatBubble[]) {},
+      photo() {},
+      clip() {
+        return false;
+      },
+      chooseDance(_index: number) {},
+      changeCamera(_mode: CameraMode) {},
+      metrics() {
+        return undefined;
+      },
+      spatial(_on: boolean) {},
+      artwork(_url: string) {},
+      cheer() {},
       setQuality(_quality: WorldQuality) {},
       setStageMotionReduced(_reduced: boolean) {},
       setInputBlocked(_blocked: boolean) {},
@@ -392,6 +471,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     };
   }
   const { scene, canvas, renderer } = surface;
+  const capture = createCapture(canvas);
+  const finish = art03 ? createFinish() : null;
+  let sleeveUrl = "",
+    sleeve: HTMLImageElement | undefined;
   const avatarScene = new Scene();
   const actors = new Group();
   avatarScene.add(actors);
@@ -412,9 +495,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   const picker = createWorldAvatarPicker();
   // A batched actor has no individually rendered skeleton. Reuse one unrendered
   // body volume for those hit tests without promoting any actor to a higher LOD.
-  const batchedPickVolume = art03 && options.onSelectGuest
-    ? new Mesh(new CapsuleGeometry(0.26, 1.22, 3, 8), selectionRing.material)
-    : undefined;
+  const batchedPickVolume =
+    art03 && options.onSelectGuest
+      ? new Mesh(new CapsuleGeometry(0.26, 1.22, 3, 8), selectionRing.material)
+      : undefined;
   const batchedPickMeshes = batchedPickVolume ? [batchedPickVolume] : [];
   const art = createArtLighting(scene, renderer);
   renderer.info.autoReset = false;
@@ -460,6 +544,18 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let floorReflectionsEnabled = true;
   let contactShadows: ReturnType<typeof createWorldContactShadows> | undefined;
   let cameraPreview: PerspectiveCamera | undefined;
+  let angle: CameraMode = "follow";
+  const concertView = new PerspectiveCamera(60, 16 / 9, 0.05, 90);
+  function changeCamera(mode: CameraMode) {
+    if (angle === "free" && mode !== "free") camera?.reset();
+    if (mode === "free") camera?.changeMode("free");
+    releaseInput();
+    angle = mode;
+    if (mode !== "follow") cameraPreview = undefined;
+    concertView.fov = mode === "eyes" ? 73 : 48;
+    setAspect(concertView, screenHeight ? screenWidth / screenHeight : 16 / 9);
+    setHoveredGuest(null);
+  }
   let stagePreview: WorldStagePreview | undefined;
   let stageMotionReduced = false;
   let shaderWarmupMs: number | null = null;
@@ -507,9 +603,25 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const localGuest = () => snapshot?.guests.find(({ id }) => id === snapshot?.selfId);
+  let chosenDance: number | undefined;
+  function chooseDance(index: number) {
+    if (Number.isInteger(index) && index >= 1 && index <= 5) {
+      chosenDance = index;
+      options.onDanceChange?.(index);
+    }
+  }
   const localPose = (): WorldPose | undefined =>
-    pose && { x: pose.x, y: pose.y, floor: pose.floor, heading, clip };
-  const visibleView = () => cameraPreview ?? camera?.live;
+    pose && {
+      x: pose.x,
+      y: pose.y,
+      floor: pose.floor,
+      heading,
+      clip,
+      dance: chosenDance,
+    };
+  const visibleView = () =>
+    cameraPreview ??
+    (angle === "follow" || angle === "free" ? camera?.live : concertView);
   const visibleActors = () =>
     !unavailable && !disposed && !lightmapOnly && renderReview?.avatars !== false;
 
@@ -538,8 +650,15 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     const actor = guests.get(id);
     const view = visibleView();
     if (
-      !actor || !room || !view || !localId || id === localId || label.hidden ||
-      !snapshot?.active || inputBlocked || !visibleActors()
+      !actor ||
+      !room ||
+      !view ||
+      !localId ||
+      id === localId ||
+      label.hidden ||
+      !snapshot?.active ||
+      inputBlocked ||
+      !visibleActors()
     )
       return;
     actor.avatar.labelAnchor(selectionAnchor, actor.tier === "near").y -= 0.12;
@@ -568,8 +687,13 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   function guestAt(x: number, y: number) {
     const view = visibleView();
     if (
-      !room || !view || !localId || !snapshot?.active || !options.onSelectGuest ||
-      inputBlocked || !visibleActors()
+      !room ||
+      !view ||
+      !localId ||
+      !snapshot?.active ||
+      !options.onSelectGuest ||
+      inputBlocked ||
+      !visibleActors()
     )
       return null;
     return picker.pick(
@@ -583,6 +707,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     );
   }
 
+  const wardrobe = createWardrobe();
+  const appearanceKit = createAppearanceKit();
   function syncGuests() {
     if (!room || !camera) return;
     const active = snapshot?.active ? snapshot.guests : [];
@@ -600,6 +726,13 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         if (guest.sequence >= existing.guest.sequence) {
           if (existing.guest.displayName !== guest.displayName)
             existing.avatar.setName(guest.displayName);
+          if (
+            guest.style &&
+            (existing.avatar.seed !== guest.style.outfit ||
+              existing.avatar.skinSeed !== styleSeed(guest.style))
+          ) {
+            existing.avatar.changeOutfit(guest.style.outfit, styleSeed(guest.style));
+          }
           existing.guest = guest;
         }
       } else {
@@ -609,6 +742,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           labels,
           options.chatLabelClassName,
           anchors.size > 0,
+          wardrobe,
+          appearanceKit,
           options.onSelectGuest && guest.id !== snapshot?.selfId
             ? (label) => selectGuestLabel(guest.id, label)
             : undefined,
@@ -625,6 +760,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     const self = localGuest();
     if (snapshot?.active && self && self.id !== localId) {
       localId = self.id;
+      chosenDance = self.dance;
       pose = { x: self.x, y: self.y, floor: self.floor, surface: "Main" };
       heading = desiredHeading = self.heading;
       clip = self.clip;
@@ -632,12 +768,14 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       lastPublished = localPose();
       nextSend = 0;
       camera.reset();
+      if (angle === "free") camera.changeMode("free");
     }
     if (!snapshot?.active && localId !== null) {
       localId = null;
       pose = getStudioSpawn(room.plan);
       keys.clear();
       camera.reset();
+      if (angle === "free") camera.changeMode("free");
     }
   }
 
@@ -724,8 +862,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
 
   function applyRenderResolution() {
     const scale = resolutionOverride ?? worldRenderScale(quality, autoResolution.scale);
-    const pixelRatio = worldScenePixelRatio(quality, nativeDpr, scale);
-    surface?.setBufferPixelRatio(pixelRatio);
+    surface?.setBufferPixelRatio(worldScenePixelRatio(quality, nativeDpr, scale));
+    const pixelRatio = renderer.getPixelRatio();
     if (!screenWidth || !screenHeight) return;
     const context = renderer.getContext();
     const next = {
@@ -761,6 +899,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     screenWidth = width;
     screenHeight = height;
     if (camera) setAspect(camera.live, width / height);
+    setAspect(concertView, width / height);
     if (cameraPreview) setAspect(cameraPreview, width / height);
     autoResolution.reset();
     applyRenderResolution();
@@ -785,9 +924,17 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     },
     { signal },
   );
-  document.addEventListener("visibilitychange", () => autoResolution.reset(), {
-    signal,
-  });
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      autoResolution.reset();
+      previousFrame = 0;
+      if (document.hidden) releaseInput();
+    },
+    {
+      signal,
+    },
+  );
 
   function unlockAudio() {
     if (!snapshot?.gestureAvailable && !snapshot?.gestureConsent) return;
@@ -869,6 +1016,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   function nudge(right: number, ahead: number) {
+    if (angle === "free" && camera && pose && !inputBlocked) {
+      camera.tick(pose, { right, ahead, lift: 0 }, 0.055);
+      return;
+    }
     if (inputBlocked || !Number.isFinite(right) || !Number.isFinite(ahead)) return;
     const amount = Math.max(1, Math.hypot(right, ahead));
     if (advance(right / amount, ahead / amount, Math.min(amount, 1))) {
@@ -883,7 +1034,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     const current = localPose();
     if (!current) return;
     const previous = lastPublished;
-    const changedClip = current.clip !== previous?.clip;
+    const changedClip =
+      current.clip !== previous?.clip || current.dance !== previous?.dance;
     if (
       previous &&
       !changedClip &&
@@ -946,23 +1098,118 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     lastPublished = localPose();
   }
 
+  let jets: ReturnType<typeof createFogJets> | undefined;
+  let night: ReturnType<typeof createNight> | undefined;
+  let meter: ReturnType<typeof createStageMeter> | undefined;
+  let musicReactive = true;
+  const groove = createGroove();
+
+  const arrangement = createArrangement();
+  let reactionAt = -Infinity,
+    collective = 0;
+  let averageMs = 0;
+  let spatial = false;
+  const acoustic = { x: 0, z: 0, yaw: 0 };
+  let danceLive = false;
   function updateStage(now: number, dt: number) {
     if (!stage) return;
-    const cue = readWorldStageCue(now, presentedTime || Date.now(), options.getSharedClock?.() ?? null, stagePreview);
+    const clock = options.getSharedClock?.() ?? null;
+    const cue = readWorldStageCue(
+      now,
+      presentedTime || Date.now(),
+      clock,
+      stagePreview,
+    );
     const stageQuality = worldStageQuality(quality, autoResolution.scale);
     const reduced = stageMotionReduced || reducedMotion.matches;
-    stage.update(cue, now, dt, stageQuality, reduced);
-    reflection?.update(cue.preset, cue.elapsedSeconds, dt, floorReflectionsEnabled && stageQuality === "high", reduced);
+    if (!meter && options.musicElement?.current) {
+      meter = createStageMeter(options.musicElement.current, signal);
+    }
+    const levels =
+      meter?.(
+        now,
+        musicReactive && !reduced && cue.preset !== "STANDBY",
+        spatial && cue.preset !== "STANDBY" ? acoustic : undefined,
+      ) ?? quietStage;
+    danceLive =
+      levels !== quietStage &&
+      !reduced &&
+      cue.preset !== "STANDBY" &&
+      !renderReview?.freezeAnimations;
+
+    const track = clock?.session.track;
+    const desk =
+      snapshot?.desk && snapshot.desk.performanceId === track?.id
+        ? snapshot.desk
+        : undefined;
+    groove.update(cue.elapsedSeconds, levels, danceLive, desk?.program);
+    const phrase = arrangement.read(
+      track?.id ?? "",
+      cue.elapsedSeconds,
+      clock?.session.loop === false ? (track?.durationSeconds ?? 0) : 0,
+      cue.preset !== "STANDBY",
+      levels,
+      desk?.program?.drops,
+    );
+    const feedback =
+      cue.preset !== "STANDBY"
+        ? collective * Math.exp(-Math.max(0, now - reactionAt) / 1200)
+        : 0;
+    stage.update(
+      cue,
+      now,
+      dt,
+      stageQuality,
+      reduced,
+      levels,
+      phrase,
+      desk,
+      presentedTime,
+      feedback,
+    );
+    jets?.update(
+      cue.elapsedSeconds,
+      cue.preset !== "STANDBY",
+      !reduced && stageQuality !== "low",
+      dt,
+      stage.look.accent,
+      desk?.fogAt ? (presentedTime - desk.fogAt) / 1000 : -1,
+    );
+    night?.update(
+      stage.house,
+      dt,
+      stageQuality,
+      reduced,
+      stage.focusEnabled,
+      stage.look,
+    );
+    if (night) renderer.toneMappingExposure = 0.13 + 0.19 * stage.house.rig;
+    reflection?.update(
+      cue.preset,
+      cue.elapsedSeconds,
+      dt,
+      floorReflectionsEnabled && stageQuality === "high",
+      reduced,
+      levels.bass + levels.pulse,
+      stage.house.rig,
+    );
     if (pose) zoneReflections?.update(stageQuality, pose.x, -pose.y, dt);
   }
 
+  const allowFrame = frameGate();
   function draw(now: number) {
     if (disposed || unavailable || !pose || !camera || !room) return;
+    if (document.hidden || !allowFrame(now)) {
+      frameRequest = requestAnimationFrame(draw);
+      return;
+    }
     if (frames === 0) measureStartup("firstCallbackWaitMs");
     const elapsed = previousFrame ? Math.max(0, now - previousFrame) : 0;
     const dt = Math.min(elapsed / 1000, 0.075);
     previousFrame = now;
     frameMs = elapsed;
+    if (elapsed > 0 && elapsed < 500)
+      averageMs = averageMs ? averageMs * 0.94 + elapsed * 0.06 : elapsed;
     if (
       quality === "auto" &&
       resolutionOverride === null &&
@@ -978,16 +1225,19 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     );
     const self = localGuest();
     const ownSeat = seatVisual(self);
-    const right = self?.seat
-      ? 0
-      : Number(keys.has("d") || keys.has("arrowright")) -
-        Number(keys.has("a") || keys.has("arrowleft"));
-    const ahead = self?.seat
-      ? 0
-      : Number(keys.has("w") || keys.has("arrowup")) -
-        Number(keys.has("s") || keys.has("arrowdown"));
+    const right =
+      self?.seat && angle !== "free"
+        ? 0
+        : Number(keys.has("d") || keys.has("arrowright")) -
+          Number(keys.has("a") || keys.has("arrowleft"));
+    const ahead =
+      self?.seat && angle !== "free"
+        ? 0
+        : Number(keys.has("w") || keys.has("arrowup")) -
+          Number(keys.has("s") || keys.has("arrowdown"));
     if (right || ahead) settleAfter = now + 390;
-    const moved = !!(right || ahead) && advance(right, ahead, speed * dt);
+    const moved =
+      angle !== "free" && !!(right || ahead) && advance(right, ahead, speed * dt);
     heading += turnTo(heading, desiredHeading) * (1 - Math.exp(-15 * dt));
     heading = Math.atan2(Math.sin(heading), Math.cos(heading));
     clip = !self?.seat && (moved || now < nudgeUntil) ? "Walk" : "Idle";
@@ -1001,7 +1251,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           floor: ownSeat.y - ownSeat.cameraLowering,
         }
       : pose;
-    camera.tick(viewingPose, { right, ahead, lift: 0 }, dt);
+
+    camera.tick(
+      viewingPose,
+      { right, ahead, lift: Number(keys.has("r")) - Number(keys.has("q")) },
+      dt,
+    );
     refreshSeatPrompt();
 
     const event = latestGesture;
@@ -1018,11 +1273,37 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       heardGesture = event.id;
       playGestureSound(audio);
     }
-    const view = cameraPreview ?? camera.live;
+    if (angle === "eyes") {
+      const { yaw, pitch } = camera.read(viewingPose);
+      concertView.position.set(viewingPose.x, viewingPose.floor + 1.6, -viewingPose.y);
+      concertView.rotation.set(0.24 - pitch, -yaw, 0, "YXZ");
+    } else if (angle === "stage") {
+      concertView.position.set(0, 2.42, -1.6);
+      concertView.lookAt(0, 2.03, -10.25);
+    }
+    if (angle === "cinema") {
+      const phase = stageMotionReduced || reducedMotion.matches ? 0 : now / 1000;
+      concertView.position.set(
+        2.8 * Math.sin(phase * 0.23),
+        2.65 + 0.52 * Math.cos(phase * 0.34),
+        -1.75 + 2.2 * Math.sin(0.19 * phase),
+      );
+      concertView.lookAt(0, 1.91, -10.4);
+    }
+    const view =
+      cameraPreview ??
+      (angle === "follow" || angle === "free" ? camera.live : concertView);
     if (deckDetail) {
       const distance = quality === "low" ? 13 : 22;
       const cutoff = distance + (deckDetail.mesh.visible ? 1 : 0);
-      deckDetail.mesh.visible = forceDeckDetail || view.position.distanceToSquared(deckDetail.center) <= cutoff * cutoff;
+      deckDetail.mesh.visible =
+        forceDeckDetail ||
+        view.position.distanceToSquared(deckDetail.center) <= cutoff * cutoff;
+    }
+    if (spatial) {
+      acoustic.x = pose.x;
+      acoustic.z = -pose.y;
+      acoustic.yaw = camera.read(viewingPose).yaw;
     }
     updateStage(now, dt);
     const avatarsVisible = renderReview?.avatars !== false;
@@ -1035,7 +1316,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       avatarScene.add(crowd.root);
     }
     const crowdFrame = optimized && avatarsVisible ? crowd : undefined;
-    const crowdQuality = quality === "auto" ? "balanced" : quality;
+    const crowdQuality = worldStageQuality(quality, autoResolution.scale);
     if (crowdFrame) {
       crowdFrame.begin(
         view,
@@ -1046,95 +1327,120 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       );
     } else crowd?.clear();
     const interpolation = 1 - Math.exp(-11 * dt);
-    if (avatarsVisible) for (const actor of guests.values()) {
-      const { guest, avatar } = actor;
-      const seat = guest.id === localId ? ownSeat : seatVisual(guest);
-      const position = avatar.root.position;
-      if (seat) {
-        if (
-          hoverPosition &&
-          Math.abs(seat.x - position.x) + Math.abs(seat.y - position.y) +
-            Math.abs(seat.z - position.z) > 0.012
-        ) hoverDirty = true;
-        position.set(seat.x, seat.y, seat.z);
-        avatar.root.rotation.y = seat.heading;
-      } else if (guest.id === localId) {
-        position.set(pose.x, pose.floor, -pose.y);
-        avatar.root.rotation.y = heading;
-      } else {
-        const dx = guest.x - position.x;
-        const dz = -guest.y - position.z;
-        const turn = turnTo(avatar.root.rotation.y, guest.heading);
-        if (
-          hoverPosition &&
-          (Math.abs(dx) + Math.abs(dz) + Math.abs(guest.floor - position.y) > 0.012 ||
-            Math.abs(turn) > 0.015)
-        ) hoverDirty = true;
-        position.x += dx * interpolation;
-        position.z += dz * interpolation;
-        if (art03) {
-          const inMotion = Math.abs(dx) + Math.abs(dz) > 0.0001;
-          position.y = inMotion
-            ? (studioSupportHeight(room.plan, position.x, -position.z) ?? guest.floor)
-            : guest.floor;
-        } else {
-          position.y += (guest.floor - position.y) * interpolation;
-        }
-        avatar.root.rotation.y += turn * interpolation;
-      }
-      const protectedActor =
-        guest.id === localId ||
-        (chatFrame && chat.messageFor(guest.id)) ||
-        (event &&
-          gestureAge >= 0 &&
-          gestureAge < effectSeconds &&
-          (guest.id === event.actorId || guest.id === event.targetId));
-      const previousTier = actor.tier;
-      const prior = previousTier === "outside" ? undefined : previousTier;
-      const tier =
-        protectedActor || !crowdFrame
-          ? "near"
-          : crowdFrame.classify(
-              avatar.root.position,
-              prior,
-              crowdQuality,
-            );
-      actor.tier =
-        tier !== "outside" && (seat || (guest.clip === "Walk" && crowdQuality === "high")) ? "near" : tier;
-      if (hoverPosition && actor.tier !== previousTier) hoverDirty = true;
-      if (actor.tier !== "outside") {
+    if (avatarsVisible)
+      for (const actor of guests.values()) {
+        const { guest, avatar } = actor;
+        const seat = guest.id === localId ? ownSeat : seatVisual(guest);
         const position = avatar.root.position;
-        const surface = seat?.phase === "seated"
-          ? seat.anchor.seatType === "sofa"
-            ? seat.anchor.position[1]
-            : seat.anchor.supportHeight
-          : position.y;
-        contactShadows?.place(position, surface, seat?.phase === "seated");
+        if (seat) {
+          if (
+            hoverPosition &&
+            Math.abs(seat.x - position.x) +
+              Math.abs(seat.y - position.y) +
+              Math.abs(seat.z - position.z) >
+              0.012
+          )
+            hoverDirty = true;
+          position.set(seat.x, seat.y, seat.z);
+          avatar.root.rotation.y = seat.heading;
+        } else if (guest.id === localId) {
+          position.set(pose.x, pose.floor, -pose.y);
+          avatar.root.rotation.y = heading;
+        } else {
+          const dx = guest.x - position.x;
+          const dz = -guest.y - position.z;
+          const turn = turnTo(avatar.root.rotation.y, guest.heading);
+          if (
+            hoverPosition &&
+            (Math.abs(dx) + Math.abs(dz) + Math.abs(guest.floor - position.y) > 0.012 ||
+              Math.abs(turn) > 0.015)
+          )
+            hoverDirty = true;
+          position.x += dx * interpolation;
+          position.z += dz * interpolation;
+          if (art03) {
+            const inMotion = Math.abs(dx) + Math.abs(dz) > 0.0001;
+            position.y = inMotion
+              ? (studioSupportHeight(room.plan, position.x, -position.z) ?? guest.floor)
+              : guest.floor;
+          } else {
+            position.y += (guest.floor - position.y) * interpolation;
+          }
+          avatar.root.rotation.y += turn * interpolation;
+        }
+        const protectedActor =
+          guest.id === localId ||
+          guest.role === "performer" ||
+          guest.id === selectedId ||
+          (chatFrame && chat.messageFor(guest.id)) ||
+          (event &&
+            gestureAge >= 0 &&
+            gestureAge < effectSeconds &&
+            (guest.id === event.actorId || guest.id === event.targetId));
+        const previousTier = actor.tier;
+        const prior = previousTier === "outside" ? undefined : previousTier;
+        const tier =
+          protectedActor || !crowdFrame
+            ? "near"
+            : crowdFrame.classify(avatar.root.position, prior, crowdQuality);
+        actor.tier =
+          tier !== "outside" &&
+          (seat ||
+            (guest.clip === "Walk" && crowdQuality === "high" && guests.size < 20))
+            ? "near"
+            : tier;
+        if (hoverPosition && actor.tier !== previousTier) hoverDirty = true;
+        if (actor.tier !== "outside") {
+          const position = avatar.root.position;
+          const surface =
+            seat?.phase === "seated"
+              ? seat.anchor.seatType === "sofa"
+                ? seat.anchor.position[1]
+                : seat.anchor.supportHeight
+              : position.y;
+          contactShadows?.place(position, surface, seat?.phase === "seated");
+        }
+        avatar.root.visible =
+          actor.tier === "near" &&
+          !(angle === "eyes" && !cameraPreview && guest.id === localId);
+        if (!avatar.root.visible) avatar.clearDance();
+        if (actor.tier === "near") {
+          avatar.tick(
+            guest.id === localId ? clip : guest.clip,
+            renderReview?.freezeAnimations ? 0 : dt,
+            event,
+            gestureAge,
+            groove.frame,
+            danceLive && guest.role === "audience",
+            guest.id === localId ? chosenDance : guest.dance,
+            seat,
+          );
+        } else if (actor.tier !== "outside") {
+          crowdFrame?.place(
+            actor.tier,
+            avatar.root,
+            guest.clip === "Walk" ? "walk" : "idle",
+            avatar.seed,
+            danceLive && guest.role === "audience" ? groove.frame : undefined,
+            avatar.skinSeed,
+          );
+        }
       }
-      avatar.root.visible = actor.tier === "near";
-      if (actor.tier === "near") {
-        avatar.tick(
-          guest.id === localId ? clip : guest.clip,
-          renderReview?.freezeAnimations ? 0 : dt,
-          event,
-          gestureAge,
-          seat,
-        );
-      } else if (actor.tier !== "outside") {
-        crowdFrame?.place(actor.tier, avatar.root, guest.clip === "Walk" ? "walk" : "idle");
-      }
-    }
     crowdFrame?.end();
     contactShadows?.end();
     const selected = selectedId ? guests.get(selectedId) : undefined;
     selectionRing.visible = Boolean(
-      selected && selected.tier !== "outside" && selectedId !== localId &&
-      snapshot?.active && visibleActors(),
+      selected &&
+        selected.tier !== "outside" &&
+        selectedId !== localId &&
+        snapshot?.active &&
+        visibleActors(),
     );
     if (selectionRing.visible && selected) {
       const { position } = selected.avatar.root;
       const floor = selected.guest.seat
-        ? (studioSupportHeight(room.plan, position.x, -position.z) ?? selected.guest.floor)
+        ? (studioSupportHeight(room.plan, position.x, -position.z) ??
+          selected.guest.floor)
         : position.y;
       selectionRing.position.set(position.x, floor + 0.035, position.z);
     }
@@ -1147,11 +1453,20 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       } else surface?.render(view);
       renderer.autoClear = false;
       try {
+        if (night) renderer.toneMappingExposure = 0.51;
         renderer.render(avatarScene, view);
+        finish?.render(
+          renderer,
+          quality === "high" &&
+            !renderReview &&
+            !stageMotionReduced &&
+            !reducedMotion.matches,
+        );
       } finally {
         renderer.autoClear = true;
       }
     }
+    capture.frame();
     if (hoveredId && !visibleActors()) setHoveredGuest(null);
     if (
       visibleActors() &&
@@ -1269,7 +1584,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         event.metaKey ||
         event.altKey ||
         (isInterface(event.target) &&
-          (!/^[wasd]$/i.test(event.key) ||
+          (!/^[wasd1-5]$/i.test(event.key) ||
             !(event.target instanceof Element) ||
             Boolean(
               event.target.closest(
@@ -1279,7 +1594,20 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       )
         return;
       const key = event.key.toLowerCase();
-      if (key === "e" && !event.repeat && seatPrompt) {
+      if (/^[1-5]$/.test(key) && !event.repeat && !event.shiftKey) {
+        if (
+          event.target instanceof Element &&
+          event.target.closest(
+            "textarea,input,[contenteditable],[role=textbox],dialog,[aria-modal=true]",
+          )
+        )
+          return;
+        event.preventDefault();
+        chooseDance(Number(key));
+      } else if (angle === "free" && (key === "q" || key === "r")) {
+        event.preventDefault();
+        keys.add(key);
+      } else if (key === "e" && !event.repeat && seatPrompt) {
         event.preventDefault();
         interactSeat();
       } else if (key === "f" && !event.repeat && snapshot.gestureAvailable) {
@@ -1287,7 +1615,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         requestGesture();
       } else if (movementKeys.has(key)) {
         event.preventDefault();
-        if (!localGuest()?.seat) keys.add(key);
+        if (angle === "free" || !localGuest()?.seat) keys.add(key);
       }
     },
     { signal },
@@ -1448,9 +1776,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       drawCalls,
       triangles,
       textures: renderer.info.memory.textures,
+      geometries: renderer.info.memory.geometries,
+      programs: renderer.info.programs?.length,
       shaderWarmupMs,
       startup,
       frameMs,
+      fps: averageMs ? Math.round(1000 / averageMs) : 0,
       renderResolution,
       seatPrompt,
       player: pose && {
@@ -1482,15 +1813,24 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           floor: guest.floor,
           heading: guest.heading,
           clip: guest.clip,
+          dance: guest.dance,
         },
       })),
       camera: pose && camera?.read(pose),
       gesture: latestGesture,
+      cameraMode: angle,
+      desk: snapshot?.desk,
+      finish: finish?.enabled,
+      fogJets: jets?.mesh.visible,
+      groove: { ...groove.frame },
       stage: stage?.read(),
       selection: { selectedId, hoveredId, ringVisible: selectionRing.visible },
       roomEnvironmentIntensity: scene.environmentIntensity,
       zoneReflections: zoneReflections?.read(),
-      stageDetailLod: deckDetail && { visible: deckDetail.mesh.visible, forced: forceDeckDetail },
+      stageDetailLod: deckDetail && {
+        visible: deckDetail.mesh.visible,
+        forced: forceDeckDetail,
+      },
       lightmapOnly,
       renderReview,
       lightmap: room && {
@@ -1517,11 +1857,23 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     const next = WORLD_STAGE_PRESETS.find((value) => value === preset);
     if (!next) return;
     const nextPattern = WORLD_STAGE_PATTERNS.find((value) => value === pattern);
-    const fixedElapsedSeconds = typeof phase === "number" && Number.isFinite(phase) && phase >= 0 ? phase : undefined;
-    stagePreview = { preset: next, pattern: nextPattern, startedAtMs: performance.now(), fixedElapsedSeconds };
+    const fixedElapsedSeconds =
+      typeof phase === "number" && Number.isFinite(phase) && phase >= 0
+        ? phase
+        : undefined;
+    stagePreview = {
+      preset: next,
+      pattern: nextPattern,
+      startedAtMs: performance.now(),
+      fixedElapsedSeconds,
+    };
   }
 
-  function setVenueCameraPreview(position: unknown, target: unknown, fov: unknown = 57) {
+  function setVenueCameraPreview(
+    position: unknown,
+    target: unknown,
+    fov: unknown = 57,
+  ) {
     if (position === null) {
       cameraPreview = undefined;
       hoverDirty = true;
@@ -1529,7 +1881,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     }
     const isPoint = (value: unknown): value is [number, number, number] =>
       Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
-    if (!isPoint(position) || !isPoint(target) || typeof fov !== "number" || !Number.isFinite(fov))
+    if (
+      !isPoint(position) ||
+      !isPoint(target) ||
+      typeof fov !== "number" ||
+      !Number.isFinite(fov)
+    )
       return;
     cameraPreview ??= new PerspectiveCamera(57, 16 / 9, 0.07, 90);
     cameraPreview.position.set(...position);
@@ -1545,7 +1902,13 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     setVenueStagePreview,
     setVenueCameraPreview,
     setVenueEnvironmentPreview(value: unknown) {
-      if (value === 1 || value === 0.8 || value === 0.725 || value === 0.65 || value === 0.5) {
+      if (
+        value === 1 ||
+        value === 0.8 ||
+        value === 0.725 ||
+        value === 0.65 ||
+        value === 0.5
+      ) {
         stage?.setRoomEnvironmentScale(value);
       }
     },
@@ -1578,7 +1941,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       lightmapReview.setComposite(renderReview);
     },
     setVenueFloorPoolsPreview(value: unknown) {
-      if (typeof value === "boolean" || value === null) stage?.setFloorPoolsPreview(value ?? undefined);
+      if (typeof value === "boolean" || value === null)
+        stage?.setFloorPoolsPreview(value ?? undefined);
     },
     setVenueStageEffects(value: unknown) {
       const effects = readStageEffectSelection(value);
@@ -1614,8 +1978,26 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         setAspect(camera.live, screenWidth / screenHeight);
       scene.add(loaded.model.root);
       if (art03) {
+        // Static LED spill and its decal retain the original cyan/violet palette.
+        loaded.model.root.traverse((object) => {
+          if (
+            object instanceof PointLight &&
+            /^ART_LED_(cyan|violet)_spill$/.test(object.name)
+          )
+            object.visible = false;
+          if (
+            object instanceof Mesh &&
+            object.material.name === "ART | Static floor color bounce"
+          ) {
+            object.visible = false;
+            object.material.visible = false;
+          }
+        });
         interior = instanceInterior(loaded.model.root);
-        building = mergeWorldStaticSurfaces(loaded.model.root, Boolean(loaded.lightmap.probes));
+        building = mergeWorldStaticSurfaces(
+          loaded.model.root,
+          Boolean(loaded.lightmap.probes),
+        );
       }
       measureStartup("geometrySetupMs");
       art.apply(loaded.model, true, !art03);
@@ -1623,10 +2005,19 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       if (loaded.lightmap.probes && scene.environment) {
         loaded.model.root.traverse((object) => {
           if (object.userData.name !== "Gate D | Deck and mixer finishing") return;
-          deckDetail = { mesh: object, center: new Box3().setFromObject(object).getCenter(new Vector3()) };
+          deckDetail = {
+            mesh: object,
+            center: new Box3().setFromObject(object).getCenter(new Vector3()),
+          };
         });
-        zoneReflections = await createWorldZoneReflections(loaded.model.root, renderer, scene.environment, avatarSky, signal, loaded.lightmap.probes)
-          .catch(() => null);
+        zoneReflections = await createWorldZoneReflections(
+          loaded.model.root,
+          renderer,
+          scene.environment,
+          avatarSky,
+          signal,
+          loaded.lightmap.probes,
+        ).catch(() => null);
         if (disposed || unavailable) {
           zoneReflections?.dispose();
           return;
@@ -1634,14 +2025,28 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       }
       measureStartup("reflectionSetupMs");
       if (options.onSelectGuest) picker.setVenue(loaded.model.root);
-      if (options.diagnostics) lightmapReview = createWorldLightmapReview(loaded.model.root, scene, renderer);
+      if (options.diagnostics)
+        lightmapReview = createWorldLightmapReview(loaded.model.root, scene, renderer);
       avatarScene.fog = scene.fog;
       avatarScene.environment = scene.environment;
       avatarScene.environmentIntensity = scene.environmentIntensity;
       art.setBeamScene(avatarScene);
       if (art03) {
+        if (loaded.artContracts) {
+          night = createNight(
+            scene,
+            avatarScene,
+            loaded.artContracts.stageControls.performerPosition,
+          );
+        }
+        jets = createFogJets();
+        avatarScene.add(jets.mesh);
         stage = createWorldStageLighting(loaded.model.root, scene, avatarScene);
-        reflection = createWorldStageReflection(loaded.model.root, loaded.plan);
+        reflection = createWorldStageReflection(
+          loaded.model.root,
+          loaded.plan,
+          stage.look,
+        );
         if (reflection) scene.add(reflection.mesh);
         contactShadows = createWorldContactShadows(avatarScene);
       }
@@ -1676,11 +2081,103 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       inputBlocked = blocked;
       if (blocked) releaseInput();
     },
+    photo: capture.request,
+    clip: capture.clip,
+    changeCamera,
+    spatial(on: boolean) {
+      spatial = on;
+    },
+    artwork(url: string) {
+      if (!stage || sleeveUrl === url) return;
+      sleeveUrl = url;
+      stage.setImage(null);
+      if (sleeve) sleeve.onload = null;
+      if (!url || new URL(url, location.origin).origin !== location.origin) return;
+      const img = new Image();
+      sleeve = img;
+      img.onload = () => {
+        if (disposed || sleeve !== img) return;
+        const square = document.createElement("canvas");
+        square.width = square.height = 512;
+        const w = Math.min(img.naturalWidth, img.naturalHeight);
+        square
+          .getContext("2d")
+          ?.drawImage(
+            img,
+            (img.naturalWidth - w) / 2,
+            (img.naturalHeight - w) / 2,
+            w,
+            w,
+            0,
+            0,
+            512,
+            512,
+          );
+        stage?.setImage(square);
+        img.onload = null;
+        sleeve = undefined;
+      };
+      img.src = url;
+    },
+    cheer() {
+      const now = performance.now();
+      collective = Math.min(
+        1,
+        0.53 + collective * Math.exp(-(now - reactionAt) / 1300),
+      );
+      reactionAt = now;
+    },
+    metrics() {
+      return {
+        fps: averageMs ? Math.round(1000 / averageMs) : 0,
+        drawCalls,
+        triangles,
+      };
+    },
     setQuality(next: WorldQuality) {
       if (next === quality) return;
       quality = next;
       if (next === "auto") autoResolution = createAutoWorldResolution();
       applyQuality();
+    },
+    setPreviewAppearance(index: number) {
+      if (
+        options.diagnostics &&
+        localId &&
+        Number.isInteger(index) &&
+        index >= 0 &&
+        index < 8
+      ) {
+        const avatar = guests.get(localId)?.avatar;
+        avatar?.changeOutfit(
+          avatar.seed,
+          (index << 12) |
+            ((index % 6) << 18) |
+            ((index % 4) << 22) |
+            (((index + 1) % 4) << 24),
+        );
+      }
+    },
+    setPreviewOutfit(index: number) {
+      if (
+        options.diagnostics &&
+        localId &&
+        Number.isInteger(index) &&
+        index >= 0 &&
+        index < 12
+      ) {
+        guests.get(localId)?.avatar.changeOutfit(index);
+      }
+    },
+    fireFog() {
+      if (options.diagnostics) jets?.fire();
+    },
+    chooseDance,
+    setClubLook(name: string) {
+      if (options.diagnostics) stage?.look.select(name);
+    },
+    setMusicReactive(enabled: boolean) {
+      musicReactive = enabled;
     },
     setStageMotionReduced(reduced: boolean) {
       stageMotionReduced = reduced;
@@ -1694,8 +2191,15 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       controller.abort();
       cancelAnimationFrame(frameRequest);
       chat.dispose();
+      wardrobe.dispose();
+      appearanceKit.dispose();
       crowd?.dispose();
       building?.dispose();
+      capture.dispose();
+      finish?.dispose();
+      if (sleeve) sleeve.onload = null;
+      jets?.dispose();
+      night?.dispose();
       stage?.dispose();
       reflection?.dispose();
       lightmapReview?.dispose();

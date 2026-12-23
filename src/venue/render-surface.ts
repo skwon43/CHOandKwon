@@ -1,5 +1,6 @@
 import { type Camera, Color, Scene, WebGLRenderer } from "three";
 
+import { safeRatio } from "./world-gpu";
 export function createVenueRenderSurface(
   host: HTMLElement,
   background: string,
@@ -7,13 +8,24 @@ export function createVenueRenderSurface(
   initialPixelRatio = Math.min(window.devicePixelRatio, 1.5),
 ) {
   const canvas = document.createElement("canvas");
-  const context = canvas.getContext("webgl2", { antialias: true, alpha: false });
+  // Match the RGBA8 framebuffer texture used by the high-quality bright pass.
+  // The venue still paints an opaque scene background.
+  const context = canvas.getContext("webgl2", { antialias: true, alpha: true });
   if (!context) return null;
 
   const renderer = new WebGLRenderer({ canvas, context, antialias: true });
   const scene = new Scene();
   scene.background = new Color(background);
-  canvas.addEventListener("webglcontextlost", onUnavailable);
+  const maxSide = Math.min(
+    4096,
+    renderer.capabilities.maxTextureSize,
+    context.getParameter(context.MAX_RENDERBUFFER_SIZE),
+  );
+  function lost(e: Event) {
+    e.preventDefault();
+    onUnavailable();
+  }
+  canvas.addEventListener("webglcontextlost", lost);
   host.append(canvas);
 
   let observer: ResizeObserver | undefined;
@@ -22,7 +34,12 @@ export function createVenueRenderSurface(
   let pixelRatio = initialPixelRatio;
 
   function resizeDrawingBuffer() {
-    if (width && height) renderer.setDrawingBufferSize(width, height, pixelRatio);
+    if (width && height)
+      renderer.setDrawingBufferSize(
+        width,
+        height,
+        safeRatio(width, height, pixelRatio, maxSide),
+      );
   }
 
   return {
@@ -58,9 +75,9 @@ export function createVenueRenderSurface(
     },
     dispose() {
       observer?.disconnect();
-      canvas.removeEventListener("webglcontextlost", onUnavailable);
+      canvas.removeEventListener("webglcontextlost", lost);
       renderer.dispose();
-      renderer.forceContextLoss();
+      if (!context.isContextLost()) renderer.forceContextLoss();
       canvas.remove();
     },
   };

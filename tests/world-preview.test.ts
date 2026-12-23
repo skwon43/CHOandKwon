@@ -99,6 +99,29 @@ describe("authoritative venue room", () => {
       });
   }
 
+  it("sends stationary dance changes to peers and validates the move", () => {
+    const room = fixture();
+    const guest = room(actor, { type: "join", connectionId: a }, 1000).snapshot
+      .guests[0];
+    room(partner, { type: "join", connectionId: b }, 1001);
+    const pose = {
+      x: guest.x,
+      y: guest.y,
+      heading: guest.heading,
+      clip: "Idle" as const,
+    };
+    const msg = { type: "sync" as const, connectionId: a };
+    for (const dance of [0, 6, 2.8, "1"])
+      expect(worldMessage.safeParse({ ...msg, pose: { ...pose, dance } }).success).toBe(
+        false,
+      );
+    for (const dance of [1, 2, 3, 4, 5]) {
+      room(actor, { ...msg, pose: { ...pose, dance } }, 1100 + dance * 200);
+      const peers = room(partner, { type: "sync", connectionId: b }, 1200 + dance * 200)
+        .snapshot.guests;
+      expect(peers.find((g) => g.id === actor.publicId)?.dance).toBe(dance);
+    }
+  });
   it("keeps one avatar and protects the latest connection against stale tabs and leave", () => {
     const room = fixture();
     const first = room(actor, { type: "join", connectionId: a }, 1000).snapshot;

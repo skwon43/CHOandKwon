@@ -33,6 +33,7 @@ type ShowcasePlayer = PlaybackAccess & {
   player: ReturnType<typeof useSharedPlayback>;
   live: ReturnType<typeof useLivePerformance>;
   currentPerformance: ShowcasePerformanceView | null;
+  setVenueGain: (gain: number) => void;
   setVenueDockTarget: (element: HTMLDivElement | null) => void;
 };
 
@@ -64,6 +65,7 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
       ? null
       : (player.schedule.find((performance) => performance.id === player.track?.id) ??
         null);
+  const [venueGain, setVenueGain] = useState(1);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
   const alternate = useRef<Alternate | null>(null);
@@ -159,9 +161,10 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    if (player.audioRef.current) player.audioRef.current.volume = volume;
-    if (live.remoteAudioRef.current) live.remoteAudioRef.current.volume = volume;
-  }, [player.audioRef, live.remoteAudioRef, volume]);
+    const gain = volume * (inVenue ? venueGain : 1);
+    if (player.audioRef.current) player.audioRef.current.volume = gain;
+    if (live.remoteAudioRef.current) live.remoteAudioRef.current.volume = gain;
+  }, [player.audioRef, live.remoteAudioRef, volume, venueGain, inVenue]);
 
   useEffect(() => {
     const target = dock.current;
@@ -228,7 +231,14 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
   return (
     <PlaybackAccessContext.Provider value={access}>
       <ShowcaseContext.Provider
-        value={{ ...access, player, live, currentPerformance, setVenueDockTarget }}
+        value={{
+          ...access,
+          player,
+          live,
+          currentPerformance,
+          setVenueDockTarget,
+          setVenueGain,
+        }}
       >
         <div ref={shell} className={showDock ? styles.withDock : undefined}>
           {children}

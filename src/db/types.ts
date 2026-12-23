@@ -287,6 +287,10 @@ export type Database = WorldSocialDatabase &
         string
       >;
     };
+    venue_avatar_styles: import("../venue/world-show").Style & {
+      user_id: string;
+      updated_at: DefaultTimestamp;
+    };
     world_preview_rooms: {
       room_key: string;
       state: ColumnType<import("../venue/world-room").WorldRoomState, string, string>;

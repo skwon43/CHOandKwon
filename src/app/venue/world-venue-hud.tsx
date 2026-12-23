@@ -115,7 +115,10 @@ const connectionLabel = {
   replaced: hudCopy.otherTab,
 };
 
+import { LiveDesk, RoomControls, type VenueControls } from "./world-show-controls";
+
 type HudProps = {
+  controls: VenueControls;
   snapshot: WorldSnapshot | null;
   connection: ReturnType<typeof useWorldPresence>["connection"];
   lite: boolean;
@@ -128,7 +131,11 @@ type HudProps = {
   fullscreenFailed: boolean;
   onToggleFullscreen: () => void;
   onSetQuality: (quality: WorldQuality) => void;
-  stageMotion?: { reduced: boolean; systemReduced: boolean; onChange: (value: boolean) => void };
+  stageMotion?: {
+    reduced: boolean;
+    systemReduced: boolean;
+    onChange: (value: boolean) => void;
+  };
   onToggleLite: () => void;
   onConsent: (value: boolean) => void;
   onNudge: (dx: number, dy: number) => void;
@@ -155,6 +162,7 @@ export default function WorldVenueHud({
   lite,
   unavailable,
   readyForPlay,
+  controls,
   quality,
   renderResolution,
   fullscreen,
@@ -192,6 +200,21 @@ export default function WorldVenueHud({
   );
   const chatView = chatPreference ?? (narrowChat ? "hidden" : "compact");
   const chatOpen = chatView !== "hidden";
+  const hold = useRef<number | undefined>(undefined);
+  const release = useCallback(() => {
+    window.clearInterval(hold.current);
+    hold.current = undefined;
+  }, []);
+  useEffect(() => {
+    if (!readyForPlay) return;
+    window.addEventListener("blur", release);
+    document.addEventListener("visibilitychange", release);
+    return () => {
+      release();
+      window.removeEventListener("blur", release);
+      document.removeEventListener("visibilitychange", release);
+    };
+  }, [readyForPlay, release]);
   const chatTool = useRef<HTMLButtonElement>(null);
   const openedBy = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -662,10 +685,41 @@ export default function WorldVenueHud({
             )}
           </section>
 
-          {panel === "schedule" && <AudioRoom mode="showcase" />}
+          {panel === "schedule" && (
+            <>
+              {onStage && isConnected && live.isPerformer && (
+                <LiveDesk
+                  key={onStage.id}
+                  id={onStage.id}
+                  duration={onStage.durationSeconds}
+                  started={Date.parse(onStage.startsAt)}
+                  hasCover={!!(onStage.coverUrl || onStage.artistAvatarUrl)}
+                  controls={controls}
+                  desk={snapshot?.desk}
+                  serverTime={snapshot?.serverTime}
+                />
+              )}
+              <AudioRoom mode="showcase" />
+            </>
+          )}
 
           {panel === "settings" && (
             <div className={styles.settings}>
+              {!lite && (
+                <RoomControls
+                  hide={() => {
+                    setPanel(null);
+                    onPanelChange(false);
+                    controls.hide();
+                  }}
+                  controls={controls}
+                  guest={
+                    snapshot?.active
+                      ? snapshot.guests.find((g) => g.id === snapshot.selfId)
+                      : undefined
+                  }
+                />
+              )}
               <p className={styles.eyebrow}>{hudCopy.display}</p>
               <label>
                 <span>{copy.worldQuality}</span>
@@ -723,7 +777,6 @@ export default function WorldVenueHud({
                 type="button"
                 className={styles.settingButton}
                 data-testid="world-toggle-lite"
-                disabled={unavailable}
                 onClick={onToggleLite}
               >
                 {lite ? copy.show3d : copy.lite}
@@ -790,7 +843,20 @@ export default function WorldVenueHud({
                   key={key}
                   className={styles.key}
                   aria-label={label}
-                  onClick={() => onNudge(dx, dy)}
+                  style={{ touchAction: "none" }}
+                  onPointerDown={(e) => {
+                    if (e.button !== 0 || !e.isPrimary) return;
+                    release();
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    onNudge(dx, dy);
+                    hold.current = window.setInterval(() => onNudge(dx, dy), 150);
+                  }}
+                  onPointerUp={release}
+                  onLostPointerCapture={release}
+                  onPointerCancel={release}
+                  onClick={(e) => {
+                    if (e.detail === 0) onNudge(dx, dy);
+                  }}
                 >
                   {key}
                 </button>

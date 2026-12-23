@@ -1,0 +1,124 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { chromium } from "playwright";
+import {
+  browserTestBase,
+  requireIsolatedShowcaseOrigin,
+} from "./showcase-browser-fixture.mjs";
+
+const base = browserTestBase(process.argv[2]);
+requireIsolatedShowcaseOrigin(base);
+const b = await chromium.launch({ channel: "chrome" });
+try {
+  const p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  p.setDefaultTimeout(26000);
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("console", (m) => {
+    if (/GL_INVALID|Shader Error/.test(m.text())) errors.push(m.text());
+  });
+  const r = await p.request.post(new URL("/api/auth/sign-up/email", base).href, {
+    headers: { Origin: base.origin },
+    data: {
+      email: `${randomUUID()}@example.test`,
+      password: `LocalOnly!${randomUUID()}`,
+      name: "Graphics Check",
+    },
+  });
+  assert.ok(r.ok());
+  await p.goto(new URL("/venue?worldDiagnostics=1", base).href);
+  const ready = () =>
+    p.waitForFunction(
+      () =>
+        window.venueRenderSnapshot?.()?.player &&
+        window.venueRenderSnapshot().frames > 3,
+    );
+  await ready();
+  await p.getByTestId("world-header-settings").click();
+  for (const mode of ["free", "cinema"]) {
+    await p.getByTestId("venue-camera").selectOption(mode);
+    await p.waitForFunction((m) => window.venueRenderSnapshot().cameraMode === m, mode);
+  }
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await p.getByTestId("world-quality").selectOption("high");
+  await p.waitForFunction(() => window.venueRenderSnapshot().finish === true);
+  const upload = await p.evaluateHandle(() => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.hidden = true;
+    document.body.append(input);
+    return input;
+  });
+  for (const type of ["photo", "video"]) {
+    const next = p.waitForEvent("download");
+    await p.getByTestId(type === "photo" ? "venue-photo" : "venue-clip").click();
+    const dl = await next;
+    await upload.asElement().setInputFiles(await dl.path());
+    const stats = await upload.evaluate(async (input, photo) => {
+      const url = URL.createObjectURL(input.files[0]);
+      const media = document.createElement(photo ? "img" : "video");
+      try {
+        media.muted = true;
+        media.src = url;
+        if (photo) await media.decode();
+        else await media.play();
+        const canvas = document.createElement("canvas");
+        canvas.width = 96;
+        canvas.height = 96;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        function sample() {
+          ctx.drawImage(media, 0, 0, 96, 96);
+          const data = ctx.getImageData(0, 0, 96, 96).data;
+          return data.filter((_, i) => i % 4 !== 3);
+        }
+        const a = sample();
+        let changed = 0;
+        if (!photo) {
+          await new Promise((r) => setTimeout(r, 1100));
+          const b = sample();
+          changed = a.filter((v, i) => Math.abs(v - b[i]) > 5).length;
+        }
+        return {
+          spread: Math.max(...a) - Math.min(...a),
+          changed,
+          audio: photo ? 0 : media.captureStream().getAudioTracks().length,
+        };
+      } finally {
+        if (!photo) media.pause();
+        URL.revokeObjectURL(url);
+      }
+    }, type === "photo");
+    console.log(type, stats);
+    assert.ok(stats.spread > 30);
+    if (type === "video") {
+      assert.ok(stats.changed > 50);
+      assert.equal(stats.audio, 0);
+    }
+  }
+  await p.getByTestId("world-quality").selectOption("balanced");
+  await p.waitForFunction(() => !window.venueRenderSnapshot().finish);
+  await p.getByTestId("venue-clean").click();
+  await p.locator('[data-clean="true"]').waitFor();
+  await p.keyboard.press("Escape");
+  await p.locator('[data-clean="false"]').waitFor();
+  const loss = async () => {
+    await p
+      .locator('[data-venue-mode="3d"] canvas')
+      .first()
+      .evaluate((el) =>
+        el.dispatchEvent(new Event("webglcontextlost", { cancelable: true })),
+      );
+    await p.locator('[data-venue-mode="lite"]').waitFor();
+  };
+  await loss();
+  await ready();
+  assert.equal(await p.evaluate(() => window.venueRenderSnapshot().quality), "low");
+  console.log("Mobile viewport, free / cinema, HUD and simulated low recovery passed");
+  await loss();
+  await p.waitForTimeout(2400);
+  assert.equal(await p.locator('[data-venue-mode="lite"]').count(), 1);
+  assert.deepEqual(errors, []);
+  console.log("Second simulated context loss remained in Lite");
+} finally {
+  await b.close();
+}

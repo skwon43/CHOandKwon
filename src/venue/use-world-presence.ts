@@ -10,6 +10,8 @@ import type {
   WorldSnapshot,
 } from "./world-contract";
 
+import { type Command, type Program, type Style, styleValid } from "./world-show";
+
 const endpoint = "/api/venue/world";
 const movingInterval = 135;
 const idleInterval = 340;
@@ -19,6 +21,9 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
   const [snapshot, setSnapshot] = useState<WorldSnapshot | null>(null);
   const [connection, setConnection] = useState<Connection>("joining");
   const [activeConnectionId, setActiveConnectionId] = useState<string | null>(null);
+  const pendingStyle = useRef<Style | null>(null);
+  const programRef = useRef<{ performanceId: string; plan: Program } | null>(null);
+  const pendingShow = useRef<{ performanceId: string; action: Command } | null>(null);
   const incomingPose = useRef<WorldPose | null>(null);
   const [seatPending, setSeatPending] = useState(false);
   const pendingSeat = useRef<WorldSeatCommand | null>(null);
@@ -115,6 +120,9 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
       if (busy || abort.signal.aborted) return;
       busy = true;
       const pose = incomingPose.current;
+      const style = pendingStyle.current;
+      const program = programRef.current;
+      const command = pendingShow.current;
       const consentChange = consent.current;
       const gestureRequested = gesture.current;
       const seatRequested = pendingSeat.current;
@@ -128,6 +136,9 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
               ? { type: "gesture" as const }
               : {
                   type: "sync" as const,
+                  ...(style ? { style } : {}),
+                  ...(command ? { command } : {}),
+                  ...(program ? { program } : {}),
                   ...(pose
                     ? {
                         pose: {
@@ -135,6 +146,7 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
                           y: pose.y,
                           heading: pose.heading,
                           clip: pose.clip,
+                          dance: pose.dance,
                         },
                       }
                     : {}),
@@ -158,6 +170,42 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
         if (!response.ok) throw new Error(`World session ${response.status}`);
         const next = (await response.json()) as WorldSnapshot;
         if (abort.signal.aborted) return;
+        if (message.type === "sync" && next.active && style === pendingStyle.current)
+          pendingStyle.current = null;
+        if (!next.active || message.type === "join") {
+          pendingShow.current = null;
+          programRef.current = null;
+          pendingStyle.current = null;
+          if (next.active && !next.guests.find((g) => g.id === next.selfId)?.style) {
+            try {
+              const saved = JSON.parse(
+                localStorage.getItem(`kc-style:${next.selfId}`) ?? "null",
+              );
+              if (styleValid(saved))
+                pendingStyle.current = {
+                  outfit: saved.outfit,
+                  tone: saved.tone,
+                  hair: saved.hair,
+                  shape: saved.shape,
+                  cut: saved.cut,
+                };
+            } catch {
+              /* Private storage may be disabled. */
+            }
+          }
+        }
+        if (
+          next.active &&
+          message.type === "sync" &&
+          message.style &&
+          pendingStyle.current === null
+        ) {
+          try {
+            localStorage.removeItem(`kc-style:${next.selfId}`);
+          } catch {
+            /* Storage disabled. */
+          }
+        }
         const stillPresent = next.guests.some(({ id }) => id === next.selfId);
         joined = next.active || stillPresent;
         if (message.type === "consent" && consent.current === consentChange)
@@ -184,8 +232,15 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
         // A lost response may hide a committed action. Reconcile with the next sync.
         if (!abort.signal.aborted && message === seatRequested) clearSeatRequest();
       } finally {
+        if (message.type === "sync" && program === programRef.current)
+          programRef.current = null;
+        if (message.type === "sync" && command === pendingShow.current)
+          pendingShow.current = null;
         busy = false;
         const pending =
+          programRef.current ||
+          pendingShow.current ||
+          pendingStyle.current ||
           incomingPose.current ||
           pendingSeat.current ||
           seatTransition ||
@@ -246,6 +301,26 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
     snapshot,
     connection,
     activeConnectionId: connection === "connected" ? activeConnectionId : null,
+    changeStyle(style: Style) {
+      if (!snapshot?.active || !styleValid(style)) return;
+      pendingStyle.current = style;
+      try {
+        localStorage.setItem(`kc-style:${snapshot.selfId}`, JSON.stringify(style));
+      } catch {
+        /* Session only. */
+      }
+      schedule.current(0);
+    },
+    publishProgram(performanceId: string, plan: Program) {
+      if (connection !== "connected" || !snapshot?.active) return;
+      programRef.current = { performanceId, plan };
+      schedule.current(0);
+    },
+    directShow(performanceId: string, action: Command) {
+      if (connection !== "connected" || !snapshot?.active) return;
+      pendingShow.current = { performanceId, action };
+      schedule.current(0);
+    },
     publishPose,
     publishConsent,
     publishGesture,

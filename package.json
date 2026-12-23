@@ -6,6 +6,7 @@
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
+    "soundcheck": "vite --host 127.0.0.1 --port 4490 --strictPort --open /tools/soundcheck/",
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",

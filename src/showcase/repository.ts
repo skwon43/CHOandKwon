@@ -300,8 +300,8 @@ export async function getPerformanceHistory(
   };
 }
 
-function livePerformanceTracks(now: Date) {
-  return database
+function livePerformanceTracks(now: Date, db = database) {
+  return db
     .selectFrom("performances")
     .innerJoin("tracks", "tracks.id", "performances.track_id")
     .where("performances.showcase_id", "=", COMMUNITY_SHOWCASE_ID)
@@ -310,6 +310,24 @@ function livePerformanceTracks(now: Date) {
     .where("performances.ends_at", ">", now)
     .where("tracks.active", "=", true)
     .where("tracks.rights_confirmed", "=", true);
+}
+
+export async function currentWorldShow(db: typeof database, userId: string, now: Date) {
+  const row = await livePerformanceTracks(now, db)
+    .select([
+      "performances.public_id",
+      "performances.artist_user_id",
+      "performances.starts_at",
+      "performances.ends_at",
+    ])
+    .orderBy("performances.starts_at", "asc")
+    .executeTakeFirst();
+  return {
+    performanceId: row?.public_id,
+    showStart: row ? new Date(row.starts_at).getTime() : undefined,
+    showEnd: row ? new Date(row.ends_at).getTime() : undefined,
+    performer: row?.artist_user_id === userId,
+  };
 }
 
 export async function isCurrentVenuePerformer(userId: string, now: Date) {

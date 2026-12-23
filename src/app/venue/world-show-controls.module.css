@@ -1,0 +1,113 @@
+.capture,
+.dances {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+}
+.capture button,
+.dances button {
+  border: 1px solid var(--hud-border);
+  border-radius: 6px;
+  background: #ffffff0d;
+  color: inherit;
+  font: inherit;
+  padding: 6px;
+  min-height: 42px;
+  min-width: 38px;
+  flex: 1;
+  cursor: pointer;
+}
+.program {
+  margin-top: 0.8rem;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+.program summary {
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+}
+.program input,
+.program select {
+  border: 1px solid var(--hud-border);
+  border-radius: 0.48rem;
+  background: #181721;
+  color: inherit;
+  min-width: 0;
+  padding: 0.45rem;
+}
+.program div {
+  margin: 0.55rem 0;
+}
+.program output {
+  color: #b2ffde;
+  margin-left: 0.45rem;
+}
+.program button {
+  padding: 4px 6px;
+}
+.desk,
+.wardrobe {
+  border: 1px solid var(--hud-border);
+  padding: 0.8rem;
+  border-radius: 0.75rem;
+  color: var(--hud-text);
+  background: #100f1dc2;
+  margin-bottom: 0.5rem;
+}
+.desk h3,
+.wardrobe summary {
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+.desk h3 {
+  margin: 0 0 0.7rem;
+}
+.wardrobe summary {
+  cursor: pointer;
+  padding: 0.2rem;
+}
+.desk div,
+.wardrobe div {
+  display: grid;
+  gap: 0.38rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.wardrobe div {
+  grid-template-columns: minmax(0, 1fr) 2.2rem 3.4rem 2.2rem;
+  align-items: center;
+  margin-top: 0.6rem;
+  font-size: 0.8rem;
+}
+.wardrobe output {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.wardrobe p,
+.meter {
+  font-size: 0.74rem;
+  color: var(--hud-muted);
+  line-height: 1.5;
+}
+.desk button,
+.wardrobe button {
+  color: inherit;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.46rem;
+  background: #ffffff0d;
+  cursor: pointer;
+  min-height: 2.4rem;
+  font-size: 0.82rem;
+}
+.desk button[aria-pressed="true"] {
+  background: #b2ffde;
+  color: #0a1515;
+}
+.desk button:disabled {
+  opacity: 0.65;
+}
+.desk button:hover,
+.wardrobe button:hover {
+  border-color: #b2ffde;
+}

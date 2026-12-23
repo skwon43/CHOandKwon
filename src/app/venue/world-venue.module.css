@@ -1,3 +1,19 @@
+.restore {
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+  z-index: 9;
+  padding: 0.65rem 1rem;
+  color: #fff;
+  background: #0a0a1191;
+  opacity: 0.6;
+  border: 1px solid #ffffff40;
+  border-radius: 8px;
+}
+.restore:hover,
+.restore:focus-visible {
+  opacity: 1;
+}
 .shell {
   --world-edge: clamp(0.75rem, 1.9vw, 1.75rem);
   --world-bottom-space: 6rem;
@@ -207,5 +223,12 @@
   background: #141923;
   color: #c5f4ec;
   font-size: 0.82rem;
+  pointer-events: none;
+}
+
+.shell[data-clean="true"] > :not(.scene, .restore),
+.shell[data-clean="true"] .scene :not(canvas):not(:has(canvas)),
+.shell[data-clean="true"] .scene::after {
+  visibility: hidden;
   pointer-events: none;
 }
