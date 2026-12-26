@@ -1,7 +1,6 @@
 "use client";
 
 import { type Dispatch, useEffect, useId, useState } from "react";
-import { libraryMessages } from "../../i18n/library-messages";
 import { defaultLocale } from "../../i18n/messages";
 import { worldMusicProfileMessages } from "../../i18n/world-music-profile-messages";
 import { worldVenueHudMessages } from "../../i18n/world-venue-hud-messages";
@@ -11,11 +10,12 @@ import {
   readMusicProfileSchedule,
 } from "../../venue/public-music-profile";
 import type { WorldGuest } from "../../venue/world-contract";
-import { LibraryAction } from "../discover/library-action";
+import type { VenueFollows } from "../../venue/world-follow";
 import { ServiceArtwork, ServiceLink } from "../service-ui";
 import { LocalPerformanceTime } from "../showcases/public-performance-view";
 import { publicPerformanceHref } from "../showcases/public-schedule-links";
 import { stageDuration } from "../showcases/schedule-view";
+import { WorldFollowButton } from "./world-follow-button";
 import styles from "./world-music-profile.module.css";
 import {
   type SocialProfileActions,
@@ -23,6 +23,8 @@ import {
 } from "./world-social-windows";
 
 type Props = {
+  follows: VenueFollows;
+  viewerId: string;
   guest: Pick<WorldGuest, "id" | "displayName"> & Partial<Pick<WorldGuest, "role">>;
   social?: SocialProfileActions;
   presence: "online" | "offline" | "unknown";
@@ -31,25 +33,13 @@ type Props = {
 type Read<T> = { status: "loading" | "error" } | { status: "ready"; value: T };
 
 const copy = worldMusicProfileMessages[defaultLocale];
-const libraryCopy = libraryMessages[defaultLocale];
 const roles = worldVenueHudMessages[defaultLocale];
-
-async function readArtistFollowing(publicId: string, signal: AbortSignal) {
-  const response = await fetch(
-    `/api/engagement/follows/${encodeURIComponent(publicId)}`,
-    { signal },
-  );
-  if (!response.ok) throw new Error("Follow state unavailable");
-  const { following } = await response.json();
-  if (typeof following !== "boolean") throw new Error("Invalid follow state");
-  return following;
-}
 
 export default function WorldMusicProfile(props: Props) {
   return <MusicProfileContent key={props.guest.id} {...props} />;
 }
 
-function MusicProfileContent({ guest, presence, social }: Props) {
+function MusicProfileContent({ guest, presence, social, viewerId, follows }: Props) {
   const id = guest.id;
   const [profile, setProfile] = useState<
     Read<Awaited<ReturnType<typeof readMusicProfile>>>
@@ -66,7 +56,6 @@ function MusicProfileContent({ guest, presence, social }: Props) {
   >({
     status: "loading",
   });
-  const [following, setFollowing] = useState<Read<boolean>>({ status: "loading" });
   const heading = useId();
 
   useEffect(() => {
@@ -89,7 +78,6 @@ function MusicProfileContent({ guest, presence, social }: Props) {
       readMusicProfileArtist(id, signal).then((result) => {
         if (result && !signal.aborted) {
           settle(readMusicProfileSchedule(id, signal), setSchedule);
-          settle(readArtistFollowing(id, signal), setFollowing);
         }
         return result;
       }),
@@ -155,18 +143,8 @@ function MusicProfileContent({ guest, presence, social }: Props) {
           </span>
         </div>
         {social && <WorldSocialProfileActions actions={social} />}
-        {publicArtist && following.status === "ready" && (
-          <LibraryAction
-            kind="follow"
-            publicId={id}
-            selected={following.value}
-            prominent={false}
-            signInHref="/auth?returnTo=%2Fvenue"
-            onSelectedChange={(value) => setFollowing({ status: "ready", value })}
-          />
-        )}
-        {publicArtist && following.status === "error" && (
-          <p className={styles.notice} role="status">{libraryCopy.loadFailed}</p>
+        {publicArtist && viewerId !== id && (
+          <WorldFollowButton follows={follows} viewerId={viewerId} artistId={id} />
         )}
         {bio ? (
           <p className={styles.bio}>{bio}</p>

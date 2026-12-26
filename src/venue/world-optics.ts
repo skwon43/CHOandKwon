@@ -29,7 +29,7 @@ export function createOptics(count: number) {
  void main(){
   float r=length(point);
   float halo=0.21*exp(-r*5.4)+0.54*exp(-r*19.);
-  float blade=0.08*exp(-abs(point.y)*78.-abs(point.x)*2.);
+  float blade=0.17*exp(-abs(point.y)*78.-abs(point.x)*2.);
   gl_FragColor=vec4(tint,(halo+blade)*(1.-smoothstep(0.63,1.,r)));
  }`,
     }),

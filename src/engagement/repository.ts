@@ -3,6 +3,31 @@ import { DISCOVERY_PAGE_SIZE, pageResult } from "../discovery/query";
 import { publicArtistMetadata } from "../discovery/repository";
 import { publicTrackMetadata } from "../tracks/public-query";
 
+// Count retained relationships created while this artist was on stage, not tap events.
+export async function setFollowerCount(
+  userId: string,
+  publicId: string,
+  now = new Date(),
+) {
+  const row = await database
+    .selectFrom("performances as show")
+    .where("show.artist_user_id", "=", userId)
+    .where("show.public_id", "=", publicId)
+    .where("show.starts_at", "<=", now)
+    .where("show.status", "in", ["scheduled", "live", "completed"])
+    .select(({ selectFrom }) =>
+      selectFrom("artist_follows as follows")
+        .whereRef("follows.artist_user_id", "=", "show.artist_user_id")
+        .whereRef("follows.created_at", ">=", "show.starts_at")
+        .whereRef("follows.created_at", "<", "show.ends_at")
+        .where("follows.created_at", "<=", now)
+        .select(({ fn }) => fn.countAll().as("count"))
+        .as("newFollowers"),
+    )
+    .executeTakeFirst();
+  return row ? Number(row.newFollowers) : null;
+}
+
 type FollowResult = "followed" | "self" | "not-found";
 
 export async function followArtist(userId: string, publicId: string) {

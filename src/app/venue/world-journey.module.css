@@ -1,0 +1,158 @@
+.stack {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+  max-block-size: min(14rem, 31dvh);
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+
+@media (width <= 43rem), (height <= 30rem) {
+  .stack[data-panel-open="true"] {
+    display: none;
+  }
+}
+
+.stack:empty {
+  display: none;
+}
+
+.extra {
+  color: #f7f4fa;
+  border-top: 1px solid #ffffff24;
+  padding: 0.55rem 0.15rem 0.1rem;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.extra + .extra {
+  margin-top: 0.4rem;
+}
+
+.row,
+.inlineAlert,
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  justify-content: space-between;
+}
+
+.copy {
+  min-inline-size: 0;
+}
+
+.extra strong,
+.tag,
+.copy span {
+  display: block;
+}
+
+.copy span,
+.copy strong {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.tag {
+  color: #dcfb84;
+  font-weight: 750;
+  font-size: 0.63rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.extra small,
+.extra p {
+  display: block;
+  font-size: 0.74rem;
+  color: #c8c5d0;
+  margin-block: 0.3rem;
+}
+
+.extra a,
+.toast a {
+  color: #82f8ef;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.action,
+.skip,
+.close {
+  padding: 0.35rem 0.55rem;
+  min-height: 2.1rem;
+  border-radius: 0.45rem;
+  font-weight: 650;
+  cursor: pointer;
+  color: #dad8e2;
+}
+
+.action {
+  background: #dffe91;
+  color: #151b12;
+  margin-left: auto;
+}
+
+.close {
+  flex: none;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.close:hover,
+.skip:hover {
+  background: #ffffff18;
+}
+
+.action:focus-visible,
+.skip:focus-visible,
+.close:focus-visible,
+.metrics:where(:focus-visible) {
+  outline: 2px solid #82f8ef;
+  outline-offset: -2px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  gap: 0.25rem;
+  font-size: 0.68rem;
+  text-align: center;
+  cursor: pointer;
+  color: #d2cedd;
+}
+
+.metrics strong {
+  color: #a9faf0;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.inlineAlert,
+.toast {
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: #e5ff89;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.toast {
+  position: fixed;
+  z-index: 80;
+  inset: max(0.8rem, env(safe-area-inset-top)) 1rem auto auto;
+  max-width: min(26rem, calc(100vw - 2rem));
+  border: 1px solid #cffe8080;
+  border-radius: 0.75rem;
+  box-shadow: 0 0.5rem 2rem #0007;
+  background: #14141efa;
+  padding: 0.4rem 0.6rem 0.4rem 0.95rem;
+}
+
+.toast a {
+  flex: none;
+}

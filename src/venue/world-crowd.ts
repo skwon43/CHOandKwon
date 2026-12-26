@@ -1,5 +1,6 @@
 import {
   Box3,
+  type BufferGeometry,
   type Camera,
   DynamicDrawUsage,
   Frustum,
@@ -27,7 +28,10 @@ type Batch = { meshes: InstancedMesh[]; capacity: number; count: number };
 
 const samples = { idle: { mid: 6, far: 4 }, walk: { mid: 8, far: 5 } } as const;
 
-export function createWorldCrowd(asset: AvatarAsset) {
+export function createWorldCrowd(
+  asset: AvatarAsset,
+  reducePose?: (geometry: BufferGeometry) => void,
+) {
   const root = new Group();
   const cache = createCrowdPoseCache(asset, clothingPart);
   const pose = new Matrix4();
@@ -131,6 +135,9 @@ export function createWorldCrowd(asset: AvatarAsset) {
             });
           batch = { meshes, capacity, count: 0 };
           batches.set(key, batch);
+        }
+        if (simplified && reducePose) {
+          for (const mesh of batch.meshes) reducePose(mesh.geometry);
         }
         batch.count = 0;
         active.set(activeKey, batch);

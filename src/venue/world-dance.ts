@@ -156,6 +156,7 @@ export function createDancer(root: Object3D, seed: number) {
     sign: i === 0 ? -1 : 1,
     upper: find(`upperarm_${s}`),
     lower: find(`lowerarm_${s}`),
+    hand: find(`hand_${s}`),
     thigh: find(`thigh_${s}`),
     knee: find(`calf_${s}`),
     foot: find(`foot_${s}`),
@@ -182,7 +183,13 @@ export function createDancer(root: Object3D, seed: number) {
       pelvis?.position.copy(original);
       active = false;
     },
-    apply(groove: Groove, dt: number, allowed: boolean, requested?: number) {
+    apply(
+      groove: Groove,
+      dt: number,
+      allowed: boolean,
+      requested?: number,
+      atDecks = false,
+    ) {
       move =
         requested && Number.isInteger(requested) && requested >= 1 && requested <= 5
           ? requested
@@ -208,6 +215,25 @@ export function createDancer(root: Object3D, seed: number) {
       const bounce = drive * weight * (0.009 + 0.048 * push + 0.019 * groove.accent);
       const turn = side * Math.sin(phase / 2 - 1.12);
       const yaw = root.quaternion;
+      // Keep the performer planted behind the mixer. Alternate hands over
+      // four beats and let the head settle a fraction after the shoulders.
+      if (atDecks && requested === undefined) {
+        const crossfade = Math.sin(phase / 4);
+        rotate(spine, xAxis, -weight * (0.17 + 0.12 * push), yaw);
+        rotate(spine, yAxis, weight * 0.28 * crossfade, yaw);
+        rotate(spine, zAxis, weight * 0.08 * turn, yaw);
+        rotate(head, xAxis, -weight * (0.16 + 0.2 * Math.cos(phase - 1.16)), yaw);
+        rotate(head, yAxis, weight * 0.21 * Math.sin(phase / 8), yaw);
+        for (const { upper, lower, hand, sign } of limbs) {
+          if (!upper || !lower) continue;
+          const reach = 0.5 + 0.5 * crossfade * sign;
+          rotate(upper, xAxis, weight * (0.72 + 0.53 * reach), yaw);
+          rotate(upper, zAxis, sign * weight * (0.16 + 0.11 * turn), yaw);
+          rotate(lower, xAxis, weight * (0.84 - 0.35 * reach + 0.16 * push), yaw);
+          if (hand) rotate(hand, zAxis, weight * sign * (0.31 + 0.24 * sway), yaw);
+        }
+        return;
+      }
       delta
         .set(
           sway *
@@ -247,7 +273,13 @@ export function createDancer(root: Object3D, seed: number) {
         weight * (0.08 * drive - (0.14 + 0.08 * nod) * Math.cos(phase - 1.32)),
         yaw,
       );
-      for (const { upper, lower, sign, thigh, knee, foot } of limbs) {
+      rotate(
+        head,
+        yAxis,
+        -weight * (0.08 + 0.2 * roll + 0.11 * club) * Math.sin(phase / 4 + offset),
+        yaw,
+      );
+      for (const { upper, lower, hand, sign, thigh, knee, foot } of limbs) {
         if (thigh && knee && foot) plant(thigh, knee, foot, yaw);
         if (!upper || !lower) continue;
         const alternate = sign * side * Math.cos(phase / 2);
@@ -266,6 +298,17 @@ export function createDancer(root: Object3D, seed: number) {
           club * (0.21 + 0.34 * wave);
         rotate(upper, zAxis, sign * weight * spread, yaw);
         rotate(upper, xAxis, weight * swing, yaw);
+        if (hand) {
+          rotate(
+            hand,
+            zAxis,
+            sign *
+              weight *
+              (0.31 * club + 0.23 * pump + 0.12 * roll) *
+              Math.sin(phase / 2 - 0.93),
+            yaw,
+          );
+        }
         rotate(
           lower,
           xAxis,

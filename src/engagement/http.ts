@@ -11,7 +11,7 @@ export function engagementResponse(body: unknown, status = 200) {
   });
 }
 
-async function withEngagementUser(
+export async function withEngagementUser(
   request: Request,
   handle: (userId: string) => Promise<Response>,
 ) {

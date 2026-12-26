@@ -270,8 +270,57 @@ async function run() {
       "Showcase audio drives the stage and audience dance, move shared with artist",
     );
   }
+  assert.equal(await artist.getByTestId("world-stage-follow").count(), 0);
+  const follow = stage.getByTestId("world-stage-follow");
+  const selected = (value) =>
+    stage.locator(`[data-testid="world-stage-follow"][aria-pressed="${value}"]`);
+  await selected(false).waitFor();
+  const currentTime = () =>
+    audience.locator('[data-playback-engine="showcase"]').evaluate((audio) => {
+      if (!audio.paused) return audio.currentTime;
+      return -1;
+    });
+  const before = await currentTime();
+  assert.ok(before >= 0);
+  await follow.click();
+  await selected(true).waitFor();
+  assert.equal(new URL(audience.url()).pathname, "/venue");
+  assert.ok((await currentTime()) >= before);
+  const roster = audience.getByTestId("world-panel-roster");
+  if ((await roster.getAttribute("aria-expanded")) !== "true") await roster.click();
+  await audience
+    .getByTestId("world-roster-user")
+    .filter({ hasText: artistName })
+    .click();
+  await audience
+    .getByTestId("world-user-menu")
+    .getByRole("button", { name: "View profile", exact: true })
+    .click();
+  const profile = audience.getByTestId("world-music-profile");
+  await profile.getByRole("button", { name: "Unfollow artist", exact: true }).click();
+  await selected(false).waitFor();
+  await follow.click();
+  await profile.getByRole("button", { name: "Unfollow artist", exact: true }).waitFor();
+  await audience.getByTestId("world-window-close").click();
+  if ((await roster.getAttribute("aria-expanded")) === "true") await roster.click();
+  await follow.click();
+  await selected(false).waitFor();
+  await audience.setViewportSize({ width: 390, height: 844 });
+  const button = await follow.boundingBox();
+  const card = await stage.boundingBox();
+  assert.ok(
+    button &&
+      card &&
+      button.x >= card.x &&
+      button.x + button.width <= card.x + card.width &&
+      card.x + card.width <= 390,
+  );
+  await follow.click();
+  await selected(true).waitFor();
+  await audience.setViewportSize({ width: 1280, height: 720 });
   const stageArtist = stage.getByRole("link", { name: artistName, exact: true });
   await stageArtist.click();
+  await audience.getByRole("button", { name: "Unfollow artist", exact: true }).click();
 
   await audience.getByRole("button", { name: "Follow artist", exact: true }).click();
   await audience
@@ -291,6 +340,9 @@ async function run() {
       upload: true,
       live3D: true,
       audiencePlayback: true,
+      stageFollow: true,
+      profileFollowSync: true,
+      mobileStageFollow: true,
       followPersisted: true,
     }),
   );

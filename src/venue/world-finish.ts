@@ -7,17 +7,28 @@ import {
   Scene,
   ShaderMaterial,
   Vector2,
+  Vector4,
   type WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
+import { createStageFrame } from "./world-stage-frame";
+
 // Operate on the displayed image before HTML labels and controls. Only the bright pass is blurred.
 export function createFinish() {
+  const canvasSize = new Vector2();
   const size = new Vector2(),
     pixel = { value: new Vector2() };
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1),
     scene = new Scene();
   let blurred: WebGLRenderTarget | undefined;
   let frame: FramebufferTexture | undefined, reduced: WebGLRenderTarget | undefined;
+  let direct: ReturnType<typeof createStageFrame> = null;
+  let width = 0,
+    height = 0,
+    inputScale = 1;
+  let unsupported = false;
+  const outputViewport = new Vector4();
+  const sceneViewport = new Vector4();
   const vertexShader =
     "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}";
   const bright = new ShaderMaterial({
@@ -48,11 +59,40 @@ export function createFinish() {
   const grade = new ShaderMaterial({
     depthTest: false,
     depthWrite: false,
-    uniforms: { screenMap: { value: null }, glow: { value: null }, pixel },
+    uniforms: {
+      screenMap: { value: null },
+      glow: { value: null },
+      pixel,
+      softenEdges: { value: false },
+      sharpen: { value: 0 },
+    },
     vertexShader,
     fragmentShader: `varying vec2 v;uniform sampler2D screenMap,glow;uniform vec2 pixel;
+ uniform bool softenEdges; uniform float sharpen;
+ float edgeLuma(vec3 c) {return dot(c,vec3(.299,.587,.114));}
+ // Detect edges in display space. Leave flat areas and thin light cores sharp.
+ vec3 smoothEdge(vec2 uv,vec3 c) {
+   float m=edgeLuma(c);
+   vec2 d=pixel*.5;
+   float a=edgeLuma(texture2D(screenMap,uv-d).rgb);
+   float b=edgeLuma(texture2D(screenMap,uv+vec2(d.x,-d.y)).rgb);
+   float e=edgeLuma(texture2D(screenMap,uv+vec2(-d.x,d.y)).rgb);
+   float f=edgeLuma(texture2D(screenMap,uv+d).rgb);
+   float hi=max(m,max(max(a,b),max(e,f)));
+   float lo=min(m,min(min(a,b),min(e,f)));
+   // Compensate for bilinear reconstruction without another texture pass.
+   c=clamp(c+vec3(sharpen*clamp(m-.25*(a+b+e+f),-.045,.045)),0.,1.);
+   if (hi-lo<max(0.026,hi*.12)) return c;
+   vec2 tangent=vec2(e+f-a-b,a+e-b-f);
+   vec2 along=clamp(tangent/(min(abs(tangent.x),abs(tangent.y))+max(.008,(a+b+e+f)*.03)),vec2(-5.),vec2(5.))*pixel;
+   vec3 inner=(texture2D(screenMap,uv-along/6.).rgb+texture2D(screenMap,uv+along/6.).rgb)*.5;
+   vec3 outer=inner*.5+(texture2D(screenMap,uv-along*.5).rgb+texture2D(screenMap,uv+along*.5).rgb)*.25;
+   float l=edgeLuma(outer);
+   return mix(c,l<lo||l>hi?inner:outer,.78);
+ }
  void main(){
  vec3 c=texture2D(screenMap,v).rgb;
+ if(softenEdges)c=smoothEdge(v,c);
  vec3 haze=texture2D(glow,v).rgb;
  float l=dot(c,vec3(.2126,.7152,.0722));
  c=mix(c,c*c*(3.-2.*c),.12);
@@ -65,6 +105,8 @@ export function createFinish() {
   quad.frustumCulled = false;
   scene.add(quad);
   function clear() {
+    direct?.dispose();
+    direct = null;
     frame?.dispose();
     reduced?.dispose();
     blurred?.dispose();
@@ -78,32 +120,71 @@ export function createFinish() {
         null;
   }
   return {
-    render(renderer: WebGLRenderer, enabled: boolean) {
-      renderer.getDrawingBufferSize(size);
-      if (!enabled || size.x * size.y > 2073600 || Math.min(size.x, size.y) < 8) {
-        if (frame) clear();
+    get inputScale() {
+      return direct ? inputScale : 1;
+    },
+    begin(renderer: WebGLRenderer, enabled: boolean, scale: number) {
+      renderer.getDrawingBufferSize(canvasSize);
+      if (
+        !enabled ||
+        Math.min(canvasSize.x, canvasSize.y) < 8 ||
+        (unsupported && canvasSize.x * canvasSize.y > 2073600)
+      ) {
+        if (reduced) clear();
         return;
       }
+      const budget = unsupported
+        ? 1
+        : Math.min(scale, Math.sqrt(2073600 / (canvasSize.x * canvasSize.y)));
       if (
-        !frame ||
         !reduced ||
-        !blurred ||
-        frame.image.width !== size.x ||
-        frame.image.height !== size.y
+        width !== canvasSize.x ||
+        height !== canvasSize.y ||
+        inputScale !== budget
       ) {
         clear();
-        frame = new FramebufferTexture(size.x, size.y);
-        frame.minFilter = frame.magFilter = LinearFilter;
+        width = canvasSize.x;
+        height = canvasSize.y;
+        inputScale = budget;
+        size.copy(canvasSize).multiplyScalar(budget).floor();
+        outputViewport.set(0, 0, width, height);
+        sceneViewport.set(0, 0, size.x, size.y);
+        direct = unsupported ? null : createStageFrame(renderer, size.x, size.y);
+        if (!direct) {
+          unsupported = true;
+          inputScale = 1;
+          // Retain the original canvas-copy fallback for incomplete targets.
+          if (width * height > 2073600) return;
+          size.copy(canvasSize);
+          frame = new FramebufferTexture(width, height);
+          frame.minFilter = frame.magFilter = LinearFilter;
+        }
+        grade.uniforms.softenEdges.value = !!direct;
+        grade.uniforms.sharpen.value = direct ? (1 - budget) * 1.6 : 0;
         reduced = new WebGLRenderTarget(Math.ceil(size.x / 4), Math.ceil(size.y / 4), {
           depthBuffer: false,
         });
-        bright.uniforms.screenMap.value = grade.uniforms.screenMap.value = frame;
+        bright.uniforms.screenMap.value = grade.uniforms.screenMap.value =
+          direct?.texture ?? frame;
         blurred = reduced.clone();
         blur.uniforms.glow.value = reduced.texture;
         grade.uniforms.glow.value = blurred.texture;
         pixel.value.set(1 / size.x, 1 / size.y);
       }
-      renderer.copyFramebufferToTexture(frame);
+      if (direct) {
+        direct.bind();
+        renderer.state.viewport(sceneViewport);
+      }
+    },
+    end(renderer: WebGLRenderer) {
+      if (direct) {
+        direct.unbind();
+        renderer.state.viewport(outputViewport);
+      }
+    },
+    render(renderer: WebGLRenderer) {
+      if (!reduced || !blurred) return;
+      if (frame) renderer.copyFramebufferToTexture(frame);
       quad.material = bright;
       renderer.setRenderTarget(reduced);
       try {
@@ -118,7 +199,7 @@ export function createFinish() {
       renderer.render(scene, camera);
     },
     get enabled() {
-      return Boolean(frame);
+      return Boolean(reduced);
     },
     dispose() {
       clear();

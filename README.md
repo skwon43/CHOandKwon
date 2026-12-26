@@ -249,7 +249,13 @@ npm run test:home -- http://127.0.0.1:3001
 
 ## SUBLEVEL 01 로컬 사운드체크와 3D 검증
 
-프로젝트 루트에서 `npm run soundcheck`를 실행하고 [로컬 사운드체크](http://127.0.0.1:4490/tools/soundcheck/)에서 Play demo를 누른다. 이 페이지는 모의 관객과 로컬 음악만 사용한다. 숫자 1~5로 춤을 바꾸고 LIVE DESK에서 Analyze, LED art, Cinema, Free, PNG, 12s silent를 확인한다. 자유 카메라는 WASD와 R·Q를 사용한다.
+프로젝트 루트에서 `npm run soundcheck`를 실행하고 [로컬 사운드체크](http://127.0.0.1:4490/tools/soundcheck/)에서 왼쪽 아래 재생 버튼을 누른다. 실제 공연장 렌더러에 모의 관객과 로컬 음악을 연결한다. 브라우저에서 선택한 파일은 업로드되지 않는다.
+
+- 고화질 측정은 [High 사운드체크](http://127.0.0.1:4490/tools/soundcheck/?quality=high&stats=1)를 사용한다. 넓은 화면 오른쪽 위의 HIGH 옆 숫자는 실제 3D 내부 배율이다. 재생 후 10초가 지나면 최근 약 10초에 렌더링한 프레임 수를 경과 시간으로 나눈 10S AVG가 표시된다. 같은 구간을 비교하려면 같은 창 크기와 관객 수로 Replay intro를 누른 뒤 같은 시점에서 읽는다. 탐색, 일시 정지, 창 숨김, 화질 변경 시 집계를 다시 시작한다.
+- WASD 또는 방향키로 걷고 드래그로 시점을 바꾼다. 터치 화면에서는 Walk를 누르고 방향 패드를 쓴다. Stage view로 무대 정면에 돌아간다.
+- 숫자 1~5로 춤을 고르고 0으로 멈춘다. H로 조작부를 숨기고 H 또는 Esc로 복원한다.
+- Live desk에서 Cinema, Portrait, Free, 조명, 안개, Replay intro, Outro를 확인한다. 자유 카메라는 WASD와 R·Q를 사용한다.
+- Save PNG와 12s silent는 현재 렌더링 해상도로 공연장만 저장한다. 고해상도로 찍으려면 품질을 High로 바꾼다. 녹화에는 음원과 마이크가 포함되지 않는다.
 
 실제 계정, 마이크와 연출 예약 검사는 위의 격리 서버 설정을 사용한다. 각 시나리오마다 새 임시 DB와 별도 저장 경로를 만든다. 빌드 후 서버에 `WORLD_LOCAL_PREVIEW=1`을 설정하고 `scripts/migrate-database.mjs`로 0022까지 적용한 뒤 서버를 실행한다. 실제 Supabase가 설정된 개발 서버에서는 실행하지 않는다. 다음은 테스트 터미널에서 사용하는 명령이다.
 
@@ -266,3 +272,16 @@ node tests/world-load.browser.mjs $env:KC_SHOWCASE_TEST_ORIGIN
 ```
 
 첫 검사는 공연자와 관객의 동기화, 두 번째는 Chrome 가상 마이크, 세 번째는 모바일 크기·파일 내용·그래픽 복구, 네 번째는 22개 API 계정을 확인한다. 기존 `test:player`는 별도 서버에서 `WORLD_LOCAL_PREVIEW=0`으로 실행한다. 세부 실측과 한계는 [ROADMAP.md](ROADMAP.md)에 있다.
+
+## 공연 종료 카드, 알림, 통계, 가이드 로컬 확인
+
+위의 격리 서버 절차를 따라 외부 DB와 스토리지 연결 변수를 비운다. 시나리오마다 새 `KC_DATABASE_FILE`과 `KC_TRACK_STORAGE_DIR`을 쓰고 `WORLD_LOCAL_PREVIEW=1`로 실행한다. 테스트가 가입·업로드·공연 등록을 하므로 공유 Supabase에 연결된 서버에서 실행하지 않는다.
+
+```powershell
+$env:KC_SHOWCASE_TEST_ORIGIN="http://127.0.0.1:3001"
+node tests/world-journey.browser.mjs $env:KC_SHOWCASE_TEST_ORIGIN
+```
+
+Chrome의 공연자와 관객 세션에서 프로젝트 WAV의 앞 25초를 두 차례 재생한다. 첫 공연 후에는 실제 공개 일정의 빈 상태를 보고, 두 번째 종료 시에는 다음 예약이 있는 경우를 검증하기 위해 관객의 공개 일정 응답만 모의한다. 단위 테스트는 `npm test -- tests/world-stage-program.test.ts`로 실행한다. 기존 첫 공연 테스트는 다른 새 격리 DB로 실행한다.
+
+직접 확인하려면 `/venue`에 입장해 첫 가이드를 완료하고 Controls에서 다시 열어 본다. 관객은 공연 중이나 종료 직후 무대 카드에서 팔로우할 수 있다. 공연자는 무대 카드의 숫자를 펼쳐 통계 기준을 확인할 수 있다. 다음 공연은 이전에 팔로우한 계정으로 로그인한 탭에서 확인한다.

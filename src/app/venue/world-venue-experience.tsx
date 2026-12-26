@@ -32,6 +32,7 @@ import type {
   WorldSeatRejection,
   WorldSnapshot,
 } from "../../venue/world-contract";
+import { createVenueFollows } from "../../venue/world-follow";
 import type { WorldReportInput } from "../../venue/world-moderation-contract";
 import type { WorldQuality } from "../../venue/world-render-quality";
 import { activeSeatPrompt, type WorldSeatPrompt } from "../../venue/world-seat-render";
@@ -39,6 +40,7 @@ import type {
   WorldSocialPerson,
   WorldSocialRelationAction,
 } from "../../venue/world-social-contract";
+import { stageProgram } from "../../venue/world-stage-program";
 import { useShowcasePlayer } from "../playback/showcase-player";
 import WorldFloatingWindow from "./world-floating-window";
 import WorldMusicProfile from "./world-music-profile";
@@ -211,6 +213,23 @@ export default function WorldVenueExperience({
   useEffect(() => {
     if (live.lastReaction) renderer.current?.cheer();
   }, [live.lastReaction]);
+  const [follows] = useState(createVenueFollows);
+  const program = stageProgram(
+    player.connection === "connected",
+    player.track?.id,
+    player.schedule,
+  );
+  const nextArtist = program.next?.artistName;
+  const headliner = program.live;
+  useEffect(() => {
+    if (ready && !lite)
+      renderer.current?.billing(
+        headliner?.id ?? "",
+        headliner?.artistName ?? "",
+        headliner?.title ?? "",
+        nextArtist ? `UP NEXT  /  ${nextArtist}` : "",
+      );
+  }, [ready, lite, headliner, nextArtist]);
   const artwork =
     currentPerformance?.coverUrl ?? currentPerformance?.artistAvatarUrl ?? "";
   useEffect(() => {
@@ -613,6 +632,8 @@ export default function WorldVenueExperience({
         </button>
       )}
       <WorldVenueHud
+        follows={follows}
+        program={program}
         controls={{
           cameraMode,
           hide: () => {
@@ -785,6 +806,8 @@ export default function WorldVenueExperience({
           onClose={closeProfile}
         >
           <WorldMusicProfile
+            follows={follows}
+            viewerId={profile.viewerId}
             guest={liveProfileGuest ?? profile.guest}
             presence={profilePresence}
             social={profileActions(profile.guest)}

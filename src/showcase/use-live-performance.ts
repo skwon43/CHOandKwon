@@ -71,6 +71,7 @@ export function useLivePerformance(
   const [selectedMicrophoneId, setSelectedMicrophoneId] = useState("");
   const [vocalSettings, setVocalSettings] =
     useState<VocalSettings>(defaultVocalSettings);
+  const [receivedReactions, setReceivedReactions] = useState(0);
   const [reactions, setReactions] = useState<ReactionCounts>(emptyReactions);
   const [lastReaction, setLastReaction] = useState<{
     reaction: LiveReaction;
@@ -214,6 +215,7 @@ export function useLivePerformance(
     setMicrophone("idle");
     setVoice("waiting");
     setRemoteStream(null);
+    setReceivedReactions(0);
     setReactions(emptyReactions);
     setLastReaction(null);
 
@@ -448,6 +450,8 @@ export function useLivePerformance(
         peers.delete(message.senderId);
         connection?.close();
       } else if (message.type === "reaction") {
+        if (message.senderId === connectionId) return;
+        setReceivedReactions((count) => count + 1);
         setReactions((current) => ({
           ...current,
           [message.reaction]: current[message.reaction] + 1,
@@ -753,6 +757,7 @@ export function useLivePerformance(
     updateVocalSettings,
     voice: receiveVoice ? voice : ("waiting" as const),
     reactions,
+    receivedReactions,
     lastReaction,
     remoteAudioRef,
     startMicrophone,

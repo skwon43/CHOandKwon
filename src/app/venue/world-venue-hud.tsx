@@ -21,16 +21,26 @@ import type { useWorldChat } from "../../venue/use-world-chat";
 import type { useWorldPresence } from "../../venue/use-world-presence";
 import type { WorldChatMessage } from "../../venue/world-chat-contract";
 import type { WorldSnapshot } from "../../venue/world-contract";
+import type { VenueFollows } from "../../venue/world-follow";
 import type { WorldQuality } from "../../venue/world-render-quality";
+import type { stageProgram } from "../../venue/world-stage-program";
 import AudioRoom from "../audio-poc/audio-room";
+import { FollowAlert } from "../playback/follow-alert";
 import { useShowcasePlayer } from "../playback/showcase-player";
 import { PerformanceArtwork } from "../service-ui";
+import { LocalPerformanceTime } from "../showcases/public-performance-view";
 import { publicPerformanceHref } from "../showcases/public-schedule-links";
+import { AfterShow } from "./world-after-show";
+import { WorldFollowButton } from "./world-follow-button";
+import journey from "./world-journey.module.css";
+import { journeyCopy } from "./world-journey-copy";
+import { SetStats } from "./world-set-stats";
 import WorldVenueChat, {
   type ChatView,
   type WorldGuestTrigger,
 } from "./world-venue-chat";
 import styles from "./world-venue-hud.module.css";
+import { VenueTour } from "./world-venue-tour";
 
 const copy = venueMessages[defaultLocale];
 const showcaseCopy = showcaseMessages[defaultLocale];
@@ -119,6 +129,8 @@ import { LiveDesk, RoomControls, type VenueControls } from "./world-show-control
 
 type HudProps = {
   controls: VenueControls;
+  follows: VenueFollows;
+  program: ReturnType<typeof stageProgram>;
   snapshot: WorldSnapshot | null;
   connection: ReturnType<typeof useWorldPresence>["connection"];
   lite: boolean;
@@ -157,6 +169,8 @@ type HudProps = {
 };
 
 export default function WorldVenueHud({
+  follows,
+  program,
   snapshot,
   connection,
   lite,
@@ -190,7 +204,8 @@ export default function WorldVenueHud({
   onCloseSocial,
   onReportMessage,
 }: HudProps) {
-  const { player, currentPerformance, live } = useShowcasePlayer();
+  const { player, live, followAlert } = useShowcasePlayer();
+  const [tourReplay, setTourReplay] = useState(0);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [chatPreference, setChatPreference] = useState<ChatView | null>(null);
   const narrowChat = useSyncExternalStore(
@@ -240,10 +255,12 @@ export default function WorldVenueHud({
       : [],
   );
   const count = guestCount === null ? "—" : number.format(guestCount);
-  const onStage = player.connection === "connected" ? currentPerformance : null;
+  const { live: onStage, card } = program;
+  const upcoming = card?.status === "scheduled";
+  const stageLabel = upcoming ? hudCopy.upNext : hudCopy.nowOnStage;
   const track = player.connection === "connected" ? player.track : null;
   const stageTitle =
-    onStage?.title ??
+    card?.title ??
     track?.title ??
     (player.connection === "connecting" || player.connection === "reconnecting"
       ? hudCopy.performanceLoading
@@ -435,12 +452,12 @@ export default function WorldVenueHud({
 
       <section
         className={styles.stage}
-        aria-label={hudCopy.nowOnStage}
+        aria-label={stageLabel}
         data-testid="world-stage-card"
         data-world-user-menu-avoid
       >
-        {onStage ? (
-          <PerformanceArtwork performance={onStage} className={styles.stageArt} />
+        {card ? (
+          <PerformanceArtwork performance={card} className={styles.stageArt} />
         ) : (
           <span className={styles.stagePlaceholder} aria-hidden="true">
             <Icon name="music" />
@@ -448,45 +465,89 @@ export default function WorldVenueHud({
         )}
         <div className={styles.stageCopy}>
           <div className={styles.stageMeta}>
-            <span className={styles.eyebrow}>{hudCopy.nowOnStage}</span>
+            <span className={styles.eyebrow}>{stageLabel}</span>
+            {upcoming && <LocalPerformanceTime value={card.startsAt} />}
             {track && <span className={styles.live}>{hudCopy.live}</span>}
           </div>
           <h2>
-            {onStage ? (
-              <Link href={publicPerformanceHref(onStage.id)} prefetch={false}>
+            {card ? (
+              <Link href={publicPerformanceHref(card.id)} prefetch={false}>
                 {stageTitle}
               </Link>
             ) : (
               stageTitle
             )}
           </h2>
-          {onStage && (
+          {card && (
             <p>
-              {onStage.artistPublicId ? (
+              {card.artistPublicId ? (
                 <Link
-                  href={`/discover/artists/${encodeURIComponent(onStage.artistPublicId)}`}
+                  href={`/discover/artists/${encodeURIComponent(card.artistPublicId)}`}
                   prefetch={false}
                 >
-                  {onStage.artistName}
+                  {card.artistName}
                 </Link>
               ) : (
-                onStage.artistName
+                card.artistName
               )}
             </p>
           )}
         </div>
-        {track && (
-          <span
-            className={styles.equalizer}
-            data-playing={player.playback === "playing"}
-            aria-hidden="true"
+        {isConnected &&
+        snapshot &&
+        card?.artistPublicId &&
+        card.artistPublicId !== snapshot.selfId ? (
+          <WorldFollowButton
+            follows={follows}
+            viewerId={snapshot.selfId}
+            artistId={card.artistPublicId}
+            stageArtist={card.artistName}
+          />
+        ) : (
+          track && (
+            <span
+              className={styles.equalizer}
+              data-playing={player.playback === "playing"}
+              aria-hidden="true"
+            >
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+          )
+        )}
+        {snapshot && (
+          <div
+            className={journey.stack}
+            hidden={!isConnected}
+            data-panel-open={!!panel || !!socialPanel}
+            key={snapshot.selfId}
           >
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
+            {onStage &&
+              live.isPerformer &&
+              snapshot.selfId === onStage.artistPublicId && (
+                <SetStats
+                  key={onStage.id}
+                  performanceId={onStage.id}
+                  audience={selectableGuests.size}
+                  reactions={live.transportConnected ? live.receivedReactions : null}
+                />
+              )}
+            {onStage?.id === followAlert.notice?.id &&
+              followAlert.notice?.viewerId === snapshot.selfId && (
+                <FollowAlert alert={followAlert} inVenue />
+              )}
+            <AfterShow
+              viewerId={snapshot.selfId}
+              current={onStage}
+              connected={isConnected && player.connection === "connected"}
+              lastServerTime={player.lastServerTime}
+              follows={follows}
+            />
+            <VenueTour viewerId={snapshot.selfId} lite={lite} replay={tourReplay} />
+          </div>
         )}
       </section>
 
@@ -797,6 +858,18 @@ export default function WorldVenueHud({
 
           {panel === "help" && (
             <div className={styles.helpBody}>
+              <button
+                type="button"
+                className={journey.action}
+                onClick={() => {
+                  setTourReplay((value) => value + 1);
+                  setPanel(null);
+                  onPanelChange(false);
+                  openedBy.current?.focus();
+                }}
+              >
+                {journeyCopy.replay}
+              </button>
               <p>{copy.worldControls}</p>
               <p>{chatCopy.controls}</p>
               <p>{hudCopy.nextFocus}</p>

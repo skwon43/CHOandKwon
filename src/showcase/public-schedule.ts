@@ -188,6 +188,29 @@ function performanceView(row: ScheduleRow, now: Date): PublicPerformance | undef
   };
 }
 
+// Only a follow that predates the set should trigger a start notification.
+export async function followedLiveSet(userId: string, now = new Date()) {
+  const row = await scheduledRows(now)
+    .innerJoin("artist_follows as follow", "follow.artist_user_id", "profile.user_id")
+    .innerJoin("profiles as viewer", "viewer.user_id", "follow.follower_user_id")
+    .where("follow.follower_user_id", "=", userId)
+    .whereRef("follow.created_at", "<=", "performance.starts_at")
+    .where("performance.status", "in", ["scheduled", "live"])
+    .where("performance.starts_at", "<=", now)
+    .select("viewer.public_id as viewerId")
+    .executeTakeFirst();
+  if (!row) return null;
+  const item = performanceView(row, now);
+  return item?.artistName && item.status === "live"
+    ? {
+        id: item.id,
+        viewerId: row.viewerId,
+        artist: item.artistName,
+        remainingMs: Date.parse(item.endsAt) - now.getTime(),
+      }
+    : null;
+}
+
 export async function listPublicPerformances(
   { page: requestedPage = 1, ...filters }: PublicFilters & { page?: number } = {},
   now = new Date(),

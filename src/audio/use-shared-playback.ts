@@ -55,6 +55,8 @@ export function useSharedPlayback(
 ) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const clockRef = useRef<ClockSample | null>(null);
+  const observedAt = useRef(0);
+  const lastServerTime = useCallback(() => observedAt.current, []);
   const lastSessionRef = useRef<PlaybackSession | null>(null);
   const loadedSessionRef = useRef<PlaybackSession | null>(null);
   const attemptRef = useRef<symbol | null>(null);
@@ -223,6 +225,7 @@ export function useSharedPlayback(
           return;
         }
         const receivedAt = performance.now();
+        observedAt.current = body.serverTimeMs;
         const nextSchedule = body.schedule ?? [];
         setSchedule((current) =>
           JSON.stringify(current) === JSON.stringify(nextSchedule)
@@ -355,6 +358,7 @@ export function useSharedPlayback(
   return {
     audioRef,
     getSharedClock,
+    lastServerTime,
     track,
     schedule,
     mediaSrc,

@@ -63,8 +63,13 @@ export function createAppearanceKit() {
         let variant = materials.get(key);
         if (!variant) {
           variant = original.clone();
-          if (skin) variant.color.multiply(skinTint(seed));
-          else variant.color.set(hair[style.hair]);
+          if (skin) {
+            variant.color.multiply(skinTint(seed));
+            variant.roughness = 0.72;
+          } else {
+            variant.color.set(hair[style.hair]);
+            variant.roughness = 0.84;
+          }
           originals.set(variant, original);
           materials.set(key, variant);
         }

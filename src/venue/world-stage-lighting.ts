@@ -14,10 +14,12 @@ import {
 import type { StudioQuality } from "../../docs/world-02-a/studio/quality";
 import type { Arrangement } from "./world-arrangement";
 import { createClubLook } from "./world-club";
+import { createDeckLights } from "./world-deck-lights";
 import { type MusicLevels, quietStage } from "./world-music";
 import { houseCue } from "./world-night";
 import { createOptics } from "./world-optics";
 import { type ShowDesk, soloLevel } from "./world-show";
+import { stageCredit } from "./world-stage-bill";
 import { createWorldStageBar, createWorldStageDisplay } from "./world-stage-display";
 import { createWorldStageEffects, stageBeamAperture } from "./world-stage-effects";
 import { stageLasers } from "./world-stage-lasers";
@@ -206,6 +208,8 @@ export function createWorldStageLighting(
   const hardware = createWorldStageEffects(fixtures.length, floorLights.length);
   const { shafts, pools, lenses, housings, floorBases, opacity } = hardware;
   const lasers = stageLasers(display);
+  const footlights = createDeckLights(display);
+  group.add(footlights);
   const opticalTint = new Color();
   const optics = createOptics(fixtures.length);
   group.add(...hardware.meshes, lasers, optics.glow);
@@ -244,6 +248,7 @@ export function createWorldStageLighting(
   return {
     look,
     setImage: display.setImage,
+    bill: display.bill,
     get house() {
       return intro;
     },
@@ -277,9 +282,18 @@ export function createWorldStageLighting(
       desk?: ShowDesk,
       serverNow = 0,
       cheer = 0,
+      duration = 0,
     ) {
       const settings = budget[tier];
       intro = houseCue(cue.elapsedSeconds, cue.preset !== "STANDBY", reduced);
+      const credit = stageCredit(
+        cue.elapsedSeconds,
+        duration,
+        cue.preset !== "STANDBY",
+        reduced,
+      );
+      intro.rig *= 1 - 0.64 * credit.close;
+      intro.key += 0.34 * credit.close;
       passage = phrase?.part ?? "Standby";
       feedback = reduced ? 0 : cheer;
       const targetDrive = reduced ? 1 : (phrase?.drive ?? 1) + feedback * 0.24;
@@ -326,6 +340,7 @@ export function createWorldStageLighting(
       const displayUniforms = display.uniforms;
       displayUniforms.showSleeve.value =
         desk?.cover && displayUniforms.sleeve.value ? 1 : 0;
+      displayUniforms.lettering.value = displayUniforms.bill.value ? credit.amount : 0;
       displayUniforms.response.value = feedback;
       const { bass, body, air, pulse, strength } =
         reduced || cue.preset === "STANDBY" ? quietStage : levels;
@@ -333,6 +348,12 @@ export function createWorldStageLighting(
       displayUniforms.resonance.value = Math.min(1.35, strength * intro.rig * drive);
       lasers.visible =
         showLaser && effects.beams && tier !== "low" && strength * intro.rig > 0.001;
+      footlights.visible = effects.beams && tier !== "low" && !reduced;
+      const foot = footlights.material.uniforms;
+      foot.gain.value =
+        intro.rig *
+        (cue.preset === "STANDBY" ? 0.47 : 0.8 + 0.28 * pulse + 0.12 * feedback);
+      foot.spread.value = (phrase?.hit ?? 0) * 0.37 - (phrase?.swell ?? 0) * 0.19;
       displayUniforms.time.value = reduced ? 0 : time;
       displayUniforms.detail.value = reduced ? 0 : settings.detail;
       displayUniforms.pattern.value = reduced ? 0 : cue.patternIndex;
@@ -342,6 +363,8 @@ export function createWorldStageLighting(
       displayUniforms.level.value = reduced
         ? 0.18
         : intro.rig * drive * current.display * (1 + 0.23 * pulse + 0.14 * air);
+      if (credit.close > 0)
+        displayUniforms.level.value += 0.31 * credit.close * (1 - solo);
       if (displayTransition) {
         displayTransition.elapsed += dt;
         if (displayTransition.elapsed >= 1.8 || reduced || !effects.display) {
@@ -424,6 +447,7 @@ export function createWorldStageLighting(
             look.accent,
             violet ? 0.14 * tint + 0.24 * bass : 0.38 + 0.23 * tint + 0.23 * air,
           );
+        if (index === 4 || index === 5) color.lerp(colors.lensCore, 0.46);
         const gain = reduced
           ? 0.32
           : current.power *
@@ -477,7 +501,7 @@ export function createWorldStageLighting(
               origin,
               opticalTint
                 .copy(color)
-                .multiplyScalar(intro.rig * drive * (0.78 + 0.38 * bass)),
+                .multiplyScalar(intro.rig * drive * (1.38 + 0.48 * bass)),
             );
           if (beamVisible) color.lerp(colors.lensCore, 0.48 + gain * 0.17);
           lenses.setColorAt(movingHeads, beamVisible ? color : colors.off);
@@ -515,6 +539,7 @@ export function createWorldStageLighting(
           feedback,
           glow: optics.glow.count,
           cover: display.uniforms.showSleeve.value === 1,
+          lettering: display.uniforms.lettering.value,
           house: intro,
           lasers: lasers.visible,
           reactive: display.uniforms.resonance.value > 0.001,
@@ -537,10 +562,14 @@ export function createWorldStageLighting(
         if (source) source.light.angle = source.angle;
       }
       for (const { mesh, material } of displayMeshes) mesh.material = material;
+      display.disposeBill();
       display.setImage(null);
       display.material.dispose();
       bars.L.dispose();
       bars.R.dispose();
+      footlights.geometry.dispose();
+      footlights.material.dispose();
+      footlights.dispose();
       lasers.geometry.dispose();
       lasers.material.dispose();
       lasers.dispose();

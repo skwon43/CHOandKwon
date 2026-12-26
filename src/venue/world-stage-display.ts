@@ -1,5 +1,6 @@
 import { CanvasTexture, ShaderMaterial, SRGBColorSpace, Vector4 } from "three";
 import { createClubLook } from "./world-club";
+import { createStageBill } from "./world-stage-bill";
 
 const vertexShader = `
 varying vec2 panelUv;
@@ -12,6 +13,8 @@ void main() {
 const fragmentShader = `
 uniform float time;
 uniform sampler2D sleeve;
+uniform sampler2D bill;
+uniform float lettering;
 uniform float showSleeve;
 uniform float response;
 uniform float previousTime;
@@ -183,6 +186,15 @@ void main() {
     float border=max(abs(artUV.x-0.5),abs(artUV.y-0.5));
     artwork=mix(artwork,texture2D(sleeve,artUV).rgb*2.8,showSleeve*(1.-smoothstep(.485,.5,border)));
   }
+  if(lettering > 0.001 && showSleeve < 0.5) {
+    float typeMask = texture2D(bill, panelUv).a;
+    float ring = length(vec2(p.x*0.62, p.y-0.05));
+    float halo = exp(-abs(ring - 0.62 - 0.025*music.x)*9.);
+    vec3 ink = mix(teal, vec3(1.,0.93,0.83),0.79);
+    vec3 poster = artwork*0.20 + violet*(0.19*halo + 0.055);
+    poster += ink*typeMask*(3.65 + 0.42*music.w);
+    artwork = mix(artwork,poster,lettering);
+  }
   float wave=abs(abs(p.x)-(1.-response)*1.94);
   artwork+=teal*exp(-wave*11.)*response*.88;
   vec2 edge = abs(panelUv - 0.5) * 2.0;
@@ -198,7 +210,10 @@ void main() {
 `;
 
 export function createWorldStageDisplay(look = createClubLook()) {
+  const bill = createStageBill();
   const uniforms = {
+    bill: { value: null as CanvasTexture | null },
+    lettering: { value: 0 },
     sleeve: { value: null as CanvasTexture | null },
     showSleeve: { value: 0 },
     response: { value: 0 },
@@ -217,10 +232,17 @@ export function createWorldStageDisplay(look = createClubLook()) {
   };
   return {
     uniforms,
+    bill(name: string, song: string) {
+      uniforms.bill.value = bill.write(name, song);
+    },
+    disposeBill: bill.dispose,
     setImage(image: HTMLCanvasElement | null) {
       uniforms.sleeve.value?.dispose();
       const tex = image ? new CanvasTexture(image) : null;
-      if (tex) tex.colorSpace = SRGBColorSpace;
+      if (tex) {
+        tex.flipY = false;
+        tex.colorSpace = SRGBColorSpace;
+      }
       uniforms.sleeve.value = tex;
     },
     material: new ShaderMaterial({

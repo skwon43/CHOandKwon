@@ -54,6 +54,7 @@ export function createNight(
   deck: readonly [number, number, number],
 ) {
   const originalFog = room.fog;
+  const neutral = new Vector3(1, 1, 1);
   const fog = new FogExp2("#171439", 0.042);
   room.fog = actors.fog = fog;
   const group = new Group();
@@ -79,7 +80,7 @@ export function createNight(
       fragmentShader: `uniform float blackout; uniform vec3 tint; varying vec2 v;
     void main(){
       float edge=smoothstep(0.18,1.85,dot(v,v));
-      vec3 filterColor=tint*(1.-0.54*edge);
+      vec3 filterColor=mix(tint,vec3(1.),0.32*(1.-smoothstep(0.02,0.48,dot(v,v))))*(1.-0.63*edge);
       gl_FragColor=vec4(filterColor*(1.-0.992*blackout),1.);
     }`,
     }),
@@ -90,7 +91,7 @@ export function createNight(
   const white = new Color(0xffffff);
   const aim = new Vector3(...deck);
   const lamp = new SpotLight("#dccaff", 0, 7, 0.325, 0.76, 2);
-  lamp.position.copy(aim).add(new Vector3(0, 3.85, 3.95));
+  lamp.position.copy(aim).add(new Vector3(-0.78, 3.85, 3.35));
   lamp.target.position.copy(aim).y += 0.9;
   const axis = aim.clone().sub(lamp.position);
   const beam = new Mesh(
@@ -107,8 +108,8 @@ export function createNight(
     }`,
       fragmentShader: `varying float axial;varying float face;uniform float strength;uniform vec3 accent;
     void main(){
-      float glow=smoothstep(0.,0.32,axial)*pow(face,2.6)*(0.16+0.44*axial);
-      gl_FragColor=vec4(mix(accent,vec3(1.),0.52),strength*glow);
+      float glow=smoothstep(0.,0.45,axial)*pow(face,2.6)*(0.09+0.46*axial);
+      gl_FragColor=vec4(mix(accent,vec3(1.),0.72),strength*glow*1.36);
     }`,
     }),
   );
@@ -183,14 +184,14 @@ export function createNight(
       if (look) {
         base.value.copy(look.base);
         accent.value.copy(look.accent);
-        tint.value.copy(look.tint);
-        fog.color.copy(look.base).multiplyScalar(0.12);
-        lamp.color.copy(look.accent).lerp(white,0.56);
+        tint.value.copy(look.tint).lerp(neutral, 0.43);
+        fog.color.copy(look.base).multiplyScalar(0.047);
+        lamp.color.copy(look.accent).lerp(white,0.78);
       }
       blackout.value = cue.blackout;
       rig.value = cue.rig;
       strength.value = spot ? cue.key : 0;
-      lamp.intensity = strength.value * 180;
+      lamp.intensity = strength.value * 264;
       beam.visible = spot && tier !== "low";
       dust.visible = !reduced && tier !== "low";
       dust.geometry.setDrawRange(0, tier === "high" ? 1450 : 620);

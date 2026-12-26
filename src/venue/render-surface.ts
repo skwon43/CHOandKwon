@@ -10,7 +10,11 @@ export function createVenueRenderSurface(
   const canvas = document.createElement("canvas");
   // Match the RGBA8 framebuffer texture used by the high-quality bright pass.
   // The venue still paints an opaque scene background.
-  const context = canvas.getContext("webgl2", { antialias: true, alpha: true });
+  const context = canvas.getContext("webgl2", {
+    antialias: true,
+    alpha: true,
+    powerPreference: "high-performance",
+  });
   if (!context) return null;
 
   const renderer = new WebGLRenderer({ canvas, context, antialias: true });

@@ -1,0 +1,117 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import type { ShowcasePerformanceView } from "../../showcase/types";
+import type { VenueFollows } from "../../venue/world-follow";
+import { finishedSet } from "../../venue/world-stage-program";
+import { LocalPerformanceTime } from "../showcases/public-performance-view";
+import { publicPerformanceHref } from "../showcases/public-schedule-links";
+import { WorldFollowButton } from "./world-follow-button";
+import styles from "./world-journey.module.css";
+import { journeyCopy as copy } from "./world-journey-copy";
+
+type Booking = Pick<
+  ShowcasePerformanceView,
+  "id" | "status" | "artistPublicId" | "startsAt"
+>;
+
+export function AfterShow({
+  viewerId,
+  current,
+  connected,
+  lastServerTime,
+  follows,
+}: {
+  viewerId: string;
+  current?: ShowcasePerformanceView;
+  connected: boolean;
+  lastServerTime: () => number;
+  follows: VenueFollows;
+}) {
+  const previous = useRef<ShowcasePerformanceView | undefined>(undefined);
+  const [ended, setEnded] = useState<ShowcasePerformanceView>();
+  useEffect(() => {
+    if (!connected) return;
+    const done = finishedSet(previous.current, current, lastServerTime());
+    previous.current = current;
+    if (done) setEnded(done);
+  }, [connected, current, lastServerTime]);
+  useEffect(() => {
+    if (!ended) return;
+    const timer = window.setTimeout(
+      () => setEnded(undefined),
+      Math.max(0, Date.parse(ended.endsAt) + 45_000 - lastServerTime()),
+    );
+    return () => window.clearTimeout(timer);
+  }, [ended, lastServerTime]);
+
+  if (!ended || !connected || ended.artistPublicId === viewerId) return null;
+  const artistId = ended.artistPublicId;
+  return (
+    <div className={styles.extra} data-testid="world-after-show">
+      <div className={styles.row}>
+        <div className={styles.copy}>
+          <span className={styles.tag}>{copy.justPlayed}</span>
+          <strong>{ended.artistName}</strong>
+          <span>{ended.title}</span>
+        </div>
+        <WorldFollowButton
+          follows={follows}
+          viewerId={viewerId}
+          artistId={artistId}
+          stageArtist={ended.artistName}
+        />
+        <button
+          type="button"
+          className={styles.close}
+          aria-label={copy.dismiss}
+          onClick={() => setEnded(undefined)}
+        >
+          ×
+        </button>
+      </div>
+      <NextBooking key={ended.id} artistId={artistId} />
+    </div>
+  );
+}
+
+function NextBooking({ artistId }: { artistId: string }) {
+  const [next, setNext] = useState<Booking | null | undefined>();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    void fetch(`/api/showcase/schedule?artist=${encodeURIComponent(artistId)}`, {
+      signal,
+      cache: "no-store",
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Schedule unavailable");
+        const { items }: { items: Booking[] } = await response.json();
+        if (!signal.aborted)
+          setNext(
+            items.find(
+              (item) => item.status === "scheduled" && item.artistPublicId === artistId,
+            ) ?? null,
+          );
+      })
+      .catch(() => {
+        if (!signal.aborted) setFailed(true);
+      });
+    return () => controller.abort();
+  }, [artistId]);
+  if (failed)
+    return (
+      <Link href={`/discover/artists/${encodeURIComponent(artistId)}`}>
+        {copy.scheduleLink}
+      </Link>
+    );
+  if (next === undefined) return null;
+  if (!next) return <small>{copy.unscheduled}</small>;
+  return (
+    <Link href={publicPerformanceHref(next.id)} prefetch={false}>
+      {copy.nextShow} · <LocalPerformanceTime value={next.startsAt} />
+    </Link>
+  );
+}

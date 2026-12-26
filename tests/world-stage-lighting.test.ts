@@ -62,9 +62,14 @@ it("animates the main and side screens and batches moving fixtures by quality", 
       (object) => object instanceof InstancedMesh && object.material.name.includes("shafts"),
     );
     expect(shafts).toBeInstanceOf(InstancedMesh);
+    const footlights = effects.children[0].children.find(
+      (object) => object instanceof InstancedMesh && object.material.name === "Downstage footlights",
+    );
+    expect(footlights).toMatchObject({ visible: false, count: 16 });
     expect(cue("balanced")).toMatchObject({
       beams: 6, pools: 3, ledBars: 2, spotlights: 0, shaftGlow: false,
     });
+    expect(footlights?.visible).toBe(true);
     expect(cue("high")).toMatchObject({
       beams: 11, pools: 5, ledBars: 2, spotlights: 2, shaftGlow: true,
     });
@@ -79,12 +84,14 @@ it("animates the main and side screens and batches moving fixtures by quality", 
     expect(cue("high", true)).toMatchObject({
       beams: 0, pools: 0, reduced: true, spotlights: 0, shaftGlow: false,
     });
+    expect(footlights?.visible).toBe(false);
     const reducedDisplay = displays[0].material;
     if (!(reducedDisplay instanceof ShaderMaterial)) throw new Error("Missing LED shader.");
     expect(reducedDisplay.uniforms.time.value).toBe(0);
     stage.setEffects({ display: false, beams: false });
     expect(displays.every(({ material }) => material === originalScreenMaterial)).toBe(true);
     expect(cue("balanced")).toMatchObject({ beams: 0, pools: 3, ledBars: 2 });
+    expect(footlights?.visible).toBe(false);
   } finally {
     stage.dispose();
     screenGeometry.dispose();

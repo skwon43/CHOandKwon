@@ -16,6 +16,7 @@ import { useSharedPlayback } from "../../audio/use-shared-playback";
 import { authClient } from "../../auth/client";
 import type { ShowcasePerformanceView } from "../../showcase/types";
 import { useLivePerformance } from "../../showcase/use-live-performance";
+import { FollowAlert, useFollowAlert } from "./follow-alert";
 import { MiniPlayer } from "./mini-player";
 import styles from "./showcase-player.module.css";
 
@@ -33,6 +34,7 @@ type ShowcasePlayer = PlaybackAccess & {
   player: ReturnType<typeof useSharedPlayback>;
   live: ReturnType<typeof useLivePerformance>;
   currentPerformance: ShowcasePerformanceView | null;
+  followAlert: ReturnType<typeof useFollowAlert>;
   setVenueGain: (gain: number) => void;
   setVenueDockTarget: (element: HTMLDivElement | null) => void;
 };
@@ -65,6 +67,11 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
       ? null
       : (player.schedule.find((performance) => performance.id === player.track?.id) ??
         null);
+  const followAlert = useFollowAlert(
+    identity,
+    inVenue || player.active,
+    player.connection === "connected" ? currentPerformance?.id : undefined,
+  );
   const [venueGain, setVenueGain] = useState(1);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
@@ -236,12 +243,14 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
           player,
           live,
           currentPerformance,
+          followAlert,
           setVenueDockTarget,
           setVenueGain,
         }}
       >
         <div ref={shell} className={showDock ? styles.withDock : undefined}>
           {children}
+          {!inVenue && <FollowAlert alert={followAlert} />}
           <audio
             ref={player.audioRef}
             data-playback-engine="showcase"

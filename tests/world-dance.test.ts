@@ -59,6 +59,8 @@ it("keeps a planted foot level while bouncing and restores the idle pose", () =>
   const hips = add(root, "pelvis", 1);
   const trunk = add(hips, "spine_02", 0.3);
   add(trunk, "head", 0.3);
+  const upper = add(trunk, "upperarm_l", 0.1);
+  const wrist = add(add(upper, "lowerarm_l", -0.3), "hand_l", -0.3);
   const leg = add(hips, "thigh_l", 0);
   const foot = add(add(leg, "calf_l", -0.45), "foot_l", -0.45);
   const start = foot.getWorldPosition(new Vector3());
@@ -76,6 +78,17 @@ it("keeps a planted foot level while bouncing and restores the idle pose", () =>
   dancer.apply({ beat: 9, period: 0.5, accent: 1, energy: 1 }, 1 / 30, false);
   expect(dancer.active).toBe(false);
   expect(hips.position.y).toBe(1);
+
+  const rhythm = { beat: 2, period: 0.5, accent: 0.8, energy: 1 };
+  dancer.apply(rhythm, 1 / 30, true, undefined, true);
+  expect(hips.position.y).toBe(1);
+  expect(wrist.quaternion.angleTo(new Quaternion())).toBeGreaterThan(0.01);
+  expect(foot.getWorldPosition(new Vector3()).distanceTo(start)).toBeLessThan(0.0001);
+  dancer.restore();
+  expect(wrist.quaternion.angleTo(new Quaternion())).toBeLessThan(0.0001);
+  dancer.apply(rhythm, 1 / 30, true, 5, true);
+  expect(hips.position.y).toBeLessThan(1);
+  dancer.restore();
   expect(trunk.quaternion.equals(new Quaternion())).toBe(true);
 });
 it("shares outfits without recoloring original materials or skin", () => {

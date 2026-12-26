@@ -107,6 +107,8 @@ export type WorldRenderResolution = {
 };
 
 import { createCapture } from "./world-capture";
+import { createHighFrameBudget } from "./world-high-budget";
+import { createAudienceDetail } from "./world-audience-detail";
 import { createFinish } from "./world-finish";
 import { frameGate } from "./world-gpu";
 
@@ -159,6 +161,7 @@ function createGuestAvatar(
   seatsEnabled: boolean,
   wardrobe: ReturnType<typeof createWardrobe>,
   appearanceKit: ReturnType<typeof createAppearanceKit>,
+  detail: ReturnType<typeof createAudienceDetail>,
   selectLabel?: (label: HTMLElement) => void,
 ) {
   const root = new Group();
@@ -261,6 +264,7 @@ function createGuestAvatar(
   return {
     root,
     label,
+    detail: detail.bind(rig),
     get seed() {
       return fit;
     },
@@ -301,6 +305,7 @@ function createGuestAvatar(
       groove: Groove,
       dance: boolean,
       move: number | undefined,
+      atDecks: boolean,
       seat?: ReturnType<typeof renderWorldSeat>,
     ) {
       if (dancer.active) hitBoundsStale = true;
@@ -318,7 +323,13 @@ function createGuestAvatar(
       }
       mixer.update(dt);
       animateGesture(seat ? null : event, age);
-      dancer.apply(groove, dt, dance && !seat && !effect && clip === "Idle", move);
+      dancer.apply(
+        groove,
+        dt,
+        dance && !seat && !effect && clip === "Idle",
+        move,
+        atDecks,
+      );
       if (dancer.active) hitBoundsStale = true;
       if (seat)
         seating?.apply(seat.anchor, seat.phase, seat.progress, seat.standingOrigin);
@@ -381,10 +392,10 @@ type GuestActor = {
 function addAvatarLighting(scene: Scene, art03: boolean) {
   const sky = new HemisphereLight("#c3d4f4", art03 ? "#615062" : "#514650", 0.68);
   const key = new DirectionalLight("#fff4e9", art03 ? 0.54 : 0.46);
-  const rim = new DirectionalLight("#98a7fb", art03 ? 0.41 : 0.26);
+  const rim = new DirectionalLight(art03 ? "#ffd3a2" : "#98a7fb", art03 ? 1.7 : 0.26);
   const amber = new PointLight(
     art03 ? "#ffc99e" : "#ffb777",
-    art03 ? 58 : 28,
+    art03 ? 26 : 28,
     art03 ? 23 : 17,
   );
   key.position.set(-4.5, 10, 5.8);
@@ -392,7 +403,7 @@ function addAvatarLighting(scene: Scene, art03: boolean) {
   if (art03) amber.position.set(0, 7.2, 3.5);
   else amber.position.set(0, 3.4, 11);
   scene.add(sky, key, rim, amber);
-  return sky;
+  return { sky, rim };
 }
 
 function playGestureSound(context: AudioContext) {
@@ -460,6 +471,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       },
       spatial(_on: boolean) {},
       artwork(_url: string) {},
+      billing(_id: string, _artist: string, _song: string, _next: string) {},
       cheer() {},
       setQuality(_quality: WorldQuality) {},
       setStageMotionReduced(_reduced: boolean) {},
@@ -473,12 +485,13 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   const { scene, canvas, renderer } = surface;
   const capture = createCapture(canvas);
   const finish = art03 ? createFinish() : null;
+  const highBudget = createHighFrameBudget();
   let sleeveUrl = "",
     sleeve: HTMLImageElement | undefined;
   const avatarScene = new Scene();
   const actors = new Group();
   avatarScene.add(actors);
-  const avatarSky = addAvatarLighting(avatarScene, art03);
+  const { sky: avatarSky, rim: avatarRim } = addAvatarLighting(avatarScene, art03);
   const selectionRing = new Mesh(
     new RingGeometry(0.348, 0.365, 48),
     new MeshBasicMaterial({
@@ -546,14 +559,20 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let cameraPreview: PerspectiveCamera | undefined;
   let angle: CameraMode = "follow";
   const concertView = new PerspectiveCamera(60, 16 / 9, 0.05, 90);
+  function frameConcert(aspect: number) {
+    // Allow space above the decks for the entire LED wall on narrower screens.
+    const vertical = angle === "stage" ? 41 : 40;
+    const fit = (360 / Math.PI) * Math.atan(0.47 / aspect);
+    concertView.fov = angle === "eyes" ? 73 : clamp(fit, vertical, 88);
+    setAspect(concertView, aspect);
+  }
   function changeCamera(mode: CameraMode) {
     if (angle === "free" && mode !== "free") camera?.reset();
     if (mode === "free") camera?.changeMode("free");
     releaseInput();
     angle = mode;
     if (mode !== "follow") cameraPreview = undefined;
-    concertView.fov = mode === "eyes" ? 73 : 48;
-    setAspect(concertView, screenHeight ? screenWidth / screenHeight : 16 / 9);
+    frameConcert(screenHeight ? screenWidth / screenHeight : 16 / 9);
     setHoveredGuest(null);
   }
   let stagePreview: WorldStagePreview | undefined;
@@ -707,6 +726,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     );
   }
 
+  const audienceDetail = createAudienceDetail();
   const wardrobe = createWardrobe();
   const appearanceKit = createAppearanceKit();
   function syncGuests() {
@@ -744,6 +764,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           anchors.size > 0,
           wardrobe,
           appearanceKit,
+          audienceDetail,
           options.onSelectGuest && guest.id !== snapshot?.selfId
             ? (label) => selectGuestLabel(guest.id, label)
             : undefined,
@@ -890,6 +911,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
 
   function applyQuality() {
+    highBudget.reset();
     const haze = avatarScene.getObjectByName("Art light haze");
     if (haze) haze.visible = !art03 && quality !== "low";
     applyRenderResolution();
@@ -898,8 +920,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   surface.observeSize((width, height) => {
     screenWidth = width;
     screenHeight = height;
+    highBudget.reset();
     if (camera) setAspect(camera.live, width / height);
-    setAspect(concertView, width / height);
+    frameConcert(width / height);
     if (cameraPreview) setAspect(cameraPreview, width / height);
     autoResolution.reset();
     applyRenderResolution();
@@ -1105,11 +1128,13 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   const groove = createGroove();
 
   const arrangement = createArrangement();
+  let bill = { id: "", artist: "", song: "", next: "" };
   let reactionAt = -Infinity,
     collective = 0;
   let averageMs = 0;
   let spatial = false;
   const acoustic = { x: 0, z: 0, yaw: 0 };
+  const rimWhite = avatarRim.color.clone();
   let danceLive = false;
   function updateStage(now: number, dt: number) {
     if (!stage) return;
@@ -1142,11 +1167,19 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       snapshot?.desk && snapshot.desk.performanceId === track?.id
         ? snapshot.desk
         : undefined;
+    const duration = clock?.session.loop === false ? (track?.durationSeconds ?? 0) : 0;
+    if (cue.preset === "STANDBY") {
+      stage.bill("SUBLEVEL 01", bill.next || "FIRST STAGE");
+    } else if (track && bill.id === track.id) {
+      stage.bill(bill.artist || "FIRST STAGE", bill.song);
+    } else {
+      stage.bill("FIRST STAGE", track?.title ?? "SUBLEVEL 01");
+    }
     groove.update(cue.elapsedSeconds, levels, danceLive, desk?.program);
     const phrase = arrangement.read(
       track?.id ?? "",
       cue.elapsedSeconds,
-      clock?.session.loop === false ? (track?.durationSeconds ?? 0) : 0,
+      duration,
       cue.preset !== "STANDBY",
       levels,
       desk?.program?.drops,
@@ -1166,6 +1199,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       desk,
       presentedTime,
       feedback,
+      duration,
     );
     jets?.update(
       cue.elapsedSeconds,
@@ -1183,7 +1217,11 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       stage.focusEnabled,
       stage.look,
     );
-    if (night) renderer.toneMappingExposure = 0.13 + 0.19 * stage.house.rig;
+    if (night) {
+      avatarRim.color.copy(stage.look.accent).lerp(rimWhite, 0.36);
+      avatarRim.intensity = 1.1 + stage.house.rig * (0.9 + levels.pulse * 0.85);
+      renderer.toneMappingExposure = 0.12 + 0.17 * stage.house.rig;
+    }
     reflection?.update(
       cue.preset,
       cue.elapsedSeconds,
@@ -1278,17 +1316,16 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       concertView.position.set(viewingPose.x, viewingPose.floor + 1.6, -viewingPose.y);
       concertView.rotation.set(0.24 - pitch, -yaw, 0, "YXZ");
     } else if (angle === "stage") {
-      concertView.position.set(0, 2.42, -1.6);
-      concertView.lookAt(0, 2.03, -10.25);
+      concertView.position.set(0, 1.96, -0.6);
+      concertView.lookAt(0, 2.24, -10.45);
     }
     if (angle === "cinema") {
-      const phase = stageMotionReduced || reducedMotion.matches ? 0 : now / 1000;
-      concertView.position.set(
-        2.8 * Math.sin(phase * 0.23),
-        2.65 + 0.52 * Math.cos(phase * 0.34),
-        -1.75 + 2.2 * Math.sin(0.19 * phase),
-      );
-      concertView.lookAt(0, 1.91, -10.4);
+      const phase =
+        stageMotionReduced || reducedMotion.matches ? 0 : presentedTime / 1000;
+      const sweep = Math.sin(phase * 0.17);
+      const push = 0.5 - 0.5 * Math.cos(phase * 0.29);
+      concertView.position.set(2.9 * sweep, 2.04 + 0.76 * push, -0.72 - 3.85 * push);
+      concertView.lookAt(0, 2.28 - 0.15 * push, -10.75);
     }
     const view =
       cameraPreview ??
@@ -1312,7 +1349,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     const chatFrame = chat.beginFrame();
     const optimized = art03 && guests.size >= 8;
     if (optimized && !crowd) {
-      crowd = createWorldCrowd(room.avatar);
+      audienceDetail.prepare(room.avatar.root);
+      crowd = createWorldCrowd(room.avatar, audienceDetail.reducePose);
       avatarScene.add(crowd.root);
     }
     const crowdFrame = optimized && avatarsVisible ? crowd : undefined;
@@ -1326,6 +1364,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         crowdQuality,
       );
     } else crowd?.clear();
+    const projection =
+      ((renderResolution?.height ?? screenHeight) *
+        Math.abs(view.projectionMatrix.elements[5])) /
+      2;
     const interpolation = 1 - Math.exp(-11 * dt);
     if (avatarsVisible)
       for (const actor of guests.values()) {
@@ -1403,9 +1445,18 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         avatar.root.visible =
           actor.tier === "near" &&
           !(angle === "eyes" && !cameraPreview && guest.id === localId);
-        if (!avatar.root.visible) avatar.clearDance();
+        if (avatar.root.visible) {
+          if (crowdFrame && !protectedActor && !seat) {
+            const depth = -projected
+              .copy(position)
+              .applyMatrix4(view.matrixWorldInverse).z;
+            avatar.detail(projection / Math.max(0.01, depth));
+          } else avatar.detail(Infinity);
+        } else avatar.clearDance();
         const own = guest.id === localId;
         const move = own ? chosenDance : guest.dance;
+        const atDecks =
+          guest.role === "performer" && guest.floor > 0.5 && guest.y > 9.7;
         // Explicit local input remains available with motion reduction. Suppress
         // automatic and remote dancing for viewers who prefer reduced motion.
         const rhythm =
@@ -1413,7 +1464,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           renderReview?.freezeAnimations ||
           (!own && (stageMotionReduced || reducedMotion.matches))
             ? undefined
-            : groove.forMove(move, guest.role === "audience", danceLive, presentedTime);
+            : groove.forMove(
+                move,
+                guest.role === "audience" || atDecks,
+                danceLive,
+                presentedTime,
+              );
         if (actor.tier === "near") {
           avatar.tick(
             guest.id === localId ? clip : guest.clip,
@@ -1423,6 +1479,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
             rhythm ?? groove.frame,
             !!rhythm,
             move,
+            atDecks,
             seat,
           );
         } else if (actor.tier !== "outside") {
@@ -1458,23 +1515,25 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     if (lightmapOnly && lightmapReview) {
       lightmapReview.render(view);
     } else {
-      if (renderReview?.directLights === false && lightmapReview) {
-        lightmapReview.withoutDirectLights(() => surface?.render(view));
-      } else surface?.render(view);
-      renderer.autoClear = false;
+      const high =
+        quality === "high" &&
+        !renderReview &&
+        !stageMotionReduced &&
+        !reducedMotion.matches;
+      if (finish && high && resolutionOverride === null) highBudget.frame(elapsed);
+      finish?.begin(renderer, high, resolutionOverride === null ? highBudget.scale : 1);
       try {
+        if (renderReview?.directLights === false && lightmapReview) {
+          lightmapReview.withoutDirectLights(() => surface?.render(view));
+        } else surface?.render(view);
+        renderer.autoClear = false;
         if (night) renderer.toneMappingExposure = 0.51;
         renderer.render(avatarScene, view);
-        finish?.render(
-          renderer,
-          quality === "high" &&
-            !renderReview &&
-            !stageMotionReduced &&
-            !reducedMotion.matches,
-        );
       } finally {
+        finish?.end(renderer);
         renderer.autoClear = true;
       }
+      finish?.render(renderer);
     }
     capture.frame();
     if (hoveredId && !visibleActors()) setHoveredGuest(null);
@@ -1581,13 +1640,20 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       canvas.releasePointerCapture(pointerId);
   }
 
+  function controlKey(event: KeyboardEvent) {
+    // Keep physical movement keys usable with non-Latin keyboard layouts.
+    if (/^Key[WASD]$/.test(event.code) && !/^[a-z]$/i.test(event.key)) {
+      return event.code.slice(-1).toLowerCase();
+    }
+    return event.key.toLowerCase();
+  }
   window.addEventListener(
     "keydown",
     (event) => {
       // With Num Lock off, key can be "Clear" or a navigation key.
       const key = /^(Digit|Numpad)[0-5]$/.test(event.code)
         ? event.code.slice(-1)
-        : event.key.toLowerCase();
+        : controlKey(event);
       if (
         inputBlocked ||
         event.defaultPrevented ||
@@ -1633,7 +1699,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     },
     { signal },
   );
-  window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()), {
+  window.addEventListener("keyup", (event) => keys.delete(controlKey(event)), {
     signal,
   });
   window.addEventListener("blur", releaseInput, { signal });
@@ -1834,6 +1900,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       cameraMode: angle,
       desk: snapshot?.desk,
       finish: finish?.enabled,
+      sceneScale: finish?.inputScale ?? 1,
       fogJets: jets?.mesh.visible,
       groove: { ...groove.frame },
       stage: stage?.read(),
@@ -2100,6 +2167,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     spatial(on: boolean) {
       spatial = on;
     },
+    billing(id: string, artist: string, song: string, next: string) {
+      bill = { id, artist, song, next };
+    },
     artwork(url: string) {
       if (!stage || sleeveUrl === url) return;
       sleeveUrl = url;
@@ -2204,6 +2274,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       controller.abort();
       cancelAnimationFrame(frameRequest);
       chat.dispose();
+      audienceDetail.dispose();
       wardrobe.dispose();
       appearanceKit.dispose();
       crowd?.dispose();

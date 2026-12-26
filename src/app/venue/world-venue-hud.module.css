@@ -398,7 +398,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   inline-size: min(
-    16rem,
+    19.5rem,
     calc(100% - 2 * var(--hud-edge) - var(--hud-rail) - var(--hud-gap))
   );
   min-block-size: 3.35rem;
@@ -475,6 +475,47 @@
 .stageCopy a:hover {
   color: var(--hud-accent);
   text-decoration: underline;
+}
+
+.stageMeta time {
+  font-size: 0.66rem;
+  color: var(--hud-online);
+  font-variant-numeric: tabular-nums;
+}
+
+.stageFollow {
+  display: grid;
+  place-items: center;
+  min-block-size: 2.5rem;
+  min-inline-size: 4.5rem;
+  padding-inline: 0.35rem;
+  border: 1px solid #e5ff8959;
+  border-radius: 0.6rem;
+  background: #e5ff8912;
+  color: #e5ff89;
+  font-size: 0.7rem;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.stageFollow[aria-pressed="true"] {
+  border-color: #72f6ee50;
+  background: #72f6ee0d;
+  color: var(--hud-online);
+}
+
+.stageFollow:hover:where(:not(:disabled)),
+.stageFollow:focus-visible {
+  background: #ffffff21;
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+.stageFollow:disabled {
+  cursor: progress;
+  color: var(--hud-muted);
+  border-color: var(--hud-border);
 }
 
 .equalizer {
