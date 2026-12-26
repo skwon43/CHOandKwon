@@ -1,19 +1,19 @@
 # SUBLEVEL 01 · 파트너 인수인계
 
-현재 웹 기능과 댄스 수정은 `main`에 반영됐고 Production 배포가 성공했다. 공유 Supabase에는 0022까지 적용됐다. 아래 내용은 웹 담당자가 실제로 확인한 범위와 파트너가 이어서 작업할 항목이다.
+그래픽 최적화, 무대 팔로우, 공연 종료 안내, 재공연 알림, 공연자 통계와 첫 방문 가이드가 `main`에 반영됐고 Production 배포가 성공했다. 공유 Supabase에는 0022까지 적용됐다. 아래 내용은 웹 담당자가 실제로 확인한 범위와 파트너가 이어서 작업할 항목이다.
 
 ## 바로 확인할 기준
 
 | 항목 | 현재 상태 |
 | --- | --- |
 | 저장소 | [skwon43/CHOandKwon](https://github.com/skwon43/CHOandKwon) |
-| 함께 작업할 기준 | `origin/main`, 웹 수정 커밋 `bc4d6ba` 포함 |
+| 함께 작업할 기준 | `origin/main`, 웹 수정 커밋 `2509efc` 포함 |
 | 운영 공연장 | [FIRST STAGE /venue](https://kc-first-stage.vercel.app/venue) |
 | 공유 DB | `first-stage-shared`, 프로젝트 `ycylzlosntrooniqidcc` |
 | DB 마이그레이션 | 0022까지 적용, 원장 22개가 저장소와 일치 |
 | 로컬 웹 작업본 | `C:\ChoKwon\CHOandKwon`, OneDrive 밖의 로컬 경로 |
 
-이 문서의 웹 검증 기준 커밋은 `bc4d6ba`다. 이후 문서 커밋이 추가되므로 작업 시작 시 원격 main을 다시 확인한다. 로컬 `.env.local`과 DB·업로드 데이터는 Git에 포함되지 않는다. 환경 변수 이름은 [.env.example](../.env.example)을 참고한다.
+이 문서의 웹 검증 기준 커밋은 `2509efc`다. 이후 문서 커밋이 추가되므로 작업 시작 시 원격 main을 다시 확인한다. 로컬 `.env.local`과 DB·업로드 데이터는 Git에 포함되지 않는다. 환경 변수 이름은 [.env.example](../.env.example)을 참고한다.
 
 ## 이번에 반영한 변경
 
@@ -27,6 +27,13 @@
 그래픽은 어두운 공연장과 무대 집중 조명, 음악 반응형 LED·조명, 바닥으로 퍼지는 안개를 사용한다. 카메라 시점 5개, 거리 기반 음향, HUD 숨김, PNG와 12초 무음 촬영을 제공한다. 마이크에는 피크 완화와 계측을 추가했다.
 
 외형은 Settings → My look에서 선택하고 로그인 계정에 저장한다. 기존 브라우저의 외형은 서버 기록이 없을 때 이전한다. 기본 그래픽 품질은 Auto이며 사운드체크는 Balanced다. WebGL 컨텍스트 손실 후 Low로 한 번 재시도하고 다시 실패하면 경량 모드를 유지한다.
+
+### 그래픽과 관객 재방문 흐름
+
+- [2509efc](https://github.com/skwon43/CHOandKwon/commit/2509efc)에서 무대 구도·조명·안개, 관객 디테일, 렌더링 해상도 자동 조절, 로컬 사운드체크를 갱신했다. `meshoptimizer`가 런타임 의존성이므로 잠금 파일과 함께 설치한다.
+- 실제 계정 기반 확인은 `/venue`에서 진행한다. 첫 방문 가이드는 Controls에서 다시 열 수 있다. 관객은 재생 중과 종료 직후 팔로우할 수 있고 공연자는 무대 카드의 관객·반응·신규 팔로우 수를 눌러 집계 기준을 확인할 수 있다.
+- [검증한 Production 배포](https://vercel.com/tntechskwon-6722s-projects/kc-first-stage/DUVDsoEYdzBZxBZYo6ypGK4UbDUi)에서 두 계정으로 자체 WAV의 32초 구간을 두 차례 공연했다. [실측과 미검증 항목](../ROADMAP.md#관객-재방문-기능-production-검증)을 참고한다.
+- [로컬 재현 방법](../README.md#공연-종료-카드-알림-통계-가이드-로컬-확인)과 [출시 계획](LAUNCH_PLAN_KO.md)을 함께 확인한다. 로컬 자동화 테스트는 운영 DB에서 실행하지 않는다.
 
 ### 댄스 동작과 수정 이유
 
@@ -111,6 +118,6 @@ GLB는 사운드체크에서 먼저 확인한 뒤 실제 /venue의 두 계정으
 
 앞선 로컬 24명 렌더링 표본은 High 24.6, Balanced 48.0, Low 60.0 FPS였다. 22계정 API 시험과 모의 관객 렌더링은 따로 진행했으며 실제 22명 동시 음성 수신 성능은 측정하지 않았다. 노트북 GPU 드라이버 갱신 후 짧은 WebGL 점검은 통과했지만 장시간 안정성의 근거로 사용하지 않는다.
 
-로컬의 미추적 `public/red-shift.webp`는 이번 배포와 인수인계 커밋에 포함하지 않았다.
+`public/red-shift.webp`는 `2509efc`에서 추가했으며 운영 도메인에서 내려받은 파일과 로컬 원본의 SHA-256이 일치했다.
 
 [실측과 한계](../ROADMAP.md) · [기술 결정](../DECISIONS.md) · [운영 점검 기록](release-01/OPERATIONS_READINESS_KO.md)
