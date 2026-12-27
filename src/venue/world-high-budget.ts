@@ -2,7 +2,7 @@
 // scene texture gets smaller when multiple consecutive windows are slow.
 export function createHighFrameBudget(adaptiveFloor = false) {
   const scales = adaptiveFloor
-    ? ([1, 0.85, 0.75, 0.65] as const)
+    ? ([1, 0.85, 0.75, 0.65, 0.55] as const)
     : ([1, 0.85, 0.75] as const);
   let index = 0;
   let slow = 0,
@@ -35,8 +35,11 @@ export function createHighFrameBudget(adaptiveFloor = false) {
       if (duration < 1000) return;
       const fps = (1000 * frames) / duration;
       duration = frames = 0;
-      slow = fps < 39 ? slow + 1 : 0;
-      fast = fps > 49 ? fast + 1 : 0;
+      // Keep the normal High floor at 65%. Only sustained sub-27 fps
+      // justifies the last step. Restore detail once there is headroom.
+      const current = scales[index];
+      slow = fps < (current === 0.65 ? 27 : 39) ? slow + 1 : 0;
+      fast = fps > (current === 0.55 ? 43 : 49) ? fast + 1 : 0;
       if (slow >= 2 && index < scales.length - 1) index++;
       else if (fast >= 4 && index > 0) index--;
       else return;

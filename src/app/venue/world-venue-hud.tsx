@@ -827,6 +827,25 @@ export default function WorldVenueHud({
                   </output>
                 </p>
               )}
+              {!lite && renderResolution && renderResolution.sceneScale < 1 && (
+                <p className={styles.renderResolution}>
+                  <span>{hudCopy.sceneResolution}</span>
+                  <output
+                    aria-label={hudCopy.sceneResolution}
+                    data-testid="world-scene-resolution"
+                  >
+                    {percent.format(renderResolution.sceneScale)} ·{" "}
+                    {number.format(
+                      Math.floor(renderResolution.width * renderResolution.sceneScale),
+                    )}{" "}
+                    ×{" "}
+                    {number.format(
+                      Math.floor(renderResolution.height * renderResolution.sceneScale),
+                    )}{" "}
+                    px
+                  </output>
+                </p>
+              )}
               {stageMotion && (
                 <label className={styles.consent}>
                   <input

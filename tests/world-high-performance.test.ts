@@ -1,9 +1,25 @@
 import { Group, SkinnedMesh, SphereGeometry } from "three";
 import { describe, expect, it } from "vitest";
-import { createHighFrameBudget } from "../src/venue/world-high-budget";
 import { createAudienceDetail } from "../src/venue/world-audience-detail";
+import { createHighFrameBudget } from "../src/venue/world-high-budget";
 
 describe("High scene resolution", () => {
+  it("only drops below 65% after consistent severe load, then restores detail", () => {
+    const budget = createHighFrameBudget(true);
+    const run = (frames: number, ms: number) => {
+      for (let i = 0; i < frames; i++) budget.frame(ms);
+      return budget.scale;
+    };
+    expect(run(500, 32)).toBe(0.65);
+    expect(run(20, 50)).toBe(0.65);
+    expect(run(120, 32)).toBe(0.65);
+    expect(run(60, 50)).toBe(0.55);
+    expect(run(300, 22)).toBe(0.65);
+    expect(run(500, 16)).toBe(0.75);
+    expect(run(600, 16)).toBe(1);
+    budget.reset();
+    expect(budget.scale).toBe(1);
+  });
   it("holds full size for short stalls and ignores background gaps", () => {
     const budget = createHighFrameBudget();
     for (let i = 0; i < 180; i++) budget.frame(16.67);

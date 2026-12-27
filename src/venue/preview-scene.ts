@@ -97,6 +97,7 @@ import { createWorldZoneReflections } from "./world-zone-reflections";
 export type { WorldAvatarChatBubble } from "./world-avatar-chat";
 
 export type WorldRenderResolution = {
+  sceneScale: number;
   scale: WorldRenderScale;
   nativeDpr: number;
   pixelRatio: number;
@@ -949,6 +950,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     if (!screenWidth || !screenHeight) return;
     const context = renderer.getContext();
     const next = {
+      sceneScale: renderResolution?.sceneScale ?? 1,
       scale,
       nativeDpr,
       pixelRatio,
@@ -1653,6 +1655,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         renderer.autoClear = true;
       }
       finish?.render(renderer);
+    }
+    // The High pass can resize independently of the presentation canvas.
+    const sceneScale = lightmapOnly && lightmapReview ? 1 : (finish?.inputScale ?? 1);
+    if (renderResolution && renderResolution.sceneScale !== sceneScale) {
+      renderResolution = { ...renderResolution, sceneScale };
+      options.onRenderResolution(renderResolution);
     }
     capture.frame();
     if (hoveredId && !visibleActors()) setHoveredGuest(null);
