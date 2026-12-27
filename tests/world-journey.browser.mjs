@@ -69,7 +69,26 @@ async function queue(trackPublicId) {
 
 try {
   await register(artist, "artist", artistName);
+  const chat = artist.getByTestId("world-chat");
+  for (const [width, height] of [
+    [1280, 720],
+    [1440, 900],
+    [960, 540],
+  ]) {
+    await artist.setViewportSize({ width, height });
+    if (height === 540) {
+      await expect(chat).toBeHidden();
+      await artist.getByTestId("world-panel-chat").click();
+      await expect(chat).toBeVisible();
+      await expect(tour(artist)).toBeHidden();
+      await artist.getByTestId("world-panel-chat").click();
+    } else {
+      await expect(chat).toBeVisible();
+    }
+    await button(tour(artist), "Skip").click({ trial: true, timeout: 4000 });
+  }
   await button(tour(artist), "Skip").click();
+  await artist.setViewportSize({ width: 1280, height: 720 });
   await register(fan, "fan", "Stage listener");
   await button(tour(fan), "Next").click();
   await expect(tour(fan)).toContainText("Participants");

@@ -63,12 +63,13 @@ export function createFinish() {
       screenMap: { value: null },
       glow: { value: null },
       pixel,
+      halo: { value: 0.34 },
       softenEdges: { value: false },
       sharpen: { value: 0 },
     },
     vertexShader,
     fragmentShader: `varying vec2 v;uniform sampler2D screenMap,glow;uniform vec2 pixel;
- uniform bool softenEdges; uniform float sharpen;
+ uniform float halo; uniform bool softenEdges; uniform float sharpen;
  float edgeLuma(vec3 c) {return dot(c,vec3(.299,.587,.114));}
  // Detect edges in display space. Leave flat areas and thin light cores sharp.
  vec3 smoothEdge(vec2 uv,vec3 c) {
@@ -97,7 +98,7 @@ export function createFinish() {
  float l=dot(c,vec3(.2126,.7152,.0722));
  c=mix(c,c*c*(3.-2.*c),.12);
  c+=vec3(.006,.008,.014)*(1.-smoothstep(.04,.36,l));
- c+=(1.-c)*haze*.34;
+ c+=(1.-c)*haze*halo*(1.-0.36*smoothstep(.65,1.,l));
  gl_FragColor=vec4(c,1.);
  }`,
   });
@@ -120,6 +121,9 @@ export function createFinish() {
         null;
   }
   return {
+    glow(hit: number, rig: number) {
+      grade.uniforms.halo.value = 0.23 + rig * (0.1 + hit * 0.2);
+    },
     get inputScale() {
       return direct ? inputScale : 1;
     },

@@ -49,6 +49,13 @@ it("ties desk changes to an active connection, artist role and current show, the
   expect(send(cue, "performer", "b").snapshot.desk).toBeUndefined();
   expect(send({ ...cue, connectionId: "other" }).snapshot.desk).toBeUndefined();
   expect(send(cue).snapshot.desk?.scene).toBe("Acid");
+  const fog = { ...cue, command: { performanceId: "a", action: "Fog" as const } };
+  const initial = send(fog).snapshot.desk?.fogAt;
+  expect(initial).toBe(now);
+  expect(send(fog, "audience").snapshot.desk?.fogAt).toBe(initial);
+  const retrigger = send(fog);
+  expect(retrigger.changed).toBe(true);
+  expect(retrigger.snapshot.desk).toMatchObject({ scene: "Acid", fogAt: now });
   expect(
     send({ connectionId, type: "sync" }, "audience", "b").snapshot.desk,
   ).toBeUndefined();

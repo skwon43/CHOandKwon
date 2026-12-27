@@ -15,8 +15,8 @@ import {
   SpotLight,
   Vector3,
 } from "three";
-import type { ClubLook } from "./world-club";
 import type { StudioQuality } from "../../docs/world-02-a/studio/quality";
+import type { ClubLook } from "./world-club";
 
 function ramp(time: number, start: number, end: number) {
   const x = Math.min(1, Math.max(0, (time - start) / (end - start)));
@@ -63,8 +63,9 @@ export function createNight(
     strength = { value: 0 },
     blackout = { value: 0 },
     rig = { value: 1 };
-  const tint={value:new Vector3(1,0.5,0.36)};
-  const base={value:new Color("#ff1511")},accent={value:new Color("#ff7a22")};
+  const tint = { value: new Vector3(1, 0.5, 0.36) };
+  const base = { value: new Color("#ff1511") },
+    accent = { value: new Color("#ff7a22") };
   const glow = { transparent: true, depthWrite: false, blending: AdditiveBlending };
   // Grade only the 3D passes. Chat, nameplates and controls remain readable.
   const grade = new Mesh(
@@ -94,11 +95,13 @@ export function createNight(
   lamp.position.copy(aim).add(new Vector3(-0.78, 3.85, 3.35));
   lamp.target.position.copy(aim).y += 0.9;
   const axis = aim.clone().sub(lamp.position);
+  const length = axis.length();
+  const down = new Vector3(0, -1, 0);
   const beam = new Mesh(
     new CylinderGeometry(0.06, 1.46, axis.length(), 36, 1, true),
     new ShaderMaterial({
       ...glow,
-      uniforms: { strength,accent },
+      uniforms: { strength, accent, time },
       vertexShader: `varying float axial;varying float face;
     void main(){
       vec4 p=modelViewMatrix*vec4(position,1.);
@@ -106,9 +109,11 @@ export function createNight(
       axial=uv.y;
       gl_Position=projectionMatrix*p;
     }`,
-      fragmentShader: `varying float axial;varying float face;uniform float strength;uniform vec3 accent;
+      fragmentShader: `varying float axial;varying float face;uniform float time;uniform float strength;uniform vec3 accent;
     void main(){
       float glow=smoothstep(0.,0.45,axial)*pow(face,2.6)*(0.09+0.46*axial);
+      float strata=0.87+0.085*sin(axial*18.+time*0.62+face*3.)+0.055*sin(33.*axial-time);
+      glow*=strata;
       gl_FragColor=vec4(mix(accent,vec3(1.),0.72),strength*glow*1.36);
     }`,
     }),
@@ -180,18 +185,31 @@ export function createNight(
       reduced: boolean,
       spot: boolean,
       look?: ClubLook,
+      focus?: Vector3,
+      hit = 0,
     ) {
       if (look) {
         base.value.copy(look.base);
         accent.value.copy(look.accent);
         tint.value.copy(look.tint).lerp(neutral, 0.43);
         fog.color.copy(look.base).multiplyScalar(0.047);
-        lamp.color.copy(look.accent).lerp(white,0.78);
+        lamp.color.copy(look.accent).lerp(white, 0.78);
+      }
+      if (focus) {
+        aim.lerp(focus, reduced ? 1 : 1 - Math.exp(-dt * 9));
+        lamp.target.position.copy(aim).y += 1.1;
+        lamp.position.x = aim.x * 0.75 - 0.78;
+        axis.subVectors(aim, lamp.position);
+        beam.scale.y = axis.length() / length;
+        beam.position.copy(aim).lerp(lamp.position, 0.5);
+        beam.quaternion.setFromUnitVectors(down, axis.normalize());
       }
       blackout.value = cue.blackout;
       rig.value = cue.rig;
-      strength.value = spot ? cue.key : 0;
-      lamp.intensity = strength.value * 264;
+      strength.value = spot ? cue.key * (1 + hit * 0.19) : 0;
+      lamp.intensity =
+        strength.value *
+        Math.min(270, 9.5 * lamp.position.distanceToSquared(lamp.target.position));
       beam.visible = spot && tier !== "low";
       dust.visible = !reduced && tier !== "low";
       dust.geometry.setDrawRange(0, tier === "high" ? 1450 : 620);

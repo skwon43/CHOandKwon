@@ -21,8 +21,9 @@ test("the render review isolates diffuse irradiance and specular radiance", () =
   try {
     const fragmentSource = (environment: "diffuse" | "specular" | "off") => {
       review.setComposite({ environment });
-      const shader = { fragmentShader: "#include <lights_fragment_maps>" } as
-        Parameters<MeshStandardMaterial["onBeforeCompile"]>[0];
+      const shader = {
+        fragmentShader: "#include <lights_fragment_maps>",
+      } as Parameters<MeshStandardMaterial["onBeforeCompile"]>[0];
       mesh.material.onBeforeCompile(shader, renderer);
       return shader.fragmentShader;
     };
@@ -30,12 +31,16 @@ test("the render review isolates diffuse irradiance and specular radiance", () =
     const specular = fragmentSource("specular");
     const off = fragmentSource("off");
 
-    expect(ShaderChunk.lights_fragment_maps).toContain("iblIrradiance += getIBLIrradiance");
+    expect(ShaderChunk.lights_fragment_maps).toContain(
+      "iblIrradiance += getIBLIrradiance",
+    );
     expect(diffuse).toContain("iblIrradiance += getIBLIrradiance");
     expect(diffuse).not.toMatch(/\bradiance\s*\+=/);
     expect(specular).not.toContain("iblIrradiance += getIBLIrradiance");
     expect(specular).toMatch(/\bradiance\s*\+=/);
-    expect(off).not.toMatch(/\b(?:iblIrradiance|radiance|retroIBLRadiance|clearcoatRadiance)\s*\+=/);
+    expect(off).not.toMatch(
+      /\b(?:iblIrradiance|radiance|retroIBLRadiance|clearcoatRadiance)\s*\+=/,
+    );
   } finally {
     review.dispose();
     geometry.dispose();

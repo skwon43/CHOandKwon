@@ -1,5 +1,8 @@
 .chat {
-  --chat-top: calc(var(--hud-top) + 6.7rem);
+  --chat-top: calc(
+    var(--hud-top) +
+    max(6.7rem, var(--world-stage-height, 0px) + var(--hud-gap))
+  );
   --chat-bottom: max(5.25rem, var(--hud-bottom));
   --chat-history: 18rem;
   --chat-composer-control: 2.5rem;

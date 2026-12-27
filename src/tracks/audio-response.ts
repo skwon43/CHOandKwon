@@ -1,6 +1,5 @@
-import { createReadStream } from "node:fs";
+import { openAsBlob } from "node:fs";
 import { stat } from "node:fs/promises";
-import { Readable } from "node:stream";
 import {
   createTrackDownloadUrl,
   trackFilePath,
@@ -18,7 +17,7 @@ function responseHeaders(mimeType: string, publicId: string, size: number) {
   const extension = mimeType === "audio/mpeg" ? "mp3" : "wav";
   return new Headers({
     "Accept-Ranges": "bytes",
-    "Cache-Control": "private, no-store",
+    "Cache-Control": "private, no-store, no-transform",
     "Content-Disposition": `inline; filename="${publicId}.${extension}"`,
     "Content-Length": String(size),
     "Content-Type": mimeType,
@@ -85,16 +84,15 @@ export async function serveTrackAudio(
   if (!range) {
     const headers = responseHeaders(track.mimeType, track.publicId, file.size);
     if (headOnly) return new Response(null, { status: 200, headers });
-    const stream = Readable.toWeb(createReadStream(filePath)) as ReadableStream;
-    return new Response(stream, { status: 200, headers });
+    // Keep the body file-backed. The browser may cancel a range and request
+    // another one immediately when seeking or leaving the venue.
+    return new Response(await openAsBlob(filePath), { status: 200, headers });
   }
 
   const length = range.end - range.start + 1;
   const headers = responseHeaders(track.mimeType, track.publicId, length);
   headers.set("Content-Range", `bytes ${range.start}-${range.end}/${file.size}`);
   if (headOnly) return new Response(null, { status: 206, headers });
-  const stream = Readable.toWeb(
-    createReadStream(filePath, { start: range.start, end: range.end }),
-  ) as ReadableStream;
-  return new Response(stream, { status: 206, headers });
+  const blob = await openAsBlob(filePath);
+  return new Response(blob.slice(range.start, range.end + 1), { status: 206, headers });
 }

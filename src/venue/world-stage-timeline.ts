@@ -28,7 +28,10 @@ export function readWorldStageCue(
   preview?: WorldStagePreview,
 ) {
   const elapsed = clock
-    ? (clock.session.serverTimeMs - clock.session.startedAtMs + nowMs - clock.clientMidpointMs) /
+    ? (clock.session.serverTimeMs -
+        clock.session.startedAtMs +
+        nowMs -
+        clock.clientMidpointMs) /
       1000
     : -1;
   const duration = clock?.session.track.durationSeconds ?? 0;
@@ -40,7 +43,7 @@ export function readWorldStageCue(
   const preset =
     preview?.preset ?? (live ? (progress >= 0.66 ? "PEAK" : "LIVE") : "STANDBY");
   const elapsedSeconds = preview
-    ? preview.fixedElapsedSeconds ?? Math.max(0, (nowMs - preview.startedAtMs) / 1000)
+    ? (preview.fixedElapsedSeconds ?? Math.max(0, (nowMs - preview.startedAtMs) / 1000))
     : live
       ? elapsed
       : (serverNowMs / 1000) % standbyCycleSeconds;
@@ -61,7 +64,8 @@ export function readWorldStageCue(
     pattern: patterns[patternIndex],
     patternIndex,
     previousPatternIndex,
-    patternMix: previousPatternIndex === patternIndex ? 1 : fade * fade * (3 - 2 * fade),
+    patternMix:
+      previousPatternIndex === patternIndex ? 1 : fade * fade * (3 - 2 * fade),
     elapsedSeconds,
   };
 }

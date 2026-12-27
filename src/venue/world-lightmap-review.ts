@@ -2,20 +2,21 @@ import {
   type Camera,
   Color,
   InstancedMesh,
-  type Material,
   Light,
+  type Material,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
   NoToneMapping,
-  ShaderChunk,
   type Object3D,
   type Scene,
+  ShaderChunk,
   type Texture,
   type WebGLRenderer,
 } from "three";
 
-const pilot = /WestSofa3|WestTable3|West lounge|Walk_WestDeck|Walk_WestSeatingRibbon|Solid_OuterWest|Walk_Main/i;
+const pilot =
+  /WestSofa3|WestTable3|West lounge|Walk_WestDeck|Walk_WestSeatingRibbon|Solid_OuterWest|Walk_Main/i;
 const nameOf = (object: Object3D) => String(object.userData.name ?? object.name);
 
 export type WorldRenderReview = {
@@ -34,10 +35,23 @@ export function readWorldRenderReview(value: unknown): WorldRenderReview | null 
   if (!value || typeof value !== "object") return null;
   const input = value as WorldRenderReview;
   const review: WorldRenderReview = {};
-  for (const key of ["baseColorOnly", "lightmap", "directLights", "emissive", "transparent", "toneMapping", "avatars", "freezeAnimations"] as const) {
+  for (const key of [
+    "baseColorOnly",
+    "lightmap",
+    "directLights",
+    "emissive",
+    "transparent",
+    "toneMapping",
+    "avatars",
+    "freezeAnimations",
+  ] as const) {
     if (typeof input[key] === "boolean") review[key] = input[key];
   }
-  if (input.environment === "off" || input.environment === "diffuse" || input.environment === "specular") {
+  if (
+    input.environment === "off" ||
+    input.environment === "diffuse" ||
+    input.environment === "specular"
+  ) {
     review.environment = input.environment;
   }
   return review;
@@ -55,7 +69,11 @@ function textureDetails(texture: Texture | null) {
   };
 }
 
-export function createWorldLightmapReview(root: Object3D, scene: Scene, renderer: WebGLRenderer) {
+export function createWorldLightmapReview(
+  root: Object3D,
+  scene: Scene,
+  renderer: WebGLRenderer,
+) {
   const darkness = new Color(0x111111);
   const materialViews = new Map<Material, MeshBasicMaterial>();
   let meshes: Mesh[] | undefined;
@@ -63,7 +81,9 @@ export function createWorldLightmapReview(root: Object3D, scene: Scene, renderer
   const hiddenMeshes: Mesh[] = [];
   const variants = new Map<Material, Map<string, Material>>();
   const directLights: Light[] = [];
-  root.traverse((object) => { if (object instanceof Light) directLights.push(object); });
+  root.traverse((object) => {
+    if (object instanceof Light) directLights.push(object);
+  });
   const initialToneMapping = renderer.toneMapping;
 
   function restore() {
@@ -85,9 +105,16 @@ export function createWorldLightmapReview(root: Object3D, scene: Scene, renderer
     if (existing) return existing;
     if (review.baseColorOnly) {
       const color = new MeshBasicMaterial({
-        color: source.color, map: source.map, vertexColors: source.vertexColors, side: source.side,
-        transparent: source.transparent, opacity: source.opacity, alphaTest: source.alphaTest,
-        depthWrite: source.depthWrite, fog: false, toneMapped: false,
+        color: source.color,
+        map: source.map,
+        vertexColors: source.vertexColors,
+        side: source.side,
+        transparent: source.transparent,
+        opacity: source.opacity,
+        alphaTest: source.alphaTest,
+        depthWrite: source.depthWrite,
+        fog: false,
+        toneMapped: false,
       });
       entries.set(key, color);
       return color;
@@ -100,11 +127,21 @@ export function createWorldLightmapReview(root: Object3D, scene: Scene, renderer
       source.onBeforeCompile.call(material, shader, webgl);
       if (!review.environment) return;
       let lighting = ShaderChunk.lights_fragment_maps;
-      if (review.environment !== "diffuse") lighting = lighting.replace("iblIrradiance += getIBLIrradiance( geometryNormal );", "");
+      if (review.environment !== "diffuse")
+        lighting = lighting.replace(
+          "iblIrradiance += getIBLIrradiance( geometryNormal );",
+          "",
+        );
       if (review.environment !== "specular") {
-        lighting = lighting.replace(/\b(?:radiance|retroIBLRadiance|clearcoatRadiance)\s*\+=[^;]+;/g, "");
+        lighting = lighting.replace(
+          /\b(?:radiance|retroIBLRadiance|clearcoatRadiance)\s*\+=[^;]+;/g,
+          "",
+        );
       }
-      shader.fragmentShader = shader.fragmentShader.replace("#include <lights_fragment_maps>", lighting);
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <lights_fragment_maps>",
+        lighting,
+      );
     };
     material.customProgramCacheKey = () => source.customProgramCacheKey() + key;
     entries.set(key, material);
@@ -114,7 +151,8 @@ export function createWorldLightmapReview(root: Object3D, scene: Scene, renderer
   function materialView(material: Material) {
     const previous = materialViews.get(material);
     if (previous) return previous;
-    const lightMap = material instanceof MeshStandardMaterial ? material.lightMap : null;
+    const lightMap =
+      material instanceof MeshStandardMaterial ? material.lightMap : null;
     const view = new MeshBasicMaterial({
       color: lightMap ? 0xffffff : 0x202020,
       lightMap,
@@ -136,18 +174,38 @@ export function createWorldLightmapReview(root: Object3D, scene: Scene, renderer
       restore();
       if (!review) return;
       if (review.toneMapping === false) renderer.toneMapping = NoToneMapping;
-      const changeMaterials = review.baseColorOnly || review.lightmap === false || review.emissive === false || review.environment;
-      const key = JSON.stringify([review.baseColorOnly, review.lightmap, review.emissive, review.environment]);
+      const changeMaterials =
+        review.baseColorOnly ||
+        review.lightmap === false ||
+        review.emissive === false ||
+        review.environment;
+      const key = JSON.stringify([
+        review.baseColorOnly,
+        review.lightmap,
+        review.emissive,
+        review.environment,
+      ]);
       root.traverseVisible((node) => {
         if (!(node instanceof Mesh)) return;
         const entries = Array.isArray(node.material) ? node.material : [node.material];
-        if (review.transparent === false && entries.some((material) => material instanceof MeshStandardMaterial && material.transparent)) {
+        if (
+          review.transparent === false &&
+          entries.some(
+            (material) =>
+              material instanceof MeshStandardMaterial && material.transparent,
+          )
+        ) {
           hiddenMeshes.push(node);
           node.visible = false;
         }
-        if (!changeMaterials || !entries.some((material) => material instanceof MeshStandardMaterial)) return;
+        if (
+          !changeMaterials ||
+          !entries.some((material) => material instanceof MeshStandardMaterial)
+        )
+          return;
         originals.set(node, node.material);
-        node.material = Array.isArray(node.material) ? entries.map((m) => compositeMaterial(m, review, key))
+        node.material = Array.isArray(node.material)
+          ? entries.map((m) => compositeMaterial(m, review, key))
           : compositeMaterial(node.material, review, key);
       });
     },
@@ -162,7 +220,10 @@ export function createWorldLightmapReview(root: Object3D, scene: Scene, renderer
     },
     render(camera: Camera) {
       meshes ??= [];
-      if (!meshes.length) root.traverseVisible((mesh) => { if (mesh instanceof Mesh) meshes?.push(mesh); });
+      if (!meshes.length)
+        root.traverseVisible((mesh) => {
+          if (mesh instanceof Mesh) meshes?.push(mesh);
+        });
       const standard = meshes.map((mesh) => mesh.material);
       const hidden = scene.children.filter((child) => child !== root && child.visible);
       const background = scene.background;
@@ -171,7 +232,9 @@ export function createWorldLightmapReview(root: Object3D, scene: Scene, renderer
         for (const child of hidden) child.visible = false;
         for (const [index, mesh] of meshes.entries()) {
           const material = standard[index];
-          mesh.material = Array.isArray(material) ? material.map(materialView) : materialView(material);
+          mesh.material = Array.isArray(material)
+            ? material.map(materialView)
+            : materialView(material);
         }
         renderer.render(scene, camera);
       } finally {
@@ -188,45 +251,73 @@ export function createWorldLightmapReview(root: Object3D, scene: Scene, renderer
       let instancedBakedMeshes = 0;
       root.traverse((node) => {
         if (node instanceof Light) {
-          lights.push({ name: nameOf(node), type: node.type, visible: node.visible, intensity: node.intensity });
+          lights.push({
+            name: nameOf(node),
+            type: node.type,
+            visible: node.visible,
+            intensity: node.intensity,
+          });
         }
         if (!(node instanceof Mesh)) return;
         const entries = Array.isArray(node.material) ? node.material : [node.material];
         const uv1 = node.geometry.hasAttribute("uv1");
-        const baked = entries.some((material) => material instanceof MeshStandardMaterial && material.lightMap);
+        const baked = entries.some(
+          (material) => material instanceof MeshStandardMaterial && material.lightMap,
+        );
         if (baked && node.visible) {
           visibleBakedMeshes += 1;
           if (!uv1) bakedMeshesWithoutUv1 += 1;
           if (node instanceof InstancedMesh) instancedBakedMeshes += 1;
         }
-        const owner = node.parent && pilot.test(nameOf(node.parent)) ? nameOf(node.parent) : nameOf(node);
+        const owner =
+          node.parent && pilot.test(nameOf(node.parent))
+            ? nameOf(node.parent)
+            : nameOf(node);
         if (!pilot.test(owner)) return;
         for (const material of entries) {
           if (!(material instanceof MeshStandardMaterial)) continue;
           materials.push({
-            owner, geometry: nameOf(node), name: material.name,
-            materialType: material.type, visible: node.visible, instanced: node instanceof InstancedMesh, uv1,
-            baseColor: material.color.toArray(), roughness: material.roughness, metalness: material.metalness,
-            emissive: material.emissive.toArray(), emissiveIntensity: material.emissiveIntensity,
+            owner,
+            geometry: nameOf(node),
+            name: material.name,
+            materialType: material.type,
+            visible: node.visible,
+            instanced: node instanceof InstancedMesh,
+            uv1,
+            baseColor: material.color.toArray(),
+            roughness: material.roughness,
+            metalness: material.metalness,
+            emissive: material.emissive.toArray(),
+            emissiveIntensity: material.emissiveIntensity,
             lightMapIntensity: material.lightMap ? material.lightMapIntensity : null,
             textures: {
-              baseColor: textureDetails(material.map), normal: textureDetails(material.normalMap),
-              roughness: textureDetails(material.roughnessMap), metallic: textureDetails(material.metalnessMap),
-              emissive: textureDetails(material.emissiveMap), lightmap: textureDetails(material.lightMap),
+              baseColor: textureDetails(material.map),
+              normal: textureDetails(material.normalMap),
+              roughness: textureDetails(material.roughnessMap),
+              metallic: textureDetails(material.metalnessMap),
+              emissive: textureDetails(material.emissiveMap),
+              lightmap: textureDetails(material.lightMap),
             },
           });
         }
       });
       return {
-        materials, lights, visibleBakedMeshes, bakedMeshesWithoutUv1, instancedBakedMeshes,
-        environmentIntensity: scene.environmentIntensity, environment: Boolean(scene.environment),
-        toneMapping: renderer.toneMapping, exposure: renderer.toneMappingExposure,
+        materials,
+        lights,
+        visibleBakedMeshes,
+        bakedMeshesWithoutUv1,
+        instancedBakedMeshes,
+        environmentIntensity: scene.environmentIntensity,
+        environment: Boolean(scene.environment),
+        toneMapping: renderer.toneMapping,
+        exposure: renderer.toneMappingExposure,
       };
     },
     dispose() {
       restore();
       for (const material of materialViews.values()) material.dispose();
-      for (const entries of variants.values()) for (const material of entries.values()) material.dispose();
+      for (const entries of variants.values())
+        for (const material of entries.values()) material.dispose();
       variants.clear();
       materialViews.clear();
       meshes = undefined;

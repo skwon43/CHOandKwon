@@ -61,7 +61,8 @@ describe("static building surfaces", () => {
     expect(result).toMatchObject({ batches: 1, sourceMeshes: 2 });
     const merged = root.children.at(-1)?.children[0] as Mesh;
     expect([...merged.geometry.getAttribute("uv1").array]).toEqual([
-      ...first.mesh.geometry.getAttribute("uv1").array, ...uv,
+      ...first.mesh.geometry.getAttribute("uv1").array,
+      ...uv,
     ]);
     expect([opposite, hero, otherBay].every(({ mesh }) => mesh.visible)).toBe(true);
     result.dispose();

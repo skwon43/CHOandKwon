@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { defaultLocale } from "../../i18n/messages";
+import { suggestCues } from "../../venue/world-arrangement";
 import { analyzeSong } from "../../venue/world-audio-map";
 import { type Command, commands, type Program } from "../../venue/world-show";
 import css from "./world-show-controls.module.css";
@@ -143,6 +144,7 @@ export function ProgramEditor({
       say(copy[14]);
     }
   }
+  const suggested = suggestCues(plan, elapsed, duration);
   const valid =
     Number.isInteger(at) &&
     at > elapsed &&
@@ -168,6 +170,20 @@ export function ProgramEditor({
         onClick={analyze}
       >
         {busy ? copy[2] : copy[1]}
+      </button>
+      <button
+        type="button"
+        disabled={busy || suggested.length === plan.cues.length}
+        data-testid="suggest-cues"
+        onClick={() => set({ ...plan, cues: suggested })}
+      >
+        {
+          {
+            en: "Draft remaining cues",
+            ko: "남은 연출 초안 추가",
+            ja: "残りの演出を提案",
+          }[defaultLocale]
+        }
       </button>
       <output data-testid="map-result">
         {plan.bpm ? `${plan.bpm} BPM` : ""} {note}
@@ -232,7 +248,9 @@ export function ProgramEditor({
       <small>
         {active &&
         JSON.stringify(active.cues) === JSON.stringify(plan.cues) &&
-        active.bpm === plan.bpm
+        active.bpm === plan.bpm &&
+        active.offset === plan.offset &&
+        JSON.stringify(active.drops) === JSON.stringify(plan.drops)
           ? copy[11]
           : copy[17]}
       </small>

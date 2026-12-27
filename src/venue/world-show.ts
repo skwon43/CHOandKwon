@@ -6,6 +6,9 @@ export const commands = [
   "Spotlight",
   "Laser",
   "Cover",
+  "Confetti",
+  "Phones",
+  "Glitch",
 ] as const;
 export type Command = (typeof commands)[number];
 export type Program = {
@@ -22,6 +25,9 @@ export type ShowDesk = {
   scene: (typeof scenes)[number];
   lasers: boolean;
   fogAt?: number;
+  confettiAt?: number;
+  phones?: boolean;
+  glitchAt?: number;
   solo?: { kind: "Blackout" | "Spotlight"; at: number };
   changedAt: number;
 };
@@ -57,6 +63,9 @@ export function changeDesk(
       : { performanceId: id, scene: "Auto", lasers: true, changedAt: 0 };
   if (desk.changedAt && now - desk.changedAt < 400) return desk;
   if (cmd === "Cover") desk.cover = !desk.cover;
+  else if (cmd === "Confetti") desk.confettiAt = now;
+  else if (cmd === "Phones") desk.phones = !desk.phones;
+  else if (cmd === "Glitch") desk.glitchAt = now;
   else if (cmd === "Fog") desk.fogAt = now;
   else if (cmd === "Laser") desk.lasers = !desk.lasers;
   else if (cmd === "Blackout" || cmd === "Spotlight") {
@@ -69,6 +78,9 @@ export function changeDesk(
       desk.cover = false;
       delete desk.solo;
       delete desk.fogAt;
+      delete desk.confettiAt;
+      delete desk.glitchAt;
+      delete desk.phones;
     }
   }
   desk.changedAt = now;
@@ -95,7 +107,15 @@ export function distanceGain(x: number, z: number) {
   const d = Math.max(0, Math.hypot(x, z + 9) - 3);
   return 1 / (1 + 0.025 * d);
 }
-export type CameraMode = "follow" | "eyes" | "stage" | "free" | "cinema";
+export type CameraMode =
+  | "follow"
+  | "eyes"
+  | "stage"
+  | "free"
+  | "cinema"
+  | "portrait"
+  | "shoulder"
+  | "crane";
 
 export function guestSeed(id: string) {
   let code = 2166136261;

@@ -211,8 +211,12 @@ export default function WorldVenueExperience({
     if (ready && !lite) renderer.current?.changeCamera(cameraMode);
   }, [cameraMode, ready, lite]);
   useEffect(() => {
-    if (live.lastReaction) renderer.current?.cheer();
+    if (live.lastReaction) renderer.current?.cheer(live.lastReaction.reaction);
   }, [live.lastReaction]);
+  useEffect(() => {
+    if (ready && !lite)
+      renderer.current?.vocal(live.microphone === "live" || live.voice === "live");
+  }, [ready, lite, live.microphone, live.voice]);
   const [follows] = useState(createVenueFollows);
   const program = stageProgram(
     player.connection === "connected",
@@ -641,7 +645,8 @@ export default function WorldVenueExperience({
             shell.current?.focus();
           },
           photo: () => renderer.current?.photo(),
-          clip: () => renderer.current?.clip() ?? false,
+          clip: (vertical, onError) =>
+            renderer.current?.clip(vertical, onError) ?? false,
           dance: (index) => renderer.current?.chooseDance(index),
           setCameraMode,
           distanceSound,

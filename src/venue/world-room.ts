@@ -237,11 +237,30 @@ export function updateWorldRoom({
   };
   const access = getWorldGestureConfig(mode, gestureEnv);
   let self: WorldMember | undefined = members[publicId];
+  const entrance =
+    seatsEnabled &&
+    role === "performer" &&
+    performanceId &&
+    self?.guest.role !== "performer";
+  const leavingDeck =
+    self?.guest.role === "performer" &&
+    role === "audience" &&
+    self.pose.surface.startsWith("Stage");
+  const arrival = entrance
+    ? moveStudioPlayer(
+        plan,
+        { x: 0, y: 8.54, floor: 0.75, surface: "Stage" },
+        [0, 0],
+        role,
+      ).pose
+    : leavingDeck
+      ? spawnFor(plan, Object.values(members), role)
+      : undefined;
   if (
     message.type === "join" &&
     (!self || self.connectionId !== message.connectionId)
   ) {
-    const pose = self?.pose ?? spawnFor(plan, Object.values(members), role);
+    const pose = arrival ?? self?.pose ?? spawnFor(plan, Object.values(members), role);
     self = members[publicId] = {
       connectionId: message.connectionId,
       pose,
@@ -256,9 +275,11 @@ export function updateWorldRoom({
         x: pose.x,
         y: pose.y,
         floor: pose.floor,
-        heading: self?.guest.heading ?? 0,
+        heading: arrival ? (entrance ? Math.PI : 0) : (self?.guest.heading ?? 0),
         clip: "Idle",
-        ...(seatsEnabled && self?.guest.seat ? { seat: self.guest.seat } : {}),
+        ...(!arrival && seatsEnabled && self?.guest.seat
+          ? { seat: self.guest.seat }
+          : {}),
         sequence: nextSequence(),
       },
     };
@@ -277,6 +298,23 @@ export function updateWorldRoom({
       self = undefined;
     } else {
       self.expiresAt = now + leaseMs;
+      if (arrival && self.pose !== arrival) {
+        self.pose = arrival;
+        self.movedAt = now;
+        const { x, y, floor } = arrival;
+        self.guest = {
+          ...self.guest,
+          role,
+          x,
+          y,
+          floor,
+          heading: entrance ? Math.PI : 0,
+          clip: "Idle",
+          sequence: nextSequence(),
+        };
+        delete self.guest.seat;
+        changed = true;
+      }
       if (message.type === "sync" && message.program) {
         const { plan } = message.program;
         if (

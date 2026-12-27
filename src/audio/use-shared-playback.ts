@@ -137,7 +137,29 @@ export function useSharedPlayback(
     // When a clock is already known, this call stays inside the user's gesture.
     void audio.play().then(
       () => {
-        if (attemptRef.current === attempt) attemptRef.current = null;
+        if (attemptRef.current !== attempt) return;
+        attemptRef.current = null;
+        // Decoding and output startup can lag behind loadedmetadata. Correct once
+        // when play() resolves, without waiting for the next timeline request.
+        const latest = clockRef.current;
+        if (
+          !latest ||
+          audio.paused ||
+          audio.seeking ||
+          !isSamePlaybackRun(loadedSessionRef.current, latest.session)
+        )
+          return;
+        const now = mediaPosition(latest);
+        if (
+          !reachedEnd(latest, now) &&
+          getPositionGap(
+            audio.currentTime,
+            now,
+            latest.session.track.durationSeconds,
+            latest.session.loop !== false,
+          ) > DRIFT_CORRECTION_SECONDS
+        )
+          audio.currentTime = now;
       },
       (error: unknown) => {
         if (attemptRef.current !== attempt) return;

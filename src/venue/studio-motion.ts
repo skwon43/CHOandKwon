@@ -348,9 +348,12 @@ export function hasStudioLineOfSight(
     // the axis intervals that the camera collision path needs.
     const { min, max } = box;
     if (
-      highX < min[0] || lowX > max[0] ||
-      highY < min[1] || lowY > max[1] ||
-      highHeight < min[2] || lowHeight > max[2]
+      highX < min[0] ||
+      lowX > max[0] ||
+      highY < min[1] ||
+      lowY > max[1] ||
+      highHeight < min[2] ||
+      lowHeight > max[2]
     )
       continue;
     if (sightTouchesBox(origin, target, box)) return false;

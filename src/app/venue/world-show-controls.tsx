@@ -17,7 +17,7 @@ export type VenueControls = {
   cameraMode: CameraMode;
   hide: () => void;
   photo: () => void;
-  clip: () => boolean;
+  clip: (vertical?: boolean, onError?: () => void) => boolean;
   dance: (index: number) => void;
   setCameraMode: (value: CameraMode) => void;
   distanceSound: boolean;
@@ -33,6 +33,9 @@ const copy = {
     follow: "Follow",
     free: "Free · WASD + R/Q",
     cinema: "Cinema",
+    portrait: "Artist close-up",
+    shoulder: "Over the shoulder",
+    crane: "High angle",
     photo: "Save photo",
     clip: "12s silent clip",
     hide: "Hide HUD",
@@ -60,6 +63,9 @@ const copy = {
       "Spotlight",
       "Lasers",
       "Cover art",
+      "Confetti",
+      "Phone lights",
+      "LED glitch",
     ],
     calls: "draws",
   },
@@ -68,6 +74,9 @@ const copy = {
     follow: "3인칭",
     free: "자유 · WASD + R/Q",
     cinema: "시네마",
+    portrait: "아티스트 근접",
+    shoulder: "공연자 어깨 너머",
+    crane: "하이 앵글",
     photo: "사진 저장",
     clip: "무음 영상 12초",
     hide: "HUD 숨기기",
@@ -95,6 +104,9 @@ const copy = {
       "집중 조명",
       "레이저",
       "커버 이미지",
+      "꽃가루",
+      "휴대폰 조명",
+      "LED 글리치",
     ],
     calls: "그리기 호출",
   },
@@ -103,6 +115,9 @@ const copy = {
     follow: "三人称",
     free: "自由 · WASD + R/Q",
     cinema: "シネマ",
+    portrait: "クローズアップ",
+    shoulder: "肩越し",
+    crane: "ハイアングル",
     photo: "写真保存",
     clip: "無音動画12秒",
     hide: "HUDを隠す",
@@ -130,6 +145,9 @@ const copy = {
       "スポット",
       "レーザー",
       "カバー画像",
+      "紙吹雪",
+      "スマホライト",
+      "LEDグリッチ",
     ],
     calls: "描画",
   },
@@ -165,7 +183,18 @@ export function RoomControls({
           value={controls.cameraMode}
           onChange={(e) => controls.setCameraMode(e.target.value as CameraMode)}
         >
-          {(["follow", "eyes", "stage", "cinema", "free"] as const).map((mode) => (
+          {(
+            [
+              "follow",
+              "eyes",
+              "stage",
+              "cinema",
+              "portrait",
+              "shoulder",
+              "crane",
+              "free",
+            ] as const
+          ).map((mode) => (
             <option key={mode} value={mode}>
               {copy[mode]}
             </option>
@@ -197,6 +226,25 @@ export function RoomControls({
           }}
         >
           {film === "busy" ? "● REC" : film === "error" ? copy.error : copy.clip}
+        </button>
+        <button
+          type="button"
+          data-testid="venue-shorts"
+          disabled={film === "busy" || stats === undefined}
+          onClick={() => {
+            if (controls.clip(true, () => setFilm("error"))) {
+              controls.setCameraMode("portrait");
+              setFilm("busy");
+            } else setFilm("error");
+          }}
+        >
+          {
+            {
+              en: "9:16 · 12s silent",
+              ko: "세로 9:16 · 무음 12초",
+              ja: "縦 9:16 · 無音12秒",
+            }[defaultLocale]
+          }
         </button>
         <button type="button" data-testid="venue-clean" onClick={hide}>
           {copy.hide}
@@ -314,9 +362,11 @@ export function LiveDesk({
                 ? cmd === (active?.scene ?? "Auto")
                 : cmd === "Cover"
                   ? !!active?.cover
-                  : cmd === "Laser"
-                    ? (active?.lasers ?? true)
-                    : undefined
+                  : cmd === "Phones"
+                    ? !!active?.phones
+                    : cmd === "Laser"
+                      ? (active?.lasers ?? true)
+                      : undefined
             }
             onClick={() => {
               controls.directShow(id, cmd);

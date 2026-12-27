@@ -1,0 +1,148 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { once } from "node:events";
+import { access, mkdir, mkdtemp, readFile, realpath } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { createServer } from "node:net";
+import path from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const scenarios = {
+  booking: "showcase-reservations",
+  schedule: "showcase-public-schedule",
+  journey: "world-journey",
+  stability: "venue-stability",
+  chat: "world-chat",
+  mobile: "world-extras",
+  audio: "audio-poc",
+  load: "world-load",
+  voice: "world-voice-recovery",
+  soak: "world-soak",
+  lights: "world-stage-live",
+  rehearsal: "world-rehearsal",
+};
+const [scenario, ...args] = process.argv.slice(2);
+assert.ok(
+  Object.hasOwn(scenarios, scenario),
+  `Choose one of: ${Object.keys(scenarios).join(", ")}`,
+);
+assert.ok(!process.env.VERCEL && !process.env.VERCEL_ENV, "Local only");
+await access(".next/BUILD_ID");
+const parent = path.resolve(
+  ".data",
+  scenario === "schedule" ? "service-03-e" : "service-03-c",
+);
+await mkdir(parent, { recursive: true });
+assert.equal(await realpath(parent), parent);
+const root = await mkdtemp(path.join(parent, `${scenario}-`));
+const host = "127.0.0.1";
+const probe = createServer();
+probe.listen(0, host);
+await once(probe, "listening");
+const port = String(probe.address().port);
+probe.close();
+await once(probe, "close");
+const origin = `http://${host}:${port}`;
+const file = (name) => path.join(root, name);
+const env = {
+  ...process.env,
+  NODE_ENV: "production",
+  NEXT_TELEMETRY_DISABLED: "1",
+  WORLD_LOCAL_PREVIEW: "1",
+  VERCEL: "",
+  VERCEL_ENV: "",
+  DATABASE_URL: "",
+  POSTGRES_URL: "",
+  SUPABASE_DATABASE_URL: "",
+  SUPABASE_URL: "",
+  SUPABASE_DB_CA_CERT_BASE64: "",
+  SUPABASE_SECRET_KEY: "",
+  SUPABASE_SERVICE_ROLE_KEY: "",
+  SUPABASE_PUBLISHABLE_KEY: "",
+  SUPABASE_ANON_KEY: "",
+  RESEND_API_KEY: "",
+  KC_RESET_EMAIL_FROM: "",
+  KC_DATABASE_FILE: file("local.tar.gz"),
+  KC_TRACK_STORAGE_DIR: file("tracks"),
+  KC_MEDIA_STORAGE_DIR: file("media"),
+  BETTER_AUTH_URL: origin,
+  BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
+  KC_SHOWCASE_TEST_ORIGIN: origin,
+  KC_RESERVATION_REPORT: file("proof.json"),
+  KC_RESERVATION_FIXTURE: file("fixture.json"),
+  KC_SCHEDULE_REPORT: file("proof.json"),
+  KC_SCHEDULE_FIXTURE: file("fixture.json"),
+  KC_WORLD_CHAT_EVIDENCE: root,
+};
+const entry = `tests/${scenarios[scenario]}.browser.mjs`;
+const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
+const options = { env, windowsHide: true, stdio: "inherit" };
+async function run(command, extra = {}) {
+  const child = spawn(process.execPath, command, {
+    ...options,
+    env: { ...env, ...extra },
+  });
+  const [status] = await once(child, "exit");
+  assert.equal(status, 0, command.join(" "));
+}
+async function online(...params) {
+  const server = spawn(
+    process.execPath,
+    [next, "start", "--hostname", host, "--port", port],
+    { ...options, stdio: ["ignore", "pipe", "pipe"] },
+  );
+  const exited = once(server, "close");
+  let serverError = false;
+  for (const stream of [server.stdout, server.stderr]) {
+    let tail = "";
+    stream.on("data", (chunk) => {
+      process.stdout.write(chunk);
+      const text = tail + chunk.toString();
+      if (/uncaughtException|unhandledRejection|ERR_INVALID_STATE/.test(text))
+        serverError = true;
+      tail = text.slice(-80);
+    });
+  }
+  try {
+    for (let i = 0; i < 80; i++) {
+      assert.equal(server.exitCode, null, "Local Next server exited");
+      const response = await fetch(`${origin}/api/venue/identity`, {
+        redirect: "error",
+        signal: AbortSignal.timeout(2500),
+      }).catch(() => null);
+      if (response?.ok) {
+        assert.equal((await response.json()).mode, "local");
+        assert.equal(server.exitCode, null);
+        await run([entry, origin, ...params]);
+        return;
+      }
+      await sleep(250);
+    }
+    throw new Error("Test server failed to become ready");
+  } finally {
+    server.kill();
+    await exited;
+    assert.ok(!serverError, "Unhandled server exception during local verification");
+  }
+}
+console.log(scenario, root);
+await run(["scripts/migrate-database.mjs"]);
+if (scenario === "booking" || scenario === "schedule") {
+  const booking = scenario === "booking";
+  await online("setup");
+  await run([entry, origin, booking ? "grant" : "seed"], {
+    [booking ? "KC_RESERVATION_OFFLINE" : "KC_SCHEDULE_OFFLINE"]: "server-stopped",
+  });
+  await online(booking ? "returnBooking" : "exercise");
+  if (!booking) await online("restart");
+} else {
+  await online(...args);
+  if (scenario === "chat" && args.includes("--delivery-only")) {
+    const evidence = JSON.parse(
+      await readFile(file("world-chat-ui-timing.json"), "utf8"),
+    );
+    console.log(evidence.status, evidence.latencyMs);
+  }
+}
+console.log("PASS", scenario);

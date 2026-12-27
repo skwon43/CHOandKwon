@@ -37,7 +37,7 @@ const ambient = {
 const mix = {
   stage: [0.16, 0.59],
   hall: [0.18, 0.48],
-  lounge: [0.20, 0.65],
+  lounge: [0.2, 0.65],
   bar: [0.12, 0.48],
 } as const;
 
@@ -48,15 +48,25 @@ function zoneAt(x: number, z: number): Zone {
   return "hall";
 }
 
-function filterProbes(renderer: WebGLRenderer, room: CubeTexture, sources: { zone: Zone; texture: Texture }[]) {
+function filterProbes(
+  renderer: WebGLRenderer,
+  room: CubeTexture,
+  sources: { zone: Zone; texture: Texture }[],
+) {
   const generator = new PMREMGenerator(renderer);
   const panorama = new WebGLRenderTarget(256, 128, {
-    type: HalfFloatType, colorSpace: LinearSRGBColorSpace, depthBuffer: false,
+    type: HalfFloatType,
+    colorSpace: LinearSRGBColorSpace,
+    depthBuffer: false,
   });
   panorama.texture.mapping = EquirectangularReflectionMapping;
   const geometry = new PlaneGeometry(2, 2);
   const shader = new ShaderMaterial({
-    uniforms: { neutral: { value: room }, local: { value: room }, gain: { value: [0, 0] } },
+    uniforms: {
+      neutral: { value: room },
+      local: { value: room },
+      gain: { value: [0, 0] },
+    },
     vertexShader: `varying vec2 uvSample;
       void main() { uvSample = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
     fragmentShader: `uniform samplerCube neutral;
@@ -70,7 +80,9 @@ function filterProbes(renderer: WebGLRenderer, room: CubeTexture, sources: { zon
         vec3 radiance = textureCube(neutral, direction).rgb * gain.x + texture2D(local, uvSample).rgb * gain.y;
         gl_FragColor = vec4(radiance, 1.0);
       }`,
-    depthTest: false, depthWrite: false, toneMapped: false,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
   });
   const pass = new Scene();
   const mesh = new Mesh(geometry, shader);
@@ -111,16 +123,22 @@ export async function createWorldZoneReflections(
   paths: Record<Zone, string>,
 ) {
   if (!(roomEnvironment instanceof CubeTexture)) return null;
-  const loaded = await Promise.allSettled(venueProbeZones.map(async (zone) => {
-    const response = await fetch(paths[zone], { signal });
-    if (!response.ok) throw new Error(`Could not load the ${zone} reflection probe.`);
-    const url = URL.createObjectURL(await response.blob());
-    const texture = await new TextureLoader().loadAsync(url).finally(() => URL.revokeObjectURL(url));
-    texture.mapping = EquirectangularReflectionMapping;
-    texture.colorSpace = SRGBColorSpace;
-    return { zone, texture };
-  }));
-  const sources = loaded.flatMap((result) => result.status === "fulfilled" ? [result.value] : []);
+  const loaded = await Promise.allSettled(
+    venueProbeZones.map(async (zone) => {
+      const response = await fetch(paths[zone], { signal });
+      if (!response.ok) throw new Error(`Could not load the ${zone} reflection probe.`);
+      const url = URL.createObjectURL(await response.blob());
+      const texture = await new TextureLoader()
+        .loadAsync(url)
+        .finally(() => URL.revokeObjectURL(url));
+      texture.mapping = EquirectangularReflectionMapping;
+      texture.colorSpace = SRGBColorSpace;
+      return { zone, texture };
+    }),
+  );
+  const sources = loaded.flatMap((result) =>
+    result.status === "fulfilled" ? [result.value] : [],
+  );
   if (signal.aborted || sources.length !== venueProbeZones.length) {
     for (const { texture } of sources) texture.dispose();
     signal.throwIfAborted();
@@ -136,7 +154,13 @@ export async function createWorldZoneReflections(
 
   const box = new Box3();
   const center = new Vector3();
-  const surfaces: { material: MeshStandardMaterial; zone: Zone; floor: boolean; map: Texture | null; intensity: number }[] = [];
+  const surfaces: {
+    material: MeshStandardMaterial;
+    zone: Zone;
+    floor: boolean;
+    map: Texture | null;
+    intensity: number;
+  }[] = [];
   const variants = new Map<MeshStandardMaterial, Map<string, MeshStandardMaterial>>();
   const edit: { mesh: Mesh; original: Mesh["material"] }[] = [];
 
@@ -153,8 +177,12 @@ export async function createWorldZoneReflections(
     const zone = zoneAt(center.x, center.z);
     const original = mesh.material;
     function variant(source: Material): Material {
-      if (!(source instanceof MeshStandardMaterial) || source.transparent ||
-          /concrete|paint|shadow|grille|LED|opal|diffuser/i.test(source.name)) return source;
+      if (
+        !(source instanceof MeshStandardMaterial) ||
+        source.transparent ||
+        /concrete|paint|shadow|grille|LED|opal|diffuser/i.test(source.name)
+      )
+        return source;
       const floor = /Honed charcoal slab/.test(source.name);
       const key = `${zone}:${floor}`;
       let existing = variants.get(source);
@@ -168,7 +196,13 @@ export async function createWorldZoneReflections(
       material.onBeforeCompile = source.onBeforeCompile;
       material.customProgramCacheKey = source.customProgramCacheKey;
       existing.set(key, material);
-      surfaces.push({ material, zone, floor, map: source.envMap, intensity: source.envMapIntensity });
+      surfaces.push({
+        material,
+        zone,
+        floor,
+        map: source.envMap,
+        intensity: source.envMapIntensity,
+      });
       return material;
     }
     const next = Array.isArray(original) ? original.map(variant) : variant(original);
@@ -193,13 +227,22 @@ export async function createWorldZoneReflections(
       if (key !== current) {
         current = key;
         for (const surface of surfaces) {
-          const localized = active && (!surface.floor || floor && quality === "high");
-          surface.material.envMap = localized ? targets.get(surface.zone)?.texture ?? surface.map : surface.map;
-          surface.material.envMapIntensity = localized ? quality === "high" ? 1 : 0.78 : surface.intensity;
+          const localized = active && (!surface.floor || (floor && quality === "high"));
+          surface.material.envMap = localized
+            ? (targets.get(surface.zone)?.texture ?? surface.map)
+            : surface.map;
+          surface.material.envMapIntensity = localized
+            ? quality === "high"
+              ? 1
+              : 0.78
+            : surface.intensity;
           surface.material.needsUpdate = true;
         }
       }
-      avatarSky.color.lerp(active ? ambient[zoneAt(x, z)] : ambient.hall, 1 - Math.exp(-elapsed * 3.5));
+      avatarSky.color.lerp(
+        active ? ambient[zoneAt(x, z)] : ambient.hall,
+        1 - Math.exp(-elapsed * 3.5),
+      );
     },
     read() {
       return { active, floor, zones: targets.size, materials: surfaces.length };

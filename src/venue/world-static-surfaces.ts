@@ -73,8 +73,12 @@ function surfaceKind(mesh: Surface, root: Object3D, mergeBakedFurniture: boolean
       return undefined;
     }
     kind ??= architecture.exec(name)?.[1];
-    if (mergeBakedFurniture && mesh.material.lightMap && mesh.geometry.hasAttribute("uv1") &&
-        !/West(?:Sofa|Table)3$/.test(name)) {
+    if (
+      mergeBakedFurniture &&
+      mesh.material.lightMap &&
+      mesh.geometry.hasAttribute("uv1") &&
+      !/West(?:Sofa|Table)3$/.test(name)
+    ) {
       const furniture = lounge.exec(name);
       if (furniture) kind = `Lounge:${furniture[1] ?? "Lamp"}`;
     }

@@ -54,9 +54,9 @@ export async function verifyEmptyShowcase(page) {
   await assertIdleAudio(page);
 }
 
-function fixtureWav() {
+export function fixtureWav(seconds = fixtureDurationSeconds) {
   const sampleRate = 8_000;
-  const dataSize = sampleRate * 2 * fixtureDurationSeconds;
+  const dataSize = sampleRate * 2 * seconds;
   const wav = Buffer.alloc(44 + dataSize);
   wav.write("RIFF");
   wav.writeUInt32LE(36 + dataSize, 4);

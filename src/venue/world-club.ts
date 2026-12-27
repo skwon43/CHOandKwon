@@ -18,9 +18,9 @@ function look(
 
 // The first three cues form the live sequence. Keep the previous cool rig for comparison.
 const looks = [
-  look("Redline", "#ff1511", "#ffb838", [1.08, 0.55, 0.41], [1, 0, 0]),
-  look("Acid", "#00e879", "#fff941", [0.62, 1.02, 0.62], [0, 1, 0]),
-  look("Halogen", "#ff660c", "#fff3ce", [1.05, 0.87, 0.64], [0, 0, 1]),
+  look("Redline", "#ff0522", "#ff7017", [1.08, 0.55, 0.41], [1, 0, 0]),
+  look("Acid", "#00e882", "#caff2a", [0.62, 1.02, 0.62], [0, 1, 0]),
+  look("Halogen", "#ff791f", "#ffefd4", [1.05, 0.87, 0.64], [0, 0, 1]),
   look("Ultraviolet", "#a06aff", "#24d9ff", [0.84, 0.81, 0.98], [0, 0, 0]),
 ];
 

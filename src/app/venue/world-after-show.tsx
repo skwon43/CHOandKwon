@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ShowcasePerformanceView } from "../../showcase/types";
 import type { VenueFollows } from "../../venue/world-follow";
 import { finishedSet } from "../../venue/world-stage-program";
+import { useShowcasePlayer } from "../playback/showcase-player";
 import { LocalPerformanceTime } from "../showcases/public-performance-view";
 import { publicPerformanceHref } from "../showcases/public-schedule-links";
 import { WorldFollowButton } from "./world-follow-button";
@@ -77,9 +78,20 @@ export function AfterShow({
 }
 
 function NextBooking({ artistId }: { artistId: string }) {
+  // A new booking can arrive after this card opens. Reuse the room's live lineup.
+  const {
+    player: { schedule },
+  } = useShowcasePlayer();
   const [next, setNext] = useState<Booking | null | undefined>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
+    const booked = schedule.find(
+      (item) => item.artistPublicId === artistId && item.status === "scheduled",
+    );
+    setFailed(false);
+    setNext(booked);
+    if (booked) return;
+    // The public artist schedule can extend beyond the room's limited lineup.
     const controller = new AbortController();
     const { signal } = controller;
     void fetch(`/api/showcase/schedule?artist=${encodeURIComponent(artistId)}`, {
@@ -100,7 +112,7 @@ function NextBooking({ artistId }: { artistId: string }) {
         if (!signal.aborted) setFailed(true);
       });
     return () => controller.abort();
-  }, [artistId]);
+  }, [artistId, schedule]);
   if (failed)
     return (
       <Link href={`/discover/artists/${encodeURIComponent(artistId)}`}>

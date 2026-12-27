@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { sampleClock, type PlaybackSession } from "../src/audio/timeline";
+import { type PlaybackSession, sampleClock } from "../src/audio/timeline";
 import { worldStageQuality } from "../src/venue/world-render-quality";
 import { readStageEffectSelection } from "../src/venue/world-stage-lighting";
 import { readWorldStageCue } from "../src/venue/world-stage-timeline";
 
 const session: PlaybackSession = {
-  track: { id: "test", title: "Original fixture", src: "/fixture.wav", durationSeconds: 100 },
+  track: {
+    id: "test",
+    title: "Original fixture",
+    src: "/fixture.wav",
+    durationSeconds: 100,
+  },
   startedAtMs: 10_000,
   serverTimeMs: 20_000,
   loop: false,
@@ -42,7 +47,11 @@ describe("the shared stage timeline", () => {
 
   it("keeps a diagnostics-only preset independent from an active run", () => {
     const clock = sampleClock(session, 100, 300);
-    const preview = { preset: "STANDBY", pattern: "Spectrum Style", startedAtMs: 100 } as const;
+    const preview = {
+      preset: "STANDBY",
+      pattern: "Spectrum Style",
+      startedAtMs: 100,
+    } as const;
     expect(readWorldStageCue(200, 20_000, clock, preview)).toMatchObject({
       preset: "STANDBY",
       pattern: "Spectrum Style",
@@ -66,7 +75,9 @@ describe("the shared stage timeline", () => {
       spotlights: false,
       display: false,
     });
-    expect(readStageEffectSelection({ beams: false, display: "off", invalid: true })).toEqual({
+    expect(
+      readStageEffectSelection({ beams: false, display: "off", invalid: true }),
+    ).toEqual({
       beams: false,
     });
     expect(readStageEffectSelection(null)).toBeNull();

@@ -53,7 +53,7 @@ const tools = ["roster", "schedule", "chat", "settings"] as const;
 const socialTools = ["friends", "messages"] as const;
 export type WorldSocialPanel = (typeof socialTools)[number];
 type Panel = Exclude<(typeof tools)[number], "chat"> | "help";
-const narrowChatQuery = "(width <= 43rem)";
+const narrowChatQuery = "(width <= 43rem), (height <= 40rem)";
 
 function subscribeToNarrowChat(update: () => void) {
   const media = window.matchMedia(narrowChatQuery);
@@ -215,6 +215,21 @@ export default function WorldVenueHud({
   );
   const chatView = chatPreference ?? (narrowChat ? "hidden" : "compact");
   const chatOpen = chatView !== "hidden";
+  const stageRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const stage = stageRef.current;
+    const hud = stage?.parentElement;
+    if (!stage || !hud || narrowChat) return;
+    // The tour, follow alert and artist counters change the card independently.
+    const observer = new ResizeObserver(() => {
+      hud.style.setProperty("--world-stage-height", `${stage.offsetHeight}px`);
+    });
+    observer.observe(stage);
+    return () => {
+      observer.disconnect();
+      hud.style.removeProperty("--world-stage-height");
+    };
+  }, [narrowChat]);
   const hold = useRef<number | undefined>(undefined);
   const release = useCallback(() => {
     window.clearInterval(hold.current);
@@ -451,6 +466,7 @@ export default function WorldVenueHud({
       </dialog>
 
       <section
+        ref={stageRef}
         className={styles.stage}
         aria-label={stageLabel}
         data-testid="world-stage-card"
@@ -521,7 +537,7 @@ export default function WorldVenueHud({
         {snapshot && (
           <div
             className={journey.stack}
-            hidden={!isConnected}
+            hidden={!isConnected || (narrowChat && chatOpen)}
             data-panel-open={!!panel || !!socialPanel}
             key={snapshot.selfId}
           >

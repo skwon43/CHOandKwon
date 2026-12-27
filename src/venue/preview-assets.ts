@@ -258,13 +258,17 @@ async function applyLightmap(
       import("three/addons/loaders/EXRLoader.js"),
     ]);
     const { data, width, height, format, type } = new EXRLoader().parse(bytes);
-    if (!data || width !== size[0] || height !== size[1]) throw new Error("HDR atlas data does not match the LDR atlas.");
+    if (!data || width !== size[0] || height !== size[1])
+      throw new Error("HDR atlas data does not match the LDR atlas.");
     signal.throwIfAborted();
     // EXRLoader emits bottom-up scanlines. The glTF UV1 charts use the same top-down orientation as PNG.
     const rowSize = data.length / height;
     const reversed = data.slice();
     for (let row = 0; row < height; row++) {
-      reversed.set(data.subarray(row * rowSize, (row + 1) * rowSize), (height - row - 1) * rowSize);
+      reversed.set(
+        data.subarray(row * rowSize, (row + 1) * rowSize),
+        (height - row - 1) * rowSize,
+      );
     }
     const texture = new DataTexture(reversed, width, height, format, type);
     texture.channel = 1;
@@ -284,13 +288,17 @@ async function applyLightmap(
     size,
     replacedLights: lights.length,
     probes,
-    readAtlasMode: () => displayingHdr ? "HDR" : "LDR",
+    readAtlasMode: () => (displayingHdr ? "HDR" : "LDR"),
     readSampling: () => sampling,
     setSampling(mode: typeof sampling) {
       if (mode === sampling || disposed) return false;
       sampling = mode;
-      atlas.minFilter = mode === "default" ? LinearMipmapLinearFilter
-        : mode === "linear" ? LinearFilter : NearestFilter;
+      atlas.minFilter =
+        mode === "default"
+          ? LinearMipmapLinearFilter
+          : mode === "linear"
+            ? LinearFilter
+            : NearestFilter;
       atlas.magFilter = mode === "nearest" ? NearestFilter : LinearFilter;
       atlas.anisotropy = mode === "default" ? 4 : 1;
       atlas.needsUpdate = true;
@@ -312,7 +320,8 @@ async function applyLightmap(
       for (const variants of materials.values()) {
         for (const [finish, baked] of variants) {
           baked.lightMap = useHdr && hdr ? hdr : atlas;
-          baked.lightMapIntensity = (useHdr ? Math.PI : manifest.atlasIntensity) * finish.irradiance;
+          baked.lightMapIntensity =
+            (useHdr ? Math.PI : manifest.atlasIntensity) * finish.irradiance;
           baked.needsUpdate = true;
           changed.add(baked);
         }
@@ -320,11 +329,19 @@ async function applyLightmap(
       // Reflection zones can clone a baked material while keeping its atlas and UV1.
       root.traverse((object) => {
         if (!(object instanceof Mesh)) return;
-        for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
-          if (!(material instanceof MeshStandardMaterial) || changed.has(material) ||
-              material.lightMap !== (useHdr ? atlas : hdr)) continue;
+        for (const material of Array.isArray(object.material)
+          ? object.material
+          : [object.material]) {
+          if (
+            !(material instanceof MeshStandardMaterial) ||
+            changed.has(material) ||
+            material.lightMap !== (useHdr ? atlas : hdr)
+          )
+            continue;
           material.lightMap = useHdr && hdr ? hdr : atlas;
-          material.lightMapIntensity *= useHdr ? Math.PI / manifest.atlasIntensity : manifest.atlasIntensity / Math.PI;
+          material.lightMapIntensity *= useHdr
+            ? Math.PI / manifest.atlasIntensity
+            : manifest.atlasIntensity / Math.PI;
           material.needsUpdate = true;
           changed.add(material);
         }

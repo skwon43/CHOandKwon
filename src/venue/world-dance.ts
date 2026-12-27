@@ -142,6 +142,91 @@ function plant(thigh: Object3D, knee: Object3D, foot: Object3D, yaw: Quaternion)
   foot.quaternion.copy(parent.invert()).multiply(ankleWorld);
 }
 
+export type CrowdResponse = "clap" | "heart" | "fire";
+export function responseWeight(age: number, seed: number) {
+  const t = age - ((seed >>> 6) % 17) * 0.014;
+  return t <= 0 || t >= 1.86 ? 0 : Math.min(1, t * 5, (1.86 - t) * 2.5);
+}
+
+// Add a short upper-body layer without changing the network pose or playback.
+export function createCrowdResponse(root: Object3D, seed: number) {
+  const bones = ["head", "upperarm_l", "lowerarm_l", "upperarm_r", "lowerarm_r"].map(
+    (name) => root.getObjectByName(name),
+  );
+  const saved = bones.map(() => new Quaternion());
+  let active = false;
+  const phase = (seed % 79) * 0.078;
+  const palms = ["l", "r"].map(
+    (s) => root.getObjectByName(`middle_01_${s}`) ?? root.getObjectByName(`hand_${s}`),
+  );
+  const center = new Vector3(),
+    target = new Vector3(),
+    origin = new Vector3(),
+    tip = new Vector3(),
+    turn = new Quaternion();
+  // Blend towards absolute directions so a raised dance arm cannot double-rotate.
+  function point(joint: Object3D, end: Object3D, goal: Vector3, w: number) {
+    joint.getWorldPosition(origin);
+    end.getWorldPosition(tip);
+    joint.parent?.getWorldQuaternion(parent);
+    turn.setFromUnitVectors(tip.sub(origin).normalize(), goal.sub(origin).normalize());
+    next
+      .copy(parent)
+      .invert()
+      .multiply(turn)
+      .multiply(parent)
+      .multiply(joint.quaternion);
+    joint.quaternion.slerp(next, w);
+  }
+  return {
+    reset() {
+      if (active)
+        for (let i = 0; i < bones.length; i++) bones[i]?.quaternion.copy(saved[i]);
+      active = false;
+    },
+    pose(t: number, age: number, kind: CrowdResponse, look: number) {
+      const w = responseWeight(age, seed);
+      const [head, left, lFore, right, rFore] = bones;
+      active = true;
+      for (let i = 0; i < bones.length; i++) {
+        const bone = bones[i];
+        if (bone) saved[i].copy(bone.quaternion);
+      }
+      const yaw = root.quaternion;
+      if (head) {
+        rotate(head, yAxis, look * 0.44 + Math.sin(t * 0.72 + phase) * 0.056, yaw);
+        rotate(head, xAxis, Math.cos(t * 1.73 + phase) * 0.036, yaw);
+      }
+      if (!w) return 0;
+      const clap = kind === "clap",
+        jump = kind === "fire";
+      const beat = age * 2 * Math.PI;
+      if (left && right) {
+        left.getWorldPosition(center);
+        center.lerp(right.getWorldPosition(target), 0.5);
+      }
+      for (const side of [-1, 1]) {
+        const arm = side === -1 ? left : right,
+          fore = side === -1 ? lFore : rFore;
+        if (!arm || !fore) continue;
+        const raised = jump || clap || side === (seed % 2 ? 1 : -1);
+        if (!raised) continue;
+        const palm = palms[side === -1 ? 0 : 1];
+        if (!palm) continue;
+        const open = 0.5 + 0.5 * Math.cos(beat * 2.6);
+        const swing = 0.18 * Math.sin(beat);
+        if (clap) target.set(side * (0.184 + open * 0.06), -0.175, -0.19);
+        else target.set(side * 0.3 + swing * 0.35, 0.195, -0.11);
+        point(arm, fore, target.applyQuaternion(yaw).add(center), w);
+        if (clap) target.set(side * (0.023 + open * 0.2), 0.035, -0.43);
+        else target.set(side * 0.34 + swing, 0.53, -0.17);
+        point(fore, palm, target.applyQuaternion(yaw).add(center), w);
+      }
+      return jump ? w * 0.12 * Math.max(0, Math.sin(beat * 1.7)) : 0;
+    },
+  };
+}
+
 export function createDancer(root: Object3D, seed: number) {
   const saved: { bone: Object3D; rotation: Quaternion }[] = [];
   function find(name: string) {

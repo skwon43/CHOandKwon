@@ -26,11 +26,25 @@ try {
   const page = await context.newPage();
   page.setDefaultTimeout(60000);
   let reads = 0;
+  let posts = 0;
+  const posting = Promise.withResolvers();
+  const social = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === "/api/venue/world/social" && r.ok(),
+  );
+  await page.route("**/api/venue/world/social*", async (route) => {
+    await posting.promise;
+    await route.continue();
+  });
   await page.route("**/api/venue/world/chat*", async (route) => {
     if (route.request().method() === "GET") {
       reads++;
       return route.fulfill({ status: 503, body: "Temporarily unavailable" });
     }
+    posts++;
+    posting.resolve();
+    await social;
+    // Let React apply the first block list before completing the POST.
+    await page.waitForTimeout(250);
     return route.continue();
   });
   await page.goto(new URL("/venue?worldDiagnostics=1", base).href);
@@ -48,6 +62,20 @@ try {
     .filter({ hasText: "Send while history is unavailable" })
     .waitFor();
   assert.ok(reads > 0);
+  assert.equal(posts, 1);
+  await page.unroute("**/api/venue/world/chat*");
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await page.waitForResponse(
+    (r) => new URL(r.url()).pathname === "/api/venue/world/chat" && r.ok(),
+  );
+  await page.waitForTimeout(250);
+  assert.equal(
+    await page
+      .locator("[data-world-chat-message]")
+      .filter({ hasText: "Send while history is unavailable" })
+      .count(),
+    1,
+  );
   await page.waitForFunction(() => window.venueRenderSnapshot?.().ready);
   await page.getByTestId("world-header-settings").click();
   const position = () => page.evaluate(() => window.venueRenderSnapshot().player);

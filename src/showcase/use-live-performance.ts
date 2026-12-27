@@ -193,6 +193,7 @@ export function useLivePerformance(
       { connection: RTCPeerConnection; startedAt: number }
     >();
     let audiencePeer: RTCPeerConnection | null = null;
+    let handshakeTimer: number | undefined;
     let artistSender: string | null = null;
     let receivedStream: MediaStream | null = null;
     let localStream: MediaStream | null = null;
@@ -266,6 +267,7 @@ export function useLivePerformance(
     }
 
     function closeAudiencePeer(nextState: VoiceState = "waiting") {
+      window.clearTimeout(handshakeTimer);
       const previous = audiencePeer;
       audiencePeer = null;
       artistSender = null;
@@ -358,6 +360,14 @@ export function useLivePerformance(
       const connection = new RTCPeerConnection(rtcConfiguration);
       audiencePeer = connection;
       artistSender = message.senderId;
+      // A track event can precede the first packet. Do not keep a silent
+      // connection forever if an answer disappears during signaling.
+      handshakeTimer = window.setTimeout(() => {
+        if (audiencePeer !== connection || !canReceive()) return;
+        closeAudiencePeer("connecting");
+        resetListener = true;
+        listenerReady();
+      }, 8000);
       connection.addEventListener("connectionstatechange", () => {
         if (
           audiencePeer === connection &&
@@ -374,6 +384,12 @@ export function useLivePerformance(
         event.track.addEventListener("ended", () => {
           if (audiencePeer === connection) closeAudiencePeer();
         });
+        const connected = () => {
+          if (audiencePeer === connection) window.clearTimeout(handshakeTimer);
+        };
+        if (event.track.muted)
+          event.track.addEventListener("unmute", connected, { once: true });
+        else connected();
         receivedStream = stream;
         setRemoteStream(stream);
       });
@@ -394,6 +410,9 @@ export function useLivePerformance(
     function listenerReady() {
       if (
         !canReceive() ||
+        // A slow first RTCPeerConnection may outlast the ready retry interval.
+        // Keep its offer until we receive media or the handshake times out.
+        audiencePeer ||
         receivedStream ||
         !navigator.onLine ||
         !connectionId ||
@@ -502,7 +521,8 @@ export function useLivePerformance(
         cursor = body.cursor;
         setTransportConnected(true);
         for (const value of body.messages) consume(value);
-        if (firstPoll) listenerReady();
+        // A performer-ready in the same batch already announced this listener.
+        if (firstPoll && !joinedWire) listenerReady();
       } catch {
         if (!lifetime.signal.aborted && pollRequest === request)
           setTransportConnected(false);

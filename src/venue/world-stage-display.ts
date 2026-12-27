@@ -117,69 +117,131 @@ vec3 paint(float id, vec2 p, float seconds) {
   return mix(violet, teal, clamp(tint, 0.0, 1.0)) * bands;
 }
 
-// Backlit disc behind the performer, with rippling diffraction fringes.
-vec3 eclipse(vec2 p) {
-  vec2 q = vec2(p.x * 0.81, p.y - 0.062);
+
+// Each live cue uses only its own shader except during a two-way fade.
+// Keep transitions continuous in shared track time. Only the displacement,
+// aperture and local highlights ride the measured transient.
+uniform float tear;
+uniform float impact;
+uniform float build;
+
+float filament(float distanceToLine, float thickness) {
+  float aa = max(fwidth(distanceToLine), 0.001);
+  return 1.0 - smoothstep(thickness, thickness + aa, abs(distanceToLine));
+}
+
+// Redline: a black core bending a rotating, incandescent disc of debris.
+vec3 redline(vec2 p) {
+  vec2 q = vec2(p.x * 0.81, p.y - 0.026);
+  float tilt = 0.11*sin(time*0.52) + 0.08*music.y;
+  q = mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt))*q;
   float radius = length(q);
   float angle = atan(q.y, q.x + 0.00001);
-  float orbit = time * 0.48;
-  float arc = sin(angle * 3.0 - orbit) * 0.55 + sin(angle * 7.0 + orbit * 2.0) * 0.25;
-  float rim = radius - (0.225 + music.x * 0.048 + music.w * 0.035);
-  float wave = rim + arc * (0.009 + music.y * 0.02);
-  float hue = smoothstep(-0.38, 0.38, q.x + q.y * 0.44 + arc * 0.14);
-  vec3 light = mix(violet,teal,hue);
-  float halo = exp(-abs(wave) * 13.0);
-  float core = exp(-abs(wave) * 130.0);
-  float rays = 0.5 + 0.5 * sin(angle * 91.0 + arc * 7.0 + orbit);
-  float corona = exp(-abs(wave) * (23.0 - 12.0 * music.z)) * rays;
-  float flank = abs(p.x);
-  float curve = p.y - 0.03 - 0.17 * sin(flank * 3.8 - orbit + music.y * 0.6);
-  float ripples = curve + (0.11 + 0.08 * music.x) * sin(5.0 * flank + curve * 4.5 + orbit);
-  float ribbons = pow(0.5 + 0.5 * cos(ripples * 91.0 + time), 7.0)
-    * exp(-abs(curve) * 6.0) * smoothstep(0.26,0.64,flank);
-  float streak = exp(-abs(q.y) * 110.0) * exp(-abs(q.x) * 1.2);
-  float mask = smoothstep(-0.028, 0.012, wave);
-  vec3 plasma = light * (halo * 1.3 + corona * detail + ribbons * (0.6 + music.y));
-  plasma += (light + vec3(0.65)) * (core * 1.6 + streak * 0.58);
-  return plasma * mask + light * 0.12 * exp(-abs(wave) * 16.0);
+  float core = 0.182 + 0.052*music.x + 0.064*impact - 0.022*build;
+  float d = radius - core;
+  float theta = angle*3.0 - time*1.4;
+  float streak = sin(theta + d*18.0 + sin(angle*7.0 + time*1.14));
+  float flare = 0.5+0.5*cos(theta*2.0-3.2*d+streak);
+  float warp = 0.019*streak + 0.014*sin(5.0*angle+time*2.0);
+  float turbulenceBand = turbulence(vec2(d*12.0+sin(theta),cos(angle)*6.0+sin(angle)*2.0-time*0.59));
+  float ring = d + warp*smoothstep(0.0,0.18,d)*(1.0+music.y);
+  float spin = 0.5+0.5*sin(ring*120.0+theta*2.0+8.0*turbulenceBand);
+  vec3 hot = vec3(1.0,0.72,0.48);
+  vec3 fire = mix(violet,teal,flare*0.58);
+  float fringe = exp(-abs(d)*11.0);
+  vec3 c = fire*fringe*(0.44+1.6*spin*spin+flare);
+  c += hot*(filament(d,0.0035+0.004*impact)*2.7 + 0.6*exp(-abs(d)*92.0));
+  c += violet*filament(ring-0.058-0.034*music.x,0.002)*1.5;
+  c += fire*exp(-abs(ring-0.112-impact*0.19)*43.0)*impact*1.6;
+  c *= smoothstep(-0.013,0.0,d);
+  // Split the belt into lensed arcs above and below the central shadow.
+  float x = abs(q.x);
+  float bend = (core+0.052)*exp(-q.x*q.x*6.7);
+  float y = q.y - 0.037*sin(q.x*4.0+time*0.6);
+  float belt = abs(y) - (y>0.0 ? 1.0 : 0.83)*bend;
+  float flow = 0.5+0.5*cos(x*17.0+time*3.1+sin(q.x*8.2+time)+belt*41.0);
+  float stream = belt+0.013*sin(x*10.0-time*1.1+flow*2.0);
+  float grain = 0.5+0.5*sin(stream*235.0 + flow*3.6);
+  c += (1.0-smoothstep(1.04,1.52,x)) * (
+     violet*exp(-abs(belt)*8.8)*(0.44+flow*0.58)
+    +fire*exp(-abs(stream)*31.0)*(1.0+grain*1.88)
+    +hot*filament(stream,0.002)*(0.42+flow*1.6+music.z));
+  return c;
+}
+
+// Acid: one vanishing point, rails, segmented corners and travelling gates.
+vec3 acid(vec2 p) {
+  vec2 q = p - vec2(0.115*sin(time*0.71),0.034*cos(time*0.56));
+  float tilt = 0.048*sin(time*0.46) + 0.04*music.y;
+  q = mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt))*q;
+  vec2 wall = abs(q)*vec2(0.405,1.0);
+  float r = max(0.016,max(wall.x,wall.y));
+  float side = min(wall.x,wall.y)/r;
+  float depth = log(r)*2.25-time*0.93-impact*0.38+build*0.31;
+  float gate = fract(depth)-0.5;
+  float lane = floor(depth);
+  float chase = 0.5+0.5*cos(lane*2.0944+time*1.51);
+  float depthFade = smoothstep(0.028,0.23,r);
+  float corner = smoothstep(0.57,0.98,side);
+  float bars = smoothstep(0.10,0.13,abs(fract(side*5.0)-0.5));
+  float rail = abs(fract(side*3.0)-0.5);
+  vec3 mint = vec3(0.62,1.0,0.78);
+  vec3 chrome = mix(violet,teal,0.12+0.58*chase);
+  float strip = filament(gate,0.017+0.032*chase+0.028*impact);
+  float edge = filament(gate-0.105,0.006)*bars;
+  float inset = smoothstep(0.31,0.36,side)*filament(gate+0.13,0.009);
+  vec3 c = chrome*((0.27+chase*1.7+corner*1.9)*strip+edge*(0.3+music.z)+inset);
+  c += violet*exp(-abs(gate)*9.0)*(0.24+chase*0.56);
+  c += mint*(corner*strip*1.72+filament(side-0.974,0.004)*(0.46+impact));
+  c += violet*filament(rail,0.006)*(0.16+0.36*impact)*smoothstep(0.0,0.32,abs(gate));
+  c += (mint+violet)*exp(-abs(r-0.12-0.45*(1.0-impact))*33.0)*impact*bars;
+  return c*depthFade;
+}
+
+// Halogen: two banks of moving vertical mirrors split a continuous wave
+// into staggered ribbons. Narrow specular edges catch the high frequencies.
+vec3 halogen(vec2 p) {
+  float x = abs(p.x);
+  float column = floor(x*13.0);
+  float panel = fract(x*13.0)-0.5;
+  float a = column*0.42-time*1.75;
+  float phase = x*4.25-time*1.05+0.11*sin(a);
+  float fan = 0.06+0.32*impact+0.15*music.x;
+  float hinge = 0.13*sin(phase) + 0.048*cos(a*2.0) + 0.024;
+  float aperture = 0.036 + 0.25*pow(0.5+0.5*sin(a),2.0) + fan*(0.25+x*0.49);
+  float y = p.y-hinge;
+  float tilt = 0.1+0.28*sin(a*0.62);
+  float edge = abs(panel) - (0.24+0.17*cos(a+time*0.82));
+  float pane = 1.0-smoothstep(-0.048,0.04,edge);
+  float ends = 1.0-smoothstep(aperture-0.02,aperture+0.02,abs(y+panel*tilt*0.16));
+  float sweep = y+panel*tilt*0.31+0.092*sin(phase*1.54);
+  float shine = exp(-abs(sweep)*14.0);
+  vec3 ivory = vec3(1.0,0.94,0.78);
+  vec3 c = mix(violet,teal,shine) * pane * ends * (0.2+1.45*shine+0.54*panel);
+  c += ivory*filament(edge,0.012)*ends*(0.44+shine*1.56+music.z);
+  c += teal*exp(-abs(y)*9.0)*0.22;
+  float fold = 0.24*sin(x*3.5-time*0.88)+0.065*sin(x*7.0+time*0.5);
+  float ribbon = p.y - fold - 0.11*panel*tilt;
+  c += ivory*(filament(ribbon,0.003+0.003*impact)*2.1 + 0.48*exp(-abs(ribbon)*37.0));
+  c += violet*filament(abs(ribbon)-0.034-0.07*music.y,0.002)*1.35;
+  c += ivory*exp(-abs(x-(1.0-impact)*1.83)*9.0)*impact*ends;
+  return c*smoothstep(0.014,0.21,x);
 }
 
 void main() {
   vec2 p = (panelUv - 0.5) * vec2(3.5, 1.0);
-  vec3 artwork = paint(pattern, p, time);
-  if (patternMix < 0.999) {
-    artwork = mix(paint(previousPattern, p, previousTime), artwork, patternMix);
+  if(tear>0.0){
+    float row=floor((p.y+0.5)*29.0-time*4.);
+    float delta=fract(sin(row*32.716)*4273.)-.5;
+    p.x+=tear*delta*step(.29,abs(delta))*.45;
   }
-  if (resonance > 0.001) {
-    float blend = 0.78 * resonance;
-    vec3 corona = eclipse(p);
-    float slot = mix(previousPattern, pattern, patternMix);
-    float reveal = smoothstep(0.0, 1.0, slot);
-    artwork = artwork * (1.0 - blend + 0.44 * reveal * resonance)
-      + corona * resonance * (1.0 - 0.58 * reveal);
-  }
-  // A cut-out solar disc, receding frames and a bank of tungsten slats.
-  float weight = dot(shape,vec3(1.));
-  if(weight>0.001){
-    vec2 q=vec2(p.x*0.82,p.y-0.02);
-    float radius=length(q);
-    float sun=0.327+music.x*0.055+music.w*0.036;
-    float mask=1.-smoothstep(sun-0.006,sun,radius);
-    float slice=smoothstep(0.1,0.23,fract((q.y+0.48)*16.-time*0.09));
-    vec3 solar=mix(violet,teal,smoothstep(-0.13,0.42,q.y))*mask*(0.46+0.95*slice);
-    solar+=violet*(exp(-abs(radius-sun)*7.)*0.75+0.18*exp(-abs(q.y)*6.));
-    float tunnel=max(abs(q.x)*0.52,abs(q.y));
-    float line=abs(fract(log(max(0.03,tunnel))*2.75-time*0.57-music.x*0.18)-0.5);
-    float edgeWidth=clamp(fwidth(tunnel)*6./max(0.1,tunnel),0.035,0.25);
-    vec3 grid=mix(teal,violet,tunnel*2.)*smoothstep(0.04,0.29,tunnel)
-      *(1.-smoothstep(0.,edgeWidth,line)+0.25*exp(-line*7.));
-    float x=abs(p.x)*6.;
-    float slit=abs(fract(x)-0.5);
-    float envelope=0.5+0.5*cos(floor(x)*1.36-time*2.1);
-    vec3 shutters=mix(violet,teal,envelope*envelope)*(0.3+envelope)
-       *(1.-smoothstep(0.02,0.115+0.18*music.y,slit)+0.24*exp(-slit*4.))
-       * smoothstep(0.1,0.4,abs(p.x));
-    artwork=artwork*(1.-0.965*weight)+solar*shape.x+grid*shape.y+shutters*shape.z;
+  vec3 artwork=vec3(0.0);
+  if (shape.x>0.001) artwork += redline(p)*shape.x;
+  if (shape.y>0.001) artwork += acid(p)*shape.y;
+  if (shape.z>0.001) artwork += halogen(p)*shape.z;
+  if (dot(shape,vec3(1.0)) < 0.001) {
+    artwork = paint(pattern,p,time);
+    if (patternMix < 0.999) artwork = mix(paint(previousPattern,p,previousTime),artwork,patternMix);
   }
   if(showSleeve>0.){
     vec2 artUV=p/0.86+0.5;
@@ -191,7 +253,7 @@ void main() {
     float ring = length(vec2(p.x*0.62, p.y-0.05));
     float halo = exp(-abs(ring - 0.62 - 0.025*music.x)*9.);
     vec3 ink = mix(teal, vec3(1.,0.93,0.83),0.79);
-    vec3 poster = artwork*0.20 + violet*(0.19*halo + 0.055);
+    vec3 poster = artwork*mix(0.09,0.69,smoothstep(0.48,1.23,abs(p.x))) + violet*(0.13*halo + 0.025);
     poster += ink*typeMask*(3.65 + 0.42*music.w);
     artwork = mix(artwork,poster,lettering);
   }
@@ -226,6 +288,9 @@ export function createWorldStageDisplay(look = createClubLook()) {
     detail: { value: 0 },
     music: { value: new Vector4() },
     resonance: { value: 0 },
+    tear: { value: 0 },
+    impact: { value: 0 },
+    build: { value: 0 },
     shape: { value: look.shape },
     violet: { value: look.base },
     teal: { value: look.accent },
@@ -266,12 +331,15 @@ varying vec2 panelUv;
 void main() {
   float width = 1.0 - smoothstep(0.19, 0.5, abs(panelUv.x - 0.5));
   float ends = smoothstep(0.0, 0.023, panelUv.y) * (1.0 - smoothstep(0.977, 1.0, panelUv.y));
-  float wave = 0.5 + 0.5 * sin(panelUv.y * 4.6 + side * 0.76 - time * 0.32);
+  float wave = 0.5 + 0.5 * sin(panelUv.y * 5.6 + side * 0.76 - time * 1.2);
+  float chase = exp(-abs(panelUv.y - (1.0-music.w))*9.0);
+  float segments = smoothstep(0.0,0.1,fract(panelUv.y*19.0));
   vec3 tube = mix(violet, teal, 0.06 + 0.38 * wave);
   vec3 core = mix(tube, vec3(0.78, 0.81, 1.0), width * 0.43);
   float sweep = 1.0 - smoothstep(0.015, 0.16, abs(panelUv.y - (music.y + 0.15 * side)));
   core += vec3(0.86, 0.96, 1.0) * (music.z * sweep * 1.9 + music.w * 0.5);
-  gl_FragColor = vec4(tube * 0.05 + core * width * ends * (0.39 + level * 0.86), 1.0);
+  core += mix(teal, vec3(1.0), 0.45) * chase * music.w * 3.6;
+  gl_FragColor = vec4(tube * 0.02 + core * width * ends * segments * level * (0.45 + 0.76*wave), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }

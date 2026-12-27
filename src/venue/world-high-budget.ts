@@ -1,7 +1,9 @@
 // Preserve all High lighting and camera settings. Only the intermediate
 // scene texture gets smaller when multiple consecutive windows are slow.
-export function createHighFrameBudget() {
-  const scales = [1, 0.85, 0.75] as const;
+export function createHighFrameBudget(adaptiveFloor = false) {
+  const scales = adaptiveFloor
+    ? ([1, 0.85, 0.75, 0.65] as const)
+    : ([1, 0.85, 0.75] as const);
   let index = 0;
   let slow = 0,
     fast = 0;
@@ -33,8 +35,8 @@ export function createHighFrameBudget() {
       if (duration < 1000) return;
       const fps = (1000 * frames) / duration;
       duration = frames = 0;
-      slow = fps < 29 ? slow + 1 : 0;
-      fast = fps > 46 ? fast + 1 : 0;
+      slow = fps < 39 ? slow + 1 : 0;
+      fast = fps > 49 ? fast + 1 : 0;
       if (slow >= 2 && index < scales.length - 1) index++;
       else if (fast >= 4 && index > 0) index--;
       else return;

@@ -69,7 +69,7 @@ const budget = {
     glow: 0.24,
     detail: 1,
     reflection: 0.28,
-    motionIntervalMs: 0,
+    motionIntervalMs: 1000 / 45,
   },
 } as const satisfies Record<StudioQuality, object>;
 const presets = {
@@ -304,13 +304,19 @@ export function createWorldStageLighting(
         intro.blackout = Math.max(intro.blackout, solo);
         intro.key *= 1 - solo;
       } else intro.key += solo;
+      const swell = reduced ? 0 : (phrase?.swell ?? 0);
+      const drop = reduced ? 0 : (phrase?.hit ?? 0);
+      if (!reduced && !solo && cue.preset !== "STANDBY") {
+        intro.rig *= passage === "Break" ? 0.46 : 1 - 0.39 * swell;
+        intro.key += passage === "Break" ? 0.34 : 0.17 * swell;
+      }
       const sceneName = desk?.scene ?? "Auto";
       if (lastScene !== sceneName) {
         look.select(sceneName);
         lastScene = sceneName;
         lastFixtureUpdateMs = -Infinity;
       }
-      showLaser = desk?.lasers ?? true;
+      showLaser = (desk?.lasers ?? true) && passage !== "Break" && swell < 0.78;
       if (tier !== quality) {
         quality = tier;
         scene.environmentIntensity = settings.reflection * 0.8 * roomEnvironmentScale;
@@ -342,9 +348,20 @@ export function createWorldStageLighting(
         desk?.cover && displayUniforms.sleeve.value ? 1 : 0;
       displayUniforms.lettering.value = displayUniforms.bill.value ? credit.amount : 0;
       displayUniforms.response.value = feedback;
+      const glitchAge = desk?.glitchAt ? (serverNow - desk.glitchAt) / 1000 : -1;
+      displayUniforms.tear.value =
+        reduced || glitchAge < 0 ? 0 : Math.max(0, 1 - glitchAge / 1.65);
       const { bass, body, air, pulse, strength } =
         reduced || cue.preset === "STANDBY" ? quietStage : levels;
+      // Shape the low-band attack, keeping sustained bass separate from hits.
+      const attack = Math.min(1, Math.max(0, (pulse - 0.065) / 0.79));
+      const impact = Math.min(
+        1,
+        attack * attack * (3 - 2 * attack) + (phrase?.hit ?? 0) * strength * 0.32,
+      );
       displayUniforms.music.value.set(bass, body, air, pulse);
+      displayUniforms.impact.value = impact;
+      displayUniforms.build.value = (phrase?.swell ?? 0) * strength;
       displayUniforms.resonance.value = Math.min(1.35, strength * intro.rig * drive);
       lasers.visible =
         showLaser && effects.beams && tier !== "low" && strength * intro.rig > 0.001;
@@ -352,8 +369,9 @@ export function createWorldStageLighting(
       const foot = footlights.material.uniforms;
       foot.gain.value =
         intro.rig *
-        (cue.preset === "STANDBY" ? 0.47 : 0.8 + 0.28 * pulse + 0.12 * feedback);
-      foot.spread.value = (phrase?.hit ?? 0) * 0.37 - (phrase?.swell ?? 0) * 0.19;
+        (cue.preset === "STANDBY" ? 0.47 : 0.68 + 0.5 * impact + 0.12 * feedback);
+      foot.spread.value =
+        (phrase?.hit ?? 0) * 0.31 - (phrase?.swell ?? 0) * 0.19 + impact * 0.31;
       displayUniforms.time.value = reduced ? 0 : time;
       displayUniforms.detail.value = reduced ? 0 : settings.detail;
       displayUniforms.pattern.value = reduced ? 0 : cue.patternIndex;
@@ -407,15 +425,36 @@ export function createWorldStageLighting(
           poolCount < settings.pools;
         if (source) source.light.visible = lightVisible;
         if (source && !lightVisible && !beamVisible && !showPool) continue;
-        const movement = reduced ? 0 : current.movement * drive;
+        const movement = reduced
+          ? 0
+          : current.movement * drive * (passage === "Break" ? 0.18 : 1);
         const phase = time * (0.31 + (index % 3) * 0.043) + index * 1.51;
         aim.copy(fixture.restAim);
         aim.x += Math.sin(phase) * (source ? 1.26 : 0.84) * movement;
         aim.z += Math.cos(phase * 0.83 + index) * (source ? 1.04 : 0.62) * movement;
+        // Alternate paired moving heads without adding lights or draw calls.
+        const bank = index % 2 === 0 ? 1 : -1;
+        const sweep = Math.sin(time * 0.86 + rank * 0.42);
+        const chase = 0.5 + 0.5 * Math.cos(rank * 1.22 - time * 2.1);
+        if (source && !reduced) {
+          aim.x +=
+            bank *
+            strength *
+            (look.shape.x * (sweep * 1.48 - impact * 1.55) +
+              look.shape.y * (1.23 * impact - 0.55) +
+              look.shape.z * (1.06 * chase + 0.68 * impact));
+          aim.z +=
+            strength *
+            (look.shape.y * (1.3 * sweep + 0.98 * impact) - look.shape.z * 1.4 * chase);
+        }
         // Fan out from the deck; keep the overhead rig on its authored path.
         if (!source) aim.x += Math.sign(origin.x) * (body * 1.25 + bass * 0.66);
         if (!reduced)
           aim.x *= 1 - 0.32 * (phrase?.swell ?? 0) + 0.48 * (phrase?.hit ?? 0);
+        if (source && (swell > 0 || drop > 0)) {
+          aim.x = aim.x * (1 - swell * 0.76) + bank * drop * 1.45;
+          aim.z += swell * (-8.5 - aim.z) * 0.53 + drop * 1.25;
+        }
         axis.copy(aim).sub(origin);
         const authoredLength = axis.length();
         axis.divideScalar(authoredLength);
@@ -452,7 +491,7 @@ export function createWorldStageLighting(
           ? 0.32
           : current.power *
             drive *
-            (0.94 + 0.06 * Math.sin(phase * 0.7) + 0.42 * pulse + 0.24 * bass);
+            (0.87 + 0.13 * Math.sin(phase * 0.7) + 0.52 * impact + 0.24 * bass);
 
         if (source && lightVisible) {
           const { light, targetSpace, intensity, angle } = source;
@@ -466,7 +505,9 @@ export function createWorldStageLighting(
           position.copy(origin).addScaledVector(axis, end / 2);
           const beamWidth =
             stageBeamAperture +
-            end * (source ? 0.098 : 0.086) * (1 - 0.26 * body + 0.19 * pulse);
+            end *
+              (source ? 0.098 : 0.086) *
+              (1 - 0.2 * body - 0.24 * impact + 0.15 * chase);
           matrix.compose(position, rotation, scale.set(beamWidth, end, beamWidth));
           shafts.setMatrixAt(beams, matrix);
           shafts.setColorAt(beams, color);
@@ -475,7 +516,10 @@ export function createWorldStageLighting(
             intro.rig *
               Math.min(
                 maximumShaftOpacity,
-                fixture.opacity * current.haze * (0.74 + 0.42 * bass + 0.4 * pulse),
+                fixture.opacity *
+                  current.haze *
+                  (0.68 + 0.31 * bass + 0.52 * impact) *
+                  (1 - strength * 0.62 * (1 - chase)),
               ),
           );
           beams += 1;
@@ -545,6 +589,8 @@ export function createWorldStageLighting(
           reactive: display.uniforms.resonance.value > 0.001,
           bass: display.uniforms.music.value.x,
           pulse: display.uniforms.music.value.w,
+          glitch: display.uniforms.tear.value,
+          impact: display.uniforms.impact.value,
           quality,
           reduced: lastReduced,
           beams,

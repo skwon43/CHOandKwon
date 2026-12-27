@@ -73,6 +73,7 @@ export function useWorldChat(
   const session = useRef<AbortController | null>(null);
   const wakePolling = useRef<(() => void) | null>(null);
   const olderRequest = useRef<AbortSignal | null>(null);
+  const outgoing = useRef<AbortController | null>(null);
   const sending = useRef(false);
   const draft = useRef<ChatDraft | null>(null);
 
@@ -122,12 +123,23 @@ export function useWorldChat(
     });
   }, []);
 
+  // Refreshing the block list invalidates reads, not our own in-flight POST.
+  useEffect(() => {
+    if (!connectionId || !selfId) return;
+    const controller = new AbortController();
+    outgoing.current = controller;
+    return () => {
+      controller.abort();
+      outgoing.current = null;
+    };
+  }, [connectionId, selfId]);
+
   useEffect(() => {
     if (previousVisibility.current !== visibilityKey) {
       previousVisibility.current = visibilityKey;
       after.current = null;
       newestBubbleBySender.current.clear();
-      setMessages([]);
+      setMessages((rows) => rows.filter((row) => row.senderId === selfId));
       setBubbles([]);
       setUnread(0);
       setHasOlder(false);
@@ -257,7 +269,7 @@ export function useWorldChat(
   }
 
   async function send(text: string): Promise<ChatSendResult> {
-    const signal = session.current?.signal;
+    const signal = outgoing.current?.signal;
     if (!connectionId || !signal || sending.current) return "failed";
     if (draft.current?.text !== text)
       draft.current = { clientId: crypto.randomUUID(), text };

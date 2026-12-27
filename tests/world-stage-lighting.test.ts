@@ -56,40 +56,64 @@ it("animates the main and side screens and batches moving fixtures by quality", 
   }
 
   try {
-    expect(displays.every(({ material }) => material instanceof ShaderMaterial)).toBe(true);
+    expect(displays.every(({ material }) => material instanceof ShaderMaterial)).toBe(
+      true,
+    );
     expect(cue("low")).toMatchObject({ beams: 2, pools: 1, ledBars: 2, spotlights: 0 });
     const shafts = effects.children[0].children.find(
-      (object) => object instanceof InstancedMesh && object.material.name.includes("shafts"),
+      (object) =>
+        object instanceof InstancedMesh && object.material.name.includes("shafts"),
     );
     expect(shafts).toBeInstanceOf(InstancedMesh);
     const footlights = effects.children[0].children.find(
-      (object) => object instanceof InstancedMesh && object.material.name === "Downstage footlights",
+      (object) =>
+        object instanceof InstancedMesh &&
+        object.material.name === "Downstage footlights",
     );
     expect(footlights).toMatchObject({ visible: false, count: 16 });
     expect(cue("balanced")).toMatchObject({
-      beams: 6, pools: 3, ledBars: 2, spotlights: 0, shaftGlow: false,
+      beams: 6,
+      pools: 3,
+      ledBars: 2,
+      spotlights: 0,
+      shaftGlow: false,
     });
     expect(footlights?.visible).toBe(true);
     expect(cue("high")).toMatchObject({
-      beams: 11, pools: 5, ledBars: 2, spotlights: 2, shaftGlow: true,
+      beams: 11,
+      pools: 5,
+      ledBars: 2,
+      spotlights: 2,
+      shaftGlow: true,
     });
     expect(room.environmentIntensity).toBeCloseTo(0.28 * 0.8 * 0.8);
     stage.setFloorPoolsPreview(false);
     expect(cue("high")).toMatchObject({ beams: 11, pools: 0, spotlights: 2 });
     stage.setFloorPoolsPreview(undefined);
     expect(cue("high")).toMatchObject({ beams: 11, pools: 5, spotlights: 2 });
-    expect(readWorldStageCue(82_000, 82_000, null, {
-      preset: "LIVE", startedAtMs: 0, fixedElapsedSeconds: 3.2,
-    }).elapsedSeconds).toBe(3.2);
+    expect(
+      readWorldStageCue(82_000, 82_000, null, {
+        preset: "LIVE",
+        startedAtMs: 0,
+        fixedElapsedSeconds: 3.2,
+      }).elapsedSeconds,
+    ).toBe(3.2);
     expect(cue("high", true)).toMatchObject({
-      beams: 0, pools: 0, reduced: true, spotlights: 0, shaftGlow: false,
+      beams: 0,
+      pools: 0,
+      reduced: true,
+      spotlights: 0,
+      shaftGlow: false,
     });
     expect(footlights?.visible).toBe(false);
     const reducedDisplay = displays[0].material;
-    if (!(reducedDisplay instanceof ShaderMaterial)) throw new Error("Missing LED shader.");
+    if (!(reducedDisplay instanceof ShaderMaterial))
+      throw new Error("Missing LED shader.");
     expect(reducedDisplay.uniforms.time.value).toBe(0);
     stage.setEffects({ display: false, beams: false });
-    expect(displays.every(({ material }) => material === originalScreenMaterial)).toBe(true);
+    expect(displays.every(({ material }) => material === originalScreenMaterial)).toBe(
+      true,
+    );
     expect(cue("balanced")).toMatchObject({ beams: 0, pools: 3, ledBars: 2 });
     expect(footlights?.visible).toBe(false);
   } finally {
@@ -124,10 +148,12 @@ it("keeps one depth-tested premultiplied shaft from its lens to the actual floor
       false,
     );
     const shafts = effects.children[0].children.find(
-      (object) => object instanceof InstancedMesh && object.material.name.includes("shafts"),
+      (object) =>
+        object instanceof InstancedMesh && object.material.name.includes("shafts"),
     );
     const pools = effects.children[0].children.find(
-      (object) => object instanceof InstancedMesh && object.material.name === "Stage light pools",
+      (object) =>
+        object instanceof InstancedMesh && object.material.name === "Stage light pools",
     );
     if (!(shafts instanceof InstancedMesh) || !(pools instanceof InstancedMesh)) {
       throw new Error("Missing stage effect batch.");

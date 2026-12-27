@@ -52,19 +52,28 @@ export function createWorldContactShadows(scene: Scene) {
       }
       count = 0;
     },
-    place(position: Vector3, supportHeight: number, seated: boolean) {
+    place(
+      position: Vector3,
+      supportHeight: number,
+      seated: boolean,
+      solo = false,
+      sweep = 0,
+    ) {
       if (!mesh) return;
       matrix.makeScale(seated ? 0.29 : 0.36, 1, seated ? 0.2 : 0.28);
       matrix.setPosition(position.x, supportHeight + 0.013, position.z);
       mesh.setMatrixAt(count++, matrix);
       if (!seated) {
         // A softer second lobe points away from the stage.
-        const angle = Math.atan2(position.x, Math.max(2, position.z + 10));
+        const angle = solo
+          ? Math.PI - 0.28
+          : Math.atan2(position.x, Math.max(2, position.z + 10)) + sweep;
+        const length = solo ? 0.4 : 0.62 + 0.32 * Math.abs(sweep);
         matrix.makeRotationY(angle);
         matrix.elements[0] *= 0.22;
         matrix.elements[2] *= 0.22;
-        matrix.elements[8] *= 0.62;
-        matrix.elements[10] *= 0.62;
+        matrix.elements[8] *= length;
+        matrix.elements[10] *= length;
         matrix.setPosition(
           position.x + Math.sin(angle) * 0.27,
           supportHeight + 0.012,

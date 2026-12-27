@@ -7,8 +7,8 @@ import {
   ShaderMaterial,
   Vector3,
 } from "three";
-import { createClubLook } from "./world-club";
 import type { StudioPlan } from "./studio-motion";
+import { createClubLook } from "./world-club";
 import type { WorldStagePreset } from "./world-stage-timeline";
 
 const vertex = `
@@ -55,13 +55,21 @@ void main() {
 }
 `;
 
-const gains = { STANDBY: 0.16, LIVE: 0.41, PEAK: 0.5 } satisfies Record<WorldStagePreset, number>;
+const gains = { STANDBY: 0.16, LIVE: 0.41, PEAK: 0.5 } satisfies Record<
+  WorldStagePreset,
+  number
+>;
 
-export function createWorldStageReflection(root: Object3D, plan: StudioPlan, look = createClubLook()) {
+export function createWorldStageReflection(
+  root: Object3D,
+  plan: StudioPlan,
+  look = createClubLook(),
+) {
   const hall = plan.walk_surfaces.find((surface) => surface.id === "Main");
   const panel = new Box3();
   root.traverse((part) => {
-    if (part.userData.objectId === "stage.led.wall") panel.union(new Box3().setFromObject(part));
+    if (part.userData.objectId === "stage.led.wall")
+      panel.union(new Box3().setFromObject(part));
   });
   if (!hall || panel.isEmpty()) return;
 
@@ -76,8 +84,8 @@ export function createWorldStageReflection(root: Object3D, plan: StudioPlan, loo
     panelSize: { value: panel.getSize(new Vector3()) },
     elapsed: { value: 0 },
     brightness: { value: 0 },
-    baseColor: {value: look.base},
-    accentColor: {value: look.accent},
+    baseColor: { value: look.base },
+    accentColor: { value: look.accent },
   };
   if (uniforms.panelSize.value.x <= 0 || uniforms.panelSize.value.y <= 0) {
     geometry.dispose();
@@ -100,12 +108,21 @@ export function createWorldStageReflection(root: Object3D, plan: StudioPlan, loo
   mesh.visible = false;
   return {
     mesh,
-    update(preset: WorldStagePreset, time: number, dt: number, enabled: boolean, reduced: boolean, energy = 0, rig = 1) {
+    update(
+      preset: WorldStagePreset,
+      time: number,
+      dt: number,
+      enabled: boolean,
+      reduced: boolean,
+      energy = 0,
+      rig = 1,
+    ) {
       mesh.visible = enabled;
       if (!enabled) return;
       uniforms.elapsed.value = reduced ? 0 : time;
       const target = rig * gains[preset] * (reduced ? 0.35 : 1 + energy * 0.58);
-      uniforms.brightness.value += (target - uniforms.brightness.value) * (1 - Math.exp(-4 * dt));
+      uniforms.brightness.value +=
+        (target - uniforms.brightness.value) * (1 - Math.exp(-4 * dt));
     },
     dispose() {
       mesh.removeFromParent();

@@ -1118,7 +1118,24 @@ try {
     ),
   );
   if (deliveryOnly) {
+    const readyMs = await Promise.all(
+      [first, second].map(async ({ page }) => {
+        const result = await page.waitForFunction(() => {
+          const input = document.querySelector('[data-testid="world-chat-input"]');
+          if (!input || input.closest("form")?.querySelector('[role="status"]'))
+            return false;
+          return Math.round(performance.now());
+        });
+        return result.jsonValue();
+      }),
+    );
+    console.log("Chat ready after navigation (ms)", readyMs);
+    evidence.readyMs = readyMs;
     await verifyDelivery(first, second);
+    if (process.argv.includes("--check-ack")) {
+      await verifyLostAcknowledgement(first, second);
+      console.log("Lost acknowledgement recovered once on both clients");
+    }
   } else {
     await Promise.all(
       clients.map(async ({ page }) => {

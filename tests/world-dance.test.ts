@@ -1,5 +1,6 @@
 import {
   Bone,
+  Color,
   Group,
   Mesh,
   MeshStandardMaterial,
@@ -10,7 +11,7 @@ import {
 import { expect, it } from "vitest";
 import { appearanceFor, createAppearanceKit } from "../src/venue/world-appearance";
 import { createDancer, createGroove } from "../src/venue/world-dance";
-import { jetAge } from "../src/venue/world-fog-jets";
+import { createFogJets, jetAge } from "../src/venue/world-fog-jets";
 import { quietStage } from "../src/venue/world-music";
 import { createWardrobe, guestSeed, outfitFor } from "../src/venue/world-outfits";
 
@@ -123,6 +124,29 @@ it("times short fog bursts to the track and clears them in standby", () => {
   expect(jetAge(14, true)).toBe(-1);
   expect(jetAge(20, true)).toBeCloseTo(0.6);
 });
+it("restarts the shared floor fog at low quality without enabling the automatic loop", () => {
+  const jets = createFogJets(),
+    color = new Color("#fff");
+  try {
+    const render = (time: number, age: number, low = true, enabled = true) => {
+      jets.update(time, true, enabled, 1 / 60, color, age, low);
+      return jets.mesh.visible;
+    };
+    expect(render(4, -1)).toBe(false);
+    expect(render(5, 1)).toBe(true);
+    expect(jets.mesh.count).toBe(48);
+    expect(render(5.5, 0.1)).toBe(true);
+    expect(jets.age).toBeCloseTo(0.1);
+    expect(render(17, 11.6)).toBe(false);
+    expect(render(18, 0.2)).toBe(true);
+    expect(render(18.5, 0.7, false)).toBe(true);
+    expect(jets.mesh.count).toBe(192);
+    expect(render(19, 1.2, false, false)).toBe(false);
+  } finally {
+    jets.dispose();
+  }
+});
+
 it("varies shared skin independently without accumulating tint on repeated changes", () => {
   const kit = createAppearanceKit();
   const mat = new MeshStandardMaterial();

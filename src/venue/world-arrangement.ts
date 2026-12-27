@@ -7,6 +7,47 @@ export type Passage =
   | "Drop"
   | "Break"
   | "Outro";
+// Keep manual cues intact. Return only additions the artist can review before applying.
+export function suggestCues(
+  plan: import("./world-show").Program,
+  elapsed: number,
+  duration: number,
+) {
+  const cues = [...plan.cues];
+  function add(at: number, action: import("./world-show").Command) {
+    if (
+      !Number.isInteger(at) ||
+      at <= elapsed + 1 ||
+      at >= duration ||
+      at > 600 ||
+      cues.length >= 12
+    )
+      return;
+    if (
+      cues.some(
+        (c) =>
+          c.at === at ||
+          (action === "Spotlight" &&
+            (c.action === "Spotlight" || c.action === "Blackout") &&
+            Math.abs(c.at - at) < 4),
+      )
+    )
+      return;
+    cues.push({ at, action });
+  }
+  const end = Math.floor(duration);
+  const drops = plan.drops.length
+    ? plan.drops
+    : [Math.round(end * 0.34), Math.round(end * 0.68)];
+  const lead = plan.bpm ? Math.round(240 / plan.bpm) : 3;
+  add(end - 5, "Spotlight");
+  for (const [i, t] of drops.entries()) {
+    if (t > end - 9 || t <= elapsed) continue;
+    add(t - lead, "Fog");
+    add(t, i % 2 === 0 ? "Acid" : "Halogen");
+  }
+  return cues.sort((a, b) => a.at - b.at);
+}
 export function createArrangement() {
   let previous = -1,
     fast = 0,

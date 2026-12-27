@@ -908,7 +908,125 @@ async function audit() {
   }
 }
 
+async function verifyReturnBooking() {
+  const fixture = await stored(fixturePath);
+  const operator = await context(fixture.operator.storage);
+  const first = await context(fixture.first.storage);
+  const chrome = await chromium.launch({ channel: "chrome" });
+  const start = Math.ceil((Date.now() + 380000) / 1000) * 1000;
+  try {
+    const { id: editionId } = await createEdition(operator, start, start + 170000);
+    const a = await addSlot(operator, editionId, start, 40);
+    const b = await addSlot(operator, editionId, start + 51000, 40);
+    await command(operator, "publish-edition", { editionId }, 200);
+    const fan = await chrome.newPage({
+      storageState: fixture.second.storage,
+      timezoneId: "Asia/Seoul",
+      reducedMotion: "reduce",
+      viewport: { width: 390, height: 844 },
+    });
+    const performer = await chrome.newPage({
+      storageState: fixture.first.storage,
+      reducedMotion: "reduce",
+    });
+    const btn = (page, name) => page.getByRole("button", { name, exact: true });
+    await fan.goto(url("/venue"));
+    await btn(fan, "Skip").click();
+    await btn(fan, "Join listening").click();
+    await checked(
+      await first.post("/api/showcase/queue", {
+        data: { trackPublicId: fixture.first.trackId },
+      }),
+      201,
+      "Open Stage",
+    );
+    const stage = fan.getByTestId("world-stage-card");
+    await stage.getByRole("link", { name: roles.first.title, exact: true }).waitFor();
+    await stage.getByTestId("world-stage-follow").click();
+    await stage.locator('[aria-pressed="true"]').waitFor();
+    const recap = fan.getByTestId("world-after-show");
+    await recap.getByText("No next set announced yet.").waitFor({ timeout: 48000 });
+    const initial = performance.now();
+    const firstBooking = await finishForm(performer, fixture.first, a.id);
+    const link = recap.getByRole("link", { name: /Next set/ });
+    const verifyLink = async (booking) => {
+      const href = `/showcases/performances/${booking.performancePublicId}`;
+      await stage.locator(`h2 a[href="${href}"]`).waitFor({ timeout: 8000 });
+      await link.waitFor({ timeout: 8500 });
+      assert.equal(await link.getAttribute("href"), href);
+      assert.equal(
+        await link.locator("time").getAttribute("datetime"),
+        booking.startsAt,
+      );
+      const time = new Intl.DateTimeFormat("en", {
+        timeZone: "Asia/Seoul",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      }).format(new Date(booking.startsAt));
+      assert.equal(await link.locator("time").textContent(), time);
+    };
+    await verifyLink(firstBooking);
+    console.log(
+      "First live booking visible after end, ms",
+      Math.round(performance.now() - initial),
+    );
+    await cancel(first, firstBooking.id);
+    await recap.getByText("No next set announced yet.").waitFor({ timeout: 8000 });
+    const second = await finishForm(performer, fixture.first, b.id);
+    await verifyLink(second);
+    console.log("Cancelled and rebooked, starting", second.startsAt);
+    await link.click();
+    await fan.waitForURL(url(`/showcases/performances/${second.performancePublicId}`));
+    await fan.getByRole("heading", { name: roles.first.title, exact: true }).waitFor();
+    await fan.goto(url("/venue"));
+    if (await btn(fan, "Join listening").isVisible())
+      await btn(fan, "Join listening").click();
+    await stage.getByText("Up next", { exact: true }).waitFor();
+    await performer.goto(url("/venue"));
+    await btn(performer, "Skip").click();
+    await btn(performer, "Join listening").click();
+    const starts = Date.parse(second.startsAt);
+    const live = fan.getByTestId("follow-live-alert");
+    await live.waitFor({ timeout: Math.max(15000, starts - Date.now() + 16000) });
+    const alertMs = Date.now() - starts;
+    const waitPlaying = (page) =>
+      page.waitForFunction(
+        () => {
+          const a = document.querySelector('[data-playback-engine="showcase"]');
+          return a && !a.paused && a.currentTime > 0;
+        },
+        undefined,
+        { timeout: 10000 },
+      );
+    await Promise.all([waitPlaying(fan), waitPlaying(performer)]);
+    const startMs = Date.now() - starts;
+    await performer.getByTestId("world-set-stats").waitFor();
+    const deltas = [];
+    for (let i = 0; i < 5; i++) {
+      await wait(800);
+      const positions = await Promise.all(
+        [fan, performer].map((p) =>
+          p.locator(showcaseAudioSelector).evaluate((a) => a.currentTime),
+        ),
+      );
+      deltas.push(Math.round(Math.abs(positions[0] - positions[1]) * 1000));
+    }
+    console.log(JSON.stringify({ alertMs, startMs, deltas }));
+    assert.ok(Math.max(...deltas) <= 500);
+    await recap.waitFor({ timeout: 43000 });
+    const history = (await read(first, reservationPath)).reservations;
+    assert.equal(history.find((r) => r.id === second.id).status, "completed");
+    console.log("Scheduled playback completed");
+  } finally {
+    await Promise.all([chrome.close(), first.dispose(), operator.dispose()]);
+  }
+}
+
 const phases = {
+  returnBooking: verifyReturnBooking,
   setup,
   grant: grantFixtureOperator,
   book: bookPerformances,
