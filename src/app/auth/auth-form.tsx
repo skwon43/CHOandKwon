@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 import { authClient } from "../../auth/client";
 import { DEFAULT_AUTH_RETURN_TO } from "../../auth/return-to";
+import { signInFailure } from "../../auth/sign-in-failure";
 import { authMessages } from "../../i18n/auth-messages";
 import { defaultLocale } from "../../i18n/messages";
 import { passwordRecoveryMessages } from "../../i18n/password-recovery-messages";
@@ -37,13 +38,19 @@ export default function AuthForm({
     setPending(true);
     setMessage("");
     const values = new FormData(event.currentTarget);
-    const email = String(values.get("email"));
+    const email = String(values.get("email")).trim();
     const password = String(values.get("password"));
 
     if (mode === "signin") {
-      const result = await authClient.signIn.email({ email, password });
-      if (result.error) {
-        setMessage(copy.invalidCredentials);
+      try {
+        const result = await authClient.signIn.email({ email, password });
+        if (result.error) {
+          setMessage(copy[signInFailure(result.error.status)]);
+          setPending(false);
+          return;
+        }
+      } catch {
+        setMessage(copy.signInUnavailable);
         setPending(false);
         return;
       }
@@ -121,7 +128,7 @@ export default function AuthForm({
             </label>
           )}
           <label className={mode === "signin" ? styles.wideField : styles.field}>
-            <span>{copy.email}</span>
+            <span>{mode === "signin" ? copy.signInEmail : copy.email}</span>
             <input name="email" type="email" autoComplete="email" required />
           </label>
           <label className={mode === "signin" ? styles.wideField : styles.field}>

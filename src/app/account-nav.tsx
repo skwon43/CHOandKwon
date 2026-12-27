@@ -22,7 +22,10 @@ export default function AccountNav() {
           </Link>
         </>
       )}
-      <Link className="account-link" href={data?.user ? "/profile" : "/auth"}>
+      <Link
+        className="account-link"
+        href={data?.user ? "/profile" : "/auth?mode=signin"}
+      >
         {isPending ? copy.account : data?.user ? copy.profile : copy.signIn}
       </Link>
     </div>

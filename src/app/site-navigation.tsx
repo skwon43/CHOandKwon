@@ -34,7 +34,7 @@ function SignInLink({ location }: { location: string }) {
   const returnTo = getAuthReturnTo(location);
   const signInHref =
     returnTo === DEFAULT_AUTH_RETURN_TO
-      ? "/auth"
+      ? "/auth?mode=signin"
       : `/auth?${new URLSearchParams({ returnTo })}`;
   return (
     <Link className="service-nav-link" href={signInHref} prefetch={false}>

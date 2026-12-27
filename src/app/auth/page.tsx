@@ -29,6 +29,7 @@ export default async function AuthPage({
         <h1>{copy.authTitle}</h1>
         <p className={styles.intro}>{copy.authDescription}</p>
         <AuthForm
+          key={search.mode === "signin" ? "signin" : "default"}
           returnTo={returnTo}
           preferSignIn={search.mode === "signin"}
           passwordRecoveryEnabled={Boolean(passwordResetEmailConfig())}
