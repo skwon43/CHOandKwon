@@ -19,12 +19,10 @@ export type VenueControls = {
   cameraMode: CameraMode;
   hide: () => void;
   photo: () => void;
-  clip: (
-    vertical?: boolean,
-    onError?: () => void,
-    seconds?: 12 | 15 | 30,
-    onDone?: () => void,
-  ) => boolean;
+  film: "idle" | "busy" | "error";
+  seconds: 15 | 30;
+  duration: (seconds: 15 | 30) => void;
+  clip: (vertical: boolean) => void;
   dance: (index?: number) => void;
   setCameraMode: (value: CameraMode) => void;
   distanceSound: boolean;
@@ -258,8 +256,7 @@ export function RoomControls({
   hide: () => void;
   guest?: WorldGuest;
 }) {
-  const [film, setFilm] = useState<"idle" | "busy" | "error">("idle");
-  const [seconds, duration] = useState<15 | 30>(15);
+  const { film, seconds, duration } = controls;
   const read = useRef(controls.metrics);
   const [stats, setStats] = useState<ReturnType<VenueControls["metrics"]>>();
   useEffect(() => {
@@ -310,19 +307,7 @@ export function RoomControls({
           type="button"
           data-testid="venue-clip"
           disabled={film === "busy" || stats === undefined}
-          onClick={() => {
-            if (
-              controls.clip(
-                false,
-                () => setFilm("error"),
-                12,
-                () => setFilm("idle"),
-              )
-            ) {
-              controls.setCameraMode("cinema");
-              setFilm("busy");
-            } else setFilm("error");
-          }}
+          onClick={() => controls.clip(false)}
         >
           {film === "busy" ? "● REC" : film === "error" ? copy.error : copy.clip}
         </button>
@@ -330,19 +315,7 @@ export function RoomControls({
           type="button"
           data-testid="venue-shorts"
           disabled={film === "busy" || stats === undefined}
-          onClick={() => {
-            if (
-              controls.clip(
-                true,
-                () => setFilm("error"),
-                seconds,
-                () => setFilm("idle"),
-              )
-            ) {
-              controls.setCameraMode("portrait");
-              setFilm("busy");
-            } else setFilm("error");
-          }}
+          onClick={() => controls.clip(true)}
         >
           {
             {

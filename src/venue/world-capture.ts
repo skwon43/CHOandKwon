@@ -16,6 +16,7 @@ export function centerCrop(width: number, height: number) {
   return { x: (width - w) / 2, y: (height - h) / 2, w, h };
 }
 export function createCapture(canvas: HTMLCanvasElement) {
+  let onCancel: (() => void) | undefined;
   let verticalFrame: (() => void) | undefined;
   let photo = false,
     closed = false,
@@ -46,6 +47,7 @@ export function createCapture(canvas: HTMLCanvasElement) {
         !canvas.captureStream
       )
         return false;
+      onCancel = onError;
       let source = canvas;
       let first = true;
       let stream: MediaStream | undefined;
@@ -54,6 +56,7 @@ export function createCapture(canvas: HTMLCanvasElement) {
         clearTimeout(timer);
         verticalFrame = undefined;
         stop = undefined;
+        onCancel = undefined;
         for (const track of stream?.getTracks() ?? []) track.stop();
       };
       function record() {
@@ -95,7 +98,10 @@ export function createCapture(canvas: HTMLCanvasElement) {
       source.width = 540;
       source.height = 960;
       const ctx = source.getContext("2d", { alpha: false });
-      if (!ctx) return false;
+      if (!ctx) {
+        release();
+        return false;
+      }
       let last = -Infinity;
       stop = release;
       timer = setTimeout(() => {
@@ -133,7 +139,10 @@ export function createCapture(canvas: HTMLCanvasElement) {
     dispose() {
       verticalFrame = undefined;
       closed = true;
+      const cancel = onCancel;
+      onCancel = undefined;
       stop?.();
+      cancel?.();
     },
   };
 }

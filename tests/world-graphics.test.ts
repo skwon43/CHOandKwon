@@ -145,12 +145,15 @@ it("paints the first portrait frame before opening the stream and releases a can
   );
   try {
     const capture = createCapture(canvas as unknown as HTMLCanvasElement);
-    expect(capture.clip(true)).toBe(true);
+    const cancel = vi.fn();
+    expect(capture.clip(true, cancel)).toBe(true);
     expect(events).toEqual([]);
     capture.frame();
     expect(events).toEqual(["paint", "stream", "start"]);
     expect(capture.clip(true)).toBe(false);
     capture.dispose();
+    capture.dispose();
+    expect(cancel).toHaveBeenCalledTimes(1);
     expect(events.at(-1)).toBe("release");
     expect(capture.clip()).toBe(false);
   } finally {

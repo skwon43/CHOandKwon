@@ -135,7 +135,29 @@ export default function WorldVenueExperience({
     window.addEventListener("keydown", exit, true);
     return () => window.removeEventListener("keydown", exit, true);
   }, [clean]);
-  const [cameraMode, setCameraMode] = useState<CameraMode>("follow");
+  const [manualCamera, setManualCamera] = useState<CameraMode>("follow");
+  const [clipCamera, setClipCamera] = useState<CameraMode | null>(null);
+  const [film, setFilm] = useState<"idle" | "busy" | "error">("idle");
+  const [seconds, setSeconds] = useState<15 | 30>(15);
+  const cameraMode = clipCamera ?? manualCamera;
+
+  // The panel can unmount during capture. Keep the recording and temporary shot in the room.
+  function recordClip(vertical: boolean) {
+    if (film === "busy") return;
+    const finish = (state: "idle" | "error") => {
+      setClipCamera(null);
+      setFilm(state);
+    };
+    const started = renderer.current?.clip(
+      vertical,
+      () => finish("error"),
+      vertical ? seconds : 12,
+      () => finish("idle"),
+    );
+    if (!started) return finish("error");
+    setClipCamera(vertical ? "portrait" : "cinema");
+    setFilm("busy");
+  }
   const [distanceSound, setDistanceSound] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [chatFocused, setChatFocused] = useState(false);
@@ -672,10 +694,15 @@ export default function WorldVenueExperience({
             shell.current?.focus();
           },
           photo: () => renderer.current?.photo(),
-          clip: (vertical, onError, seconds, done) =>
-            renderer.current?.clip(vertical, onError, seconds, done) ?? false,
+          film,
+          seconds,
+          duration: setSeconds,
+          clip: recordClip,
           dance: (index) => renderer.current?.chooseDance(index),
-          setCameraMode,
+          setCameraMode: (mode) => {
+            setClipCamera(null);
+            setManualCamera(mode);
+          },
           distanceSound,
           setDistanceSound,
           changeStyle,

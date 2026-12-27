@@ -34,6 +34,8 @@ try {
         window.venueRenderSnapshot().frames > 3,
     );
   await ready();
+  const tour = p.getByTestId("world-venue-tour");
+  if (await tour.isVisible()) await tour.getByRole("button", { name: "Skip" }).click();
   await p.getByTestId("world-header-settings").click();
   for (const mode of ["free", "cinema"]) {
     await p.getByTestId("venue-camera").selectOption(mode);
@@ -63,7 +65,23 @@ try {
         seconds ? "venue-shorts" : type === "photo" ? "venue-photo" : "venue-clip",
       )
       .click();
+    if (seconds === 30) {
+      await p.keyboard.press("Escape");
+      await p.getByTestId("venue-camera").waitFor({ state: "hidden" });
+      await p.getByTestId("world-header-settings").click();
+      assert.equal(await p.getByTestId("shorts-duration").inputValue(), "30");
+      assert.equal(await p.getByTestId("shorts-duration").isDisabled(), true);
+      assert.match(await p.getByTestId("venue-clip").textContent(), /REC/);
+      await p.getByTestId("venue-camera").selectOption("follow");
+    }
     const dl = await next;
+    if (seconds) {
+      await p.waitForFunction(
+        (mode) => window.venueRenderSnapshot().cameraMode === mode,
+        seconds === 30 ? "follow" : "cinema",
+      );
+      assert.equal(await p.getByTestId("shorts-duration").isEnabled(), true);
+    }
     const elapsed = Date.now() - started;
     if (seconds) assert.ok(elapsed >= seconds * 1000 - 100);
     await upload.asElement().setInputFiles(await dl.path());
