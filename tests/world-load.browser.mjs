@@ -17,6 +17,206 @@ assert.ok(
   Number.isInteger(durationSeconds) && durationSeconds >= 0 && durationSeconds <= 600,
 );
 const live = process.argv.includes("--live");
+const quality = process.argv.includes("--auto") ? "auto" : "balanced";
+const danceCheck = process.argv.includes("--dance");
+if (danceCheck) assert.ok(!live && participants === 30);
+async function danceCrowd() {
+  // One real WebGL viewport, N-1 authenticated room clients. Keep the other
+  // clients alive while sampling a fixed camera with rendering diagnostics.
+  const local = clients[0];
+  browser = await chromium.launch({ channel: "chrome" });
+  const page = await browser.newPage({
+    storageState: await local.api.storageState(),
+    viewport: { width: 1280, height: 720 },
+    reducedMotion: "no-preference",
+  });
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("crash", () => errors.push("crash"));
+  await page.goto(new URL("/venue?worldDiagnostics=1", base).href);
+  const skip = page.getByRole("button", { name: "Skip", exact: true });
+  await skip.click();
+  await page.waitForFunction(
+    () => {
+      const s = window.venueRenderSnapshot?.();
+      return (
+        s?.player?.id &&
+        s.frames > 12 &&
+        document
+          .querySelector("[data-world-connection]")
+          ?.getAttribute("data-world-connection") === "connected"
+      );
+    },
+    undefined,
+    { timeout: 45000 },
+  );
+  await page.getByTestId("world-header-settings").click();
+  await page.getByTestId("world-quality").selectOption(quality);
+  // Wait for the server echo before admitting the other dancers. Closing
+  // settings and sending a key in the same frame can precede input restoration.
+  const jump = page.getByTestId("world-dance-8");
+  await jump.click();
+  try {
+    await page.waitForFunction(() => {
+      const s = window.venueRenderSnapshot();
+      return (
+        s.player.dancing &&
+        s.actors.some((a) => a.id === s.player.id && a.target.dance === 8)
+      );
+    });
+  } catch (error) {
+    console.log(
+      "Initial pose",
+      await page.evaluate(() => {
+        const s = window.venueRenderSnapshot();
+        return {
+          frames: s.frames,
+          clip: s.player.clip,
+          chosen: s.player.dance,
+          dancing: s.player.dancing,
+          echo: s.actors.find((a) => a.id === s.player.id)?.target.dance,
+          queue: s.combo,
+          quality: s.quality,
+          active: !!s.player.id,
+        };
+      }),
+      errors,
+    );
+    throw error;
+  }
+  await page.getByTestId("world-dock-close").click();
+  await page.evaluate(() => {
+    window.gaps = [];
+    window.blocks = [];
+    let prev = 0;
+    function record(t) {
+      if (prev) window.gaps.push(t - prev);
+      prev = t;
+      requestAnimationFrame(record);
+    }
+    requestAnimationFrame(record);
+    new PerformanceObserver((events) => {
+      for (const e of events.getEntries()) window.blocks.push(Math.round(e.duration));
+    }).observe({ type: "longtask" });
+  });
+  async function stats(phase) {
+    const timing = await page.evaluate(() => {
+      const a = window.gaps.splice(0).sort((x, y) => x - y);
+      const quant = (n) => Math.round(a[Math.floor(n * (a.length - 1))] || 0);
+      return {
+        raf: a.length,
+        p95: quant(0.95),
+        p99: quant(0.99),
+        worst: quant(1),
+        over100: a.filter((x) => x > 100).length,
+        long: window.blocks
+          .splice(0)
+          .sort((x, y) => y - x)
+          .slice(0, 4),
+      };
+    });
+    console.log("Frame", phase, JSON.stringify(timing));
+  }
+  const peers = [];
+  for (const size of [10, 20, 30]) {
+    while (peers.length < size - 1) {
+      const c = clients[peers.length + 1];
+      const { x, y } = self(await send(c, { type: "join" }));
+      peers.push({ c, x, y });
+    }
+    const update = async () =>
+      Promise.all(
+        peers.map(({ c, x, y }, i) =>
+          send(c, {
+            type: "sync",
+            pose: {
+              x: x + ((i % 6) - 2.5) * 0.76,
+              y: y + 0.8 + Math.floor(i / 6) * 0.88,
+              heading: 0,
+              clip: "Idle",
+              dance: (i % 9) + 1,
+            },
+          }),
+        ),
+      );
+    for (let wave = 0; wave < 8; wave++) {
+      await update();
+      await page.waitForTimeout(240);
+    }
+    const sample = () =>
+      page.evaluate(() => {
+        const s = window.venueRenderSnapshot();
+        return {
+          time: performance.now(),
+          frames: s.frames,
+          total: s.actors.length,
+          near: s.actors.filter((a) => a.tier === "near" && a.dancing).length,
+          inView: s.actors.filter((a) => a.tier !== "outside").length,
+          selected: s.actors.filter((a) => a.target.dance > 0).length,
+          quality: s.quality,
+          effectBudget: s.effectBudget,
+          crowdWarmupMs: Math.round(s.startup?.crowdWarmupMs ?? 0),
+          firstFrameMs: Math.round(s.startup?.firstFramePreparedMs ?? 0),
+          draws: s.drawCalls,
+          heap: Math.round(performance.memory.usedJSHeapSize / 1048576),
+        };
+      });
+    await stats(`entry-${size}`);
+    const fps = [];
+    let last = await sample();
+    for (let n = 0; n < 12; n++) {
+      const replies = await update();
+      await page.waitForTimeout(920);
+      const next = await sample();
+      if (next.total !== size) {
+        console.log("Roster mismatch", {
+          expected: size,
+          actors: next.total,
+          elapsedMs: Math.round(next.time - last.time),
+          frames: next.frames - last.frames,
+          activeClients: replies.filter((r) => r.active).length,
+          serverCounts: replies.map((r) => r.guests.length),
+          maxRequestMs: Math.round(Math.max(...times.slice(-peers.length))),
+          errors,
+        });
+      }
+      assert.equal(next.total, size);
+      if (next.selected !== size)
+        console.log(
+          "Unconfirmed",
+          await page.evaluate(() => {
+            const s = window.venueRenderSnapshot();
+            return s.actors
+              .filter((a) => !(a.target.dance > 0))
+              .map((a) => ({
+                local: a.id === s.player.id,
+                clip: a.clip,
+                dancing: a.dancing,
+                tier: a.tier,
+              }));
+          }),
+        );
+      assert.equal(next.selected, size);
+      assert.equal(next.quality, quality);
+      fps.push(
+        Math.round((10000 * (next.frames - last.frames)) / (next.time - last.time)) /
+          10,
+      );
+      last = next;
+    }
+    await stats(`steady-${size}`);
+    fps.sort((a, b) => a - b);
+    console.log(
+      JSON.stringify({
+        browser: browser.version(),
+        ...last,
+        fps,
+        median: (fps[5] + fps[6]) / 2,
+        errors,
+      }),
+    );
+    assert.ok(fps[0] > 0 && last.near > 0 && !errors.length);
+  }
+}
 if (live)
   assert.ok(participants >= 4 && durationSeconds >= 10 && durationSeconds <= 480);
 let browser;
@@ -131,106 +331,117 @@ try {
     });
     assert.ok(r.ok(), `signup ${r.status()}`);
   }
-  if (live) await openStage();
-  const joined = await Promise.all(clients.map((c) => send(c, { type: "join" })));
-  assert.equal(new Set(joined.map((s) => s.selfId)).size, clients.length);
-  for (let wave = 0; wave < 5; wave++) {
-    const all = await Promise.all(
-      clients.map((c, i) => {
-        const { x, y } = self(joined[i]);
-        return send(c, {
-          type: "sync",
-          pose: { x, y, heading: wave / 4, clip: "Idle", dance: wave + 1 },
-        });
-      }),
-    );
-    for (const s of all) {
-      assert.ok(s.active);
-      assert.equal(s.guests.length, participants);
-      assert.equal(self(s).dance, wave + 1);
-      assert.doesNotMatch(JSON.stringify(s), /userId|email|connectionId|@example/i);
-    }
-  }
-  const until = performance.now() + durationSeconds * 1000;
-  let rounds = 0,
-    roomReads = 0,
-    chatReads = 0;
-  while (performance.now() < until) {
-    const start = performance.now();
-    const snapshots = await Promise.all(
-      clients.map(async (c, i) => {
-        const { x, y } = self(joined[i]);
-        const state = await send(c, {
-          type: "sync",
-          pose: {
-            x,
-            y,
-            clip: "Idle",
-            heading: (rounds % 5) / 4,
-            dance: (i + rounds) % 6,
-          },
-        });
-        if ((rounds + i) % 3 === 0) {
-          const session = await c.api.get("/api/showcase/session");
-          assert.equal(session.status(), 200);
-          await session.dispose();
-          roomReads++;
-        }
-        if ((rounds + i) % 5 === 0) {
-          const chat = await c.api.get("/api/venue/world/chat", {
-            headers: { "x-world-connection-id": c.id },
+  if (danceCheck) {
+    await danceCrowd();
+  } else {
+    if (live) await openStage();
+    const joined = await Promise.all(clients.map((c) => send(c, { type: "join" })));
+    assert.equal(new Set(joined.map((s) => s.selfId)).size, clients.length);
+    for (let wave = 0; wave < 5; wave++) {
+      const all = await Promise.all(
+        clients.map((c, i) => {
+          const { x, y } = self(joined[i]);
+          return send(c, {
+            type: "sync",
+            pose: { x, y, heading: wave / 4, clip: "Idle", dance: wave + 1 },
           });
-          assert.equal(chat.status(), 200);
-          await chat.dispose();
-          chatReads++;
-        }
-        return state;
+        }),
+      );
+      for (const s of all) {
+        assert.ok(s.active);
+        assert.equal(s.guests.length, participants);
+        assert.equal(self(s).dance, wave + 1);
+        assert.doesNotMatch(JSON.stringify(s), /userId|email|connectionId|@example/i);
+      }
+    }
+    const until = performance.now() + durationSeconds * 1000;
+    let rounds = 0,
+      roomReads = 0,
+      chatReads = 0;
+    while (performance.now() < until) {
+      const start = performance.now();
+      const snapshots = await Promise.all(
+        clients.map(async (c, i) => {
+          const { x, y } = self(joined[i]);
+          const state = await send(c, {
+            type: "sync",
+            pose: {
+              x,
+              y,
+              clip: "Idle",
+              heading: (rounds % 5) / 4,
+              dance: (i + rounds) % 6,
+            },
+          });
+          if ((rounds + i) % 3 === 0) {
+            const session = await c.api.get("/api/showcase/session");
+            assert.equal(session.status(), 200);
+            await session.dispose();
+            roomReads++;
+          }
+          if ((rounds + i) % 5 === 0) {
+            const chat = await c.api.get("/api/venue/world/chat", {
+              headers: { "x-world-connection-id": c.id },
+            });
+            assert.equal(chat.status(), 200);
+            await chat.dispose();
+            chatReads++;
+          }
+          return state;
+        }),
+      );
+      for (const state of snapshots) {
+        assert.ok(state.active);
+        assert.equal(state.guests.length, participants);
+      }
+      if (live && rounds % 5 === 0) await sample();
+      rounds++;
+      await new Promise((resolve) =>
+        setTimeout(resolve, Math.max(0, 340 - (performance.now() - start))),
+      );
+    }
+    const [a, b] = clients;
+    await send(a, { type: "sync", style: { ...style, tone: 10 } }, 400);
+    await send(a, { type: "sync", style });
+    assert.equal(
+      (
+        await send(a, {
+          type: "sync",
+          connectionId: b.id,
+          style: { ...style, hair: 3 },
+        })
+      ).active,
+      false,
+    );
+    await send(a, { type: "leave" });
+    assert.equal((await send(b, { type: "sync" })).guests.length, participants - 1);
+    a.id = randomUUID();
+    const restored = await send(a, { type: "join" });
+    assert.deepEqual(self(restored).style, style);
+    assert.equal(restored.selfId, joined[0].selfId);
+    assert.equal(restored.guests.length, participants);
+    times.sort((x, y) => x - y);
+    console.log(
+      JSON.stringify({
+        sessions: participants,
+        browserSessions: pages.length,
+        samples: deltas.length,
+        maxPlaybackGapMs: deltas.length ? Math.max(...deltas) : null,
+        errors,
+        durationSeconds,
+        rounds,
+        roomReads,
+        chatReads,
+        sync: times.length,
+        ms: [0.5, 0.95, 1].map((p) =>
+          Math.round(times[Math.ceil(times.length * p) - 1]),
+        ),
+        restored: true,
       }),
     );
-    for (const state of snapshots) {
-      assert.ok(state.active);
-      assert.equal(state.guests.length, participants);
-    }
-    if (live && rounds % 5 === 0) await sample();
-    rounds++;
-    await new Promise((resolve) =>
-      setTimeout(resolve, Math.max(0, 340 - (performance.now() - start))),
-    );
+    if (live)
+      assert.ok(deltas.length > 0 && Math.max(...deltas) <= 500 && errors.length === 0);
   }
-  const [a, b] = clients;
-  await send(a, { type: "sync", style: { ...style, tone: 10 } }, 400);
-  await send(a, { type: "sync", style });
-  assert.equal(
-    (await send(a, { type: "sync", connectionId: b.id, style: { ...style, hair: 3 } }))
-      .active,
-    false,
-  );
-  await send(a, { type: "leave" });
-  assert.equal((await send(b, { type: "sync" })).guests.length, participants - 1);
-  a.id = randomUUID();
-  const restored = await send(a, { type: "join" });
-  assert.deepEqual(self(restored).style, style);
-  assert.equal(restored.selfId, joined[0].selfId);
-  assert.equal(restored.guests.length, participants);
-  times.sort((x, y) => x - y);
-  console.log(
-    JSON.stringify({
-      sessions: participants,
-      browserSessions: pages.length,
-      samples: deltas.length,
-      maxPlaybackGapMs: deltas.length ? Math.max(...deltas) : null,
-      errors,
-      durationSeconds,
-      rounds,
-      roomReads,
-      chatReads,
-      sync: times.length,
-      ms: [0.5, 0.95, 1].map((p) => Math.round(times[Math.ceil(times.length * p) - 1])),
-      restored: true,
-    }),
-  );
-  if (live)
-    assert.ok(deltas.length > 0 && Math.max(...deltas) <= 500 && errors.length === 0);
 } finally {
   await browser?.close();
   await Promise.all(clients.map((c) => c.api.dispose()));

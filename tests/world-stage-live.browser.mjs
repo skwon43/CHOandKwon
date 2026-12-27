@@ -33,6 +33,7 @@ const get = async () =>
       fog: s.fogJets,
       age: s.fogAge,
       instances: s.fogInstances,
+      effectBudget: s.effectBudget,
       fps: s.fps,
     };
   });
@@ -117,7 +118,27 @@ try {
     );
     await artist.getByTestId(`desk-${cmd}`).click();
   };
+  if (process.argv.includes("--launch")) {
+    await artist.getByTestId("backstage").waitFor();
+    await fan.getByTestId("encore").click();
+    await artist.getByTestId("encore-count").filter({ hasText: "× 1" }).waitFor();
+    assert.ok(await fan.getByTestId("encore").isDisabled());
+    await action("Unison");
+    await fan.getByTestId("rally-cue").waitFor();
+    await fan.waitForFunction(() => window.venueRenderSnapshot().groupDance);
+    await fan.waitForFunction(() => !window.venueRenderSnapshot().groupDance);
+    console.log("PASS group start, end, backstage and encore");
+  }
   if (process.argv.includes("--crowd")) {
+    for (const kind of ["Hype", "Wave", "PassMic"]) {
+      await action(kind);
+      await fan.waitForFunction(
+        (k) => window.venueRenderSnapshot().headliner?.gesture === k,
+        kind,
+        { timeout: 6000 },
+      );
+    }
+    console.log("PASS performer Hype Wave PassMic on peer");
     await fan.getByTestId("world-header-settings").click();
     await fan.getByTestId("venue-camera").selectOption("follow");
     await fan.getByTestId("world-dock-close").click();
@@ -136,6 +157,16 @@ try {
         undefined,
         { timeout: 8000 },
       );
+      if (name === "clap") {
+        await artist.waitForFunction(
+          () => window.venueRenderSnapshot().dynamics.heat > 0.68,
+          undefined,
+          { timeout: 6000 },
+        );
+        const energy = await artist.getByTestId("crowd-energy").textContent();
+        assert.match(energy, /\d+%/);
+        console.log("PASS crowd heat", energy);
+      }
       await shot(name);
       console.log("Received reaction", name);
     }
@@ -146,6 +177,46 @@ try {
         .venueRenderSnapshot()
         .actors.some((a) => a.displayName === "Front row" && a.target.dance === 5),
     );
+    const editor = artist
+      .locator("details")
+      .filter({ has: artist.getByTestId("mark-drop") });
+    await editor.locator("summary").click();
+    const t =
+      Number((await editor.locator("summary").textContent()).match(/(\d+)\s*\//)?.[1]) +
+      7;
+    assert.ok(Number.isFinite(t));
+    await artist.getByTestId("cue-second").fill(String(t));
+    await artist.getByTestId("mark-drop").click();
+    await artist.getByTestId("apply-program").click();
+    await fan.waitForFunction(
+      (at) => window.venueRenderSnapshot().desk?.program?.drops.includes(at),
+      t,
+    );
+    await Promise.all(
+      [fan, artist].map(async (p) => {
+        await p.waitForFunction(
+          () => window.venueRenderSnapshot().dynamics.dip > 0.1,
+          undefined,
+          { timeout: 10000 },
+        );
+        await p.waitForFunction(
+          () => {
+            const s = window.venueRenderSnapshot();
+            return (
+              s.dynamics.jump > 0.05 &&
+              s.actors.some(
+                (a) => a.displayName === "Front row" && a.reactionLift > 0.05,
+              ) &&
+              s.dynamics.burst > 0.15 &&
+              s.fogJets
+            );
+          },
+          undefined,
+          { timeout: 2500 },
+        );
+      }),
+    );
+    console.log("PASS shared drop contraction, burst, jump and fog");
     await fan.keyboard.press("0");
     await artist.waitForFunction(() =>
       window
@@ -173,7 +244,14 @@ try {
     console.log("fog", JSON.stringify(state));
     fog.push(state);
     assert.ok(state.age > 0 && state.age < 4);
-    assert.equal(state.instances, quality === "low" ? 48 : 192);
+    assert.equal(
+      state.instances,
+      state.effectBudget === 2
+        ? 32
+        : quality === "low" || state.effectBudget === 1
+          ? 48
+          : 192,
+    );
     await artist.waitForFunction(
       (at) => {
         const s = window.venueRenderSnapshot();

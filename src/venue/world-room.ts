@@ -26,7 +26,13 @@ import {
   seatReservationsBlockWalk,
 } from "./world-seat-room";
 
-import { advanceProgram, changeDesk, commands, type ShowDesk } from "./world-show";
+import {
+  advanceProgram,
+  changeDesk,
+  commands,
+  liveCommands,
+  type ShowDesk,
+} from "./world-show";
 
 const styleSchema = z
   .object({
@@ -62,7 +68,7 @@ const motion = z
     y: z.number().finite().min(-40).max(40),
     heading: z.number().finite().min(-Math.PI).max(Math.PI),
     clip: z.enum(["Idle", "Walk"]),
-    dance: z.number().int().min(0).max(5).optional(),
+    dance: z.number().int().min(0).max(9).nullable().optional(),
   })
   .strict();
 const sessionInput = { connectionId: z.string().uuid() };
@@ -72,6 +78,8 @@ export const worldMessage = z.discriminatedUnion("type", [
     .object({
       ...sessionInput,
       type: z.literal("sync"),
+      encoreFor: z.string().min(1).max(80).optional(),
+      cheerFor: z.string().min(1).max(80).optional(),
       pose: motion.optional(),
       style: styleSchema.optional(),
       program: z
@@ -79,7 +87,10 @@ export const worldMessage = z.discriminatedUnion("type", [
         .strict()
         .optional(),
       command: z
-        .object({ performanceId: z.string().min(1).max(80), action: z.enum(commands) })
+        .object({
+          performanceId: z.string().min(1).max(80),
+          action: z.enum(liveCommands),
+        })
         .strict()
         .optional(),
     })
@@ -106,9 +117,12 @@ type WorldMember = {
   connectionId: string;
   expiresAt: number;
   movedAt: number;
+  encoreFor?: string;
+  cheer?: { performanceId: string; at: number };
   consent: boolean;
 };
 export type WorldRoomState = {
+  measured?: { id: string; peak: number };
   members: Record<string, WorldMember>;
   gesture: WorldGesture | null;
   sequence?: number;
@@ -138,6 +152,7 @@ export function updateWorldRoom({
   identity,
   role,
   performanceId,
+  artistId,
   showStart,
   showEnd,
   savedStyle,
@@ -151,6 +166,7 @@ export function updateWorldRoom({
   identity: PresenceIdentity;
   role: WorldGuest["role"];
   performanceId?: string;
+  artistId?: string;
   showStart?: number;
   showEnd?: number;
   savedStyle?: WorldGuest["style"];
@@ -315,6 +331,26 @@ export function updateWorldRoom({
         delete self.guest.seat;
         changed = true;
       }
+      if (
+        message.type === "sync" &&
+        performanceId &&
+        message.cheerFor === performanceId &&
+        role === "audience" &&
+        (self.cheer?.performanceId !== performanceId || now - self.cheer.at >= 3000)
+      ) {
+        self.cheer = { performanceId, at: now };
+        changed = true;
+      }
+      if (
+        message.type === "sync" &&
+        performanceId &&
+        message.encoreFor === performanceId &&
+        role === "audience" &&
+        self.encoreFor !== performanceId
+      ) {
+        self.encoreFor = performanceId;
+        changed = true;
+      }
       if (message.type === "sync" && message.program) {
         const { plan } = message.program;
         if (
@@ -323,6 +359,10 @@ export function updateWorldRoom({
           message.program.performanceId === performanceId &&
           showStart !== undefined &&
           showEnd !== undefined &&
+          plan.drops.every(
+            (t, i) =>
+              showStart + 1000 * t < showEnd && (!i || t - plan.drops[i - 1] >= 4),
+          ) &&
           plan.cues.every((c) => showStart + 1000 * c.at < showEnd)
         ) {
           const current =
@@ -347,7 +387,10 @@ export function updateWorldRoom({
             message.command.action,
             now,
           );
-          changed ||= desk.changedAt !== state.desk?.changedAt;
+          changed ||=
+            desk.rallyAt !== state.desk?.rallyAt ||
+            desk.changedAt !== state.desk?.changedAt ||
+            desk.gesture?.at !== state.desk?.gesture?.at;
           state.desk = desk;
         } else rejected = "not-performing";
       }
@@ -407,8 +450,9 @@ export function updateWorldRoom({
             ? "Idle"
             : self.guest.clip;
       const previous = self.guest;
-      const dance =
-        (message.type === "sync" ? message.pose?.dance : undefined) ?? previous.dance;
+      // An omitted field is a heartbeat, explicit null restores automatic motion.
+      const selected = message.type === "sync" ? message.pose?.dance : undefined;
+      const dance = selected === null ? undefined : (selected ?? previous.dance);
       if (intent) self.movedAt = now;
       if (
         walked ||
@@ -478,7 +522,46 @@ export function updateWorldRoom({
     (state.gesture.actorId === publicId || state.gesture.targetId === publicId)
       ? state.gesture
       : null;
+  // Only the aggregate leaves the room. One audience account gets at most
+  // one point, even when it changes dance and sends multiple reactions.
+  let encores = 0;
+  let points = 0,
+    audience = 0;
+  if (active && performanceId)
+    for (const member of Object.values(members)) {
+      const guest = member.guest;
+      // The first audience poll may precede the artist's role transition.
+      if (artistId ? guest.id === artistId : guest.role !== "audience") continue;
+      audience++;
+      if (member.encoreFor === performanceId) encores++;
+      const moving = guest.seat
+        ? 0
+        : guest.clip === "Walk"
+          ? 0.15
+          : guest.dance
+            ? 0.45
+            : 0;
+      const recent =
+        member.cheer?.performanceId === performanceId
+          ? Math.min(1, Math.max(0, (12000 - (now - member.cheer.at)) / 9000))
+          : 0;
+      points += moving + (1 - moving) * recent;
+    }
   const snapshot: WorldSnapshot = {
+    ...(active && performanceId
+      ? {
+          crowd: {
+            performanceId,
+            ...(encores
+              ? {
+                  encores,
+                  ...(self?.encoreFor === performanceId ? { requested: true } : {}),
+                }
+              : {}),
+            energy: audience ? Math.round((100 * points) / audience) : 0,
+          },
+        }
+      : {}),
     selfId: publicId,
     ...(active && state.desk ? { desk: state.desk } : {}),
     active,
@@ -496,5 +579,5 @@ export function updateWorldRoom({
     gestureConsent:
       active && access?.partnerId === publicId ? Boolean(self?.consent) : null,
   };
-  return { state, snapshot, changed, rejected };
+  return { state, snapshot, changed, rejected, audience };
 }

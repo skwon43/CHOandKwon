@@ -10,6 +10,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { label } from "../../i18n/launch";
 import { defaultLocale } from "../../i18n/messages";
 import { showcaseMessages } from "../../i18n/showcase-messages";
 import { venueMessages } from "../../i18n/venue-messages";
@@ -24,7 +25,7 @@ import type { WorldSnapshot } from "../../venue/world-contract";
 import type { VenueFollows } from "../../venue/world-follow";
 import type { WorldQuality } from "../../venue/world-render-quality";
 import type { stageProgram } from "../../venue/world-stage-program";
-import AudioRoom from "../audio-poc/audio-room";
+import AudioRoom, { MicCheck } from "../audio-poc/audio-room";
 import { FollowAlert } from "../playback/follow-alert";
 import { useShowcasePlayer } from "../playback/showcase-player";
 import { PerformanceArtwork } from "../service-ui";
@@ -49,7 +50,7 @@ const chatCopy = worldChatMessages[defaultLocale];
 const socialCopy = worldSocialMessages[defaultLocale];
 const number = new Intl.NumberFormat(defaultLocale);
 const percent = new Intl.NumberFormat(defaultLocale, { style: "percent" });
-const tools = ["roster", "schedule", "chat", "settings"] as const;
+const tools = ["roster", "schedule", "chat", "dance", "settings"] as const;
 const socialTools = ["friends", "messages"] as const;
 export type WorldSocialPanel = (typeof socialTools)[number];
 type Panel = Exclude<(typeof tools)[number], "chat"> | "help";
@@ -62,6 +63,8 @@ function subscribeToNarrowChat(update: () => void) {
 }
 
 const icons = {
+  dance:
+    "M14 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM3 5l5 4 6-1 7-5m-10 6 2 5 6 1-2 6m-4-7-5 4-5-1",
   settings:
     "M10 3h4l.7 2.4 2 .9 2.3-1 2 3.5-1.7 1.9v2.6l1.7 1.9-2 3.5-2.3-1-2 .9L14 21h-4l-.7-2.4-2-.9-2.3 1-2-3.5 1.7-1.9v-2.6L3 8.8l2-3.5 2.3 1 2-.9L10 3zm5 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
   fullscreen: "M9 3H3v6m12-6h6v6m-6 12h6v-6M3 15v6h6",
@@ -125,7 +128,12 @@ const connectionLabel = {
   replaced: hudCopy.otherTab,
 };
 
-import { LiveDesk, RoomControls, type VenueControls } from "./world-show-controls";
+import {
+  DancePad,
+  LiveDesk,
+  RoomControls,
+  type VenueControls,
+} from "./world-show-controls";
 
 type HudProps = {
   controls: VenueControls;
@@ -149,6 +157,7 @@ type HudProps = {
     onChange: (value: boolean) => void;
   };
   onToggleLite: () => void;
+  onEncore: (id: string) => void;
   onConsent: (value: boolean) => void;
   onNudge: (dx: number, dy: number) => void;
   onPanelChange: (open: boolean) => void;
@@ -186,6 +195,7 @@ export default function WorldVenueHud({
   onSetQuality,
   stageMotion,
   onToggleLite,
+  onEncore,
   onConsent,
   onNudge,
   onPanelChange,
@@ -271,9 +281,18 @@ export default function WorldVenueHud({
   );
   const count = guestCount === null ? "—" : number.format(guestCount);
   const { live: onStage, card } = program;
+  const waitingSet = snapshot?.active
+    ? player.schedule.find(
+        (s) => s.artistPublicId === snapshot.selfId && s.status === "scheduled",
+      )
+    : undefined;
   const upcoming = card?.status === "scheduled";
   const stageLabel = upcoming ? hudCopy.upNext : hudCopy.nowOnStage;
   const track = player.connection === "connected" ? player.track : null;
+  const energy =
+    isConnected && snapshot?.crowd && snapshot.crowd.performanceId === onStage?.id
+      ? snapshot.crowd.energy
+      : undefined;
   const stageTitle =
     card?.title ??
     track?.title ??
@@ -381,7 +400,7 @@ export default function WorldVenueHud({
           data-testid="world-hud-actions"
           data-world-user-menu-avoid
         >
-          {live.isPerformer && (
+          {(live.isPerformer || waitingSet) && (
             <HeaderTooltip label={showcaseCopy.vocalControls}>
               <button
                 type="button"
@@ -396,6 +415,17 @@ export default function WorldVenueHud({
                 <Icon name="microphone" />
               </button>
             </HeaderTooltip>
+          )}
+          {live.microphone === "live" && (
+            <button
+              type="button"
+              className={journey.cut}
+              onClick={() => live.stopMicrophone()}
+              data-testid="stop-live-mic"
+              aria-label={label("Cut live mic", "송출 즉시 중단", "マイク配信を停止")}
+            >
+              ■<span> MIC</span>
+            </button>
           )}
           <HeaderTooltip label={hudCopy.settings}>
             <button
@@ -481,9 +511,29 @@ export default function WorldVenueHud({
         )}
         <div className={styles.stageCopy}>
           <div className={styles.stageMeta}>
-            <span className={styles.eyebrow}>{stageLabel}</span>
+            {(energy === undefined || !track || upcoming) && (
+              <span className={styles.eyebrow}>{stageLabel}</span>
+            )}
             {upcoming && <LocalPerformanceTime value={card.startsAt} />}
             {track && <span className={styles.live}>{hudCopy.live}</span>}
+            {energy !== undefined && !upcoming && (
+              <span
+                className={styles.energy}
+                data-testid="crowd-energy"
+                title={
+                  { en: "Crowd energy", ko: "관객 열기", ja: "観客の熱気" }[
+                    defaultLocale
+                  ]
+                }
+                data-level={Math.min(4, Math.floor(energy / 20))}
+              >
+                <span aria-hidden="true">ϟ</span>{" "}
+                <span className={styles.energyName}>
+                  {{ en: "Crowd", ko: "열기", ja: "熱気" }[defaultLocale]}{" "}
+                </span>
+                {energy}%
+              </span>
+            )}
           </div>
           <h2>
             {card ? (
@@ -541,6 +591,42 @@ export default function WorldVenueHud({
             data-panel-open={!!panel || !!socialPanel}
             key={snapshot.selfId}
           >
+            <VenueTour viewerId={snapshot.selfId} lite={lite} replay={tourReplay} />
+            {onStage && snapshot.crowd?.performanceId === onStage.id && (
+              <div className={journey.row} style={{ marginTop: 5 }}>
+                {snapshot.selfId === onStage.artistPublicId ? (
+                  <span className={journey.tag} data-testid="encore-count">
+                    {label("Encore", "앙코르", "アンコール")} ×{" "}
+                    {snapshot.crowd.encores ?? 0}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className={journey.action}
+                    aria-pressed={!!snapshot.crowd.requested}
+                    data-testid="encore"
+                    disabled={!!snapshot.crowd.requested}
+                    onClick={() => onEncore(onStage.id)}
+                  >
+                    {snapshot.crowd.requested ? "✓ " : ""}
+                    {label("One more song", "한 곡 더", "もう一曲")} ·{" "}
+                    {snapshot.crowd.encores ?? 0}
+                  </button>
+                )}
+                {snapshot.desk?.performanceId === onStage.id &&
+                  snapshot.desk.rallyAt &&
+                  snapshot.serverTime &&
+                  snapshot.serverTime < snapshot.desk.rallyAt + 6000 && (
+                    <span className={journey.tag} data-testid="rally-cue">
+                      {snapshot.serverTime < snapshot.desk.rallyAt
+                        ? Math.ceil(
+                            (snapshot.desk.rallyAt - snapshot.serverTime) / 1000,
+                          )
+                        : label("Together!", "다 같이!", "一緒に！")}
+                    </span>
+                  )}
+              </div>
+            )}
             {onStage &&
               live.isPerformer &&
               snapshot.selfId === onStage.artistPublicId && (
@@ -562,61 +648,62 @@ export default function WorldVenueHud({
               lastServerTime={player.lastServerTime}
               follows={follows}
             />
-            <VenueTour viewerId={snapshot.selfId} lite={lite} replay={tourReplay} />
           </div>
         )}
       </section>
 
       <nav className={styles.rail} aria-label={hudCopy.dock} data-world-user-menu-avoid>
-        {tools.map((tool) =>
-          tool === "chat" ? (
-            <button
-              key={tool}
-              ref={chatTool}
-              type="button"
-              className={styles.iconButton}
-              aria-label={
-                chat.unread > 0 ? `${chatToggle}. ${newMessages}` : chatToggle
-              }
-              aria-controls={chatId}
-              aria-expanded={chatOpen}
-              title={chatToggle}
-              data-testid="world-panel-chat"
-              onClick={() => {
-                if (chatOpen) setChatPreference("hidden");
-                else {
-                  if (narrowChat) {
-                    if (panel) {
-                      setPanel(null);
-                      onPanelChange(false);
-                    }
-                    if (socialPanel) onCloseSocial();
-                  }
-                  openChat();
+        {tools
+          .filter((tool) => tool !== "dance" || !lite)
+          .map((tool) =>
+            tool === "chat" ? (
+              <button
+                key={tool}
+                ref={chatTool}
+                type="button"
+                className={styles.iconButton}
+                aria-label={
+                  chat.unread > 0 ? `${chatToggle}. ${newMessages}` : chatToggle
                 }
-              }}
-            >
-              <Icon name="chat" />
-              {chat.unread > 0 && (
-                <span className={styles.chatUnread} aria-hidden="true" />
-              )}
-            </button>
-          ) : (
-            <button
-              key={tool}
-              type="button"
-              className={styles.iconButton}
-              aria-label={hudCopy[tool]}
-              aria-controls={dockId}
-              aria-expanded={panel === tool}
-              title={hudCopy[tool]}
-              data-testid={`world-panel-${tool}`}
-              onClick={(event) => togglePanel(tool, event.currentTarget)}
-            >
-              <Icon name={tool} />
-            </button>
-          ),
-        )}
+                aria-controls={chatId}
+                aria-expanded={chatOpen}
+                title={chatToggle}
+                data-testid="world-panel-chat"
+                onClick={() => {
+                  if (chatOpen) setChatPreference("hidden");
+                  else {
+                    if (narrowChat) {
+                      if (panel) {
+                        setPanel(null);
+                        onPanelChange(false);
+                      }
+                      if (socialPanel) onCloseSocial();
+                    }
+                    openChat();
+                  }
+                }}
+              >
+                <Icon name="chat" />
+                {chat.unread > 0 && (
+                  <span className={styles.chatUnread} aria-hidden="true" />
+                )}
+              </button>
+            ) : (
+              <button
+                key={tool}
+                type="button"
+                className={styles.iconButton}
+                aria-label={hudCopy[tool]}
+                aria-controls={dockId}
+                aria-expanded={panel === tool}
+                title={hudCopy[tool]}
+                data-testid={`world-panel-${tool}`}
+                onClick={(event) => togglePanel(tool, event.currentTarget)}
+              >
+                <Icon name={tool} />
+              </button>
+            ),
+          )}
         {socialTools.map((tool) => {
           const count = tool === "friends" ? incomingCount : messageCount;
           return (
@@ -764,6 +851,31 @@ export default function WorldVenueHud({
 
           {panel === "schedule" && (
             <>
+              {(live.isPerformer || waitingSet) && (
+                <div className={journey.backstage} data-testid="backstage">
+                  <strong>
+                    BACKSTAGE　/　
+                    {live.isPerformer ? onStage?.title : waitingSet?.title}
+                  </strong>
+                  <p>
+                    {label("Room", "공연장", "会場")} {isConnected ? "●" : "○"}　
+                    {label("Audio", "음악", "音楽")}{" "}
+                    {player.playback === "playing" ? "●" : "○"}　
+                    {label("Signal", "송출 연결", "通信")}{" "}
+                    {live.transportConnected ? "●" : "○"}
+                  </p>
+                  <p>
+                    {live.isPerformer
+                      ? showcaseCopy.headphoneHint
+                      : label(
+                          "Test your sound before going live. This check stays private.",
+                          "송출 전에 소리를 점검하세요. 나에게만 들립니다.",
+                          "本番前に音を確認できます。自分だけに聞こえます。",
+                        )}
+                  </p>
+                  {!live.isPerformer && <MicCheck key={snapshot?.selfId} />}
+                </div>
+              )}
               {onStage && isConnected && live.isPerformer && (
                 <LiveDesk
                   key={onStage.id}
@@ -780,6 +892,16 @@ export default function WorldVenueHud({
             </>
           )}
 
+          {panel === "dance" && !lite && (
+            <DancePad
+              controls={controls}
+              guest={
+                snapshot?.active
+                  ? snapshot.guests.find((g) => g.id === snapshot.selfId)
+                  : undefined
+              }
+            />
+          )}
           {panel === "settings" && (
             <div className={styles.settings}>
               {!lite && (
@@ -796,6 +918,9 @@ export default function WorldVenueHud({
                       : undefined
                   }
                 />
+              )}
+              {(live.microphone === "idle" || live.microphone === "error") && (
+                <MicCheck key={snapshot?.selfId} />
               )}
               <p className={styles.eyebrow}>{hudCopy.display}</p>
               <label>

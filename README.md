@@ -285,3 +285,10 @@ node tests/world-journey.browser.mjs $env:KC_SHOWCASE_TEST_ORIGIN
 Chrome의 공연자와 관객 세션에서 프로젝트 WAV의 앞 25초를 두 차례 재생한다. 첫 공연 후에는 실제 공개 일정의 빈 상태를 보고, 두 번째 종료 시에는 다음 예약이 있는 경우를 검증하기 위해 관객의 공개 일정 응답만 모의한다. 단위 테스트는 `npm test -- tests/world-stage-program.test.ts`로 실행한다. 기존 첫 공연 테스트는 다른 새 격리 DB로 실행한다.
 
 직접 확인하려면 `/venue`에 입장해 첫 가이드를 완료하고 Controls에서 다시 열어 본다. 관객은 공연 중이나 종료 직후 무대 카드에서 팔로우할 수 있다. 공연자는 무대 카드의 숫자를 펼쳐 통계 기준을 확인할 수 있다. 다음 공연은 이전에 팔로우한 계정으로 로그인한 탭에서 확인한다.
+
+
+## 초대 베타 기능 01~09
+
+비회원 청취는 `/listen`, 공연 일정과 이미지 내보내기는 `/showcases`, 공연자 대기실과 단체 댄스는 `/venue`, 종료된 공연 결과는 `/tracks`, 무대 운영자 통계는 `/showcases/manage`에서 확인한다.
+
+집계는 기본적으로 꺼져 있다. 로컬에서 `npm ci`, `npm run db:migrate`로 0023까지 적용하고 서버 설정 `KC_SHOW_METRICS=1`을 지정한다. 실제 운영 DB 연결이 없는 격리 사본을 사용한다. [검증 절차와 기능별 안내](docs/BETA_01_09_KO.md)를 참고한다.

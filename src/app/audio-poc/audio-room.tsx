@@ -1,13 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSharedPlayback } from "../../audio/use-shared-playback";
 import { audioPocMessages } from "../../i18n/audio-poc-messages";
+import { label } from "../../i18n/launch";
 import { defaultLocale } from "../../i18n/messages";
 import { publicShowcaseMessages } from "../../i18n/public-showcase-messages";
 import { showcaseMessages } from "../../i18n/showcase-messages";
-import type { VocalPreset } from "../../showcase/live-vocal-chain";
+import {
+  createLiveVocalChain,
+  type LiveVocalChain,
+  type VocalPreset,
+  vocalCaptureConstraints,
+} from "../../showcase/live-vocal-chain";
 import type { ShowcasePerformanceView } from "../../showcase/types";
 import { usePlaybackAccess, useShowcasePlayer } from "../playback/showcase-player";
 import { PerformanceArtwork, ServiceLink } from "../service-ui";
@@ -190,6 +196,366 @@ function DemoRoom() {
   );
 }
 
+function VocalControls({
+  checking = false,
+  inputs,
+}: {
+  checking?: boolean;
+  inputs?: MediaDeviceInfo[];
+}) {
+  const { live } = useShowcasePlayer();
+  return (
+    <details className={styles.vocalControls}>
+      <summary>{showcaseCopy.vocalControls}</summary>
+      <div className={styles.vocalGrid}>
+        <label>
+          <span>{showcaseCopy.vocalPreset}</span>
+          <select
+            value={live.vocalSettings.preset}
+            onChange={(event) => {
+              const preset = event.currentTarget.value;
+              if (preset !== "custom") live.applyVocalPreset(preset as VocalPreset);
+            }}
+          >
+            <option value="natural">{showcaseCopy.vocalPresetNatural}</option>
+            <option value="warm">{showcaseCopy.vocalPresetWarm}</option>
+            <option value="bright">{showcaseCopy.vocalPresetBright}</option>
+            <option value="speech">{showcaseCopy.vocalPresetSpeech}</option>
+            {live.vocalSettings.preset === "custom" && (
+              <option value="custom">{showcaseCopy.vocalPresetCustom}</option>
+            )}
+          </select>
+        </label>
+        <label>
+          <span>{showcaseCopy.microphoneDevice}</span>
+          <select
+            value={live.selectedMicrophoneId}
+            disabled={
+              checking || live.microphone === "live" || live.microphone === "requesting"
+            }
+            onChange={(event) =>
+              live.setSelectedMicrophoneId(event.currentTarget.value)
+            }
+          >
+            <option value="">{showcaseCopy.defaultMicrophone}</option>
+            {(inputs ?? live.microphoneDevices)
+              .filter((device) => device.deviceId)
+              .map((device, index) => (
+                <option key={device.deviceId} value={device.deviceId}>
+                  {device.label || `${showcaseCopy.microphoneDevice} ${index + 1}`}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label>
+          <span>{showcaseCopy.inputGain}</span>
+          <input
+            type="range"
+            min="-12"
+            max="12"
+            step="1"
+            value={live.vocalSettings.inputGainDb}
+            onChange={(event) =>
+              live.updateVocalSettings({
+                inputGainDb: event.currentTarget.valueAsNumber,
+              })
+            }
+          />
+          <output>{live.vocalSettings.inputGainDb} dB</output>
+        </label>
+        <label>
+          <span>{showcaseCopy.highpass}</span>
+          <input
+            type="range"
+            min="40"
+            max="180"
+            step="5"
+            value={live.vocalSettings.highpassHz}
+            onChange={(event) =>
+              live.updateVocalSettings({
+                highpassHz: event.currentTarget.valueAsNumber,
+              })
+            }
+          />
+          <output>{live.vocalSettings.highpassHz} Hz</output>
+        </label>
+        <label>
+          <span>{showcaseCopy.warmth}</span>
+          <input
+            type="range"
+            min="-6"
+            max="6"
+            step="1"
+            value={live.vocalSettings.warmthDb}
+            onChange={(event) =>
+              live.updateVocalSettings({
+                warmthDb: event.currentTarget.valueAsNumber,
+              })
+            }
+          />
+          <output>{live.vocalSettings.warmthDb} dB</output>
+        </label>
+        <label>
+          <span>{showcaseCopy.presence}</span>
+          <input
+            type="range"
+            min="-6"
+            max="6"
+            step="1"
+            value={live.vocalSettings.presenceDb}
+            onChange={(event) =>
+              live.updateVocalSettings({
+                presenceDb: event.currentTarget.valueAsNumber,
+              })
+            }
+          />
+          <output>{live.vocalSettings.presenceDb} dB</output>
+        </label>
+        <label>
+          <span>{showcaseCopy.compression}</span>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={Math.round(live.vocalSettings.compression * 100)}
+            onChange={(event) =>
+              live.updateVocalSettings({
+                compression: event.currentTarget.valueAsNumber / 100,
+              })
+            }
+          />
+          <output>{Math.round(live.vocalSettings.compression * 100)}%</output>
+        </label>
+        <label>
+          <span>{showcaseCopy.reverb}</span>
+          <input
+            type="range"
+            min="0"
+            max="40"
+            value={Math.round(live.vocalSettings.reverb * 100)}
+            onChange={(event) =>
+              live.updateVocalSettings({
+                reverb: event.currentTarget.valueAsNumber / 100,
+              })
+            }
+          />
+          <output>{Math.round(live.vocalSettings.reverb * 100)}%</output>
+        </label>
+      </div>
+      <div className={styles.captureOptions}>
+        {(
+          [
+            ["echoCancellation", showcaseCopy.echoCancellation],
+            ["noiseSuppression", showcaseCopy.noiseSuppression],
+            ["autoGainControl", showcaseCopy.autoGainControl],
+          ] as const
+        ).map(([setting, label]) => (
+          <label key={setting}>
+            <input
+              type="checkbox"
+              checked={live.vocalSettings[setting]}
+              disabled={
+                checking ||
+                live.microphone === "live" ||
+                live.microphone === "requesting"
+              }
+              onChange={(event) =>
+                live.updateVocalSettings({
+                  [setting]: event.currentTarget.checked,
+                })
+              }
+            />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+      <p className={styles.liveHint}>{showcaseCopy.captureRestartHint}</p>
+      <p className={styles.liveHint}>{showcaseCopy.externalEffectsHint}</p>
+    </details>
+  );
+}
+
+const checkText = {
+  en: [
+    "Mic check",
+    "Private level check · no broadcast or recording. Stops after 30 seconds.",
+    "Check input",
+    "Stop check",
+    "Requesting microphone…",
+    "Check microphone access and the selected input, then try again.",
+  ],
+  ko: [
+    "마이크 사전 준비",
+    "송출이나 녹음 없이 입력 레벨만 확인합니다. 30초 후 자동 종료됩니다.",
+    "입력 확인",
+    "확인 종료",
+    "마이크 권한 요청 중…",
+    "마이크 권한과 선택한 입력 기기를 확인하고 다시 시도해 주세요.",
+  ],
+  ja: [
+    "マイクチェック",
+    "配信・録音なしで音量を確認します。30秒後に自動停止します。",
+    "入力を確認",
+    "確認を終了",
+    "マイクをリクエスト中…",
+    "マイク権限と入力機器を確認してください。",
+  ],
+}[defaultLocale];
+export function MicCheck() {
+  const { live } = useShowcasePlayer();
+  const [state, status] = useState<"idle" | "pending" | "ready" | "error">("idle");
+  const [devices, setDevices] = useState<MediaDeviceInfo[]>();
+  const settings = useRef(live.vocalSettings);
+  const meter = useRef<HTMLMeterElement>(null);
+  const stream = useRef<MediaStream | null>(null);
+  const chain = useRef<LiveVocalChain | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const generation = useRef(0);
+  const release = useCallback(() => {
+    generation.current++;
+    window.clearTimeout(timer.current);
+    for (const t of stream.current?.getTracks() ?? []) t.stop();
+    stream.current = null;
+    void chain.current?.close().catch(() => undefined);
+    chain.current = null;
+    if (meter.current) meter.current.value = -60;
+  }, []);
+  const stop = useCallback(() => {
+    release();
+    status("idle");
+  }, [release]);
+  useLayoutEffect(() => {
+    settings.current = live.vocalSettings;
+    chain.current?.update(live.vocalSettings);
+  }, [live.vocalSettings]);
+  useLayoutEffect(() => {
+    const hidden = () => {
+      if (document.hidden) stop();
+    };
+    document.addEventListener("visibilitychange", hidden);
+    window.addEventListener("pagehide", stop);
+    return () => {
+      document.removeEventListener("visibilitychange", hidden);
+      window.removeEventListener("pagehide", stop);
+      release();
+    };
+  }, [stop, release]);
+  async function start() {
+    release();
+    const ticket = generation.current;
+    status("pending");
+    timer.current = window.setTimeout(stop, 30000);
+    try {
+      const source = await navigator.mediaDevices.getUserMedia({
+        audio: vocalCaptureConstraints(settings.current, live.selectedMicrophoneId),
+        video: false,
+      });
+      if (ticket !== generation.current) {
+        for (const t of source.getTracks()) t.stop();
+        return;
+      }
+      stream.current = source;
+      for (const t of source.getAudioTracks())
+        t.onended = () => {
+          if (ticket === generation.current) stop();
+        };
+      void navigator.mediaDevices
+        .enumerateDevices()
+        .then((all) => {
+          if (ticket === generation.current)
+            setDevices(all.filter((d) => d.kind === "audioinput"));
+        })
+        .catch(() => undefined);
+      const output = await createLiveVocalChain(source, settings.current);
+      if (ticket !== generation.current) {
+        await output.close();
+        return;
+      }
+      chain.current = output;
+      output.update(settings.current);
+      output.monitor(meter);
+      status("ready");
+    } catch {
+      if (ticket === generation.current) {
+        release();
+        status("error");
+      }
+    }
+  }
+  const [hot, setHot] = useState(false);
+  useEffect(() => {
+    if (state !== "ready") {
+      setHot(false);
+      return;
+    }
+    const id = window.setInterval(
+      () => setHot((meter.current?.value ?? -60) >= -3),
+      200,
+    );
+    return () => window.clearInterval(id);
+  }, [state]);
+  const checking = state === "pending" || state === "ready";
+  return (
+    <section
+      className={styles.voiceControls}
+      data-testid="mic-check"
+      data-state={state}
+    >
+      <h3>{checkText[0]}</h3>
+      <p className={styles.liveHint}>{checkText[1]}</p>
+      <VocalControls checking={checking} inputs={devices} />
+      <label style={{ width: "100%" }}>
+        {showcaseCopy.outputLevel}
+        <meter
+          aria-label={showcaseCopy.outputLevel}
+          ref={meter}
+          value={-60}
+          min={-60}
+          max={0}
+          low={-12}
+          high={-3}
+          optimum={-18}
+          style={{ width: "100%", display: "block" }}
+        />
+      </label>
+      <button
+        type="button"
+        data-testid="mic-check-toggle"
+        className={styles.playButton}
+        onClick={() => (checking ? stop() : void start())}
+      >
+        {checkText[checking ? 3 : 2]}
+      </button>
+      {state === "ready" && (
+        <>
+          <label>
+            <input
+              type="checkbox"
+              data-testid="monitor-headphones"
+              onChange={(e) => chain.current?.headphones(e.target.checked)}
+            />{" "}
+            {label(
+              "Monitor locally · headphones only",
+              "내 목소리 듣기 · 헤드폰 전용",
+              "モニター再生 · ヘッドホン専用",
+            )}
+          </label>
+          {hot && (
+            <p role="status">
+              {label(
+                "Hot signal · reduce input gain",
+                "출력이 높아요. 입력 게인을 낮춰 주세요.",
+                "出力が高すぎます。入力ゲインを下げてください。",
+              )}
+            </p>
+          )}
+        </>
+      )}
+      {state === "pending" && <p role="status">{checkText[4]}</p>}
+      {state === "error" && <p role="alert">{checkText[5]}</p>}
+    </section>
+  );
+}
 function ShowcaseRoom() {
   const { player, currentPerformance, live } = useShowcasePlayer();
   const voiceStatus = {
@@ -258,175 +624,7 @@ function ShowcaseRoom() {
                       />
                     </label>
                   ))}
-                <details className={styles.vocalControls}>
-                  <summary>{showcaseCopy.vocalControls}</summary>
-                  <div className={styles.vocalGrid}>
-                    <label>
-                      <span>{showcaseCopy.vocalPreset}</span>
-                      <select
-                        value={live.vocalSettings.preset}
-                        onChange={(event) => {
-                          const preset = event.currentTarget.value;
-                          if (preset !== "custom")
-                            live.applyVocalPreset(preset as VocalPreset);
-                        }}
-                      >
-                        <option value="natural">
-                          {showcaseCopy.vocalPresetNatural}
-                        </option>
-                        <option value="warm">{showcaseCopy.vocalPresetWarm}</option>
-                        <option value="bright">{showcaseCopy.vocalPresetBright}</option>
-                        <option value="speech">{showcaseCopy.vocalPresetSpeech}</option>
-                        {live.vocalSettings.preset === "custom" && (
-                          <option value="custom">
-                            {showcaseCopy.vocalPresetCustom}
-                          </option>
-                        )}
-                      </select>
-                    </label>
-                    <label>
-                      <span>{showcaseCopy.microphoneDevice}</span>
-                      <select
-                        value={live.selectedMicrophoneId}
-                        disabled={
-                          live.microphone === "live" || live.microphone === "requesting"
-                        }
-                        onChange={(event) =>
-                          live.setSelectedMicrophoneId(event.currentTarget.value)
-                        }
-                      >
-                        <option value="">{showcaseCopy.defaultMicrophone}</option>
-                        {live.microphoneDevices.map((device, index) => (
-                          <option key={device.deviceId} value={device.deviceId}>
-                            {device.label ||
-                              `${showcaseCopy.microphoneDevice} ${index + 1}`}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      <span>{showcaseCopy.inputGain}</span>
-                      <input
-                        type="range"
-                        min="-12"
-                        max="12"
-                        step="1"
-                        value={live.vocalSettings.inputGainDb}
-                        onChange={(event) =>
-                          live.updateVocalSettings({
-                            inputGainDb: event.currentTarget.valueAsNumber,
-                          })
-                        }
-                      />
-                      <output>{live.vocalSettings.inputGainDb} dB</output>
-                    </label>
-                    <label>
-                      <span>{showcaseCopy.highpass}</span>
-                      <input
-                        type="range"
-                        min="40"
-                        max="180"
-                        step="5"
-                        value={live.vocalSettings.highpassHz}
-                        onChange={(event) =>
-                          live.updateVocalSettings({
-                            highpassHz: event.currentTarget.valueAsNumber,
-                          })
-                        }
-                      />
-                      <output>{live.vocalSettings.highpassHz} Hz</output>
-                    </label>
-                    <label>
-                      <span>{showcaseCopy.warmth}</span>
-                      <input
-                        type="range"
-                        min="-6"
-                        max="6"
-                        step="1"
-                        value={live.vocalSettings.warmthDb}
-                        onChange={(event) =>
-                          live.updateVocalSettings({
-                            warmthDb: event.currentTarget.valueAsNumber,
-                          })
-                        }
-                      />
-                      <output>{live.vocalSettings.warmthDb} dB</output>
-                    </label>
-                    <label>
-                      <span>{showcaseCopy.presence}</span>
-                      <input
-                        type="range"
-                        min="-6"
-                        max="6"
-                        step="1"
-                        value={live.vocalSettings.presenceDb}
-                        onChange={(event) =>
-                          live.updateVocalSettings({
-                            presenceDb: event.currentTarget.valueAsNumber,
-                          })
-                        }
-                      />
-                      <output>{live.vocalSettings.presenceDb} dB</output>
-                    </label>
-                    <label>
-                      <span>{showcaseCopy.compression}</span>
-                      <input
-                        type="range"
-                        min="0"
-                        max="100"
-                        value={Math.round(live.vocalSettings.compression * 100)}
-                        onChange={(event) =>
-                          live.updateVocalSettings({
-                            compression: event.currentTarget.valueAsNumber / 100,
-                          })
-                        }
-                      />
-                      <output>
-                        {Math.round(live.vocalSettings.compression * 100)}%
-                      </output>
-                    </label>
-                    <label>
-                      <span>{showcaseCopy.reverb}</span>
-                      <input
-                        type="range"
-                        min="0"
-                        max="40"
-                        value={Math.round(live.vocalSettings.reverb * 100)}
-                        onChange={(event) =>
-                          live.updateVocalSettings({
-                            reverb: event.currentTarget.valueAsNumber / 100,
-                          })
-                        }
-                      />
-                      <output>{Math.round(live.vocalSettings.reverb * 100)}%</output>
-                    </label>
-                  </div>
-                  <div className={styles.captureOptions}>
-                    {(
-                      [
-                        ["echoCancellation", showcaseCopy.echoCancellation],
-                        ["noiseSuppression", showcaseCopy.noiseSuppression],
-                        ["autoGainControl", showcaseCopy.autoGainControl],
-                      ] as const
-                    ).map(([setting, label]) => (
-                      <label key={setting}>
-                        <input
-                          type="checkbox"
-                          checked={live.vocalSettings[setting]}
-                          disabled={live.microphone !== "idle"}
-                          onChange={(event) =>
-                            live.updateVocalSettings({
-                              [setting]: event.currentTarget.checked,
-                            })
-                          }
-                        />
-                        <span>{label}</span>
-                      </label>
-                    ))}
-                  </div>
-                  <p className={styles.liveHint}>{showcaseCopy.captureRestartHint}</p>
-                  <p className={styles.liveHint}>{showcaseCopy.externalEffectsHint}</p>
-                </details>
+                <VocalControls />
                 <button
                   type="button"
                   className={styles.playButton}

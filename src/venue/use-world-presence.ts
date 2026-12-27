@@ -10,7 +10,7 @@ import type {
   WorldSnapshot,
 } from "./world-contract";
 
-import { type Command, type Program, type Style, styleValid } from "./world-show";
+import { type LiveCommand, type Program, type Style, styleValid } from "./world-show";
 
 const endpoint = "/api/venue/world";
 const movingInterval = 135;
@@ -23,13 +23,17 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
   const [activeConnectionId, setActiveConnectionId] = useState<string | null>(null);
   const pendingStyle = useRef<Style | null>(null);
   const programRef = useRef<{ performanceId: string; plan: Program } | null>(null);
-  const pendingShow = useRef<{ performanceId: string; action: Command } | null>(null);
+  const pendingShow = useRef<{ performanceId: string; action: LiveCommand } | null>(
+    null,
+  );
   const incomingPose = useRef<WorldPose | null>(null);
   const [seatPending, setSeatPending] = useState(false);
   const pendingSeat = useRef<WorldSeatCommand | null>(null);
   const seatEngaged = useRef(false);
   const consent = useRef<boolean | null>(null);
   const gesture = useRef(false);
+  const encore = useRef<string | null>(null);
+  const cheer = useRef<string | null>(null);
   const schedule = useRef<(delay?: number) => void>(() => {});
 
   useEffect(() => {
@@ -123,6 +127,8 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
       const style = pendingStyle.current;
       const program = programRef.current;
       const command = pendingShow.current;
+      const encoreFor = encore.current;
+      const cheerFor = cheer.current;
       const consentChange = consent.current;
       const gestureRequested = gesture.current;
       const seatRequested = pendingSeat.current;
@@ -138,6 +144,8 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
                   type: "sync" as const,
                   ...(style ? { style } : {}),
                   ...(command ? { command } : {}),
+                  ...(encoreFor ? { encoreFor } : {}),
+                  ...(cheerFor ? { cheerFor } : {}),
                   ...(program ? { program } : {}),
                   ...(pose
                     ? {
@@ -146,7 +154,7 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
                           y: pose.y,
                           heading: pose.heading,
                           clip: pose.clip,
-                          dance: pose.dance,
+                          dance: pose.dance ?? null,
                         },
                       }
                     : {}),
@@ -173,6 +181,8 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
         if (message.type === "sync" && next.active && style === pendingStyle.current)
           pendingStyle.current = null;
         if (!next.active || message.type === "join") {
+          encore.current = null;
+          cheer.current = null;
           pendingShow.current = null;
           programRef.current = null;
           pendingStyle.current = null;
@@ -232,12 +242,17 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
         // A lost response may hide a committed action. Reconcile with the next sync.
         if (!abort.signal.aborted && message === seatRequested) clearSeatRequest();
       } finally {
+        if (message.type === "sync" && encore.current === encoreFor)
+          encore.current = null;
+        if (message.type === "sync" && cheer.current === cheerFor) cheer.current = null;
         if (message.type === "sync" && program === programRef.current)
           programRef.current = null;
         if (message.type === "sync" && command === pendingShow.current)
           pendingShow.current = null;
         busy = false;
         const pending =
+          encore.current ||
+          cheer.current ||
           programRef.current ||
           pendingShow.current ||
           pendingStyle.current ||
@@ -285,6 +300,10 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
     consent.current = value;
     schedule.current();
   }, []);
+  const publishCheer = useCallback((id: string) => {
+    cheer.current = id;
+    schedule.current();
+  }, []);
   const publishGesture = useCallback(() => {
     if (pendingSeat.current || seatEngaged.current) return;
     gesture.current = true;
@@ -316,7 +335,7 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
       programRef.current = { performanceId, plan };
       schedule.current(0);
     },
-    directShow(performanceId: string, action: Command) {
+    directShow(performanceId: string, action: LiveCommand) {
       if (connection !== "connected" || !snapshot?.active) return;
       pendingShow.current = { performanceId, action };
       schedule.current(0);
@@ -324,6 +343,11 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
     publishPose,
     publishConsent,
     publishGesture,
+    requestEncore: (id: string) => {
+      encore.current = id;
+      schedule.current();
+    },
+    publishCheer,
     publishSeat,
     seatPending,
   };

@@ -35,6 +35,7 @@ type ShowcasePlayer = PlaybackAccess & {
   live: ReturnType<typeof useLivePerformance>;
   currentPerformance: ShowcasePerformanceView | null;
   followAlert: ReturnType<typeof useFollowAlert>;
+  listen: () => void;
   setVenueGain: (gain: number) => void;
   setVenueDockTarget: (element: HTMLDivElement | null) => void;
 };
@@ -61,7 +62,9 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
   const session = authClient.useSession();
   const identity = session.data?.user.id ?? (session.isPending ? undefined : null);
   const previousIdentity = useRef<string | null | undefined>(undefined);
-  const player = useSharedPlayback("/api/showcase/session", { observe: inVenue });
+  const player = useSharedPlayback("/api/showcase/session", {
+    observe: inVenue || pathname === "/listen",
+  });
   const currentPerformance =
     player.connection === "disconnected"
       ? null
@@ -240,6 +243,7 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
       <ShowcaseContext.Provider
         value={{
           ...access,
+          listen: start,
           player,
           live,
           currentPerformance,

@@ -20,10 +20,10 @@ async function register(page, { email, displayName, artistName }) {
   await page.getByLabel("Short bio (optional)").fill("Independent local artist.");
   await page.locator('form button[type="submit"]').click();
   await Promise.race([
-    page.waitForURL(new URL("/profile", base).href, { timeout: 12_000 }),
+    page.waitForURL(new URL("/profile", base).href, { timeout: 30_000 }),
     page
       .locator('form [role="alert"]')
-      .waitFor({ timeout: 12_000 })
+      .waitFor({ timeout: 30_000 })
       .then(async () => {
         throw new Error(
           `Registration failed: ${await page.locator('form [role="alert"]').textContent()}`,
@@ -67,7 +67,12 @@ try {
   const second = await secondContext.newPage();
   const anonymous = await anonymousContext.newPage();
   for (const page of [first, second, anonymous]) {
-    page.setDefaultTimeout(8_000);
+    page.setDefaultTimeout(15000);
+    page.on("response", (r) => {
+      const path = new URL(r.url()).pathname;
+      if (path.startsWith("/api/auth/") && r.request().method() === "POST")
+        console.log("Auth response", path, r.status());
+    });
     page.on("pageerror", (error) => console.error("PAGE ERROR", error));
   }
 

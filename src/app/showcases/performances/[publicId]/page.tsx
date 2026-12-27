@@ -11,12 +11,12 @@ import DiscoveryShell from "../../../discover/discovery-shell";
 import { ServiceLink } from "../../../service-ui";
 import { CopyScheduleLink, RefreshPublicSchedule } from "../../live-schedule-view";
 import { PublicPerformanceFeature } from "../../public-performance-view";
+import styles from "../../public-schedule.module.css";
 import { publicEditionHref, publicPerformanceHref } from "../../public-schedule-links";
 import {
   nextScheduleTransition,
   PublicScheduleError,
 } from "../../public-schedule-navigation";
-import styles from "../../public-schedule.module.css";
 import sectionStyles from "../../schedule.module.css";
 
 const copy = publicShowcaseMessages[defaultLocale];
@@ -69,7 +69,11 @@ export default async function PublicPerformancePage({
             </ServiceLink>
           )}
         </div>
-        <PublicPerformanceFeature performance={performance} detail />
+        <PublicPerformanceFeature
+          performance={performance}
+          detail
+          serverTimeMs={serverTimeMs}
+        />
         <CopyScheduleLink path={publicPerformanceHref(performance.id)} />
         <RefreshPublicSchedule
           serverTimeMs={serverTimeMs}

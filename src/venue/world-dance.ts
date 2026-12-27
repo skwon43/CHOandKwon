@@ -1,4 +1,5 @@
 import { type Object3D, Quaternion, Vector3 } from "three";
+import { ClubPose, pivotAngle } from "./world-club-pose";
 import type { MusicLevels } from "./world-music";
 
 export type Groove = { beat: number; energy: number; period: number; accent: number };
@@ -10,12 +11,30 @@ export function createGroove() {
   const frame: Groove = { beat: 0, energy: 0, period: 0.6, accent: 0 };
   // Reuse one fallback frame for every dancer, independent of the audio analyser.
   const manual: Groove = { ...frame };
+  const crowd: Groove = { ...frame };
+  let sharedBeat: number | undefined;
+  let sharedPeriod = 0.6;
+  let drive = 1;
   let previous = -1,
     last = -1,
     delay = 0,
     armed = true;
   return {
     frame,
+    // Keep choreography on a four-beat phrase shared by late arrivals.
+    // Audio analysis only controls dynamics when there is no published tempo.
+    syncShow(
+      elapsed: number | undefined,
+      grid: { bpm: number; offset: number } | undefined,
+      strength: number,
+    ) {
+      sharedPeriod = grid?.bpm ? 60 / grid.bpm : 0.6;
+      sharedBeat =
+        elapsed === undefined
+          ? undefined
+          : elapsed / sharedPeriod - (grid?.offset ?? 0);
+      drive = strength;
+    },
     forMove(
       move: number | undefined,
       automatic: boolean,
@@ -23,10 +42,19 @@ export function createGroove() {
       roomMs: number,
     ) {
       if (move === 0) return;
-      if (move === undefined) return automatic && live ? frame : undefined;
-      manual.period = live ? frame.period : 0.6;
-      manual.beat = live ? frame.beat : roomMs / 600;
-      manual.energy = live ? Math.max(0.72, frame.energy) : 0.85;
+      if (move === undefined) {
+        if (!automatic || !live) return;
+        if (sharedBeat === undefined) return frame;
+        crowd.energy = Math.min(1, frame.energy * drive);
+        crowd.accent = frame.accent;
+        crowd.period = sharedPeriod;
+        crowd.beat = sharedBeat;
+        return crowd;
+      }
+      manual.period =
+        sharedBeat !== undefined ? sharedPeriod : live ? frame.period : 0.6;
+      manual.beat = sharedBeat ?? (live ? frame.beat : roomMs / 600);
+      manual.energy = live ? Math.min(1, Math.max(0.6, frame.energy) * drive) : 0.85;
       manual.accent = live ? frame.accent : 0;
       return manual;
     },
@@ -36,12 +64,14 @@ export function createGroove() {
       enabled: boolean,
       grid?: { bpm: number; offset: number },
     ) {
+      sharedBeat = undefined;
+      drive = 1;
       if (!enabled || previous < 0 || t < previous || t - previous > 0.75) {
         last = -1;
         delay = 0;
         armed = true;
-        frame.beat = t / 0.6;
-        frame.period = 0.6;
+        frame.period = grid?.bpm ? 60 / grid.bpm : 0.6;
+        frame.beat = t / frame.period - (grid?.offset ?? 0);
         frame.energy = 0;
         frame.accent = 0;
         previous = enabled ? t : -1;
@@ -65,8 +95,7 @@ export function createGroove() {
       if (grid?.bpm) {
         frame.period = 60 / grid.bpm;
         const phase = t / frame.period - grid.offset;
-        const shift = phase - frame.beat;
-        frame.beat += (shift - Math.round(shift)) * (1 - Math.exp(-dt * 9));
+        frame.beat = phase;
       }
       frame.accent = levels.pulse;
       const target =
@@ -97,6 +126,7 @@ const along = new Vector3(),
   newKnee = new Vector3(),
   before = new Vector3(),
   after = new Vector3();
+const footOffset = new Vector3();
 const ankleWorld = new Quaternion(),
   parent = new Quaternion(),
   next = new Quaternion();
@@ -108,7 +138,7 @@ function rotate(joint: Object3D, direction: Vector3, angle: number, yaw: Quatern
   joint.quaternion.premultiply(quat.setFromAxisAngle(axis, angle));
 }
 
-// Solve the hip/knee triangle for the original ankle target and keep the sole level.
+// Solve the hip/knee triangle for the planted or lifted ankle in world space.
 function plant(thigh: Object3D, knee: Object3D, foot: Object3D, yaw: Quaternion) {
   thigh.getWorldPosition(hipPos);
   knee.getWorldPosition(kneePos);
@@ -116,7 +146,7 @@ function plant(thigh: Object3D, knee: Object3D, foot: Object3D, yaw: Quaternion)
   foot.getWorldQuaternion(ankleWorld);
   const a = hipPos.distanceTo(kneePos),
     b = kneePos.distanceTo(footPos);
-  footPos.sub(delta);
+  footPos.sub(delta).add(footOffset);
   along.subVectors(footPos, hipPos);
   const d = Math.max(0.01, along.length());
   along.normalize();
@@ -184,6 +214,39 @@ export function createCrowdResponse(root: Object3D, seed: number) {
         for (let i = 0; i < bones.length; i++) bones[i]?.quaternion.copy(saved[i]);
       active = false;
     },
+    lead(age: number, wave: boolean) {
+      const [head, left, fore] = bones;
+      const palm = palms[0];
+      if (!left || !fore || !palm || age < 0 || age >= 2.4) return;
+      active = true;
+      for (let i = 0; i < bones.length; i++) {
+        const joint = bones[i];
+        if (joint) saved[i].copy(joint.quaternion);
+      }
+      const w = Math.min(1, age * 4, (2.4 - age) * 3);
+      const rhythm = Math.sin(age * Math.PI * (wave ? 3 : 2));
+      if (head) rotate(head, yAxis, -0.19 * w, root.quaternion);
+      left.getWorldPosition(center);
+      point(
+        left,
+        fore,
+        target
+          .set(-0.24, wave ? 0.16 : 0.08 + rhythm * 0.15, -0.1)
+          .applyQuaternion(root.quaternion)
+          .add(center),
+        w,
+      );
+      fore.getWorldPosition(center);
+      point(
+        fore,
+        palm,
+        target
+          .set(wave ? rhythm * 0.22 : -0.02, 0.32, wave ? -0.05 : -0.16)
+          .applyQuaternion(root.quaternion)
+          .add(center),
+        w,
+      );
+    },
     pose(t: number, age: number, kind: CrowdResponse, look: number) {
       const w = responseWeight(age, seed);
       const [head, left, lFore, right, rFore] = bones;
@@ -236,6 +299,7 @@ export function createDancer(root: Object3D, seed: number) {
   }
   const pelvis = find("pelvis"),
     spine = find("spine_02"),
+    chest = find("spine_03"),
     head = find("head");
   const limbs = ["l", "r"].map((s, i) => ({
     sign: i === 0 ? -1 : 1,
@@ -246,16 +310,66 @@ export function createDancer(root: Object3D, seed: number) {
     knee: find(`calf_${s}`),
     foot: find(`foot_${s}`),
   }));
+  const canStep = limbs.every(({ thigh, knee, foot }) => thigh && knee && foot);
   const original = new Vector3();
+  // Keep the final dance pose separate from the clean mixer pose. Decay into
+  // walking or idle over a short interval without ever moving the network root.
+  const exitRotations = saved.map(() => new Quaternion());
+  const exitPosition = new Vector3();
+  let trailing = 0;
+  let air = 0;
+  let exitAir = 0;
+  let lastBeat = 0;
+  const style = ((seed >>> 12) % 97) / 96;
+  const accentBias = 0.8 + style * 0.2;
   const offset = ((seed % 101) / 101 - 0.5) * 0.22;
   const defaultMove = 1 + ((seed >>> 8) % 5);
   let move = defaultMove;
-  const mix = [0, 0, 0, 0, 0];
+  const mix = new Float32Array(9);
+  const pose = new ClubPose();
+  let spin = 0;
+  let pivotReady = false;
+  const pivot = new Vector3();
   mix[move - 1] = 1;
   const side = seed & 1 ? 1 : -1;
   let active = false;
+  let walking = false;
   let weight = 0;
+  function save() {
+    for (const item of saved) item.rotation.copy(item.bone.quaternion);
+    if (pelvis) original.copy(pelvis.position);
+  }
   return {
+    get lift() {
+      return air;
+    },
+    get beat() {
+      return lastBeat;
+    },
+    finishFrame(dt: number, enabled: boolean) {
+      if (!enabled || !pelvis || dt <= 0) {
+        trailing = 0;
+        return;
+      }
+      if (active) {
+        trailing = 1;
+        exitPosition.copy(pelvis.position);
+        exitAir = air;
+        for (let i = 0; i < saved.length; i++)
+          exitRotations[i].copy(saved[i].bone.quaternion);
+      } else if (trailing > 0) {
+        trailing = Math.max(0, trailing - dt / (exitAir > 0.03 ? 0.24 : 0.18));
+        const blend = trailing * trailing * (3 - 2 * trailing);
+        if (!walking) {
+          save();
+          walking = true;
+        }
+        pelvis.position.lerp(exitPosition, blend);
+        air = exitAir * blend;
+        for (let i = 0; i < saved.length; i++)
+          saved[i].bone.quaternion.slerp(exitRotations[i], blend);
+      }
+    },
     get move() {
       return move;
     },
@@ -263,10 +377,65 @@ export function createDancer(root: Object3D, seed: number) {
       return active;
     },
     restore() {
-      if (!active) return;
+      air = 0;
+      if (!active && !walking) return;
+      walking = false;
       for (const { bone, rotation } of saved) bone.quaternion.copy(rotation);
       pelvis?.position.copy(original);
       active = false;
+    },
+    // A slow weight shift and two short, offset shoulder rolls between songs.
+    idle(seconds: number) {
+      if (!pelvis?.parent || !spine || !head || !canStep || trailing > 0) return;
+      save();
+      walking = true;
+      const t = seconds + (seed % 181) * 0.076;
+      const weightShift = Math.sin(1.02 * t) * 0.028;
+      const roll = Math.max(0, Math.cos(t * 0.68)) ** 10;
+      const yaw = root.quaternion;
+      delta
+        .set(weightShift, -0.009 - 0.006 * Math.sin(t * 1.74), 0)
+        .applyQuaternion(yaw);
+      pelvis.position.add(
+        axis
+          .copy(delta)
+          .applyQuaternion(pelvis.parent.getWorldQuaternion(basis).invert()),
+      );
+      rotate(spine, zAxis, -weightShift * 1.4, yaw);
+      rotate(spine, xAxis, 0.024 * Math.sin(t * 1.74) - 0.044 * roll, yaw);
+      rotate(head, yAxis, 0.15 * Math.sin(t * 0.61) + 0.17 * roll * side, yaw);
+      footOffset.set(0, 0, 0);
+      for (const l of limbs) {
+        if (l.thigh && l.knee && l.foot) plant(l.thigh, l.knee, l.foot, yaw);
+        if (l.upper) {
+          rotate(l.upper, zAxis, l.sign * (0.035 + 0.105 * roll), yaw);
+          rotate(l.upper, xAxis, 0.078 * roll * l.sign + weightShift, yaw);
+        }
+      }
+    },
+    // Overlay the B-03 walk without changing root motion or foot contact.
+    walk(cycle: number, blend: number, turn: number) {
+      if (!spine || !head || blend <= 0) return;
+      save();
+      walking = true;
+      const yaw = root.quaternion;
+      const stride = Math.cos(tau * cycle);
+      const settle = Math.sin(2 * tau * cycle - 0.45);
+      rotate(spine, xAxis, -blend * (0.085 + 0.035 * settle), yaw);
+      rotate(spine, yAxis, blend * 0.16 * stride, yaw);
+      rotate(spine, zAxis, blend * (0.075 * Math.sin(tau * cycle) + turn * 0.12), yaw);
+      rotate(head, xAxis, blend * (0.048 - 0.054 * settle), yaw);
+      rotate(head, yAxis, blend * (0.26 * turn - 0.13 * stride), yaw);
+      for (const { upper, lower, sign } of limbs) {
+        if (!upper || !lower) continue;
+        rotate(lower, xAxis, blend * (0.24 + 0.09 * sign * stride), yaw);
+        rotate(
+          upper,
+          xAxis,
+          blend * (0.12 * sign * stride - 0.095 + 0.17 * turn * sign),
+          yaw,
+        );
+      }
     },
     apply(
       groove: Groove,
@@ -274,35 +443,45 @@ export function createDancer(root: Object3D, seed: number) {
       allowed: boolean,
       requested?: number,
       atDecks = false,
+      reduced = false,
     ) {
+      air = 0;
       move =
-        requested && Number.isInteger(requested) && requested >= 1 && requested <= 5
+        requested &&
+        Number.isInteger(requested) &&
+        requested >= 1 &&
+        requested <= mix.length
           ? requested
           : defaultMove;
-      for (let i = 0; i < 5; i++)
+      for (let i = 0; i < mix.length; i++)
         mix[i] +=
           ((move === i + 1 ? 1 : 0) - mix[i]) *
           (weight > 0 ? 1 - Math.exp(-dt * 12) : 1);
-      const [nod, rock, roll, pump, club] = mix;
       if (!allowed || !pelvis?.parent || !spine || !head || dt === 0) {
-        weight = 0;
+        weight = spin = 0;
+        pivotReady = false;
         return;
       }
-      weight += (groove.energy - weight) * (1 - Math.exp(-dt * 7));
+      const intensity = requested
+        ? 0.48 + 0.52 * groove.energy
+        : groove.energy * accentBias;
+      weight +=
+        ((reduced ? intensity * 0.58 : intensity) - weight) * (1 - Math.exp(-dt * 9));
       if (weight < 0.015) return;
       active = true;
-      for (const item of saved) item.rotation.copy(item.bone.quaternion);
-      original.copy(pelvis.position);
-      const phase = tau * (groove.beat + offset);
+      save();
+      const beat = groove.beat + offset;
+      lastBeat = beat;
+      const phase = tau * beat;
       const sway = side * Math.sin(phase / 2 - 0.35);
       const push = 0.5 + 0.5 * Math.cos(phase - 0.65);
-      const drive = 0.12 * nod + 0.62 * rock + 0.84 * roll + pump + 1.26 * club;
-      const bounce = drive * weight * (0.009 + 0.048 * push + 0.019 * groove.accent);
       const turn = side * Math.sin(phase / 2 - 1.12);
       const yaw = root.quaternion;
       // Keep the performer planted behind the mixer. Alternate hands over
       // four beats and let the head settle a fraction after the shoulders.
       if (atDecks && requested === undefined) {
+        pivotReady = false;
+        spin = 0;
         const crossfade = Math.sin(phase / 4);
         rotate(spine, xAxis, -weight * (0.17 + 0.12 * push), yaw);
         rotate(spine, yAxis, weight * 0.28 * crossfade, yaw);
@@ -319,92 +498,77 @@ export function createDancer(root: Object3D, seed: number) {
         }
         return;
       }
-      delta
-        .set(
-          sway *
-            (0.008 * nod + 0.084 * rock + 0.055 * roll + 0.036 * pump + 0.088 * club) *
-            weight,
-          -bounce,
-          0.5 * bounce,
-        )
-        .applyQuaternion(yaw);
+      pose.reset();
+      for (let i = 0; i < mix.length; i++) {
+        if (i !== 7 && mix[i] > 0.001)
+          pose.add(i + 1, weight * mix[i], beat, side, groove.accent, groove.period);
+      }
+      pose.ground();
+      if (mix[7] > 0.001)
+        pose.add(8, weight * mix[7], beat, side, groove.accent, groove.period);
+      air = Math.min(pose.limbs[0].height, pose.limbs[1].height);
+      const personal = weight * (style - 0.5);
+      pose.lean += 0.09 * personal * sway;
+      pose.look += 0.22 * personal * turn;
+      for (const limb of pose.limbs) limb.wrist += 0.32 * personal * push;
+      delta.set(pose.x, -pose.drop, pose.z).applyQuaternion(yaw);
       pelvis.position.add(
         axis
           .copy(delta)
           .applyQuaternion(pelvis.parent.getWorldQuaternion(basis).invert()),
       );
-      rotate(
-        spine,
-        yAxis,
-        weight *
-          (sway * (0.13 * rock + 0.44 * roll + 0.18 * pump) + club * 0.31 * turn),
-        yaw,
-      );
-      rotate(
-        spine,
-        zAxis,
-        weight * (0.18 * rock + 0.23 * roll + 0.08 * pump + 0.2 * club) * turn,
-        yaw,
-      );
-      rotate(
-        spine,
-        xAxis,
-        -weight * (drive * (0.07 + 0.15 * push) + 0.13 * roll * Math.sin(phase)),
-        yaw,
-      );
-      rotate(
-        head,
-        xAxis,
-        weight * (0.08 * drive - (0.14 + 0.08 * nod) * Math.cos(phase - 1.32)),
-        yaw,
-      );
-      rotate(
-        head,
-        yAxis,
-        -weight * (0.08 + 0.2 * roll + 0.11 * club) * Math.sin(phase / 4 + offset),
-        yaw,
-      );
-      for (const { upper, lower, hand, sign, thigh, knee, foot } of limbs) {
-        if (thigh && knee && foot) plant(thigh, knee, foot, yaw);
+      rotate(spine, xAxis, pose.pitch, yaw);
+      rotate(spine, yAxis, pose.twist, yaw);
+      rotate(spine, zAxis, pose.lean, yaw);
+      if (chest) rotate(chest, xAxis, pose.chest, yaw);
+      rotate(head, xAxis, pose.nod, yaw);
+      rotate(head, yAxis, pose.look, yaw);
+      for (let i = 0; i < 2; i++) {
+        const { upper, lower, hand, sign, thigh, knee, foot } = limbs[i];
+        const target = pose.limbs[i];
+        if (thigh && knee && foot) {
+          if (canStep)
+            footOffset
+              .set(sign * target.lateral, target.height, target.depth)
+              .applyQuaternion(yaw);
+          else footOffset.set(0, 0, 0);
+          plant(thigh, knee, foot, yaw);
+          if (target.height > 0 && canStep) {
+            rotate(foot, yAxis, -sign * target.toe, yaw);
+            rotate(foot, xAxis, -Math.min(0.32, target.height * 1.3), yaw);
+          }
+        }
         if (!upper || !lower) continue;
-        const alternate = sign * side * Math.cos(phase / 2);
-        const reach = 0.5 + 0.5 * alternate;
-        const raise = sign === side ? 1 : 0;
-        const wave = 0.5 + 0.5 * Math.sin(phase / 4 + sign * 0.7);
-        const swing =
-          rock * (0.14 + 0.29 * alternate) +
-          roll * (0.3 + 0.46 * turn * sign) +
-          pump * (0.13 + raise * (2.25 + 0.56 * push)) +
-          club * (0.46 + 1.42 * reach + 0.79 * wave);
-        const spread =
-          rock * 0.1 +
-          roll * (0.36 + 0.22 * alternate) +
-          pump * 0.17 +
-          club * (0.21 + 0.34 * wave);
-        rotate(upper, zAxis, sign * weight * spread, yaw);
-        rotate(upper, xAxis, weight * swing, yaw);
-        if (hand) {
-          rotate(
-            hand,
-            zAxis,
-            sign *
-              weight *
-              (0.31 * club + 0.23 * pump + 0.12 * roll) *
-              Math.sin(phase / 2 - 0.93),
-            yaw,
+        rotate(lower, xAxis, target.curl, yaw);
+        rotate(lower, yAxis, sign * target.cross, yaw);
+        if (target.wave) rotate(lower, zAxis, sign * target.wave, yaw);
+        rotate(upper, zAxis, sign * target.spread, yaw);
+        rotate(upper, xAxis, target.reach, yaw);
+        if (hand) rotate(hand, zAxis, sign * target.wrist, yaw);
+      }
+      // Spin about the supporting ankle, never the network root. Enter only
+      // during a wind-up so pressing 9 mid-turn cannot flip the avatar.
+      const anchor = limbs[side === 1 ? 1 : 0].foot;
+      if (canStep && anchor) {
+        const turnAngle = pivotAngle(beat, side);
+        if (move !== 9 || reduced) pivotReady = false;
+        else if (turnAngle === 0 || Math.abs(turnAngle) === tau) pivotReady = true;
+        if (pivotReady) spin = Math.abs(turnAngle) === tau ? 0 : turnAngle;
+        else if (spin)
+          spin =
+            Math.abs(spin) < 0.0001
+              ? 0
+              : Math.atan2(Math.sin(spin), Math.cos(spin)) * Math.exp(-dt * 13);
+        if (Math.abs(spin) > 0.0001) {
+          anchor.getWorldPosition(pivot);
+          rotate(pelvis, yAxis, spin, yaw);
+          anchor.getWorldPosition(axis);
+          pelvis.position.add(
+            pivot
+              .sub(axis)
+              .applyQuaternion(pelvis.parent.getWorldQuaternion(basis).invert()),
           );
         }
-        rotate(
-          lower,
-          xAxis,
-          weight *
-            (0.08 * nod +
-              0.52 * rock +
-              roll * (1.07 - 0.32 * alternate) +
-              pump * (0.84 - 0.62 * raise * push) +
-              club * (0.89 - 0.59 * reach)),
-          yaw,
-        );
       }
     },
   };

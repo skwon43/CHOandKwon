@@ -9,7 +9,14 @@ import {
 } from "three";
 
 // Aim a two-link arm at the mouth after the current animation has been evaluated.
-export function createStageMic(root: Object3D) {
+export function headReference(root: Object3D) {
+  // Cache the rig's neutral head basis before the mixer or dance affects it.
+  const neutral = new Quaternion();
+  root.getObjectByName("head")?.getWorldQuaternion(neutral);
+  return neutral.invert().multiply(root.getWorldQuaternion(new Quaternion()));
+}
+export function createStageMic(root: Object3D, reference = headReference(root)) {
+  const facing = new Quaternion();
   const upper = root.getObjectByName("upperarm_r"),
     lower = root.getObjectByName("lowerarm_r"),
     wrist = root.getObjectByName("hand_r"),
@@ -76,7 +83,7 @@ export function createStageMic(root: Object3D) {
         handle.visible = false;
       }
     },
-    perform() {
+    perform(reach = 0) {
       if (!upper || !lower || !wrist || !head) return;
       localA.copy(upper.quaternion);
       localB.copy(lower.quaternion);
@@ -84,12 +91,21 @@ export function createStageMic(root: Object3D) {
       upper.getWorldPosition(a);
       lower.getWorldPosition(b);
       wrist.getWorldPosition(c);
+      head.getWorldQuaternion(facing).multiply(reference);
       head
         .getWorldPosition(mouth)
-        .add(before.set(0, -0.017, -0.103).applyQuaternion(root.quaternion));
+        .add(
+          before
+            .set(0.09 * reach, -0.017 - 0.16 * reach, -0.103 - 0.37 * reach)
+            .applyQuaternion(facing),
+        );
       goal
         .copy(mouth)
-        .add(before.set(0.129, -0.145, -0.105).applyQuaternion(root.quaternion));
+        .add(
+          before
+            .set(0.129 - 0.05 * reach, -0.145 + 0.05 * reach, -0.105 + 0.25 * reach)
+            .applyQuaternion(facing),
+        );
       const l = a.distanceTo(b),
         r = b.distanceTo(c);
       axis.subVectors(goal, a);
@@ -99,7 +115,7 @@ export function createStageMic(root: Object3D) {
       );
       axis.normalize();
       const x = (l * l - r * r + d * d) / (2 * d);
-      bend.set(0.58, -1, -0.36).applyQuaternion(root.quaternion);
+      bend.set(0.58, -1, -0.36).applyQuaternion(facing);
       bend.addScaledVector(axis, -bend.dot(axis)).normalize();
       elbow
         .copy(a)
@@ -112,9 +128,7 @@ export function createStageMic(root: Object3D) {
       wrist.getWorldPosition(c);
       if (knuckle) {
         knuckle.getWorldPosition(b);
-        goal
-          .copy(mouth)
-          .add(before.set(0.056, -0.046, -0.106).applyQuaternion(root.quaternion));
+        goal.copy(mouth).add(before.set(0.056, -0.046, -0.106).applyQuaternion(facing));
         aim(wrist, c, b, goal);
         knuckle.getWorldPosition(b);
         c.lerp(b, 0.84);

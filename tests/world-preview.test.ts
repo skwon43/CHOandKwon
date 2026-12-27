@@ -99,6 +99,54 @@ describe("authoritative venue room", () => {
       });
   }
 
+  it("bounds each audience contribution and restricts gesture and drop control to the performer", () => {
+    const state = emptyWorldRoom();
+    const send = (artist: boolean, message: WorldMessage, now: number) =>
+      updateWorldRoom({
+        state,
+        identity: artist ? actor : partner,
+        role: artist ? "performer" : "audience",
+        message,
+        now,
+        mode: "local",
+        performanceId: "song",
+        showStart: 0,
+        showEnd: 30000,
+        eventId: "effect",
+      });
+    const art = { type: "sync" as const, connectionId: a };
+    const fan = { type: "sync" as const, connectionId: b };
+    const command = { performanceId: "song", action: "Hype" as const };
+    send(true, { ...art, type: "join" }, 1000);
+    send(false, { ...fan, type: "join" }, 1010);
+    expect(send(false, { ...fan, command }, 1020).rejected).toBe("not-performing");
+    expect(
+      send(true, { ...art, command, cheerFor: "song" }, 1030).snapshot.crowd?.energy,
+    ).toBe(0);
+    expect(
+      send(false, { ...fan, cheerFor: "old" }, 1040).snapshot.desk?.gesture?.kind,
+    ).toBe("Hype");
+    expect(
+      send(true, { ...art, command: { ...command, action: "PassMic" } }, 1100).snapshot
+        .desk?.gesture?.kind,
+    ).toBe("Hype");
+    expect(send(false, { ...fan, cheerFor: "song" }, 1200).snapshot.crowd?.energy).toBe(
+      100,
+    );
+    send(false, { ...fan, cheerFor: "song" }, 3400);
+    expect(send(true, art, 5100).snapshot.crowd?.energy).toBe(90);
+    const plan = { bpm: 120, offset: 0, drops: [8, 9], cues: [] };
+    const program = { performanceId: "song", plan };
+    expect(send(true, { ...art, program }, 5150).rejected).toBe("invalid-program");
+    plan.drops = [30];
+    expect(send(true, { ...art, program }, 5160).rejected).toBe("invalid-program");
+    plan.drops = [8, 15];
+    expect(send(true, { ...art, program }, 5170).snapshot.desk?.program?.drops).toEqual(
+      [8, 15],
+    );
+    expect(send(true, art, 8600).snapshot.crowd?.energy).toBe(0);
+  });
+
   it("sends stationary dance changes to peers and validates the move", () => {
     const room = fixture();
     const guest = room(actor, { type: "join", connectionId: a }, 1000).snapshot
@@ -111,16 +159,30 @@ describe("authoritative venue room", () => {
       clip: "Idle" as const,
     };
     const msg = { type: "sync" as const, connectionId: a };
-    for (const dance of [-1, 6, 2.8, "1"])
+    for (const dance of [-1, 10, 2.8, "1"])
       expect(worldMessage.safeParse({ ...msg, pose: { ...pose, dance } }).success).toBe(
         false,
       );
-    for (const [step, dance] of [1, 2, 3, 4, 5, 0].entries()) {
+    for (const [step, dance] of [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].entries()) {
       room(actor, { ...msg, pose: { ...pose, dance } }, 1100 + step * 200);
       const peers = room(partner, { type: "sync", connectionId: b }, 1200 + step * 200)
         .snapshot.guests;
       expect(peers.find((g) => g.id === actor.publicId)?.dance).toBe(dance);
     }
+    const active = () =>
+      room(partner, { type: "sync", connectionId: b }, 3450).snapshot.guests.find(
+        (g) => g.id === actor.publicId,
+      );
+    room(actor, { ...msg, pose }, 3120);
+    expect(active()?.dance).toBe(0);
+    room(actor, { ...msg, pose: { ...pose, dance: null } }, 3510);
+    const guestAfter = room(
+      partner,
+      { type: "sync", connectionId: b },
+      3620,
+    ).snapshot.guests.find((g) => g.id === actor.publicId);
+    expect(guestAfter).toBeDefined();
+    expect(guestAfter?.dance).toBeUndefined();
   });
   it("keeps one avatar and protects the latest connection against stale tabs and leave", () => {
     const room = fixture();

@@ -10,6 +10,10 @@ export const commands = [
   "Phones",
   "Glitch",
 ] as const;
+export const artistGestures = ["Hype", "Wave", "PassMic"] as const;
+export type ArtistGesture = (typeof artistGestures)[number];
+export const liveCommands = [...commands, ...artistGestures, "Unison"] as const;
+export type LiveCommand = (typeof liveCommands)[number];
 export type Command = (typeof commands)[number];
 export type Program = {
   bpm: number;
@@ -18,6 +22,8 @@ export type Program = {
   cues: { at: number; action: Command }[];
 };
 export type ShowDesk = {
+  rallyAt?: number;
+  gesture?: { kind: ArtistGesture; at: number };
   cover?: boolean;
   program?: Program;
   cursor?: number;
@@ -54,13 +60,24 @@ export function styleValid(style: Style) {
 export function changeDesk(
   previous: ShowDesk | undefined,
   id: string,
-  cmd: Command,
+  cmd: LiveCommand,
   now: number,
 ): ShowDesk {
   const desk: ShowDesk =
     previous?.performanceId === id
       ? { ...previous }
       : { performanceId: id, scene: "Auto", lasers: true, changedAt: 0 };
+  if (cmd === "Unison") {
+    if (desk.rallyAt === undefined || now >= desk.rallyAt + 12000)
+      desk.rallyAt = now + 3000;
+    return desk;
+  }
+  if (cmd === "Hype" || cmd === "Wave" || cmd === "PassMic") {
+    if (desk.gesture && now - desk.gesture.at < 2400) return desk;
+    // Gestures must not consume the lighting cooldown or skip scheduled cues.
+    desk.gesture = { kind: cmd, at: now };
+    return desk;
+  }
   if (desk.changedAt && now - desk.changedAt < 400) return desk;
   if (cmd === "Cover") desk.cover = !desk.cover;
   else if (cmd === "Confetti") desk.confettiAt = now;
@@ -76,6 +93,8 @@ export function changeDesk(
     if (cmd === "Auto") {
       desk.lasers = true;
       desk.cover = false;
+      delete desk.rallyAt;
+      delete desk.gesture;
       delete desk.solo;
       delete desk.fogAt;
       delete desk.confettiAt;

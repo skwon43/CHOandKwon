@@ -427,6 +427,7 @@
 }
 
 .stageCopy {
+  container-type: inline-size;
   min-inline-size: 0;
 }
 
@@ -477,6 +478,27 @@
   text-decoration: underline;
 }
 
+.energy {
+  color: #9cd8d1;
+  font-weight: 700;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+@container (max-width: 8.5rem) {
+  .energyName {
+    display: none;
+  }
+}
+.energy[data-level="2"] {
+  color: #87ffba;
+}
+.energy[data-level="3"] {
+  color: #ffcf84;
+}
+.energy[data-level="4"] {
+  color: #ff947b;
+}
 .stageMeta time {
   font-size: 0.66rem;
   color: var(--hud-online);
@@ -566,8 +588,10 @@
   inline-size: var(--hud-rail);
   padding: 0.34rem;
   justify-items: center;
+  max-block-size: calc(100% - var(--hud-top) - var(--hud-bottom));
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
-
 .rail .iconButton {
   position: relative;
   inline-size: 100%;

@@ -19,6 +19,7 @@ import {
   createCrowdPoseCache,
 } from "../../docs/world-02-a/studio/optimized-crowd";
 import { isSkin, skinTint } from "./world-appearance";
+import { ClubPose, pivotAngle } from "./world-club-pose";
 import type { Groove } from "./world-dance";
 import { clothingPart, outfitFor } from "./world-outfits";
 
@@ -51,6 +52,17 @@ export function createWorldCrowd(
   let time = 0;
   let simplifyMid = true;
   let distanceScale = 1;
+  // Reserve full rigs for the front rows when a dense group exhausts the
+  // frame budget. Never degrade the player, performer or selected guest.
+  let slow = 0,
+    fast = 0,
+    limited = false,
+    lastTime = 0;
+  const front: Vector3[] = [];
+  const distances = new Float64Array(16);
+  const stepPose = new ClubPose();
+  let limit = 0;
+  let lift = 0;
 
   function clear() {
     for (const { meshes } of active.values()) {
@@ -68,13 +80,49 @@ export function createWorldCrowd(
 
   return {
     root,
+    // Create only hidden buffers. No placeholder guest enters the roster.
+    prime(view: Camera, groove: Groove) {
+      if (!cache.supported || batches.size) return;
+      this.begin(view, 1, 32, 0);
+      this.place("far", root, "idle", 0, groove, 0, 1);
+      clear();
+    },
     begin(
       camera: Camera,
       viewportHeight: number,
       participants: number,
       elapsed: number,
       quality: CrowdQuality = "balanced",
+      frameMs = 0,
+      pressure = 0,
+      adaptive = false,
     ) {
+      const dt = Math.min(0.1, Math.max(0, elapsed - lastTime));
+      lastTime = elapsed;
+      if (participants < 14 || !cache.supported || frameMs <= 0) {
+        limited = false;
+        fast = slow = 0;
+      } else {
+        slow = frameMs > 32 ? slow + dt : 0;
+        fast = frameMs < 20 ? fast + dt : 0;
+        // Avoid loading every full rig before the rolling average can
+        // catch up to a large join. Leave fast machines at full detail.
+        if (
+          slow > 1.25 ||
+          (adaptive &&
+            (pressure > 0 || (participants >= 16 && frameMs > 24) || frameMs > 48))
+        )
+          limited = true;
+        if (fast > 6) limited = false;
+      }
+      limit = limited
+        ? Math.max(
+            3,
+            (quality === "high" ? 12 : quality === "low" ? 5 : 8) -
+              (pressure === 2 ? 3 : 0),
+          )
+        : 0;
+      front.length = 0;
       clear();
       view = camera;
       camera.updateWorldMatrix(true, false);
@@ -82,14 +130,41 @@ export function createWorldCrowd(
         projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
       );
       projectionScale = viewportHeight * Math.abs(camera.projectionMatrix.elements[5]);
-      capacity = 2 ** Math.ceil(Math.log2(participants));
+      // Avoid disposing every instance buffer at the 8/16/32 boundaries.
+      capacity = 2 ** Math.ceil(Math.log2(Math.max(32, participants)));
       time = elapsed;
-      simplifyMid = quality !== "high" || participants >= 20;
+      simplifyMid = quality !== "high" || participants >= 20 || pressure > 0;
       // Keep the closest dancers on their full rigs and batch more of the back rows.
       distanceScale =
         1 +
         Math.min(1, Math.max(0, (participants - 12) / 16)) *
           (quality === "high" ? 0.82 : 0.54);
+    },
+    get limited() {
+      return limited;
+    },
+    prioritize(position: Vector3, previous: CrowdTier | "outside" | undefined) {
+      if (!limit) return;
+      viewSphere.copy(modelSphere);
+      viewSphere.center.add(position);
+      viewSphere.radius += 0.35;
+      if (!frustum.intersectsSphere(viewSphere)) return;
+      // A small bias for occupants of the front row avoids flicker on ties.
+      const score =
+        viewSphere.center.distanceToSquared(view.position) *
+        (previous === "near" ? 0.83 : 1);
+      let at = front.length;
+      while (at > 0 && distances[at - 1] > score) at--;
+      if (at >= limit) return;
+      for (let j = Math.min(limit - 1, front.length); j > at; j--) {
+        distances[j] = distances[j - 1];
+        front[j] = front[j - 1];
+      }
+      front[at] = position;
+      distances[at] = score;
+    },
+    get lift() {
+      return lift;
     },
     classify(
       position: Vector3,
@@ -103,7 +178,13 @@ export function createWorldCrowd(
       if (!cache.supported) return "near" as const;
       point.copy(viewSphere.center).applyMatrix4(view.matrixWorldInverse);
       const pixels = (projectionScale * modelHeight) / (2 * Math.max(0.01, -point.z));
-      return chooseCrowdTier(previous, point.length() * distanceScale, pixels, quality);
+      const tier = chooseCrowdTier(
+        previous,
+        point.length() * distanceScale,
+        pixels,
+        quality,
+      );
+      return tier === "near" && limited && !front.includes(position) ? "mid" : tier;
     },
     place(
       tier: SharedTier,
@@ -112,20 +193,33 @@ export function createWorldCrowd(
       seed = 0,
       groove?: Groove,
       appearanceSeed = seed,
+      move?: number,
+      motionSeed = seed,
+      jump = 0,
     ) {
-      const activeKey = `${tier}/${motion}`;
+      lift = 0;
+      // Explicit club moves animate each instance matrix, so simplified
+      // back rows can share one standing base instead of CPU-skinning ten
+      // idle poses across mid/far. Keep walk and normal idle samples intact.
+      const simplified = tier === "far" || simplifyMid;
+      const club = motion === "idle" && simplified && !!groove && !!move;
+      const activeKey = club ? "club" : `${tier}/${motion}`;
       let batch = active.get(activeKey);
       if (!batch) {
-        const count = samples[motion][tier];
+        const count = club ? 1 : samples[motion][tier];
         const phase = (time / asset[motion].duration) % 1;
         const step = Math.floor(phase * count);
-        const simplified = tier === "far" || simplifyMid;
         const key = `${activeKey}/${simplified ? "simplified" : "full"}/${step}`;
         batch = batches.get(key);
         if (!batch || batch.capacity < capacity) {
           if (batch) disposeBatch(batch);
           const meshes = cache
-            .sample(key, step / count, simplified, motion)
+            .sample(
+              club ? "mid/idle/simplified/0" : key,
+              step / count,
+              simplified,
+              motion,
+            )
             .map(({ geometry, material }) => {
               const mesh = new InstancedMesh(geometry, material, capacity);
               mesh.frustumCulled = false;
@@ -145,9 +239,27 @@ export function createWorldCrowd(
       actor.updateMatrix();
       pose.copy(actor.matrix);
       if (groove && motion === "idle") {
-        const angle =
-          0.049 * groove.energy * Math.sin(Math.PI * groove.beat + (seed % 7));
-        pose.multiply(sway.makeRotationZ(angle));
+        if (move) {
+          const beat = groove.beat + ((motionSeed % 101) / 101 - 0.5) * 0.22;
+          const side = motionSeed & 1 ? 1 : -1;
+          stepPose.reset();
+          stepPose.add(
+            move,
+            0.48 + 0.52 * groove.energy,
+            beat,
+            side,
+            groove.accent,
+            groove.period,
+          );
+          lift = Math.max(0, -stepPose.drop) + jump;
+          pose.elements[13] += lift;
+          if (move === 9) pose.multiply(sway.makeRotationY(pivotAngle(beat, side)));
+          pose.multiply(sway.makeRotationZ(0.42 * stepPose.lean - 0.5 * stepPose.x));
+        } else {
+          const angle =
+            0.049 * groove.energy * Math.sin(Math.PI * groove.beat + (motionSeed % 7));
+          pose.multiply(sway.makeRotationZ(angle));
+        }
       }
       const style = outfitFor(seed);
       for (const mesh of batch.meshes) {

@@ -1,13 +1,14 @@
 import "server-only";
 
 import { sql } from "kysely";
-import { database } from "../db/database";
+import { database, persistDatabase } from "../db/database";
 import type { LiveSignal } from "./live-signals";
+import { metricsEnabled, recordSet } from "./set-metrics";
 
 const expiredBefore = sql<Date>`clock_timestamp() - interval '30 seconds'`;
 
 export async function publishLiveSignal(message: LiveSignal, artist: boolean) {
-  return database.transaction().execute(async (tx) => {
+  const result = await database.transaction().execute(async (tx) => {
     // Serializing inserts per performance keeps committed IDs in cursor order.
     const performance = await tx
       .selectFrom("performances")
@@ -43,8 +44,22 @@ export async function publishLiveSignal(message: LiveSignal, artist: boolean) {
       })
       .returning("id")
       .executeTakeFirstOrThrow();
+    if (message.type === "reaction" && !artist)
+      await recordSet(tx, message.performanceId, { reactions: 1 });
+    if (message.type === "offer")
+      await recordSet(tx, message.performanceId, { offers: 1 });
+    if (message.type === "answer")
+      await recordSet(tx, message.performanceId, { answers: 1 });
     return { status: "published", sequence: entry.id } as const;
   });
+  if (
+    metricsEnabled() &&
+    result.status === "published" &&
+    message.type === "reaction" &&
+    !artist
+  )
+    await persistDatabase();
+  return result;
 }
 
 export async function purgeExpiredLiveSignals() {

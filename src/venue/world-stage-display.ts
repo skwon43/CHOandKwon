@@ -16,7 +16,7 @@ uniform sampler2D sleeve;
 uniform sampler2D bill;
 uniform float lettering;
 uniform float showSleeve;
-uniform float response;
+uniform float response, squeeze;
 uniform float previousTime;
 uniform float pattern;
 uniform float previousPattern;
@@ -235,6 +235,8 @@ void main() {
     float delta=fract(sin(row*32.716)*4273.)-.5;
     p.x+=tear*delta*step(.29,abs(delta))*.45;
   }
+  vec2 original=p;
+  p*=1.+squeeze*vec2(1.65,.45);
   vec3 artwork=vec3(0.0);
   if (shape.x>0.001) artwork += redline(p)*shape.x;
   if (shape.y>0.001) artwork += acid(p)*shape.y;
@@ -243,6 +245,8 @@ void main() {
     artwork = paint(pattern,p,time);
     if (patternMix < 0.999) artwork = mix(paint(previousPattern,p,previousTime),artwork,patternMix);
   }
+  artwork*=1.-smoothstep(1.72,1.85,abs(p.x))*squeeze;
+  p=original;
   if(showSleeve>0.){
     vec2 artUV=p/0.86+0.5;
     float border=max(abs(artUV.x-0.5),abs(artUV.y-0.5));
@@ -279,6 +283,7 @@ export function createWorldStageDisplay(look = createClubLook()) {
     sleeve: { value: null as CanvasTexture | null },
     showSleeve: { value: 0 },
     response: { value: 0 },
+    squeeze: { value: 0 },
     time: { value: 0 },
     previousTime: { value: 0 },
     pattern: { value: 0 },

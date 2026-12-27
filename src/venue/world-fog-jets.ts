@@ -152,24 +152,31 @@ export function createFogJets() {
       low = false,
       hit = 0,
       rig = 1,
+      automaticAge = -1,
+      constrained = false,
     ) {
       material.uniforms.illumination.value = 0.32 + rig * (0.6 + hit * 0.51);
       lightBudget.value = low;
-      mesh.count = low ? 48 : 192;
+      mesh.count = constrained ? 32 : low ? 48 : 192;
       if (!enabled || live !== wasLive || manual >= lifetime) manual = -1;
       wasLive = live;
       age.value =
         directedAge >= 0 && directedAge < lifetime
           ? directedAge
           : manual < 0
-            ? jetAge(seconds, live)
+            ? automaticAge >= 0 && automaticAge < lifetime
+              ? automaticAge
+              : jetAge(seconds, live)
             : manual;
       if (manual >= 0) manual += dt;
       light.value.copy(color);
       mesh.visible =
         enabled &&
         age.value >= 0 &&
-        (!low || manual >= 0 || (directedAge >= 0 && directedAge < lifetime));
+        (!low ||
+          manual >= 0 ||
+          (automaticAge >= 0 && automaticAge < lifetime) ||
+          (directedAge >= 0 && directedAge < lifetime));
     },
     dispose() {
       mesh.removeFromParent();

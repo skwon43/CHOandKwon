@@ -112,6 +112,8 @@ try {
   const anon = await browser.newContext();
   assert.equal((await anon.request.get(stats)).status(), 401);
   assert.equal((await anon.request.get(url("/api/engagement/on-stage"))).status(), 401);
+  assert.equal((await anon.request.get(`${stats}?recap=1`)).status(), 401);
+  assert.equal((await fan.request.get(`${stats}?recap=1`)).status(), 404);
   await anon.close();
   assert.equal((await fan.request.get(stats)).status(), 404);
   assert.deepEqual(await (await artist.request.get(stats)).json(), { newFollowers: 0 });
@@ -135,6 +137,17 @@ try {
   await expect(recap).toContainText("No next set announced yet.");
   await expect(artist.getByTestId("world-after-show")).toHaveCount(0);
   await expect(artist.getByTestId("world-set-stats")).toHaveCount(0, { timeout: 5000 });
+  const summary = await (await artist.request.get(`${stats}?recap=1`)).json();
+  assert.equal(summary.newFollowers, 1);
+  assert.equal(summary.totals.peak, 1);
+  assert.equal(summary.totals.reactions, 1);
+  assert.deepEqual(Object.keys(summary).sort(), [
+    "artistName",
+    "artistPublicId",
+    "newFollowers",
+    "totals",
+  ]);
+  console.log("PASS private artist recap", summary.totals);
   const recapFollow = recap.getByTestId("world-stage-follow");
   await recapFollow.click();
   await expect(recapFollow).toHaveAttribute("aria-pressed", "false");

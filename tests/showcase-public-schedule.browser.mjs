@@ -293,6 +293,13 @@ async function seedExpiredHistory() {
           .count,
         0,
       );
+      const security = await tx.query(`SELECT relrowsecurity AS rls,
+        NOT EXISTS(SELECT FROM information_schema.table_privileges
+          WHERE table_schema='public' AND table_name='showcase_metrics'
+            AND grantee IN ('PUBLIC','anon','authenticated')) AS private
+        FROM pg_class WHERE oid='public.showcase_metrics'::regclass`);
+      assert.deepEqual(security.rows, [{ rls: true, private: true }]);
+      console.log("PASS local metrics RLS and grants");
       await tx.query("INSERT INTO showcase_operators (user_id) VALUES ($1)", [
         fixture.operator.userId,
       ]);
@@ -597,6 +604,24 @@ async function mobileReserve(browser, fixture, api, publishedEdition) {
 
 async function verifyLayout(browser, fixture, prepared, current) {
   const expectedGroups = {};
+  for (const [profile, allowed] of [
+    [fixture.operator, true],
+    [fixture.follower, false],
+  ]) {
+    const check = await browserPage(
+      browser,
+      [1280, 800],
+      "Asia/Seoul",
+      profile.storage,
+    );
+    try {
+      await check.goto("/showcases/manage");
+      assert.equal(await check.getByTestId("operator-pulse").count(), allowed ? 1 : 0);
+    } finally {
+      await check.close();
+    }
+  }
+  console.log("PASS operator metrics permission");
   for (const size of viewports) {
     const [width] = size;
     const timeZone = width === 390 ? "Asia/Seoul" : "America/New_York";
@@ -644,6 +669,33 @@ async function verifyLayout(browser, fixture, prepared, current) {
           `public-performance-${size.join("x")}.png`,
           width === 390,
         );
+      }
+      if (width === 390) {
+        await page.getByTestId("set-countdown").waitFor();
+        await page.getByTestId("set-going").click();
+        await page.reload();
+        await page.locator('[data-testid="set-going"][aria-pressed="true"]').waitFor();
+        for (const name of ["set-calendar", "poster-story", "poster-feed"]) {
+          const download = page.waitForEvent("download");
+          await page.getByTestId(name).click();
+          const data = await readFile(await (await download).path());
+          if (name === "set-calendar") {
+            assert.match(data.toString(), /BEGIN:VALARM/);
+            assert.ok(
+              data
+                .toString()
+                .replaceAll("\r\n ", "")
+                .includes(prepared.booking.performancePublicId),
+            );
+          } else {
+            const img = await sharp(data).metadata();
+            assert.deepEqual(
+              [img.width, img.height],
+              [1080, name === "poster-story" ? 1920 : 1350],
+            );
+          }
+        }
+        console.log("PASS mobile countdown, attendance, ICS, story and feed PNG");
       }
       await page.goto(`/showcases/editions/${prepared.future.id}`);
       await page

@@ -47,6 +47,17 @@ const plan: Program = {
     { at: 6, action: "Acid" },
   ],
 };
+it("keeps stage gestures independent from timed lights", () => {
+  const desk = { ...changeDesk(undefined, "a", "Auto", 1000), program: plan };
+  const hype = changeDesk(desk, "a", "Hype", 2950);
+  const next = advanceProgram(hype, 1000, 3020);
+  expect(next).toMatchObject({
+    lasers: false,
+    changedAt: 3000,
+    gesture: { kind: "Hype", at: 2950 },
+  });
+  expect(changeDesk(next, "a", "Wave", 3100).gesture?.kind).toBe("Hype");
+});
 it("advances missed cues exactly once with original timestamps", () => {
   const desk = { ...changeDesk(undefined, "a", "Auto", 1000), program: plan };
   const late = advanceProgram(desk, 1000, 9500);
@@ -85,13 +96,16 @@ it("rejects invalid, duplicated, unauthorized and beyond-show cues", () => {
     now: 3500,
     performanceId: "a",
     showStart: 1000,
-    showEnd: 9000,
+    showEnd: 10000,
   };
   updateWorldRoom({ ...options, message: { type: "join", connectionId } });
   expect(
     updateWorldRoom({ ...options, message: input, role: "audience" }).rejected,
   ).toBe("invalid-program");
   expect(updateWorldRoom({ ...options, message: input, showEnd: 7000 }).rejected).toBe(
+    "invalid-program",
+  );
+  expect(updateWorldRoom({ ...options, message: input, showEnd: 9000 }).rejected).toBe(
     "invalid-program",
   );
   expect(updateWorldRoom({ ...options, message: input }).snapshot.desk?.cursor).toBe(1);

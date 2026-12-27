@@ -23,7 +23,7 @@ const english = {
   listenHint: "Choose Join listening in the player. You can pause at any time.",
   move: "Find your spot",
   moveHint:
-    "Move with WASD and drag to look around. Try dances 1–5 or press 0 to stop.",
+    "Move with WASD and drag to look around. Try dances 1–9 or press 0 to stop.",
   liteHint: "Open Participants to see who’s here. Use Chat to say hello.",
   connect: "Stay for the next set",
   connectHint:
@@ -54,7 +54,7 @@ const messages: Record<"en" | "ko" | "ja", Record<keyof typeof english, string>>
     listen: "공연 듣기",
     listenHint: "플레이어에서 청취에 참여하세요. 언제든 일시정지할 수 있어요.",
     move: "내 자리 찾기",
-    moveHint: "WASD로 이동하고 드래그로 둘러보세요. 1~5로 춤을 바꾸고 0으로 멈춰요.",
+    moveHint: "WASD로 이동하고 드래그로 둘러보세요. 1~9로 춤을 바꾸고 0으로 멈춰요.",
     liteHint: "참가자 목록에서 관객을 확인하고 채팅으로 인사해 보세요.",
     connect: "다음 무대도 함께",
     connectHint:
@@ -82,7 +82,7 @@ const messages: Record<"en" | "ko" | "ja", Record<keyof typeof english, string>>
     listen: "公演を聴く",
     listenHint: "プレーヤーで視聴に参加しましょう。いつでも一時停止できます。",
     move: "場所を探す",
-    moveHint: "WASDで移動、ドラッグで見回し、1〜5でダンス、0で止まります。",
+    moveHint: "WASDで移動、ドラッグで見回し、1〜9でダンス、0で止まります。",
     liteHint: "参加者を確認して、チャットで挨拶しましょう。",
     connect: "次の公演も一緒に",
     connectHint: "ステージカードからフォローすると、次の出演をサイトでお知らせします。",

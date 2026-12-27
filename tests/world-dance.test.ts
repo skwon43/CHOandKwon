@@ -28,6 +28,24 @@ it("tracks 120 BPM and resets on seeking", () => {
   rhythm.update(0.2, quietStage, true);
   expect(rhythm.frame.energy).toBe(0);
 });
+it("keeps complete phrases aligned for late arrivals with or without a cue grid", () => {
+  for (const grid of [undefined, { bpm: 128, offset: 0.24 }]) {
+    const a = createGroove(),
+      b = createGroove();
+    for (let i = 0; i <= 610; i++) a.update(i / 60, quietStage, true, grid);
+    b.update(610 / 60, quietStage, true, grid);
+    for (const g of [a, b]) g.syncShow(610 / 60, grid, 1);
+    const early = a.forMove(9, true, true, 0);
+    const late = b.forMove(9, true, false, 1700);
+    expect(early?.beat).toBeCloseTo(late?.beat ?? -1, 6);
+    expect(early?.period).toBeCloseTo(grid ? 60 / grid.bpm : 0.6);
+    expect(a.forMove(undefined, true, true, 0)?.beat).toBeCloseTo(early?.beat ?? -1, 6);
+    a.syncShow(610 / 60, grid, 0.7);
+    const rest = a.forMove(8, true, true, 0)?.energy;
+    a.syncShow(610 / 60, grid, 1.3);
+    expect(a.forMove(8, true, true, 0)?.energy).toBeGreaterThan(rest ?? 0);
+  }
+});
 it("keeps manual moves on the room clock in standby and on the live beat during a set", () => {
   const rhythm = createGroove();
   expect(rhythm.forMove(undefined, true, false, 1200)).toBeUndefined();

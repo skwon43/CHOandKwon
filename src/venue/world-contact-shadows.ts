@@ -10,7 +10,10 @@ import {
 
 const vertexShader = `
 varying vec2 contactUv;
+varying float density;
 void main() {
+  // The flat circle has no y extent, so its unused vertical scale carries opacity.
+  density = instanceMatrix[1][1];
   contactUv = uv;
   gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
 }
@@ -18,9 +21,10 @@ void main() {
 
 const fragmentShader = `
 varying vec2 contactUv;
+varying float density;
 void main() {
   float edge = length(contactUv * 2.0 - 1.0);
-  gl_FragColor = vec4(0.011, 0.006, 0.017, 0.44 * (1.0 - smoothstep(0.0, 0.97, edge)));
+  gl_FragColor = vec4(0.011, 0.006, 0.017, 0.44 * density * (1.0 - smoothstep(0.0, 0.97, edge)));
 }
 `;
 
@@ -58,9 +62,16 @@ export function createWorldContactShadows(scene: Scene) {
       seated: boolean,
       solo = false,
       sweep = 0,
+      lift = 0,
     ) {
       if (!mesh) return;
-      matrix.makeScale(seated ? 0.29 : 0.36, 1, seated ? 0.2 : 0.28);
+      const air = seated ? 0 : Math.min(1, Math.max(0, lift / 0.38));
+      const density = 1 - 0.65 * air;
+      matrix.makeScale(
+        seated ? 0.29 : 0.36 + 0.09 * air,
+        density,
+        seated ? 0.2 : 0.28 + 0.07 * air,
+      );
       matrix.setPosition(position.x, supportHeight + 0.013, position.z);
       mesh.setMatrixAt(count++, matrix);
       if (!seated) {
@@ -70,6 +81,7 @@ export function createWorldContactShadows(scene: Scene) {
           : Math.atan2(position.x, Math.max(2, position.z + 10)) + sweep;
         const length = solo ? 0.4 : 0.62 + 0.32 * Math.abs(sweep);
         matrix.makeRotationY(angle);
+        matrix.elements[5] = density;
         matrix.elements[0] *= 0.22;
         matrix.elements[2] *= 0.22;
         matrix.elements[8] *= length;

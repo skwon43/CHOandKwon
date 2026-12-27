@@ -121,3 +121,10 @@ GLB는 사운드체크에서 먼저 확인한 뒤 실제 /venue의 두 계정으
 `public/red-shift.webp`는 `2509efc`에서 추가했으며 운영 도메인에서 내려받은 파일과 로컬 원본의 SHA-256이 일치했다.
 
 [실측과 한계](../ROADMAP.md) · [기술 결정](../DECISIONS.md) · [운영 점검 기록](release-01/OPERATIONS_READINESS_KO.md)
+
+
+## B-03 아바타 연동 · 배포 전 로컬 변경 2026-12-27
+
+- 작업 기준은 `08de2cb`이다. 이 항목은 웹 작업본의 변경이며 기존 배포 기록은 그대로 유지한다. GLB나 Blender 원본은 수정하지 않았다.
+- `head`의 중립 방향, `pelvis`, `spine_02`, `spine_03`, 좌우의 `thigh`, `calf`, `foot`, `ball`, `upperarm`, `lowerarm`, `hand`, 오른손 손가락 뼈 이름과 축을 유지한다. 리그를 교체하면 스핀 도중 마이크가 입을 따르는지, 점프 착지와 드롭 자세에서 신발이 바닥을 뚫지 않는지 먼저 본다.
+- 회귀 검사는 `tests/world-club-motion.test.ts`와 [그래픽 검증 가이드](GRAPHICS_01_07_KO.md)를 참고한다. 공연장 우측 댄스 도구에서 8 → 9 → 0 → Auto 순으로 확인할 수 있다.

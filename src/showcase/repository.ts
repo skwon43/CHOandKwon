@@ -314,7 +314,13 @@ function livePerformanceTracks(now: Date, db = database) {
 
 export async function currentWorldShow(db: typeof database, userId: string, now: Date) {
   const row = await livePerformanceTracks(now, db)
+    .innerJoin(
+      "profiles as artistProfile",
+      "artistProfile.user_id",
+      "performances.artist_user_id",
+    )
     .select([
+      "artistProfile.public_id as artistId",
       "performances.public_id",
       "performances.artist_user_id",
       "performances.starts_at",
@@ -324,6 +330,7 @@ export async function currentWorldShow(db: typeof database, userId: string, now:
     .executeTakeFirst();
   return {
     performanceId: row?.public_id,
+    artistId: row?.artistId,
     showStart: row ? new Date(row.starts_at).getTime() : undefined,
     showEnd: row ? new Date(row.ends_at).getTime() : undefined,
     performer: row?.artist_user_id === userId,
@@ -337,6 +344,15 @@ export async function isCurrentVenuePerformer(userId: string, now: Date) {
       .where("performances.artist_user_id", "=", userId)
       .executeTakeFirst(),
   );
+}
+
+// The live endpoint only needs the current artist for its server-side role
+// check. Never put this identifier in a client payload.
+export async function liveSignalArtist(id: string, now = new Date()) {
+  return livePerformanceTracks(now)
+    .where("performances.public_id", "=", id)
+    .select("performances.artist_user_id")
+    .executeTakeFirst();
 }
 
 export async function canBroadcastLivePerformance(

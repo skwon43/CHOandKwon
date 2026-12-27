@@ -19,14 +19,15 @@ import {
   ScheduleChanges,
 } from "./live-schedule-view";
 import { PublicPerformanceFeature } from "./public-performance-view";
+import styles from "./public-schedule.module.css";
 import PublicScheduleLoading from "./public-schedule-loading";
 import {
   nextScheduleTransition,
   PublicScheduleError,
   SchedulePagination,
 } from "./public-schedule-navigation";
-import styles from "./public-schedule.module.css";
 import sectionStyles from "./schedule.module.css";
+import { SetTools } from "./set-tools";
 
 const copy = showcaseScheduleMessages[defaultLocale];
 const reservationCopy = showcaseReservationMessages[defaultLocale];
@@ -116,6 +117,14 @@ async function PublicShowcaseContent({
             <PublicScheduleError />
           )}
         </section>
+        {page === 1 && upcoming[0] && (
+          <SetTools
+            key={upcoming[0].id}
+            show={upcoming[0]}
+            link
+            serverTimeMs={serverTimeMs}
+          />
+        )}
         <div className={styles.columns}>
           <div className={styles.stack}>
             <section

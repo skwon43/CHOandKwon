@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { listenLabel } from "../../i18n/launch";
 import { defaultLocale } from "../../i18n/messages";
 import { publicShowcaseMessages } from "../../i18n/public-showcase-messages";
 import type { PublicPerformance } from "../../showcase/public-schedule";
 import { ServiceArtwork, ServiceCard, ServiceLink, ServiceStatus } from "../service-ui";
+import styles from "./public-schedule.module.css";
 import { localScheduleDay } from "./public-schedule-dates";
 import { publicPerformanceHref } from "./public-schedule-links";
-import styles from "./public-schedule.module.css";
-import { stageDuration } from "./schedule-view";
 import sectionStyles from "./schedule.module.css";
+import { stageDuration } from "./schedule-view";
+import { SetTools } from "./set-tools";
 
 const copy = publicShowcaseMessages[defaultLocale];
 
@@ -166,9 +168,11 @@ export function PublicPerformanceList({
 export function PublicPerformanceFeature({
   performance,
   detail = false,
+  serverTimeMs,
 }: {
   performance: PublicPerformance;
   detail?: boolean;
+  serverTimeMs?: number;
 }) {
   const Title = detail ? "h1" : "h3";
   const timeZone = useLocalScheduleTimeZone();
@@ -220,6 +224,13 @@ export function PublicPerformanceFeature({
             <dd>{stageDuration(performance.durationSeconds)}</dd>
           </dl>
         )}
+        {detail && (
+          <SetTools
+            key={performance.id}
+            show={performance}
+            serverTimeMs={serverTimeMs}
+          />
+        )}
         {detail && notice && <p className={styles.byline}>{notice}</p>}
         {(!detail || performance.canEnter) && (
           <div className={sectionStyles.controls}>
@@ -227,6 +238,9 @@ export function PublicPerformanceFeature({
               <ServiceLink href="/venue" tone="primary">
                 {copy.venueEntry}
               </ServiceLink>
+            )}
+            {performance.canEnter && (
+              <ServiceLink href="/listen">{listenLabel}</ServiceLink>
             )}
             {!detail && (
               <ServiceLink href={publicPerformanceHref(performance.id)}>

@@ -14,6 +14,8 @@ import {
 } from "./live-vocal-chain";
 import { captureMicrophoneError, type MicrophoneError } from "./microphone-error";
 
+import { createVoiceStandby } from "./voice-standby";
+
 type Bootstrap = {
   identity: PresenceIdentity | null;
   iceServers: string[];
@@ -75,6 +77,7 @@ export function useLivePerformance(
   const [reactions, setReactions] = useState<ReactionCounts>(emptyReactions);
   const [lastReaction, setLastReaction] = useState<{
     reaction: LiveReaction;
+    localPerformance?: string;
     displayName: string;
   } | null>(null);
   const remoteAudioRef = useRef<HTMLAudioElement>(null);
@@ -212,6 +215,7 @@ export function useLivePerformance(
       ? { iceServers: [{ urls: bootstrap.iceServers }] }
       : {};
 
+    const standby = createVoiceStandby(() => new RTCPeerConnection(rtcConfiguration));
     setTransportConnected(false);
     setMicrophone("idle");
     setVoice("waiting");
@@ -258,6 +262,7 @@ export function useLivePerformance(
     }
 
     function leaveVoice() {
+      standby.clear();
       if (!joinedWire) return;
       joinedWire = false;
       void send(
@@ -317,7 +322,7 @@ export function useLivePerformance(
       )
         return;
       existing?.connection.close();
-      const connection = new RTCPeerConnection(rtcConfiguration);
+      const connection = standby.take();
       peers.set(listenerId, { connection, startedAt: Date.now() });
       connection.addEventListener("connectionstatechange", () => {
         if (
@@ -357,7 +362,7 @@ export function useLivePerformance(
     async function answerOffer(message: Extract<LiveSignal, { type: "offer" }>) {
       if (!canReceive() || message.targetId !== connectionId || receivedStream) return;
       closeAudiencePeer("connecting");
-      const connection = new RTCPeerConnection(rtcConfiguration);
+      const connection = standby.take();
       audiencePeer = connection;
       artistSender = message.senderId;
       // A track event can precede the first packet. Do not keep a silent
@@ -506,6 +511,7 @@ export function useLivePerformance(
         });
         if (lifetime.signal.aborted || pollRequest !== request) return;
         if (response.status === 403 || response.status === 404) {
+          standby.clear();
           stopMicrophone();
           closeAudiencePeer();
         }
@@ -542,6 +548,7 @@ export function useLivePerformance(
     }
 
     function offline() {
+      standby.clear();
       setTransportConnected(false);
       window.clearTimeout(pollTimer);
       pollRequest?.abort();
@@ -640,7 +647,17 @@ export function useLivePerformance(
         }
         announcing = true;
         await send(marker);
-        if (canCapture() && captureGeneration === reservation) setMicrophone("live");
+        if (canCapture() && captureGeneration === reservation) {
+          setMicrophone("live");
+          if (!peers.size)
+            standby.prepare(
+              () =>
+                canCapture() &&
+                localStream === ownedStream &&
+                !peers.size &&
+                navigator.onLine,
+            );
+        }
         void navigator.mediaDevices
           .enumerateDevices()
           .then((devices) =>
@@ -680,7 +697,7 @@ export function useLivePerformance(
       if (gatesRef.current.identityKey !== identityKey) return;
       const displayName = bootstrap.identity?.displayName ?? "Audience";
       setReactions((current) => ({ ...current, [reaction]: current[reaction] + 1 }));
-      setLastReaction({ reaction, displayName });
+      setLastReaction({ reaction, displayName, localPerformance: activePerformanceId });
       void send({
         type: "reaction",
         performanceId: activePerformanceId,
@@ -691,6 +708,26 @@ export function useLivePerformance(
     };
 
     online();
+    // Initialize the browser's local media engine during live venue entry,
+    // never on the music play click. No SDP, tracks, ICE or ready messages
+    // until the listener actually chooses playback.
+    if (
+      !isPerformer &&
+      artistPublicId &&
+      gatesRef.current.allowMicrophone &&
+      !gatesRef.current.receiveVoice
+    ) {
+      standby.prepare(
+        () =>
+          !lifetime.signal.aborted &&
+          !document.hidden &&
+          navigator.onLine &&
+          gatesRef.current.allowMicrophone &&
+          !gatesRef.current.receiveVoice &&
+          gatesRef.current.identityKey === identityKey &&
+          gatesRef.current.performanceId === activePerformanceId,
+      );
+    }
     const listenerTimer = window.setInterval(listenerReady, 3_000);
     window.addEventListener("online", online);
     window.addEventListener("offline", offline);
@@ -715,7 +752,7 @@ export function useLivePerformance(
       sendReactionRef.current = () => undefined;
       setTransportConnected(false);
     };
-  }, [bootstrap, identityKey, isPerformer, performanceId]);
+  }, [artistPublicId, bootstrap, identityKey, isPerformer, performanceId]);
 
   const enableVoice = useCallback(() => {
     const audio = remoteAudioRef.current;

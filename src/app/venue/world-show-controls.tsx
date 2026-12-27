@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { label } from "../../i18n/launch";
 import { defaultLocale } from "../../i18n/messages";
 import type { WorldGuest } from "../../venue/world-contract";
 import {
+  artistGestures,
   type CameraMode,
-  type Command,
   commands,
   defaultStyle,
+  type LiveCommand,
   type Program,
   type ShowDesk,
   type Style,
@@ -17,15 +19,22 @@ export type VenueControls = {
   cameraMode: CameraMode;
   hide: () => void;
   photo: () => void;
-  clip: (vertical?: boolean, onError?: () => void) => boolean;
-  dance: (index: number) => void;
+  clip: (
+    vertical?: boolean,
+    onError?: () => void,
+    seconds?: 12 | 15 | 30,
+    onDone?: () => void,
+  ) => boolean;
+  dance: (index?: number) => void;
   setCameraMode: (value: CameraMode) => void;
   distanceSound: boolean;
   setDistanceSound: (value: boolean) => void;
   changeStyle: (value: Style) => void;
   publishProgram: (id: string, plan: Program) => void;
-  directShow: (id: string, action: Command) => void;
-  metrics: () => { fps: number; drawCalls: number; triangles: number } | undefined;
+  directShow: (id: string, action: LiveCommand) => void;
+  metrics: () =>
+    | { fps: number; drawCalls: number; triangles: number; queue: string }
+    | undefined;
 };
 const copy = {
   en: {
@@ -41,6 +50,18 @@ const copy = {
     hide: "Hide HUD",
     error: "Video capture unavailable",
     dance: "Dance",
+    moves: [
+      "Pocket",
+      "Skate",
+      "Body Roll",
+      "Lock",
+      "Running Man",
+      "Drop Low",
+      "Liquid",
+      "Jump Up",
+      "Spin",
+    ],
+    autoDance: "Auto · Follow the music",
     stopDance: "Stop",
     eyes: "First person",
     stage: "Stage",
@@ -82,6 +103,18 @@ const copy = {
     hide: "HUD 숨기기",
     error: "녹화 불가",
     dance: "춤",
+    moves: [
+      "포켓",
+      "스케이트",
+      "바디 롤",
+      "락킹",
+      "러닝맨",
+      "드롭 로우",
+      "웨이브",
+      "점프",
+      "스핀",
+    ],
+    autoDance: "자동 · 음악에 맞춰 춤추기",
     stopDance: "정지",
     eyes: "1인칭",
     stage: "무대 감상",
@@ -123,6 +156,18 @@ const copy = {
     hide: "HUDを隠す",
     error: "録画不可",
     dance: "ダンス",
+    moves: [
+      "ポケット",
+      "スケート",
+      "ボディロール",
+      "ロック",
+      "ランニングマン",
+      "ドロップ",
+      "ウェーブ",
+      "ジャンプ",
+      "スピン",
+    ],
+    autoDance: "自動 · 音楽に合わせる",
     stopDance: "停止",
     eyes: "一人称",
     stage: "ステージ",
@@ -152,6 +197,58 @@ const copy = {
     calls: "描画",
   },
 }[defaultLocale];
+export function DancePad({
+  controls,
+  guest,
+}: {
+  controls: VenueControls;
+  guest?: WorldGuest;
+}) {
+  const [queue, showQueue] = useState("");
+  const metrics = useRef(controls.metrics);
+  useEffect(() => {
+    const timer = setInterval(() => showQueue(metrics.current()?.queue ?? ""), 120);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <fieldset
+      className={styles.dances}
+      aria-label={copy.dance}
+      disabled={!guest || !!guest.seat}
+    >
+      <span className={styles.combo} data-testid="dance-combo">
+        {queue
+          ? `♫  ${queue}`
+          : {
+              en: "Queue on beat · Dance to jump on drops",
+              ko: "연속 입력으로 콤보 · 댄스 중 드롭에 점프",
+              ja: "連続入力でコンボ · ダンス中はドロップでジャンプ",
+            }[defaultLocale]}
+      </span>
+      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => (
+        <button
+          key={n}
+          type="button"
+          aria-pressed={guest?.dance === n}
+          aria-keyshortcuts={String(n)}
+          data-testid={`world-dance-${n}`}
+          onClick={() => controls.dance(n)}
+        >
+          <span>{n}</span>
+          {n ? copy.moves[n - 1] : copy.stopDance}
+        </button>
+      ))}
+      <button
+        type="button"
+        data-testid="world-dance-auto"
+        aria-pressed={!!guest && guest.dance === undefined}
+        onClick={() => controls.dance()}
+      >
+        {copy.autoDance}
+      </button>
+    </fieldset>
+  );
+}
 export function RoomControls({
   hide,
   controls,
@@ -162,12 +259,7 @@ export function RoomControls({
   guest?: WorldGuest;
 }) {
   const [film, setFilm] = useState<"idle" | "busy" | "error">("idle");
-  useEffect(() => {
-    if (film === "busy") {
-      const timer = setTimeout(() => setFilm("idle"), 12100);
-      return () => clearTimeout(timer);
-    }
-  }, [film]);
+  const [seconds, duration] = useState<15 | 30>(15);
   const read = useRef(controls.metrics);
   const [stats, setStats] = useState<ReturnType<VenueControls["metrics"]>>();
   useEffect(() => {
@@ -219,7 +311,14 @@ export function RoomControls({
           data-testid="venue-clip"
           disabled={film === "busy" || stats === undefined}
           onClick={() => {
-            if (controls.clip()) {
+            if (
+              controls.clip(
+                false,
+                () => setFilm("error"),
+                12,
+                () => setFilm("idle"),
+              )
+            ) {
               controls.setCameraMode("cinema");
               setFilm("busy");
             } else setFilm("error");
@@ -232,7 +331,14 @@ export function RoomControls({
           data-testid="venue-shorts"
           disabled={film === "busy" || stats === undefined}
           onClick={() => {
-            if (controls.clip(true, () => setFilm("error"))) {
+            if (
+              controls.clip(
+                true,
+                () => setFilm("error"),
+                seconds,
+                () => setFilm("idle"),
+              )
+            ) {
               controls.setCameraMode("portrait");
               setFilm("busy");
             } else setFilm("error");
@@ -240,27 +346,27 @@ export function RoomControls({
         >
           {
             {
-              en: "9:16 · 12s silent",
-              ko: "세로 9:16 · 무음 12초",
-              ja: "縦 9:16 · 無音12秒",
+              en: "9:16 · Silent",
+              ko: "세로 9:16 · 무음",
+              ja: "縦 9:16 · 無音",
             }[defaultLocale]
           }
         </button>
+        <select
+          data-testid="shorts-duration"
+          aria-label={label("Portrait length", "세로 영상 길이", "縦動画の長さ")}
+          value={seconds}
+          disabled={film === "busy"}
+          onChange={(e) => duration(e.target.value === "30" ? 30 : 15)}
+        >
+          <option value="15">15s</option>
+          <option value="30">30s</option>
+        </select>
         <button type="button" data-testid="venue-clean" onClick={hide}>
           {copy.hide}
         </button>
       </div>
-      <div className={styles.dances}>
-        {copy.dance}
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" onClick={() => controls.dance(n)}>
-            {n}
-          </button>
-        ))}
-        <button type="button" onClick={() => controls.dance(0)}>
-          0 · {copy.stopDance}
-        </button>
-      </div>
+      <DancePad controls={controls} guest={guest} />
       {stats && (
         <output className={styles.meter}>
           {stats.fps} FPS · {stats.drawCalls} {copy.calls}
@@ -337,7 +443,7 @@ export function LiveDesk({
   const active = desk?.performanceId === id ? desk : undefined;
   const cooling =
     active?.solo && serverTime !== undefined && serverTime - active.solo.at < 4000;
-  const [pending, setPending] = useState<Command | null>(null);
+  const [pending, setPending] = useState<LiveCommand | null>(null);
   useEffect(() => {
     if (!pending) return;
     const timer = setTimeout(() => setPending(null), 560);
@@ -374,6 +480,56 @@ export function LiveDesk({
             }}
           >
             {copy.actions[i]}
+          </button>
+        ))}
+      </div>
+      <h3>
+        {
+          { en: "Stage gestures", ko: "무대 제스처", ja: "ステージアクション" }[
+            defaultLocale
+          ]
+        }
+      </h3>
+      <div>
+        <button
+          type="button"
+          data-testid="desk-Unison"
+          disabled={
+            !!pending ||
+            !!(active?.rallyAt && serverTime && serverTime < active.rallyAt + 12000)
+          }
+          onClick={() => {
+            controls.directShow(id, "Unison");
+            setPending("Unison");
+          }}
+        >
+          {label("Group dance", "단체 댄스", "一斉ダンス")}
+        </button>
+        {artistGestures.map((cmd, i) => (
+          <button
+            key={cmd}
+            type="button"
+            data-testid={`desk-${cmd}`}
+            disabled={
+              !!pending ||
+              !!(
+                active?.gesture &&
+                serverTime !== undefined &&
+                serverTime - active.gesture.at < 2400
+              )
+            }
+            onClick={() => {
+              controls.directShow(id, cmd);
+              setPending(cmd);
+            }}
+          >
+            {
+              {
+                en: ["Hands up", "Wave", "Mic out"],
+                ko: ["호응 유도", "손 흔들기", "마이크 내밀기"],
+                ja: ["盛り上げる", "手を振る", "マイクを向ける"],
+              }[defaultLocale][i]
+            }
           </button>
         ))}
       </div>

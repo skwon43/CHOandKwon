@@ -7,7 +7,7 @@ export type WorldPose = {
   floor: number;
   heading: number;
   clip: "Idle" | "Walk";
-  /** Omitted for automatic movement, 0 for still, 1–5 for a selected dance. */
+  /** Omitted for automatic movement, 0 for still, 1–9 for a selected dance. */
   dance?: number;
 };
 
@@ -52,6 +52,12 @@ export type WorldSnapshot = {
   guests: WorldGuest[];
   awaitingPose?: boolean;
   desk?: ShowDesk;
+  crowd?: {
+    performanceId: string;
+    energy: number;
+    encores?: number;
+    requested?: boolean;
+  };
   seatsEnabled?: boolean;
   serverTime?: number;
   seatRejection?: WorldSeatRejection;

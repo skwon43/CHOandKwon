@@ -1,0 +1,36 @@
+.room {
+  display: grid;
+  align-content: end;
+  gap: 1.1rem;
+  min-height: min(65svh, 42rem);
+  isolation: isolate;
+  overflow-wrap: anywhere;
+  padding: clamp(1.2rem, 5vw, 4rem);
+  color: #faf8f4;
+  background:
+    linear-gradient(15deg, #09090cf7 14%, #0b0a0fb8 56%, #0b0a0f12),
+    url(/sublevel-01-hero.webp) 55% 40% / cover;
+  border: 1px solid #ffffff2e;
+  border-radius: 1rem;
+}
+.room h1 {
+  font-size: clamp(2.2rem, 8vw, 6.5rem);
+  letter-spacing: -0.05em;
+  line-height: 1;
+  margin: 0;
+}
+.room p {
+  color: #dfdce5;
+  margin: 0;
+}
+.row {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tag {
+  font: 700 0.8rem monospace;
+  color: #dcfb84;
+  letter-spacing: 0.13em;
+}

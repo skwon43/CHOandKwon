@@ -146,6 +146,11 @@ try {
     assert.deepEqual(results, [200, fixtureWav(599).length, 206, "RIFF", 206, 8, 416]);
     log({ results, cancelled: 30 });
   }
+  const dancing = process.argv.includes("--dance");
+  if (dancing) {
+    await page.getByTestId("world-play-canvas").focus();
+    await page.keyboard.press("8");
+  }
   const begin = performance.now(),
     finish = begin + minutes * 60000;
   let last = await snapshot(),
@@ -163,6 +168,9 @@ try {
       Math.round(((sample.frames - last.frames) * 10000) / (now - lastAt)) / 10;
     if (!sample.playing) audioGaps++;
     samples.push({ ...sample, fps });
+    if (dancing) {
+      await page.keyboard.press(String([9, 6, 7, 5, 8][(samples.length - 1) % 5]));
+    }
     if (samples.length % 10 === 0 || samples.length === 1)
       log({
         seconds: Math.round((now - begin) / 1000),
@@ -202,7 +210,9 @@ try {
     median: fps[Math.floor(fps.length / 2)],
     max: fps.at(-1),
     peakHeap: Math.max(...samples.map((s) => s.heap)),
+    initialHeap: samples[0].heap,
     lastHeap: last.heap,
+    heapSeries: samples.map((s) => s.heap),
     reentries,
   });
   assert.equal(errors.length + audioGaps + losses + crashes, 0);

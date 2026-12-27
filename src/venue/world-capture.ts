@@ -32,7 +32,13 @@ export function createCapture(canvas: HTMLCanvasElement) {
         if (blob && !closed) download(blob);
       }, "image/png");
     },
-    clip(vertical = false, onError?: () => void) {
+    clip(
+      vertical = false,
+      onError?: () => void,
+      seconds: 12 | 15 | 30 = 12,
+      onDone?: () => void,
+      credit?: () => { artist: string; song: string },
+    ) {
       if (
         stop ||
         closed ||
@@ -60,8 +66,13 @@ export function createCapture(canvas: HTMLCanvasElement) {
           };
           recorder.onstop = () => {
             release();
-            if (parts.length && !closed)
-              download(new Blob(parts, { type: recorder.mimeType || parts[0].type }));
+            if (closed) return;
+            if (!parts.length) {
+              onError?.();
+              return;
+            }
+            download(new Blob(parts, { type: recorder.mimeType || parts[0].type }));
+            onDone?.();
           };
           recorder.onerror = () => {
             recorder.onstop = null;
@@ -72,7 +83,7 @@ export function createCapture(canvas: HTMLCanvasElement) {
           stop = () => {
             if (recorder.state !== "inactive") recorder.stop();
           };
-          timer = setTimeout(stop, 12000);
+          timer = setTimeout(stop, seconds * 1000);
           return true;
         } catch {
           release();
@@ -97,6 +108,19 @@ export function createCapture(canvas: HTMLCanvasElement) {
         last = Number.isFinite(last) ? now - ((now - last) % (1000 / 24)) : now;
         const { x, y, w, h } = centerCrop(canvas.width, canvas.height);
         ctx.drawImage(canvas, x, y, w, h, 0, 0, 540, 960);
+        if (credit) {
+          const { artist, song } = credit();
+          ctx.fillStyle = "rgba(6,5,10,.72)";
+          ctx.fillRect(20, 765, 500, 124);
+          ctx.fillStyle = "#dcfb84";
+          ctx.font = "bold 15px Arial";
+          ctx.fillText("FIRST STAGE     /     SUBLEVEL 01", 40, 794);
+          ctx.fillStyle = "white";
+          ctx.font = "900 31px Arial";
+          ctx.fillText(artist || "FIRST STAGE", 40, 835, 452);
+          ctx.font = "20px Arial";
+          ctx.fillText(song, 40, 868, 452);
+        }
         // Chrome queues the initial canvas frame when captureStream is created.
         if (first) {
           first = false;

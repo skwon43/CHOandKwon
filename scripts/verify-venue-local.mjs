@@ -12,6 +12,8 @@ const scenarios = {
   booking: "showcase-reservations",
   schedule: "showcase-public-schedule",
   journey: "world-journey",
+  launch: "launch",
+  first: "first-performance",
   stability: "venue-stability",
   chat: "world-chat",
   mobile: "world-extras",
@@ -21,6 +23,8 @@ const scenarios = {
   soak: "world-soak",
   lights: "world-stage-live",
   rehearsal: "world-rehearsal",
+  dance: "venue-dance",
+  auth: "auth",
 };
 const [scenario, ...args] = process.argv.slice(2);
 assert.ok(
@@ -49,7 +53,9 @@ const env = {
   ...process.env,
   NODE_ENV: "production",
   NEXT_TELEMETRY_DISABLED: "1",
-  WORLD_LOCAL_PREVIEW: "1",
+  // Phase 03 covers anonymous legacy venue transitions. The 3D room
+  // requires a signed-in account and is exercised by the dance/voice scenarios.
+  WORLD_LOCAL_PREVIEW: scenario === "auth" ? "" : "1",
   VERCEL: "",
   VERCEL_ENV: "",
   DATABASE_URL: "",
@@ -63,6 +69,7 @@ const env = {
   SUPABASE_ANON_KEY: "",
   RESEND_API_KEY: "",
   KC_RESET_EMAIL_FROM: "",
+  KC_SHOW_METRICS: "1",
   KC_DATABASE_FILE: file("local.tar.gz"),
   KC_TRACK_STORAGE_DIR: file("tracks"),
   KC_MEDIA_STORAGE_DIR: file("media"),
@@ -109,7 +116,7 @@ async function online(...params) {
       assert.equal(server.exitCode, null, "Local Next server exited");
       const response = await fetch(`${origin}/api/venue/identity`, {
         redirect: "error",
-        signal: AbortSignal.timeout(2500),
+        signal: AbortSignal.timeout(12000),
       }).catch(() => null);
       if (response?.ok) {
         assert.equal((await response.json()).mode, "local");

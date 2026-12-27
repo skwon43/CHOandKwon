@@ -283,6 +283,7 @@ export function createWorldStageLighting(
       serverNow = 0,
       cheer = 0,
       duration = 0,
+      dynamics?: import("./world-dynamics").ShowDynamics,
     ) {
       const settings = budget[tier];
       intro = houseCue(cue.elapsedSeconds, cue.preset !== "STANDBY", reduced);
@@ -296,7 +297,12 @@ export function createWorldStageLighting(
       intro.key += 0.34 * credit.close;
       passage = phrase?.part ?? "Standby";
       feedback = reduced ? 0 : cheer;
-      const targetDrive = reduced ? 1 : (phrase?.drive ?? 1) + feedback * 0.24;
+      const heat = reduced ? 0 : (dynamics?.heat ?? 0);
+      const burst = reduced ? 0 : (dynamics?.burst ?? 0);
+      const dip = reduced ? 0 : (dynamics?.dip ?? 0);
+      const targetDrive = reduced
+        ? 1
+        : (phrase?.drive ?? 1) + feedback * 0.24 + heat * 0.17 + burst * 0.21;
       drive += (targetDrive - drive) * (1 - Math.exp(-dt * 4));
       const solo = !reduced && desk?.solo ? soloLevel(serverNow - desk.solo.at) : 0;
       intro.rig *= 1 - 0.93 * solo;
@@ -307,6 +313,7 @@ export function createWorldStageLighting(
       const swell = reduced ? 0 : (phrase?.swell ?? 0);
       const drop = reduced ? 0 : (phrase?.hit ?? 0);
       if (!reduced && !solo && cue.preset !== "STANDBY") {
+        intro.rig *= (1 - dip * 0.82) * (1 + burst * 0.22);
         intro.rig *= passage === "Break" ? 0.46 : 1 - 0.39 * swell;
         intro.key += passage === "Break" ? 0.34 : 0.17 * swell;
       }
@@ -316,7 +323,8 @@ export function createWorldStageLighting(
         lastScene = sceneName;
         lastFixtureUpdateMs = -Infinity;
       }
-      showLaser = (desk?.lasers ?? true) && passage !== "Break" && swell < 0.78;
+      showLaser =
+        (desk?.lasers ?? true) && passage !== "Break" && swell < 0.78 && dip < 0.35;
       if (tier !== quality) {
         quality = tier;
         scene.environmentIntensity = settings.reflection * 0.8 * roomEnvironmentScale;
@@ -347,7 +355,8 @@ export function createWorldStageLighting(
       displayUniforms.showSleeve.value =
         desk?.cover && displayUniforms.sleeve.value ? 1 : 0;
       displayUniforms.lettering.value = displayUniforms.bill.value ? credit.amount : 0;
-      displayUniforms.response.value = feedback;
+      displayUniforms.squeeze.value = dip;
+      displayUniforms.response.value = Math.max(feedback, burst, heat * 0.34);
       const glitchAge = desk?.glitchAt ? (serverNow - desk.glitchAt) / 1000 : -1;
       displayUniforms.tear.value =
         reduced || glitchAge < 0 ? 0 : Math.max(0, 1 - glitchAge / 1.65);
@@ -357,12 +366,18 @@ export function createWorldStageLighting(
       const attack = Math.min(1, Math.max(0, (pulse - 0.065) / 0.79));
       const impact = Math.min(
         1,
-        attack * attack * (3 - 2 * attack) + (phrase?.hit ?? 0) * strength * 0.32,
+        attack * attack * (3 - 2 * attack) +
+          (phrase?.hit ?? 0) * strength * 0.32 +
+          burst * 0.86 +
+          heat * attack * 0.22,
       );
       displayUniforms.music.value.set(bass, body, air, pulse);
       displayUniforms.impact.value = impact;
       displayUniforms.build.value = (phrase?.swell ?? 0) * strength;
-      displayUniforms.resonance.value = Math.min(1.35, strength * intro.rig * drive);
+      displayUniforms.resonance.value = Math.min(
+        1.35,
+        strength * intro.rig * drive * (1 + heat * 0.36),
+      );
       lasers.visible =
         showLaser && effects.beams && tier !== "low" && strength * intro.rig > 0.001;
       footlights.visible = effects.beams && tier !== "low" && !reduced;

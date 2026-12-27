@@ -32,7 +32,11 @@ const source = await chromium.launch({
 });
 const channel = process.argv.includes("--chrome") ? "chrome" : "msedge";
 const receiver = await chromium.launch({ channel });
-const artist = await source.newPage({ reducedMotion: "reduce" });
+const stage = process.argv.includes("--stage");
+const artist = await source.newPage({
+  reducedMotion: stage ? "no-preference" : "reduce",
+  viewport: { width: 960, height: 540 },
+});
 const fan = await receiver.newPage({
   viewport: { width: 390, height: 844 },
   hasTouch: true,
@@ -53,6 +57,15 @@ function instrument(slow) {
   window.soundProbe = monitor;
   const trace = [];
   window.voiceTrace = trace;
+  window.stalls = [];
+  new PerformanceObserver((list) => {
+    for (const e of list.getEntries())
+      if (e.duration >= 80)
+        window.stalls.push([
+          performance.timeOrigin + e.startTime,
+          Math.round(e.duration),
+        ]);
+  }).observe({ type: "longtask", buffered: true });
   const stamp = (label) =>
     trace.push([label, Math.round(performance.timeOrigin + performance.now())]);
   const Original = window.RTCPeerConnection;
@@ -131,7 +144,7 @@ function instrument(slow) {
     }, 5);
   };
 }
-async function join(page, name) {
+async function provision(page, name) {
   page.setDefaultTimeout(18000);
   page.on("pageerror", (e) => errors.push(e.message.slice(0, 100)));
   await page.addInitScript(instrument, slowPeer && page === fan);
@@ -144,7 +157,10 @@ async function join(page, name) {
     },
   });
   assert.equal(r.status(), 200);
-  await page.goto(url("/venue"));
+}
+async function join(page, name) {
+  if (name) await provision(page, name);
+  await page.goto(url(stage ? "/venue?worldDiagnostics=1" : "/venue"));
   await button(page, "Skip").click();
   await expect(page.getByTestId("world-hud-status")).toContainText("Connected");
 }
@@ -222,7 +238,10 @@ async function measure() {
   assert.ok(transport.received > 0);
 }
 try {
-  await join(artist, "Mic probe");
+  if (stage) {
+    await provision(artist, "Mic probe");
+    await provision(fan, "Mobile probe");
+  } else await join(artist, "Mic probe");
   const tone = fixtureWav(300);
   const r = await artist.request.post(url("/api/tracks"), {
     headers,
@@ -239,14 +258,108 @@ try {
     data: { trackPublicId: (await r.json()).publicId },
   });
   assert.equal(q.status(), 201);
+  if (stage) await join(artist);
   await button(artist, "Join listening").click();
   await playing(artist);
+  if (stage) {
+    await artist.getByTestId("world-header-settings").click();
+    const check = artist.getByTestId("mic-check");
+    await check.locator("summary").click();
+    await check.locator("select").first().selectOption("warm");
+    assert.ok(
+      await check.evaluate((box) => box.scrollWidth <= box.clientWidth + 2),
+      "Mic preflight overflow",
+    );
+    await artist.getByTestId("mic-check-toggle").click();
+    await artist.waitForFunction(
+      () => {
+        const box = document.querySelector('[data-testid="mic-check"]');
+        return box?.dataset.state === "ready" && box.querySelector("meter").value > -58;
+      },
+      undefined,
+      { timeout: 12000 },
+    );
+    await artist.getByTestId("monitor-headphones").check();
+    await artist.getByTestId("monitor-headphones").uncheck();
+    assert.equal(await artist.evaluate(() => window.soundProbe.peer === null), true);
+    await artist.getByTestId("world-dock-close").click();
+    await artist.waitForFunction(() =>
+      window.soundProbe.stream.getTracks().every((t) => t.readyState === "ended"),
+    );
+    console.log("PASS preflight level, no peer, release on close");
+    if (process.argv.includes("--timeout-check")) {
+      await artist.getByTestId("world-header-settings").click();
+      const began = performance.now();
+      await artist.getByTestId("mic-check-toggle").click();
+      await artist.waitForFunction(
+        () =>
+          document.querySelector('[data-testid="mic-check"]')?.dataset.state ===
+          "ready",
+      );
+      await artist.waitForFunction(
+        () =>
+          document.querySelector('[data-testid="mic-check"]')?.dataset.state ===
+            "idle" &&
+          window.soundProbe.stream.getTracks().every((t) => t.readyState === "ended"),
+        undefined,
+        { timeout: 35000 },
+      );
+      assert.equal(await artist.evaluate(() => window.soundProbe.peer === null), true);
+      const elapsed = Math.round(performance.now() - began);
+      assert.ok(elapsed >= 29900);
+      console.log("PASS mic timeout ms", elapsed);
+      await artist.getByTestId("world-dock-close").click();
+    }
+  }
   await artist.getByTestId("world-live-controls").click();
+  if (stage) {
+    await artist.getByTestId("backstage").waitFor();
+    const applied = artist.locator('select:has(option[value="warm"])');
+    assert.equal(await applied.first().inputValue(), "warm");
+  }
   await button(artist, "Start microphone").click();
   await artist
     .getByText("Your microphone is live for connected audience members.")
     .waitFor();
-  await join(fan, "Mobile probe");
+  if (stage) {
+    await artist.waitForFunction(
+      () => window.venueRenderSnapshot?.()?.headliner?.singing,
+    );
+    await artist.getByTestId("world-panel-dance").click();
+    for (const move of [8, 9]) {
+      await artist.getByTestId(`world-dance-${move}`).click();
+      await artist.waitForFunction((move) => {
+        const s = window.venueRenderSnapshot();
+        return s.headliner?.singing && s.player.dancing && s.player.dance === move;
+      }, move);
+      await pause(2700);
+    }
+    await artist.getByTestId("world-live-controls").click();
+    console.log("PASS 3D microphone with jump and spin");
+  }
+  const enterAt = performance.now();
+  let negotiating = false;
+  let earlySignals = 0;
+  fan.on("request", (r) => {
+    if (!negotiating && r.method() === "POST" && r.url() === url("/api/showcase/live"))
+      earlySignals++;
+  });
+  await join(fan, stage ? undefined : "Mobile probe");
+  assert.equal(earlySignals, 0);
+  assert.ok(
+    await fan.evaluate(() => {
+      const p = window.soundProbe.peer;
+      return (
+        !window.soundProbe.stream &&
+        (!p ||
+          (!p.localDescription &&
+            !p.remoteDescription &&
+            !p.getSenders().length &&
+            !p.getReceivers().length &&
+            p.iceGatheringState === "new"))
+      );
+    }),
+  );
   if (dropAnswer)
     await fan.route("**/api/showcase/live", (route) => {
       if (
@@ -268,6 +381,7 @@ try {
       offers++;
   });
   const start = performance.now();
+  negotiating = true;
   for (const [label, page] of [
     ["tx", artist],
     ["rx", fan],
@@ -301,6 +415,9 @@ try {
       version: receiver.version(),
       joinMs,
       micMs,
+      entryMs: Math.round(start - enterAt),
+      totalMs: Math.round(start - enterAt) + micMs,
+      earlySignals,
       offers,
       dropped,
       deltaMs: await delta(),
@@ -315,6 +432,45 @@ try {
       ]),
     ),
   );
+  for (const [side, page] of [
+    ["tx", artist],
+    ["rx", fan],
+  ]) {
+    console.log(
+      "timing",
+      side,
+      JSON.stringify(
+        await page.evaluate((t) => {
+          const at = (x) => Math.round(x - t);
+          const scene = window.venueRenderSnapshot?.();
+          return {
+            stalls: window.stalls
+              .filter(([start, d]) => start + d >= t - 200)
+              .map(([start, d]) => [at(start), d])
+              .slice(-10),
+            peer: window.voiceTrace
+              .filter(([, start]) => start >= t)
+              .map(([label, start]) => [label, at(start)])
+              .slice(-15),
+            world: scene?.startup,
+            frames: scene?.frames,
+            requests: performance
+              .getEntriesByType("resource")
+              .filter(
+                (e) =>
+                  e.name.includes("/api/showcase/live") &&
+                  performance.timeOrigin + e.startTime > t - 500,
+              )
+              .map((e) => [
+                at(performance.timeOrigin + e.startTime),
+                Math.round(e.duration),
+              ])
+              .slice(-22),
+          };
+        }, browserStart),
+      ),
+    );
+  }
   if (dropAnswer) assert.ok(dropped && offers >= 2);
   else if (slowPeer)
     assert.equal(offers, 1, "Do not replace the offer during negotiation");
@@ -372,6 +528,7 @@ try {
       await pause(i === 4 ? 6500 : 1800);
       const t = performance.now();
       await fan.context().setOffline(false);
+      const onlineMs = Math.round(performance.now() - t);
       if (i >= 5)
         await network.send("Network.emulateNetworkConditions", {
           offline: false,
@@ -390,7 +547,12 @@ try {
       const voice = Math.round(performance.now() - t);
       await pause(600);
       const diff = await delta();
-      const row = { round: i + 1, music, voice, diff };
+      const setupMs = await fan.evaluate(() => {
+        const recent = (label) =>
+          window.voiceTrace.findLast(([key]) => key === label)?.[1] ?? 0;
+        return recent("constructed") - recent("construct");
+      });
+      const row = { round: i + 1, music, voice, diff, onlineMs, setupMs };
       samples.push(row);
       console.log(JSON.stringify(row));
     }
@@ -412,6 +574,12 @@ try {
       { timeout: 12000 },
     );
     await audible();
+    await artist.getByTestId("stop-live-mic").click();
+    await button(artist, "Start microphone").waitFor();
+    await artist.waitForFunction(() =>
+      window.soundProbe.stream.getTracks().every((t) => t.readyState === "ended"),
+    );
+    console.log("PASS quick microphone cut");
     console.log(
       "Performer safely restarted after network loss",
       JSON.stringify(errors),

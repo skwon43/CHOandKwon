@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { isSameOrigin } from "../../../../auth/request-origin";
 import { database, persistDatabase } from "../../../../db/database";
 import { currentWorldShow } from "../../../../showcase/repository";
+import { metricsEnabled, recordSet } from "../../../../showcase/set-metrics";
 import {
   worldArtManifestForMode,
   worldClientManifestMatches,
@@ -109,6 +110,7 @@ export async function POST(request: Request) {
       identity: member.identity,
       role: show.performer ? "performer" : "audience",
       performanceId: show.performanceId,
+      artistId: show.artistId,
       showStart: show.showStart,
       showEnd: show.showEnd,
       message,
@@ -117,6 +119,19 @@ export async function POST(request: Request) {
       now,
       eventId: randomUUID(),
     });
+    let measured = false;
+    if (metricsEnabled() && show.performanceId && next.snapshot.active) {
+      const count = next.audience;
+      const id = show.performanceId;
+      const old = state.measured?.id === id ? state.measured.peak : -1;
+      const entry = message.type === "join" && !show.performer && expiry <= now;
+      if (count > old || entry) {
+        await recordSet(transaction, id, { peak: count, entries: entry ? 1 : 0 });
+        measured = true;
+        next.state.measured = { id, peak: Math.max(count, old) };
+        next.changed = true;
+      }
+    }
     const save =
       message.type === "sync" && next.snapshot.active ? message.style : undefined;
     if (save) {
@@ -135,7 +150,7 @@ export async function POST(request: Request) {
         .set({ state: JSON.stringify(next.state) })
         .where("room_key", "=", roomKey)
         .execute();
-    return { ...next, stored: !!save };
+    return { ...next, stored: !!save || measured };
   });
   if (result.stored) await persistDatabase();
   if (member.mode === "preview" && result.changed) await notifyWorldChange();

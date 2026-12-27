@@ -18,6 +18,7 @@ import { LocalPerformanceTime } from "../showcases/public-performance-view";
 import { publicPerformanceHref } from "../showcases/public-schedule-links";
 import { nextScheduleTransition } from "../showcases/public-schedule-navigation";
 import styles from "./my-performances.module.css";
+import { Recap } from "./recap";
 
 const copy = studioPerformanceMessages[defaultLocale];
 const booking = showcaseReservationMessages[defaultLocale];
@@ -104,6 +105,7 @@ function PerformanceRecord({ performance }: { performance: ArtistPerformance }) 
             {copy.replacement}
           </ServiceLink>
         )}
+        {status === "completed" && <Recap show={performance} />}
         {current && performance.trackPublicId && (
           <ServiceLink tone="quiet" href={publicPerformanceHref(performance.id)}>
             {copy.performance}

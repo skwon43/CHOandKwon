@@ -49,10 +49,23 @@ try {
     document.body.append(input);
     return input;
   });
-  for (const type of ["photo", "video"]) {
-    const next = p.waitForEvent("download");
-    await p.getByTestId(type === "photo" ? "venue-photo" : "venue-clip").click();
+  for (const type of [
+    "photo",
+    "video",
+    ...(process.argv.includes("--portrait") ? ["short15", "short30"] : []),
+  ]) {
+    const seconds = type === "short15" ? 15 : type === "short30" ? 30 : 0;
+    if (seconds) await p.getByTestId("shorts-duration").selectOption(String(seconds));
+    const next = p.waitForEvent("download", { timeout: seconds * 1000 + 26000 });
+    const started = Date.now();
+    await p
+      .getByTestId(
+        seconds ? "venue-shorts" : type === "photo" ? "venue-photo" : "venue-clip",
+      )
+      .click();
     const dl = await next;
+    const elapsed = Date.now() - started;
+    if (seconds) assert.ok(elapsed >= seconds * 1000 - 100);
     await upload.asElement().setInputFiles(await dl.path());
     const stats = await upload.evaluate(async (input, photo) => {
       const url = URL.createObjectURL(input.files[0]);
@@ -79,6 +92,7 @@ try {
           changed = a.filter((v, i) => Math.abs(v - b[i]) > 5).length;
         }
         return {
+          dimensions: [media.videoWidth, media.videoHeight],
           spread: Math.max(...a) - Math.min(...a),
           changed,
           audio: photo ? 0 : media.captureStream().getAudioTracks().length,
@@ -90,7 +104,11 @@ try {
     }, type === "photo");
     console.log(type, stats);
     assert.ok(stats.spread > 30);
-    if (type === "video") {
+    if (seconds) {
+      assert.deepEqual(stats.dimensions, [540, 960]);
+      console.log("PASS portrait", seconds, elapsed, stats.audio);
+    }
+    if (type !== "photo") {
       assert.ok(stats.changed > 50);
       assert.equal(stats.audio, 0);
     }

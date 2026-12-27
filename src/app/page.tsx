@@ -8,6 +8,7 @@ import { listPublicArtists, listPublicTracks } from "../discovery/repository";
 import { audioPocMessages } from "../i18n/audio-poc-messages";
 import { discoveryMessages } from "../i18n/discovery-messages";
 import { homeMessages } from "../i18n/home-messages";
+import { listenLabel } from "../i18n/launch";
 import { defaultLocale } from "../i18n/messages";
 import { publicShowcaseMessages } from "../i18n/public-showcase-messages";
 import { showcaseMessages } from "../i18n/showcase-messages";
@@ -71,8 +72,8 @@ function Hero({ performance }: { performance?: ShowcasePerformanceView }) {
             {copy.connect}
             <span aria-hidden="true">↗</span>
           </ServiceLink>
-          <ServiceLink href="/discover" tone="secondary" className={styles.heroAction}>
-            {discovery.discover}
+          <ServiceLink href="/listen" tone="secondary" className={styles.heroAction}>
+            {listenLabel}
           </ServiceLink>
         </div>
         {performance && (

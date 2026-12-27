@@ -31,6 +31,21 @@ it("updates shared idle instances in place and removes them when the crowd shrin
   actor.position.set(0, 0, -12);
 
   try {
+    const ring = Array.from(
+      { length: 19 },
+      (_, i) => new Vector3(0, 0, -(2 + i * 0.09)),
+    );
+    for (let i = 0; i <= 32; i++) crowd.begin(camera, 724, 20, i / 20, "balanced", 50);
+    expect(crowd.limited).toBe(true);
+    for (const p of ring.slice().reverse()) crowd.prioritize(p, undefined);
+    expect(
+      ring.filter((p) => crowd.classify(p, undefined, "balanced") === "near"),
+    ).toHaveLength(8);
+    expect(crowd.classify(ring[0], undefined, "balanced")).toBe("near");
+    expect(crowd.classify(ring[15], undefined, "balanced")).toBe("mid");
+    for (let i = 33; i <= 165; i++)
+      crowd.begin(camera, 724, 20, i / 20, "balanced", 15);
+    expect(crowd.limited).toBe(false);
     const backRow = new Vector3(0, 0, -7);
     crowd.begin(camera, 724, 28, 0);
     expect(crowd.classify(backRow, undefined, "balanced")).toBe("mid");

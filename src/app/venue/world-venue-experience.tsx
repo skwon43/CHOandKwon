@@ -10,6 +10,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { label } from "../../i18n/launch";
 import { defaultLocale } from "../../i18n/messages";
 import { venueMessages } from "../../i18n/venue-messages";
 import { worldSocialMessages } from "../../i18n/world-social-messages";
@@ -98,6 +99,8 @@ export default function WorldVenueExperience({
     publishPose,
     publishConsent,
     publishGesture,
+    requestEncore,
+    publishCheer,
     publishSeat,
     seatPending,
   } = useWorldPresence(assetManifest);
@@ -212,7 +215,9 @@ export default function WorldVenueExperience({
   }, [cameraMode, ready, lite]);
   useEffect(() => {
     if (live.lastReaction) renderer.current?.cheer(live.lastReaction.reaction);
-  }, [live.lastReaction]);
+    if (live.lastReaction?.localPerformance)
+      publishCheer(live.lastReaction.localPerformance);
+  }, [live.lastReaction, publishCheer]);
   useEffect(() => {
     if (ready && !lite)
       renderer.current?.vocal(live.microphone === "live" || live.voice === "live");
@@ -619,9 +624,31 @@ export default function WorldVenueExperience({
               onSeatPrompt={setSeatPrompt}
             />
             {!ready && (
-              <p className={styles.loading} role="status">
-                {copy.worldLoading}
-              </p>
+              <div className={styles.loading}>
+                <strong role="status">{copy.worldLoading}</strong>
+                <p>
+                  {connection === "connected"
+                    ? label("Room connected", "공연장 연결됨", "入場済み")
+                    : label("Connecting", "연결 중", "接続中")}{" "}
+                  · {snapshot?.guests.length ?? "—"}
+                </p>
+                {currentPerformance && (
+                  <p>
+                    {currentPerformance.artistName} · {currentPerformance.title}
+                    <br />
+                    {player.listening
+                      ? label("Audio enabled", "청취 활성화", "音声オン")
+                      : label(
+                          "Press play below while the stage loads.",
+                          "무대가 준비되는 동안 아래 재생 버튼으로 들을 수 있어요.",
+                          "ステージの準備中も下の再生ボタンで聴けます。",
+                        )}
+                  </p>
+                )}
+                <button type="button" onClick={() => setPreference("lite")}>
+                  {label("Use lightweight mode", "경량 모드로 입장", "軽量モードへ")}
+                </button>
+              </div>
             )}
           </>
         )}
@@ -645,8 +672,8 @@ export default function WorldVenueExperience({
             shell.current?.focus();
           },
           photo: () => renderer.current?.photo(),
-          clip: (vertical, onError) =>
-            renderer.current?.clip(vertical, onError) ?? false,
+          clip: (vertical, onError, seconds, done) =>
+            renderer.current?.clip(vertical, onError, seconds, done) ?? false,
           dance: (index) => renderer.current?.chooseDance(index),
           setCameraMode,
           distanceSound,
@@ -688,6 +715,7 @@ export default function WorldVenueExperience({
           }
           setPreference(lite ? "3d" : "lite");
         }}
+        onEncore={requestEncore}
         onConsent={publishConsent}
         onNudge={(dx, dy) => renderer.current?.nudge(dx, dy)}
         onPanelChange={setPanelOpen}

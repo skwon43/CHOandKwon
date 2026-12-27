@@ -13,6 +13,7 @@ import { ServiceLink, ServiceNotice } from "../../service-ui";
 import styles from "../schedule.module.css";
 import OperationsPanel from "./operations-panel";
 import ScheduleEditor from "./schedule-editor";
+import { VenuePulse } from "./venue-pulse";
 import VenueReportsPanel from "./venue-reports-panel";
 
 const copy = showcaseScheduleMessages[defaultLocale];
@@ -42,6 +43,9 @@ export default async function ShowcaseManagementPage() {
           </div>
           <ServiceLink href="/showcases">{copy.viewSchedule}</ServiceLink>
         </header>
+        {operations.status === "fulfilled" && operations.value && (
+          <VenuePulse userId={session.user.id} />
+        )}
         {reports.status === "fulfilled" && reports.value && (
           <VenueReportsPanel initial={reports.value} />
         )}

@@ -86,6 +86,7 @@ export function vocalCaptureConstraints(
 }
 
 export type LiveVocalChain = {
+  headphones: (enabled: boolean) => void;
   monitor: (target: { current: HTMLMeterElement | null }) => void;
   stream: MediaStream;
   update: (settings: VocalSettings) => void;
@@ -168,8 +169,22 @@ export async function createLiveVocalChain(
     await context.close();
     throw error;
   }
+  // This branch stays disconnected during broadcast. Monitoring is local and opt-in.
+  let monitorGain: GainNode | undefined;
   let timer: number | undefined;
   return {
+    headphones(enabled) {
+      if (enabled && !monitorGain) {
+        monitorGain = context.createGain();
+        monitorGain.gain.value = 0.16;
+        guard.connect(monitorGain);
+        monitorGain.connect(context.destination);
+      } else if (!enabled && monitorGain) {
+        guard.disconnect(monitorGain);
+        monitorGain.disconnect();
+        monitorGain = undefined;
+      }
+    },
     monitor(target) {
       const analyser = context.createAnalyser();
       analyser.fftSize = 2048;

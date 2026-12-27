@@ -4,10 +4,7 @@ import { getSession } from "../../../../auth/server";
 import { getPresenceProfile } from "../../../../profile/repository";
 import { publishLiveSignal, readLiveSignals } from "../../../../showcase/live-room";
 import { liveSignalSchema } from "../../../../showcase/live-signals";
-import {
-  canBroadcastLivePerformance,
-  getLivePerformanceAudio,
-} from "../../../../showcase/repository";
+import { liveSignalArtist } from "../../../../showcase/repository";
 
 const headers = { "Cache-Control": "private, no-store" };
 const uuid =
@@ -49,9 +46,11 @@ export async function GET(request: Request) {
     after > 2147483647
   )
     return error("Invalid live room query", 400);
-  if (!(await getLivePerformanceAudio(performanceId)))
-    return error("Performance is not live", 404);
-  const session = await getSession(request.headers);
+  const [show, session] = await Promise.all([
+    liveSignalArtist(performanceId),
+    getSession(request.headers),
+  ]);
+  if (!show) return error("Performance is not live", 404);
   const id = connectionId(request, performanceId, session?.session.id);
   if (!id) return error("Missing live connection", 403);
   const expected = query.get("connectionId");
@@ -68,13 +67,12 @@ export async function POST(request: Request) {
   const parsed = liveSignalSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return error("Invalid live signal", 400);
   const message = parsed.data;
-  if (!(await getLivePerformanceAudio(message.performanceId)))
-    return error("Performance is not live", 404);
-  const session = await getSession(request.headers);
-  const artist = Boolean(
-    session &&
-      (await canBroadcastLivePerformance(message.performanceId, session.user.id)),
-  );
+  const [show, session] = await Promise.all([
+    liveSignalArtist(message.performanceId),
+    getSession(request.headers),
+  ]);
+  if (!show) return error("Performance is not live", 404);
+  const artist = !!session && show.artist_user_id === session.user.id;
   if ((message.type === "performer-ready" || message.type === "offer") && !artist)
     return error("Only the live artist may broadcast", 403);
   if ((message.type === "answer" || message.type === "listener-ready") && artist)

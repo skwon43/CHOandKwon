@@ -20,7 +20,7 @@ const copy = {
     "Remove",
     "Already passed",
     "Applied",
-    "Estimated drops",
+    "Drops",
     "Saved",
     "No preset",
     "Tempo uncertain",
@@ -40,7 +40,7 @@ const copy = {
     "삭제",
     "지난 시점",
     "적용됨",
-    "드롭 후보",
+    "드롭",
     "저장됨",
     "저장된 설정 없음",
     "박자 불확실",
@@ -60,7 +60,7 @@ const copy = {
     "削除",
     "経過済み",
     "適用済み",
-    "ドロップ候補",
+    "ドロップ",
     "保存済み",
     "未保存",
     "テンポ不明",
@@ -145,6 +145,15 @@ export function ProgramEditor({
     }
   }
   const suggested = suggestCues(plan, elapsed, duration);
+  const marked = plan.drops.includes(at);
+  const canMark =
+    Number.isInteger(at) &&
+    at >= 4 &&
+    at <= 600 &&
+    at < duration &&
+    at > elapsed + 1 &&
+    plan.drops.length < 10 &&
+    plan.drops.every((t) => Math.abs(t - at) >= 4);
   const valid =
     Number.isInteger(at) &&
     at > elapsed &&
@@ -195,7 +204,7 @@ export function ProgramEditor({
             <button
               type="button"
               key={t}
-              disabled={t <= elapsed}
+              aria-pressed={t === at}
               onClick={() => when(t)}
             >
               {t}s
@@ -206,6 +215,7 @@ export function ProgramEditor({
       <div>
         <input
           type="number"
+          data-testid="cue-second"
           min={0}
           max={Math.floor(duration)}
           aria-label={copy[4]}
@@ -235,6 +245,23 @@ export function ProgramEditor({
           }}
         >
           {copy[5]}
+        </button>
+        <button
+          type="button"
+          data-testid="mark-drop"
+          disabled={busy || (!marked && !canMark)}
+          onClick={() =>
+            set({
+              ...plan,
+              drops: marked
+                ? plan.drops.filter((t) => t !== at)
+                : [...plan.drops, at].sort((a, b) => a - b),
+            })
+          }
+        >
+          {marked
+            ? { en: "Remove drop", ko: "드롭 삭제", ja: "ドロップ削除" }[defaultLocale]
+            : { en: "Add drop", ko: "드롭 추가", ja: "ドロップ追加" }[defaultLocale]}
         </button>
         <button
           type="button"

@@ -98,6 +98,25 @@
   text-align: center;
 }
 
+.loading {
+  max-inline-size: min(86vw, 26rem);
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+  display: grid;
+  gap: 0.55rem;
+}
+.loading p {
+  font-size: 0.83rem;
+  color: #dbd8e4;
+  margin: 0;
+}
+.loading button {
+  color: #dcfb84;
+  cursor: pointer;
+  min-height: 2.65rem;
+  border: 1px solid #dcfb8444;
+  border-radius: 0.5rem;
+}
 .player {
   position: absolute;
   z-index: 4;
