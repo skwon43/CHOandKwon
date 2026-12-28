@@ -2,7 +2,7 @@
 
 ## 2026-12-28 출시 준비 01~04
 
-[변경 내용과 검증 기록](docs/LAUNCH_01_04_KO.md)에서 계정·임시 운영 권한, 마이크 진단, 동시 접속 비용, 모바일 동작을 확인한다. 이번 코드는 **0024와 0025가 적용된 DB**를 사용한다. 현재 운영 적용은 대기 중이다.
+[변경 내용과 검증 기록](docs/LAUNCH_01_04_KO.md)에서 계정·임시 운영 권한, 마이크 진단, 동시 접속 비용, 모바일 동작을 확인한다. 이번 코드는 **0024와 0025가 적용된 DB**를 사용한다. 2026-12-28 운영 DB에 두 마이그레이션을 적용하고 [Production](https://kc-first-stage.vercel.app)에 배포했다. 복구 메일과 외부 회선 마이크 연결은 추가 설정과 검증이 필요하다.
 
 - 로컬 전용 사본은 외부 DB·Storage 값과 `.env.local`이 없는 상태로 준비한다. `npm ci`, `npm run db:migrate`, `npm run dev` 순서로 시작한다. 브라우저 검증은 개발 서버와 분리한 사본에서 `npm run build` 후 `node scripts/verify-venue-local.mjs account`로 실행한다. 시나리오마다 빈 로컬 DB와 임의 포트를 만들며 외부 메일은 발송하지 않는다.
 - 이메일 확인은 서버 환경 변수 `RESEND_API_KEY`, `KC_RESET_EMAIL_FROM`, `KC_VERIFY_EMAIL=1`이 모두 있을 때 프로필에서 사용한다. 마지막 옵션이 없으면 전자의 두 값은 비밀번호 복구에만 쓰인다.
