@@ -1,3 +1,4 @@
+import { activeGrant } from "./operators";
 import "server-only";
 
 import { createHash, randomUUID } from "node:crypto";
@@ -69,6 +70,7 @@ async function readEditionSchedules(
         exists(
           selectFrom("showcase_operators")
             .select("user_id")
+            .where(activeGrant)
             .where("user_id", "=", operatorId),
         ),
       )

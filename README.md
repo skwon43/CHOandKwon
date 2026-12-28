@@ -1,5 +1,13 @@
 # KC / FIRST STAGE
 
+## 2026-12-28 출시 준비 01~04
+
+[변경 내용과 검증 기록](docs/LAUNCH_01_04_KO.md)에서 계정·임시 운영 권한, 마이크 진단, 동시 접속 비용, 모바일 동작을 확인한다. 이번 코드는 **0024와 0025가 적용된 DB**를 사용한다. 현재 운영 적용은 대기 중이다.
+
+- 로컬 전용 사본은 외부 DB·Storage 값과 `.env.local`이 없는 상태로 준비한다. `npm ci`, `npm run db:migrate`, `npm run dev` 순서로 시작한다. 브라우저 검증은 개발 서버와 분리한 사본에서 `npm run build` 후 `node scripts/verify-venue-local.mjs account`로 실행한다. 시나리오마다 빈 로컬 DB와 임의 포트를 만들며 외부 메일은 발송하지 않는다.
+- 이메일 확인은 서버 환경 변수 `RESEND_API_KEY`, `KC_RESET_EMAIL_FROM`, `KC_VERIFY_EMAIL=1`이 모두 있을 때 프로필에서 사용한다. 마지막 옵션이 없으면 전자의 두 값은 비밀번호 복구에만 쓰인다.
+- 선택형 마이크 중계는 `WEBRTC_TURN_URLS`와 `WEBRTC_TURN_SECRET`을 모두 설정해야 한다. 기본은 비활성이다. STUN 예시, 메일 및 서버 전용 변수는 [.env.example](.env.example)을 참고한다.
+
 신진·독립 아티스트가 첫 관객을 만나는 공동 청취 및 공연 프로젝트다. 홈페이지는 현재 공연과 대기열, 새로 등록된 공개 음악, 아티스트를 보여준다. `Discover music`으로 음악을 탐색하고 `Enter the venue`로 공동 공연장에 들어갈 수 있다. 하단의 `Try shared listening`은 공동 청취 데모를 연다.
 
 **SUBLEVEL 01 파트너 안내** · [인수인계 및 Blender 규격](docs/SUBLEVEL_ASSET_HANDOFF_KO.md) · [검증 내역](ROADMAP.md)

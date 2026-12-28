@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { isSameOrigin } from "../../../../auth/request-origin";
 import { getSession } from "../../../../auth/server";
 import { getPresenceProfile } from "../../../../profile/repository";
+import { voiceRelay } from "../../../../showcase/ice-servers";
 import { publishLiveSignal, readLiveSignals } from "../../../../showcase/live-room";
 import { liveSignalSchema } from "../../../../showcase/live-signals";
 import { liveSignalArtist } from "../../../../showcase/repository";
@@ -55,8 +56,21 @@ export async function GET(request: Request) {
   if (!id) return error("Missing live connection", 403);
   const expected = query.get("connectionId");
   if (expected && expected !== id) return error("Live connection changed", 403);
+  const relay =
+    !expected &&
+    session &&
+    isSameOrigin(request) &&
+    request.headers.get("sec-fetch-site") !== "cross-site"
+      ? voiceRelay(
+          {
+            urls: process.env.WEBRTC_TURN_URLS,
+            secret: process.env.WEBRTC_TURN_SECRET,
+          },
+          id,
+        )
+      : undefined;
   return Response.json(
-    { connectionId: id, ...(await readLiveSignals(performanceId, id, after)) },
+    { connectionId: id, relay, ...(await readLiveSignals(performanceId, id, after)) },
     { headers },
   );
 }

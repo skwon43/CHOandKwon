@@ -1,3 +1,4 @@
+import { activeGrant } from "../showcase/operators";
 import "server-only";
 
 import { randomUUID } from "node:crypto";
@@ -188,6 +189,7 @@ async function hasReportPermission(db: Kysely<Database>, userId: string) {
   const operator = await db
     .selectFrom("showcase_content_operators")
     .select("user_id")
+    .where(activeGrant)
     .where("user_id", "=", userId)
     .forShare()
     .executeTakeFirst();

@@ -26,6 +26,12 @@ try {
     },
   });
   assert.ok(r.ok());
+  await p.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", {
+      configurable: true,
+      value: { saveData: true },
+    });
+  });
   await p.goto(new URL("/venue?worldDiagnostics=1", base).href);
   const ready = () =>
     p.waitForFunction(
@@ -33,10 +39,79 @@ try {
         window.venueRenderSnapshot?.()?.player &&
         window.venueRenderSnapshot().frames > 3,
     );
-  await ready();
+  await p.locator('[data-venue-mode="lite"]').waitFor();
+  await p.waitForFunction(() =>
+    document
+      .querySelector('[data-testid="world-hud-status"]')
+      ?.textContent.includes("Connected"),
+  );
   const tour = p.getByTestId("world-venue-tour");
   if (await tour.isVisible()) await tour.getByRole("button", { name: "Skip" }).click();
-  await p.getByTestId("world-header-settings").click();
+  assert.equal(await p.locator('[data-venue-mode="3d"] canvas').count(), 0);
+  await p.getByTestId("world-panel-chat").tap();
+  const input = p.getByTestId("world-chat-input");
+  await input.tap();
+  await input.fill("안녕하세요");
+  await p.evaluate(() => {
+    Object.defineProperty(window.visualViewport, "height", {
+      value: 360,
+      configurable: true,
+    });
+    window.visualViewport.dispatchEvent(new Event("resize"));
+  });
+  await p.locator('[data-testid="world-chat"][data-keyboard="open"]').waitFor();
+  for (const control of [input, p.getByTestId("world-chat-send")]) {
+    const box = await control.boundingBox();
+    assert.ok(
+      box && box.y >= 0 && box.y + box.height <= 360 && box.height >= 43,
+      JSON.stringify(box),
+    );
+  }
+  await p.evaluate(() => {
+    delete window.visualViewport.height;
+    window.visualViewport.dispatchEvent(new Event("resize"));
+  });
+  await p
+    .locator('[data-testid="world-chat"][data-keyboard="open"]')
+    .waitFor({ state: "detached" });
+  assert.equal(await input.inputValue(), "안녕하세요");
+  let calls = 0;
+  p.on("request", (request) => {
+    if (
+      new URL(request.url()).pathname === "/api/venue/world" &&
+      request.method() === "POST"
+    )
+      calls++;
+  });
+  await p.waitForTimeout(3600);
+  const idle = calls;
+  assert.ok(idle >= 2 && idle <= 5, `Solo heartbeat count ${idle}`);
+  await p.context().setOffline(true);
+  await p.locator('[data-world-connection="reconnecting"]').waitFor();
+  calls = 0;
+  // Expire the server lease before waking the tab.
+  await p.waitForTimeout(5400);
+  assert.equal(calls, 0);
+  const restored = performance.now();
+  await p.context().setOffline(false);
+  await p.locator('[data-world-connection="connected"]').waitFor({ timeout: 5000 });
+  const reconnectMs = Math.round(performance.now() - restored);
+  assert.equal(await input.inputValue(), "안녕하세요");
+  await p.getByTestId("world-chat-send").tap();
+  await p.waitForFunction(
+    () => document.querySelector('[data-testid="world-chat-input"]')?.value === "",
+  );
+  console.log("PASS solo heartbeat, offline pause, draft, rejoin and touch send", {
+    idle,
+    reconnectMs,
+  });
+  await p.getByTestId("world-chat-hide").tap();
+  await p.getByTestId("world-header-settings").tap();
+  await p.getByTestId("world-toggle-lite").tap();
+  await ready();
+  console.log("PASS Save-Data Lite, simulated keyboard and manual 3D", b.version());
+  if (!(await p.getByTestId("venue-camera").isVisible()))
+    await p.getByTestId("world-header-settings").click();
   for (const mode of ["free", "cinema"]) {
     await p.getByTestId("venue-camera").selectOption(mode);
     await p.waitForFunction((m) => window.venueRenderSnapshot().cameraMode === m, mode);

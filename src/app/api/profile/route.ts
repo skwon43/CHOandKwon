@@ -1,3 +1,4 @@
+import { canVerifyEmail } from "../../../auth/password-reset-email";
 import { getSession } from "../../../auth/server";
 import { getOwnProfile, updateOwnProfile } from "../../../profile/repository";
 import { profileInputSchema } from "../../../profile/schema";
@@ -8,7 +9,13 @@ export async function GET(request: Request) {
   const session = await getSession(request.headers);
   if (!session)
     return Response.json({ error: "Unauthorized" }, { status: 401, headers });
-  return Response.json(await getOwnProfile(session.user), { headers });
+  return Response.json(
+    {
+      ...(await getOwnProfile(session.user)),
+      ...(canVerifyEmail() && { emailVerified: session.user.emailVerified }),
+    },
+    { headers },
+  );
 }
 
 export async function PUT(request: Request) {
@@ -30,5 +37,11 @@ export async function PUT(request: Request) {
   if (!parsed.success) {
     return Response.json({ error: "Invalid profile" }, { status: 400, headers });
   }
-  return Response.json(await updateOwnProfile(session.user, parsed.data), { headers });
+  return Response.json(
+    {
+      ...(await updateOwnProfile(session.user, parsed.data)),
+      ...(canVerifyEmail() && { emailVerified: session.user.emailVerified }),
+    },
+    { headers },
+  );
 }

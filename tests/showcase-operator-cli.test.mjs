@@ -34,7 +34,8 @@ async function withFixture(verify, setup = async () => {}, controlRole = false) 
     const database = new PGlite();
     try {
       for (const { name, sql } of await loadMigrations("src/db/migrations")) {
-        if (Number(name.slice(0, 4)) > (controlRole ? 15 : 13)) break;
+        // The stage fixture calls the current server, including expiring grants.
+        if (controlRole && Number(name.slice(0, 4)) > 15) break;
         await database.exec(sql.toString("utf8"));
       }
       await database.query('INSERT INTO "user" (id, name, email) VALUES ($1, $2, $3)', [

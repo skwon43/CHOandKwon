@@ -1,3 +1,4 @@
+import { activeGrant } from "./operators";
 import "server-only";
 
 import { createHash, randomUUID } from "node:crypto";
@@ -48,11 +49,13 @@ async function controlPermissions(connection: Kysely<Database>, userId: string) 
       exists(
         selectFrom("showcase_operators")
           .select("user_id")
+          .where(activeGrant)
           .where("user_id", "=", userId),
       ).as("stage"),
       exists(
         selectFrom("showcase_content_operators")
           .select("user_id")
+          .where(activeGrant)
           .where("user_id", "=", userId),
       ).as("content"),
     ])

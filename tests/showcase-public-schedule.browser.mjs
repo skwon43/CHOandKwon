@@ -300,9 +300,17 @@ async function seedExpiredHistory() {
         FROM pg_class WHERE oid='public.showcase_metrics'::regclass`);
       assert.deepEqual(security.rows, [{ rls: true, private: true }]);
       console.log("PASS local metrics RLS and grants");
-      await tx.query("INSERT INTO showcase_operators (user_id) VALUES ($1)", [
-        fixture.operator.userId,
-      ]);
+      for (const table of ["showcase_operators", "showcase_content_operators"]) {
+        await tx.query(
+          `INSERT INTO ${table} (user_id,granted_at,expires_at)
+          VALUES ($1, now() - interval '2 hours', now() - interval '1 hour')`,
+          [fixture.follower.userId],
+        );
+      }
+      await tx.query(
+        "INSERT INTO showcase_operators (user_id, expires_at) VALUES ($1, now()+interval '1 hour')",
+        [fixture.operator.userId],
+      );
       await tx.query(
         "INSERT INTO showcase_operation_audit (id, action, subject_user_id) VALUES ($1, 'grant-operator', $2)",
         [randomUUID(), fixture.operator.userId],
@@ -617,6 +625,12 @@ async function verifyLayout(browser, fixture, prepared, current) {
     try {
       await check.goto("/showcases/manage");
       assert.equal(await check.getByTestId("operator-pulse").count(), allowed ? 1 : 0);
+      assert.equal(
+        (await check.request.get("/api/showcase/operations")).status(),
+        allowed ? 200 : 403,
+      );
+      if (!allowed)
+        await check.getByText("Showcase operator access is required.").waitFor();
     } finally {
       await check.close();
     }

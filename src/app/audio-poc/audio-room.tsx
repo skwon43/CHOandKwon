@@ -15,11 +15,86 @@ import {
   vocalCaptureConstraints,
 } from "../../showcase/live-vocal-chain";
 import type { ShowcasePerformanceView } from "../../showcase/types";
+import type { VoiceSample } from "../../showcase/voice-diagnostics";
 import { usePlaybackAccess, useShowcasePlayer } from "../playback/showcase-player";
 import { PerformanceArtwork, ServiceLink } from "../service-ui";
 import { publicPerformanceHref } from "../showcases/public-schedule-links";
 import styles from "./audio-room.module.css";
 
+function VoiceDiagnostics() {
+  const { live } = useShowcasePlayer();
+  const [open, setOpen] = useState(false);
+  const [sample, setSample] = useState<VoiceSample>();
+  const read = live.sampleVoice;
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    let timer: number | undefined;
+    let pending = false;
+    async function measure() {
+      window.clearTimeout(timer);
+      if (document.hidden || pending || !active) return;
+      pending = true;
+      const data = await read();
+      pending = false;
+      if (!active) return;
+      setSample(data);
+      timer = window.setTimeout(measure, 3000);
+    }
+    void measure();
+    document.addEventListener("visibilitychange", measure);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", measure);
+    };
+  }, [open, read]);
+  const time = (value?: number) => (value === undefined ? "—" : `${value} ms`);
+  return (
+    <details
+      data-testid="voice-network"
+      onToggle={(event) => {
+        setOpen(event.currentTarget.open);
+        setSample(undefined);
+      }}
+    >
+      <summary>{label("Voice connection", "음성 연결 상태", "音声接続")}</summary>
+      {sample && (
+        <div data-testid="voice-sample" data-connected={sample.connected}>
+          <p>
+            {label("Connected peers", "연결된 상대", "接続先")} · {sample.connected}
+          </p>
+          {sample.connected > 0 && (
+            <>
+              {live.isPerformer && (
+                <small>
+                  {label(
+                    "Sample from one listener",
+                    "관객 한 명 기준",
+                    "観客1人の測定値",
+                  )}
+                </small>
+              )}
+              <p>
+                {sample.route === "relay"
+                  ? "TURN"
+                  : sample.route === "direct"
+                    ? "P2P"
+                    : "—"}{" "}
+                · RTT {time(sample.rtt)}
+              </p>
+              <p>
+                {label("Jitter", "지터", "ジッター")} {time(sample.jitter)} ·{" "}
+                {label("Loss", "손실", "損失")}{" "}
+                {sample.loss === undefined ? "—" : `${sample.loss}%`}
+              </p>
+            </>
+          )}
+        </div>
+      )}
+    </details>
+  );
+}
 const copy = audioPocMessages[defaultLocale];
 const showcaseCopy = showcaseMessages[defaultLocale];
 const relativeTime = new Intl.NumberFormat(defaultLocale, {
@@ -652,6 +727,9 @@ function ShowcaseRoom() {
               </div>
             )}
 
+            {(live.voice === "live" || live.microphone === "live") && (
+              <VoiceDiagnostics />
+            )}
             <div className={styles.reactions}>
               <h4>{showcaseCopy.reactions}</h4>
               <div>

@@ -6,12 +6,13 @@ import { PGlite } from "@electric-sql/pglite";
 import { Kysely, PGliteDialect, PostgresDialect } from "kysely";
 import pg from "pg";
 import { assertWorldPreviewStorage } from "../venue/world-environment";
+import { createSnapshotQueue } from "./snapshot-queue";
 import type { Database } from "./types";
 
 type DatabaseGlobals = typeof globalThis & {
   kcPglitePromise?: Promise<PGlite>;
   kcDatabase?: Kysely<Database>;
-  kcPersistChain?: Promise<void>;
+  kcSnapshotQueue?: ReturnType<typeof createSnapshotQueue>;
 };
 
 const globals = globalThis as DatabaseGlobals;
@@ -130,10 +131,8 @@ export function persistDatabase(record?: SnapshotTiming) {
     record?.("snapshot_queue", performance.now() - queueStart);
     return writeSnapshot(record);
   };
-  const previous = globals.kcPersistChain ?? Promise.resolve();
-  const current = previous.then(persist, persist);
-  globals.kcPersistChain = current;
-  return current;
+  globals.kcSnapshotQueue ??= createSnapshotQueue();
+  return globals.kcSnapshotQueue(persist);
 }
 
 globals.kcPglitePromise = pglitePromise;

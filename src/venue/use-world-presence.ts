@@ -2,6 +2,7 @@
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { roomInterval } from "./room-timing";
 import type { WorldArtManifestUrl } from "./world-art-release";
 import type {
   WorldBootstrap,
@@ -14,7 +15,7 @@ import { type LiveCommand, type Program, type Style, styleValid } from "./world-
 
 const endpoint = "/api/venue/world";
 const movingInterval = 135;
-const idleInterval = 340;
+// Moving clients still publish at the original cadence.
 type Connection = "joining" | "connected" | "reconnecting" | "replaced";
 
 export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
@@ -49,6 +50,9 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
     let lastSent = 0;
     let channelToken = "";
     let seatTransition = false;
+    let alone = false;
+    let failures = 0;
+    let current: AbortController | undefined;
 
     function clearSeatRequest() {
       if (!pendingSeat.current) return;
@@ -87,7 +91,9 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
         .channel(realtime.topic, {
           config: { private: true, broadcast: { self: false } },
         })
-        .on("broadcast", { event: "changed" }, () => arm(movingInterval))
+        .on("broadcast", { event: "changed" }, () => {
+          if (!document.hidden) arm(movingInterval);
+        })
         .subscribe();
       refresh = window.setInterval(() => {
         void requestBootstrap().catch(() => {});
@@ -95,9 +101,13 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
     }
 
     function arm(delay = movingInterval) {
-      if (abort.signal.aborted || busy || reloadPending) return;
+      if (abort.signal.aborted || busy || reloadPending || !navigator.onLine) return;
       const now = performance.now();
-      const at = Math.max(now + delay, lastSent + movingInterval);
+      const at = Math.max(
+        now + delay,
+        lastSent + movingInterval,
+        failures ? lastSent + roomInterval(false, false, failures) : 0,
+      );
       if (at >= scheduledAt) return;
       window.clearTimeout(timer);
       scheduledAt = at;
@@ -121,7 +131,7 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
     }
 
     async function tick() {
-      if (busy || abort.signal.aborted) return;
+      if (busy || abort.signal.aborted || !navigator.onLine) return;
       busy = true;
       const pose = incomingPose.current;
       const style = pendingStyle.current;
@@ -160,11 +170,14 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
                     : {}),
                 };
       lastSent = performance.now();
+      current = new AbortController();
+      const request = current;
+      const timeout = window.setTimeout(() => request.abort(), 4000);
       try {
         const response = await fetch(endpoint, {
           method: "POST",
           cache: "no-store",
-          signal: abort.signal,
+          signal: request.signal,
           headers: {
             "Content-Type": "application/json",
             "X-World-Asset-Manifest": assetManifest,
@@ -216,6 +229,8 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
             /* Storage disabled. */
           }
         }
+        failures = 0;
+        alone = next.active && next.guests.length === 1;
         const stillPresent = next.guests.some(({ id }) => id === next.selfId);
         joined = next.active || stillPresent;
         if (message.type === "consent" && consent.current === consentChange)
@@ -237,6 +252,7 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
           next.active ? "connected" : stillPresent ? "replaced" : "reconnecting",
         );
       } catch {
+        failures = Math.min(5, failures + 1);
         if (!abort.signal.aborted) setConnection("reconnecting");
         if (message.type === "gesture") gesture.current = false;
         // A lost response may hide a committed action. Reconcile with the next sync.
@@ -249,6 +265,8 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
           programRef.current = null;
         if (message.type === "sync" && command === pendingShow.current)
           pendingShow.current = null;
+        window.clearTimeout(timeout);
+        current = undefined;
         busy = false;
         const pending =
           encore.current ||
@@ -261,16 +279,28 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
           seatTransition ||
           gesture.current ||
           consent.current !== null;
-        arm(pending ? movingInterval : idleInterval);
+        arm(
+          pending && !failures
+            ? movingInterval
+            : roomInterval(document.hidden, alone, failures),
+        );
       }
     }
 
     function online() {
+      failures = 0;
       arm(0);
     }
+    function visible() {
+      if (!document.hidden) arm(0);
+    }
     function offline() {
+      window.clearTimeout(timer);
+      scheduledAt = Infinity;
+      current?.abort();
       setConnection("reconnecting");
     }
+    document.addEventListener("visibilitychange", visible);
     schedule.current = arm;
     void requestBootstrap().catch(() => {});
     void tick();
@@ -279,7 +309,9 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
     window.addEventListener("pagehide", leave);
     return () => {
       leave();
+      document.removeEventListener("visibilitychange", visible);
       abort.abort();
+      current?.abort();
       window.clearTimeout(timer);
       window.clearInterval(refresh);
       window.removeEventListener("online", online);

@@ -8,10 +8,14 @@ export function passwordResetEmailConfig(): ResetEmailConfig | null {
   return apiKey && from ? { apiKey, from } : null;
 }
 
-export async function sendPasswordResetEmail(
+export function canVerifyEmail() {
+  return process.env.KC_VERIFY_EMAIL === "1" && !!passwordResetEmailConfig();
+}
+export async function sendAccountEmail(
   config: ResetEmailConfig,
   email: string,
   url: string,
+  kind: "reset" | "verify",
 ) {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -22,10 +26,16 @@ export async function sendPasswordResetEmail(
     body: JSON.stringify({
       from: config.from,
       to: [email],
-      subject: "Reset your FIRST STAGE password",
-      text: `Set a new password using this link within 30 minutes:\n\n${url}\n\nIf you did not request this, you can ignore this email.`,
+      subject:
+        kind === "verify"
+          ? "Verify your FIRST STAGE email"
+          : "Reset your FIRST STAGE password",
+      text:
+        kind === "verify"
+          ? `Confirm your email address within 30 minutes:\n\n${url}\n\nIf you did not request this, ignore this email.`
+          : `Set a new password using this link within 30 minutes:\n\n${url}\n\nIf you did not request this, you can ignore this email.`,
     }),
     signal: AbortSignal.timeout(8000),
   });
-  if (!response.ok) throw new Error("Password reset email delivery failed");
+  if (!response.ok) throw new Error("Account email delivery failed");
 }

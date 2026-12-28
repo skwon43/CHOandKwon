@@ -214,6 +214,7 @@ export type PerformanceReservationTable = {
 export type ShowcaseOperatorTable = {
   user_id: string;
   granted_at: DefaultTimestamp;
+  expires_at: OptionalTimestamp;
 };
 
 export type ShowcaseOperationAuditTable = {
@@ -303,6 +304,12 @@ export type Database = WorldSocialDatabase &
     world_preview_rooms: {
       room_key: string;
       state: ColumnType<import("../venue/world-room").WorldRoomState, string, string>;
+    };
+    venue_retention_status: {
+      trigger_kind: "manual" | "scheduled";
+      completed_at: Timestamp;
+      removed: number;
+      batch_limit_reached: boolean;
     };
     world_chat_messages: {
       id: ColumnType<number, never, never>;

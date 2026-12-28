@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { writeFile } from "node:fs/promises";
 import { chromium, request } from "playwright";
 import {
   browserTestBase,
@@ -253,6 +254,13 @@ async function openStage() {
           viewport: { width: 960, height: 540 },
         });
         pages.push(page);
+        page.on("request", (request) => {
+          const path = new URL(request.url()).pathname.replace(
+            /[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}/gi,
+            ":id",
+          );
+          if (path.startsWith("/api/")) calls.set(path, (calls.get(path) ?? 0) + 1);
+        });
         page.on("pageerror", (e) => errors.push(e.message));
         page.on("response", (r) => {
           if (r.status() >= 500) errors.push(r.status());
@@ -299,6 +307,8 @@ async function sample() {
     Math.round(Math.abs(positions[0].position - positions[1].position) * 1000),
   );
 }
+const calls = new Map();
+let bytes = 0;
 const clients = [],
   times = [];
 const style = { tone: 5, outfit: 7, hair: 1, cut: 3, shape: 0 };
@@ -309,8 +319,12 @@ async function send(c, data, status = 200) {
     data: { connectionId: c.id, ...data },
   });
   assert.equal(r.status(), status);
-  const snapshot = await r.json();
-  if (status === 200 && data.pose) times.push(performance.now() - t);
+  const body = await r.body();
+  const snapshot = JSON.parse(body.toString("utf8"));
+  if (status === 200 && data.pose) {
+    bytes += body.length;
+    times.push(performance.now() - t);
+  }
   await r.dispose();
   return snapshot;
 }
@@ -335,7 +349,10 @@ try {
     await danceCrowd();
   } else {
     if (live) await openStage();
+    const joining = performance.now();
     const joined = await Promise.all(clients.map((c) => send(c, { type: "join" })));
+    const joinWaveMs = Math.round(performance.now() - joining);
+    console.log("Concurrent join ms", joinWaveMs);
     assert.equal(new Set(joined.map((s) => s.selfId)).size, clients.length);
     for (let wave = 0; wave < 5; wave++) {
       const all = await Promise.all(
@@ -421,26 +438,28 @@ try {
     assert.equal(restored.selfId, joined[0].selfId);
     assert.equal(restored.guests.length, participants);
     times.sort((x, y) => x - y);
-    console.log(
-      JSON.stringify({
-        sessions: participants,
-        browserSessions: pages.length,
-        samples: deltas.length,
-        maxPlaybackGapMs: deltas.length ? Math.max(...deltas) : null,
-        errors,
-        durationSeconds,
-        rounds,
-        roomReads,
-        chatReads,
-        sync: times.length,
-        ms: [0.5, 0.95, 1].map((p) =>
-          Math.round(times[Math.ceil(times.length * p) - 1]),
-        ),
-        restored: true,
-      }),
-    );
+    const proof = JSON.stringify({
+      sessions: participants,
+      browserSessions: pages.length,
+      samples: deltas.length,
+      maxPlaybackGapMs: deltas.length ? Math.max(...deltas) : null,
+      errors,
+      durationSeconds,
+      browserApiRequests: Object.fromEntries(calls),
+      joinWaveMs,
+      avgPoseResponseBytes: Math.round(bytes / Math.max(1, times.length)),
+      rounds,
+      roomReads,
+      chatReads,
+      sync: times.length,
+      ms: [0.5, 0.95, 1].map((p) => Math.round(times[Math.ceil(times.length * p) - 1])),
+      restored: true,
+    });
+    console.log(proof);
     if (live)
       assert.ok(deltas.length > 0 && Math.max(...deltas) <= 500 && errors.length === 0);
+    if (process.env.KC_WORLD_LOAD_REPORT)
+      await writeFile(process.env.KC_WORLD_LOAD_REPORT, proof, { flag: "wx" });
   }
 } finally {
   await browser?.close();

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PresenceIdentity } from "../venue/presence";
+import { signalInterval } from "../venue/room-timing";
 import { type LiveReaction, type LiveSignal, liveSignalSchema } from "./live-signals";
 import {
   createLiveVocalChain,
@@ -14,6 +15,7 @@ import {
 } from "./live-vocal-chain";
 import { captureMicrophoneError, type MicrophoneError } from "./microphone-error";
 
+import { summarizeVoice, type VoiceSample } from "./voice-diagnostics";
 import { createVoiceStandby } from "./voice-standby";
 
 type Bootstrap = {
@@ -100,6 +102,12 @@ export function useLivePerformance(
     () => undefined,
   );
 
+  const sampleRef = useRef<null | (() => Promise<VoiceSample>)>(null);
+  const sampleVoice = useCallback(async () => {
+    const sample = sampleRef.current;
+    const result = await sample?.();
+    return sample === sampleRef.current ? result : undefined;
+  }, []);
   const enabled = receiveVoice || allowMicrophone;
   const bootstrap =
     enabled && bootstrapState?.identityKey === identityKey ? bootstrapState.data : null;
@@ -197,6 +205,7 @@ export function useLivePerformance(
     >();
     let audiencePeer: RTCPeerConnection | null = null;
     let handshakeTimer: number | undefined;
+    let answerRetry: number | undefined;
     let artistSender: string | null = null;
     let receivedStream: MediaStream | null = null;
     let localStream: MediaStream | null = null;
@@ -209,13 +218,36 @@ export function useLivePerformance(
     let resetListener = false;
     let resetInFlight = false;
     let cursor = 0;
+    let failures = 0;
     let pollTimer: number | undefined;
     let pollRequest: AbortController | null = null;
     const rtcConfiguration: RTCConfiguration = bootstrap.iceServers.length
       ? { iceServers: [{ urls: bootstrap.iceServers }] }
       : {};
 
-    const standby = createVoiceStandby(() => new RTCPeerConnection(rtcConfiguration));
+    const standby = createVoiceStandby(() => {
+      try {
+        return new RTCPeerConnection(rtcConfiguration);
+      } catch {
+        return new RTCPeerConnection();
+      }
+    });
+    sampleRef.current = async () => {
+      // Inspect one connection per sample, independent of audience size.
+      let peer = audiencePeer?.connectionState === "connected" ? audiencePeer : null;
+      let connected = peer ? 1 : 0;
+      for (const { connection } of peers.values())
+        if (connection.connectionState === "connected") {
+          peer ??= connection;
+          connected++;
+        }
+      if (!peer) return { connected };
+      try {
+        return summarizeVoice(await peer.getStats(), isPerformer, connected);
+      } catch {
+        return { connected };
+      }
+    };
     setTransportConnected(false);
     setMicrophone("idle");
     setVoice("waiting");
@@ -255,9 +287,20 @@ export function useLivePerformance(
         body: JSON.stringify(message),
         signal: leaving
           ? AbortSignal.timeout(5_000)
-          : AbortSignal.any([lifetime.signal, AbortSignal.timeout(5_000)]),
+          : AbortSignal.any([
+              lifetime.signal,
+              AbortSignal.timeout(message.type === "answer" ? 1800 : 5_000),
+            ]),
         ...(leaving ? { keepalive: true } : {}),
       });
+      if (message.type === "answer") {
+        // A successful publish returns a durable sequence. Do not repeat a
+        // permission or rate-limit denial, even if the connection is pending.
+        if (response.status >= 400 && response.status < 500) return;
+        const receipt = response.status === 201 ? await response.json() : null;
+        if (!Number.isSafeInteger(receipt?.sequence) || receipt.sequence <= 0)
+          throw new Error("Unconfirmed answer");
+      }
       if (!response.ok) throw new Error("Live signal failed");
     }
 
@@ -273,6 +316,7 @@ export function useLivePerformance(
 
     function closeAudiencePeer(nextState: VoiceState = "waiting") {
       window.clearTimeout(handshakeTimer);
+      window.clearTimeout(answerRetry);
       const previous = audiencePeer;
       audiencePeer = null;
       artistSender = null;
@@ -403,13 +447,29 @@ export function useLivePerformance(
       await waitForIceGathering(connection, lifetime.signal);
       if (!connection.localDescription || !canReceive() || audiencePeer !== connection)
         return;
-      await send({
+      const answer: LiveSignal = {
         type: "answer",
         performanceId: activePerformanceId,
         senderId: connectionId,
         targetId: message.senderId,
         description: { type: "answer", sdp: connection.localDescription.sdp },
-      });
+      };
+      try {
+        await send(answer);
+      } catch {
+        if (audiencePeer !== connection || !canReceive()) return;
+        // Resend the same SDP once. Do not replace a slow WebRTC peer.
+        answerRetry = window.setTimeout(() => {
+          if (
+            audiencePeer === connection &&
+            canReceive() &&
+            navigator.onLine &&
+            connection.connectionState !== "connected"
+          ) {
+            void send(answer).catch(() => undefined);
+          }
+        }, 400);
+      }
     }
 
     function listenerReady() {
@@ -520,9 +580,18 @@ export function useLivePerformance(
           connectionId: string;
           cursor: number;
           messages: unknown[];
+          relay?: RTCIceServer;
         };
         if (lifetime.signal.aborted || pollRequest !== request) return;
+        failures = 0;
         const firstPoll = !connectionId;
+        if (firstPoll && body.relay) {
+          standby.clear();
+          rtcConfiguration.iceServers = [
+            ...(rtcConfiguration.iceServers ?? []),
+            body.relay,
+          ];
+        }
         connectionId = body.connectionId;
         cursor = body.cursor;
         setTransportConnected(true);
@@ -530,19 +599,32 @@ export function useLivePerformance(
         // A performer-ready in the same batch already announced this listener.
         if (firstPoll && !joinedWire) listenerReady();
       } catch {
-        if (!lifetime.signal.aborted && pollRequest === request)
+        if (!lifetime.signal.aborted && pollRequest === request) {
+          failures = Math.min(5, failures + 1);
           setTransportConnected(false);
+        }
       } finally {
         window.clearTimeout(timeout);
         if (pollRequest === request) {
           pollRequest = null;
           if (!lifetime.signal.aborted && navigator.onLine)
-            pollTimer = window.setTimeout(poll, 500);
+            pollTimer = window.setTimeout(
+              poll,
+              signalInterval(
+                document.hidden,
+                audiencePeer?.connectionState === "connected",
+                failures,
+              ),
+            );
         }
       }
     }
 
+    function visible() {
+      if (!document.hidden) void poll();
+    }
     function online() {
+      failures = 0;
       void poll();
       listenerReady();
     }
@@ -729,6 +811,7 @@ export function useLivePerformance(
       );
     }
     const listenerTimer = window.setInterval(listenerReady, 3_000);
+    document.addEventListener("visibilitychange", visible);
     window.addEventListener("online", online);
     window.addEventListener("offline", offline);
     window.addEventListener("pagehide", leavePage);
@@ -740,12 +823,14 @@ export function useLivePerformance(
       window.clearTimeout(pollTimer);
       window.clearInterval(listenerTimer);
       pollRequest?.abort();
+      document.removeEventListener("visibilitychange", visible);
       window.removeEventListener("online", online);
       window.removeEventListener("offline", offline);
       window.removeEventListener("pagehide", leavePage);
       window.removeEventListener("pageshow", online);
       stopMicrophone();
       closeAudiencePeer();
+      sampleRef.current = null;
       startMicrophoneRef.current = async () => undefined;
       stopMicrophoneRef.current = () => false;
       updateReceivingRef.current = () => undefined;
@@ -798,6 +883,7 @@ export function useLivePerformance(
   }, []);
 
   return {
+    sampleVoice,
     identity: bootstrap?.identity ?? null,
     isPerformer,
     transportConnected: Boolean(transportConnected && bootstrap && performanceId),

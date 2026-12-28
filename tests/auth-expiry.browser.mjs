@@ -26,7 +26,11 @@ try {
     401,
   );
   await page.goto(new URL("/profile", base).href);
-  await page.waitForURL(new URL("/auth", base).href);
+  await page.waitForURL(new URL("/auth?mode=signin&returnTo=%2Fprofile", base).href);
+  assert.equal(
+    await page.getByRole("tab", { name: "Sign in" }).getAttribute("aria-selected"),
+    "true",
+  );
   console.log(
     JSON.stringify({ chrome: browser.version(), sessionSeconds, sessionExpired: true }),
   );

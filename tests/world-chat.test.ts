@@ -34,6 +34,7 @@ vi.mock("../src/db/database", async () => {
     "0016_world_preview_rooms.sql",
     "0017_world_chat_messages.sql",
     "0018_world_social.sql",
+    "0025_retention_status.sql",
   ]) {
     await pglite.exec(await readFile(`src/db/migrations/${file}`, "utf8"));
   }
@@ -377,6 +378,32 @@ describe("authenticated world chat", () => {
         .select("body")
         .execute();
       expect(remaining).toEqual([{ body: "Fresh" }]);
+      for (let round = 0; round < 2; round++) {
+        const job = await cleanupChat(
+          new Request("http://localhost/api/maintenance/chat", {
+            headers: {
+              authorization: "Bearer local-cleanup-test-secret",
+              "user-agent": "vercel-cron/1.0",
+            },
+          }),
+        );
+        expect(job.status).toBe(200);
+      }
+      const status = await database
+        .selectFrom("venue_retention_status")
+        .select(["trigger_kind", "removed", "batch_limit_reached"])
+        .orderBy("trigger_kind")
+        .execute();
+      expect(status).toEqual([
+        { trigger_kind: "manual", removed: 1, batch_limit_reached: false },
+        { trigger_kind: "scheduled", removed: 0, batch_limit_reached: false },
+      ]);
+      const access = await sql<{
+        blocked: boolean;
+      }>`select relrowsecurity AND NOT has_table_privilege('anon',oid,'SELECT') AND NOT has_table_privilege('authenticated',oid,'UPDATE') as blocked from pg_class where oid='venue_retention_status'::regclass`.execute(
+        database,
+      );
+      expect(access.rows[0]?.blocked).toBe(true);
       vi.stubEnv("CRON_SECRET", "");
       expect(
         (

@@ -95,6 +95,13 @@ test("emails an existing account only, resets once, and revokes its old session"
     expect((await post("sign-in/email", { email, password: newPassword })).ok).toBe(
       true,
     );
+    // The fourth request in the same local window must be rate limited,
+    // even if the account credentials are correct.
+    const validSignIn = () => post("sign-in/email", { email, password: newPassword });
+    expect((await validSignIn()).status).toBe(200);
+    expect((await validSignIn()).status).toBe(429);
+    expect((await request("unknown@example.test")).ok).toBe(true);
+    expect((await request("unknown@example.test")).status).toBe(429);
   } finally {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();

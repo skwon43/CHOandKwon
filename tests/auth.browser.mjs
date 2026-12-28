@@ -165,7 +165,13 @@ try {
   assert.equal(crossOriginUpdate.status(), 403);
 
   await anonymous.goto(new URL("/profile", base).href);
-  await anonymous.waitForURL(new URL("/auth", base).href);
+  await anonymous.waitForURL(
+    new URL("/auth?mode=signin&returnTo=%2Fprofile", base).href,
+  );
+  assert.equal(
+    await anonymous.getByRole("tab", { name: "Sign in" }).getAttribute("aria-selected"),
+    "true",
+  );
   assert.equal(
     await anonymous.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,

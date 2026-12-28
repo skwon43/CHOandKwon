@@ -60,37 +60,44 @@ export default function AuthForm({
     }
 
     const displayName = String(values.get("displayName"));
-    const result = await authClient.signUp.email({
-      email,
-      password,
-      name: displayName,
-    });
-    if (result.error) {
-      setMessage(copy.accountFailed);
-      setPending(false);
-      return;
-    }
+    let created = false;
+    try {
+      const result = await authClient.signUp.email({
+        email,
+        password,
+        name: displayName,
+      });
+      if (result.error) {
+        setMessage(copy.accountFailed);
+        setPending(false);
+        return;
+      }
 
-    resetForAuth();
-    const profile = await fetch("/api/profile", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        displayName,
-        artistName: String(values.get("artistName") ?? ""),
-        bio: String(values.get("bio") ?? ""),
-        location: String(values.get("location") ?? ""),
-        timeZone: String(values.get("timeZone") ?? "UTC"),
-        preferredLocale: String(values.get("preferredLocale") ?? "en"),
-      }),
-    });
-    if (!profile.ok) {
-      await authClient.signOut();
-      setMessage(copy.profileFailed);
+      created = true;
+      resetForAuth();
+      const profile = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          displayName,
+          artistName: String(values.get("artistName") ?? ""),
+          bio: String(values.get("bio") ?? ""),
+          location: String(values.get("location") ?? ""),
+          timeZone: String(values.get("timeZone") ?? "UTC"),
+          preferredLocale: String(values.get("preferredLocale") ?? "en"),
+        }),
+      });
+      if (!profile.ok) throw new Error("Profile setup failed");
+      window.location.assign(returnTo);
+    } catch {
+      if (created) {
+        window.location.assign("/profile?setup=incomplete");
+        return;
+      }
+      setMessage(copy.unavailable);
+    } finally {
       setPending(false);
-      return;
     }
-    window.location.assign(returnTo);
   }
 
   return (

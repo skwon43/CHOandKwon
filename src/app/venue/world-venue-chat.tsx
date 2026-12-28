@@ -99,6 +99,7 @@ export default function WorldVenueChat({
   const [focusRequested, setFocusRequested] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const panel = useRef<HTMLElement>(null);
   const composing = useRef(false);
   const compositionTimer = useRef<number | null>(null);
   const wasOpen = useRef(false);
@@ -108,6 +109,47 @@ export default function WorldVenueChat({
   const { messages, setFollowing } = chat;
   const open = view !== "hidden";
   const expanded = view === "expanded";
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    const field = input.current;
+    const root = panel.current;
+    if (!open || !viewport || !field || !root) return;
+    let frame = 0;
+    function clear() {
+      root?.removeAttribute("data-keyboard");
+      root?.style.removeProperty("--visible-height");
+      root?.style.removeProperty("--covered-bottom");
+    }
+    const update = () => {
+      if (document.activeElement !== field || viewport.scale > 1.05) return clear();
+      const bottom = Math.max(
+        0,
+        window.innerHeight - viewport.height - viewport.offsetTop,
+      );
+      if (window.innerHeight - viewport.height < 96 && window.innerHeight > 480)
+        return clear();
+      root.dataset.keyboard = "open";
+      root.style.setProperty("--visible-height", `${viewport.height}px`);
+      root.style.setProperty("--covered-bottom", `${bottom}px`);
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    viewport.addEventListener("resize", schedule);
+    viewport.addEventListener("scroll", schedule);
+    field.addEventListener("focus", schedule);
+    field.addEventListener("blur", schedule);
+    update();
+    return () => {
+      cancelAnimationFrame(frame);
+      viewport.removeEventListener("resize", schedule);
+      viewport.removeEventListener("scroll", schedule);
+      field.removeEventListener("focus", schedule);
+      field.removeEventListener("blur", schedule);
+      clear();
+    };
+  }, [open]);
   const length = worldChatTextLength(text.trim());
   const canSend =
     length > 0 && length <= WORLD_CHAT_MAX_LENGTH && chat.canSend && !posting;
@@ -223,6 +265,7 @@ export default function WorldVenueChat({
 
   return (
     <aside
+      ref={panel}
       id={id}
       aria-labelledby={`${id}-title`}
       className={styles.chat}

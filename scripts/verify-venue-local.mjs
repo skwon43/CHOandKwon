@@ -25,6 +25,8 @@ const scenarios = {
   rehearsal: "world-rehearsal",
   dance: "venue-dance",
   auth: "auth",
+  expiry: "auth-expiry",
+  account: "account-safety",
 };
 const [scenario, ...args] = process.argv.slice(2);
 assert.ok(
@@ -55,7 +57,7 @@ const env = {
   NEXT_TELEMETRY_DISABLED: "1",
   // Phase 03 covers anonymous legacy venue transitions. The 3D room
   // requires a signed-in account and is exercised by the dance/voice scenarios.
-  WORLD_LOCAL_PREVIEW: scenario === "auth" ? "" : "1",
+  WORLD_LOCAL_PREVIEW: ["account", "auth"].includes(scenario) ? "" : "1",
   VERCEL: "",
   VERCEL_ENV: "",
   DATABASE_URL: "",
@@ -67,9 +69,15 @@ const env = {
   SUPABASE_SERVICE_ROLE_KEY: "",
   SUPABASE_PUBLISHABLE_KEY: "",
   SUPABASE_ANON_KEY: "",
-  RESEND_API_KEY: "",
-  KC_RESET_EMAIL_FROM: "",
+  RESEND_API_KEY: scenario === "account" ? "fixture-only" : "",
+  KC_VERIFY_EMAIL: scenario === "account" ? "1" : "0",
+  KC_RESET_EMAIL_FROM: scenario === "account" ? "test@example.test" : "",
+  KC_FIXTURE_MAIL: scenario === "account" ? file("local-reset-link") : "",
+  WEBRTC_STUN_URLS: "",
+  WEBRTC_TURN_URLS: "",
+  WEBRTC_TURN_SECRET: "",
   KC_SHOW_METRICS: "1",
+  KC_SESSION_EXPIRES_IN: scenario === "expiry" ? "5" : "604800",
   KC_DATABASE_FILE: file("local.tar.gz"),
   KC_TRACK_STORAGE_DIR: file("tracks"),
   KC_MEDIA_STORAGE_DIR: file("media"),
@@ -78,6 +86,7 @@ const env = {
   KC_SHOWCASE_TEST_ORIGIN: origin,
   KC_RESERVATION_REPORT: file("proof.json"),
   KC_RESERVATION_FIXTURE: file("fixture.json"),
+  KC_WORLD_LOAD_REPORT: file("load.json"),
   KC_SCHEDULE_REPORT: file("proof.json"),
   KC_SCHEDULE_FIXTURE: file("fixture.json"),
   KC_WORLD_CHAT_EVIDENCE: root,
@@ -96,7 +105,15 @@ async function run(command, extra = {}) {
 async function online(...params) {
   const server = spawn(
     process.execPath,
-    [next, "start", "--hostname", host, "--port", port],
+    [
+      ...(scenario === "account" ? ["--require", "./tests/local-reset-mail.cjs"] : []),
+      next,
+      "start",
+      "--hostname",
+      host,
+      "--port",
+      port,
+    ],
     { ...options, stdio: ["ignore", "pipe", "pipe"] },
   );
   const exited = once(server, "close");

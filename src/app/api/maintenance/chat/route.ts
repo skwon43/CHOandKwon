@@ -17,9 +17,10 @@ export async function GET(request: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
   await purgeExpiredLiveSignals();
-  const result = await purgeExpiredWorldChat();
+  const scheduled = request.headers.get("user-agent") === "vercel-cron/1.0";
+  const result = await purgeExpiredWorldChat(scheduled);
   console.info("Venue retention completed", {
-    scheduled: request.headers.get("user-agent") === "vercel-cron/1.0",
+    scheduled,
     ...result,
   });
   return Response.json(result, {

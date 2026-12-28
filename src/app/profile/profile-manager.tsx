@@ -1,8 +1,9 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { authClient } from "../../auth/client";
 import { authMessages } from "../../i18n/auth-messages";
+import { label } from "../../i18n/launch";
 import { mediaMessages } from "../../i18n/media-messages";
 import { defaultLocale } from "../../i18n/messages";
 import styles from "../auth/auth.module.css";
@@ -15,6 +16,7 @@ const copy = authMessages[defaultLocale];
 
 type Profile = {
   email: string;
+  emailVerified?: boolean;
   publicId: string;
   displayName: string;
   artistName: string | null;
@@ -24,6 +26,56 @@ type Profile = {
   preferredLocale: "en" | "ja" | "ko";
 };
 
+function ConfirmEmail({ email }: { email: string }) {
+  const [status, setStatus] = useState<"ready" | "sending" | "sent" | "failed">(
+    "ready",
+  );
+  async function verify() {
+    setStatus("sending");
+    try {
+      const result = await authClient.sendVerificationEmail({
+        email,
+        callbackURL: new URL("/profile", window.location.origin).href,
+      });
+      setStatus(result.error ? "failed" : "sent");
+    } catch {
+      setStatus("failed");
+    }
+  }
+  return (
+    <>
+      {status !== "sent" && (
+        <button
+          type="button"
+          data-testid="verify-email"
+          className={styles.secondary}
+          disabled={status === "sending"}
+          onClick={() => void verify()}
+        >
+          {label("Verify my email", "이메일 인증", "メール認証")}
+        </button>
+      )}
+      {status === "sent" && (
+        <p role="status">
+          {label(
+            "Check your inbox. Your link expires in 30 minutes.",
+            "메일함을 확인해 주세요. 링크는 30분간 유효합니다.",
+            "メールをご確認ください。リンクは30分間有効です。",
+          )}
+        </p>
+      )}
+      {status === "failed" && (
+        <p role="alert">
+          {label(
+            "Email could not be sent. Try again later.",
+            "메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.",
+            "メールを送信できませんでした。しばらくしてから再度お試しください。",
+          )}
+        </p>
+      )}
+    </>
+  );
+}
 export default function ProfileManager() {
   const { resetForAuth } = usePlaybackAccess();
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -31,18 +83,37 @@ export default function ProfileManager() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
 
-  useEffect(() => {
-    fetch("/api/profile", { cache: "no-store" })
-      .then((response) => {
-        if (!response.ok) throw new Error();
-        return response.json() as Promise<Profile>;
-      })
-      .then(setProfile)
-      .catch(() => {
-        resetForAuth();
-        window.location.assign("/auth");
-      });
+  const [attempt, setAttempt] = useState(0);
+  const expired = useCallback(() => {
+    resetForAuth();
+    window.location.replace("/auth?mode=signin&returnTo=%2Fprofile");
   }, [resetForAuth]);
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(
+      () => controller.abort(),
+      attempt ? 20_000 : 15_000,
+    );
+    let live = true;
+    setMessage("");
+    fetch("/api/profile", { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!live) return;
+        if (response.status === 401) return expired();
+        if (!response.ok) throw new Error();
+        const result = (await response.json()) as Profile;
+        if (live) setProfile(result);
+      })
+      .catch(() => {
+        if (live) setMessage(copy.unavailable);
+      })
+      .finally(() => window.clearTimeout(timeout));
+    return () => {
+      live = false;
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [expired, attempt]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -50,49 +121,105 @@ export default function ProfileManager() {
     setMessage("");
     setError(false);
     const values = new FormData(event.currentTarget);
-    const response = await fetch("/api/profile", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        displayName: String(values.get("displayName")),
-        artistName: String(values.get("artistName") ?? ""),
-        bio: String(values.get("bio") ?? ""),
-        location: String(values.get("location") ?? ""),
-        timeZone: String(values.get("timeZone")),
-        preferredLocale: String(values.get("preferredLocale")),
-      }),
-    });
-    if (response.ok) {
-      setProfile((await response.json()) as Profile);
-      setMessage(copy.saved);
-    } else {
-      setMessage(copy.profileFailed);
+    try {
+      const response = await fetch("/api/profile", {
+        signal: AbortSignal.timeout(15_000),
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          displayName: String(values.get("displayName")),
+          artistName: String(values.get("artistName") ?? ""),
+          bio: String(values.get("bio") ?? ""),
+          location: String(values.get("location") ?? ""),
+          timeZone: String(values.get("timeZone")),
+          preferredLocale: String(values.get("preferredLocale")),
+        }),
+      });
+      if (response.status === 401) return expired();
+      if (response.ok) {
+        setProfile((await response.json()) as Profile);
+        setMessage(copy.saved);
+      } else {
+        setMessage(copy.profileFailed);
+        setError(true);
+      }
+    } catch {
+      setMessage(copy.unavailable);
       setError(true);
+    } finally {
+      setPending(false);
     }
-    setPending(false);
   }
 
-  async function signOut() {
-    resetForAuth();
-    await authClient.signOut();
-    window.location.assign("/");
+  async function signOut(all: boolean) {
+    if (pending || (all && !window.confirm(copy.confirmAll))) return;
+    setPending(true);
+    setMessage("");
+    try {
+      if (all) {
+        const revoked = await authClient.revokeSessions();
+        if (revoked.error) throw new Error();
+      }
+      const result = await authClient.signOut();
+      if (result.error && !all) throw new Error();
+      resetForAuth();
+      window.location.assign("/");
+    } catch {
+      setError(true);
+      setMessage(copy.unavailable);
+      setPending(false);
+    }
   }
 
-  if (!profile) return <p role="status">{copy.loading}</p>;
+  if (!profile)
+    return message ? (
+      <div>
+        <p role="alert">{message}</p>
+        <button
+          type="button"
+          className={styles.secondary}
+          onClick={() => setAttempt(attempt + 1)}
+        >
+          {copy.retry}
+        </button>
+      </div>
+    ) : (
+      <p role="status">{copy.loading}</p>
+    );
 
   return (
     <>
       <div className={styles.profileTop}>
         <div>
           <p>{profile.email}</p>
+          {profile.emailVerified === false && <ConfirmEmail email={profile.email} />}
+          {profile.emailVerified === true && (
+            <p data-testid="email-verified">
+              {label("Email verified", "이메일 인증 완료", "メール認証済み")}
+            </p>
+          )}
           <p className={styles.identity}>Public ID: {profile.publicId}</p>
         </div>
         <div className={styles.profileActions}>
           <ServiceLink href="/tracks#upload-audio" tone="primary">
             {copy.uploadTrack}
           </ServiceLink>
-          <button className={styles.secondary} type="button" onClick={signOut}>
+          <button
+            className={styles.secondary}
+            type="button"
+            disabled={pending}
+            onClick={() => void signOut(false)}
+          >
             {copy.signOut}
+          </button>
+          <button
+            type="button"
+            data-testid="end-sessions"
+            disabled={pending}
+            className={styles.secondary}
+            onClick={() => void signOut(true)}
+          >
+            {copy.signOutAll}
           </button>
         </div>
       </div>

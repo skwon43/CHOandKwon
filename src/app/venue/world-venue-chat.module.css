@@ -433,3 +433,29 @@
     min-block-size: 2.75rem;
   }
 }
+
+@media (pointer: coarse), (width <= 43rem) {
+  .chat .iconButton {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+  .chat .composer textarea {
+    font-size: max(16px, 1rem);
+  }
+  .chat[data-keyboard="open"] {
+    --chat-history-min: 0px;
+    --chat-composer-control: 2.75rem;
+    --chat-bottom: calc(
+      var(--covered-bottom) +
+      max(0.35rem, env(safe-area-inset-bottom))
+    );
+    z-index: 4;
+    max-block-size: calc(
+      var(--visible-height) -
+      max(0.35rem, env(safe-area-inset-bottom)) -
+      max(0.35rem, env(safe-area-inset-top))
+    );
+    min-block-size: 0;
+    overscroll-behavior: contain;
+  }
+}

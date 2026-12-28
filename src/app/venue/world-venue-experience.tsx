@@ -116,6 +116,19 @@ export default function WorldVenueExperience({
     () => window.matchMedia(motionQuery).matches,
     () => true,
   );
+  // Consider device hints only on entry. Do not switch modes mid-show.
+  const [constrained] = useState(() => {
+    if (typeof navigator === "undefined") return false;
+    const device = navigator as Navigator & {
+      deviceMemory?: number;
+      connection?: { saveData?: boolean; effectiveType?: string };
+    };
+    return (
+      !!device.connection?.saveData ||
+      ["slow-2g", "2g"].includes(device.connection?.effectiveType ?? "") ||
+      (device.maxTouchPoints > 0 && (device.deviceMemory ?? Infinity) <= 2)
+    );
+  });
   const [preference, setPreference] = useState<"3d" | "lite" | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [ready, setReady] = useState(false);
@@ -221,7 +234,8 @@ export default function WorldVenueExperience({
     canMessage,
     social.refresh,
   );
-  const lite = unavailable || (preference ? preference === "lite" : reducedMotion);
+  const lite =
+    unavailable || (preference ? preference === "lite" : reducedMotion || constrained);
   const reducedStageMotion = requestedStageReduction || reducedMotion;
   const listener = snapshot?.active
     ? snapshot.guests.find((g) => g.id === snapshot.selfId)

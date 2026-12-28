@@ -51,6 +51,7 @@ const startupOnly = process.argv.includes("--startup-only");
 const dropAnswer = process.argv.includes("--drop-answer");
 const slowPeer = process.argv.includes("--slow-peer");
 let dropped = false,
+  answers = 0,
   offers = 0;
 function instrument(slow) {
   const monitor = { events: [], peak: 0, peer: null, stream: null, started: 0 };
@@ -360,6 +361,14 @@ try {
       );
     }),
   );
+  fan.on("request", (request) => {
+    if (
+      request.method() === "POST" &&
+      request.url() === url("/api/showcase/live") &&
+      request.postDataJSON().type === "answer"
+    )
+      answers++;
+  });
   if (dropAnswer)
     await fan.route("**/api/showcase/live", (route) => {
       if (
@@ -408,6 +417,16 @@ try {
   const joinMs = Math.round(performance.now() - start);
   await audible();
   const micMs = Math.round(performance.now() - start);
+  const networkPanel = artist.getByTestId("voice-network").locator("summary");
+  await networkPanel.click();
+  const sample = artist.locator('[data-testid="voice-sample"][data-connected="1"]');
+  await sample.waitFor({ timeout: 8000 });
+  assert.match((await sample.textContent()) ?? "", /RTT/);
+  console.log(
+    "PASS performer voice stats",
+    ((await sample.textContent()) ?? "").replaceAll("\n", " "),
+  );
+  await networkPanel.click();
   console.log(
     JSON.stringify({
       chrome: source.version(),
@@ -419,6 +438,7 @@ try {
       totalMs: Math.round(start - enterAt) + micMs,
       earlySignals,
       offers,
+      answers,
       dropped,
       deltaMs: await delta(),
     }),
@@ -471,8 +491,12 @@ try {
       ),
     );
   }
-  if (dropAnswer) assert.ok(dropped && offers >= 2);
-  else if (slowPeer)
+  if (dropAnswer) {
+    assert.ok(dropped);
+    assert.equal(offers, 1, "Keep the original peer after one missing answer");
+    assert.equal(answers, 2, "Retry one unconfirmed answer exactly once");
+    assert.ok(micMs <= 5000, "Slow recovery of a missing answer");
+  } else if (slowPeer)
     assert.equal(offers, 1, "Do not replace the offer during negotiation");
   await measure();
   assert.equal(errors.length, 0);

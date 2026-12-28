@@ -6,8 +6,9 @@ import { database } from "../db/database";
 import { getOwnProfile } from "../profile/repository";
 import { getAuthOrigins } from "./origins";
 import {
+  canVerifyEmail,
   passwordResetEmailConfig,
-  sendPasswordResetEmail,
+  sendAccountEmail,
 } from "./password-reset-email";
 
 const resetEmail = passwordResetEmailConfig();
@@ -45,6 +46,18 @@ export const auth = betterAuth({
     type: "postgres",
     transaction: true,
   },
+  ...(canVerifyEmail() &&
+    resetEmail && {
+      emailVerification: {
+        expiresIn: 30 * 60,
+        sendOnSignUp: false,
+        sendOnSignIn: false,
+        autoSignInAfterVerification: false,
+        sendVerificationEmail: async ({ user, url }) => {
+          await sendAccountEmail(resetEmail, user.email, url, "verify");
+        },
+      },
+    }),
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 10,
@@ -55,7 +68,7 @@ export const auth = betterAuth({
       sendResetPassword: async ({ user, url }) => {
         after(async () => {
           try {
-            await sendPasswordResetEmail(resetEmail, user.email, url);
+            await sendAccountEmail(resetEmail, user.email, url, "reset");
           } catch {
             console.error("Password reset email delivery failed");
           }
