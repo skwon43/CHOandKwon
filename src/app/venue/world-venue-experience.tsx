@@ -297,6 +297,7 @@ export default function WorldVenueExperience({
   const onUnavailable = useCallback((lost = false) => {
     setReady(false);
     setRenderResolution(null);
+    setClean(false);
     setUnavailable(true);
     if (!lost || retriedGpu.current) return;
     retriedGpu.current = true;
@@ -619,6 +620,7 @@ export default function WorldVenueExperience({
     <main
       className={styles.shell}
       data-clean={clean && !lite}
+      data-motion-reduced={reducedStageMotion}
       id="main-content"
       tabIndex={-1}
       ref={shell}
@@ -648,7 +650,7 @@ export default function WorldVenueExperience({
               getSharedClock={player.getSharedClock}
               diagnosticsAllowed={diagnosticsAllowed}
               inputBlocked={inputBlocked}
-              chatBubbles={showBubbles ? chat.bubbles : undefined}
+              chatBubbles={!clean && showBubbles ? chat.bubbles : undefined}
               selectedGuestId={liveSelectedGuest?.id ?? liveProfileGuest?.id ?? null}
               onSelectGuest={selectGuest}
               onUnavailable={onUnavailable}
@@ -690,13 +692,20 @@ export default function WorldVenueExperience({
         )}
       </section>
       {clean && !lite && (
-        <button
-          type="button"
-          className={styles.restore}
-          onClick={() => setClean(false)}
-        >
-          HUD · Esc
-        </button>
+        <div className={styles.restore}>
+          {live.microphone === "live" && (
+            <button type="button" data-testid="focus-cut" onClick={live.stopMicrophone}>
+              ■ {label("Stop microphone", "마이크 중단", "マイク停止")}
+            </button>
+          )}
+          <button
+            type="button"
+            data-testid="restore-hud"
+            onClick={() => setClean(false)}
+          >
+            {label("Show controls", "메뉴 보기", "メニュー表示")} · Esc
+          </button>
+        </div>
       )}
       <WorldVenueHud
         follows={follows}

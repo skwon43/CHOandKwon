@@ -1,5 +1,12 @@
 # KC / FIRST STAGE
 
+## 라이브 공연에서 내 소리 조절하기
+
+- 관객은 재생을 시작한 뒤 `/venue`의 설정 또는 공연 일정에서 **My mix**를 연다. `/listen`에서는 게스트도 재생 버튼 아래에서 바로 조절할 수 있다.
+- **Vocal focus**로 반주를 낮추거나 **Track only**로 보컬을 끈다. **Reset**은 두 채널을 원래 비율로 되돌린다. 전체 음량과 음소거는 기존 미니 플레이어에서 변경한다. 개인 믹스는 이번 공연 동안 본인 기기에만 적용된다.
+- 공연자가 송출을 시작하면 마이크 버튼에 연결 수가 표시된다. 마이크 패널에서 **Voice connections** 수를 확인할 수 있다. 0이면 아직 연결된 상대가 없으며, 연결된 브라우저도 소리를 꺼 둘 수 있다.
+- 운영 환경 변수가 없는 로컬 전용 사본에서 `npm run build` 후 `node scripts/verify-venue-local.mjs voice --mix`를 실행하면 가상 입력으로 확인할 수 있다. Chrome과 Edge를 사용한다.
+
 ## 2026-12-28 출시 준비 01~04
 
 [변경 내용과 검증 기록](docs/LAUNCH_01_04_KO.md)에서 계정·임시 운영 권한, 마이크 진단, 동시 접속 비용, 모바일 동작을 확인한다. 이번 코드는 **0024와 0025가 적용된 DB**를 사용한다. 2026-12-28 운영 DB에 두 마이그레이션을 적용하고 [Production](https://kc-first-stage.vercel.app)에 배포했다. 복구 메일 설정과 서로 다른 실기기·회선에서의 마이크 리허설은 남아 있다. 실제 외부 TURN 중계 측정 결과는 [연결 검증 기록](docs/VOICE_NETWORK_KO.md)에 정리했다.
@@ -300,3 +307,7 @@ Chrome의 공연자와 관객 세션에서 프로젝트 WAV의 앞 25초를 두 
 비회원 청취는 `/listen`, 공연 일정과 이미지 내보내기는 `/showcases`, 공연자 대기실과 단체 댄스는 `/venue`, 종료된 공연 결과는 `/tracks`, 무대 운영자 통계는 `/showcases/manage`에서 확인한다.
 
 집계는 기본적으로 꺼져 있다. 로컬에서 `npm ci`, `npm run db:migrate`로 0023까지 적용하고 서버 설정 `KC_SHOW_METRICS=1`을 지정한다. 실제 운영 DB 연결이 없는 격리 사본을 사용한다. [검증 절차와 기능별 안내](docs/BETA_01_09_KO.md)를 참고한다.
+
+## SUBLEVEL 01 공연장 UI 미리보기
+
+로컬 테스트용 사본에서 `npm run build` 후 `node scripts/verify-venue-local.mjs rehearsal`을 실행한다. 테스트용 Chrome 창에서 **Join listening**을 누르면 개인 리허설을 시작할 수 있다. 창을 닫으면 해당 서버가 종료된다. 공연 중 상단에서 공연자 콘솔과 몰입 모드를 열고, Esc로 메뉴에 복귀한다. [조작법 및 자동 검증](docs/VENUE_UI_01_07_KO.md)

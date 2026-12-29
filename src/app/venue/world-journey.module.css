@@ -32,11 +32,15 @@
   overflow-wrap: anywhere;
 }
 .backstage strong {
-  color: #dcfb84;
+  color: var(--venue-ink, #dcfb84);
 }
 .stack {
   grid-column: 1 / -1;
   min-inline-size: 0;
+  width: 100%;
+  border-radius: 0.4rem;
+  background: #0e0e12d9;
+  padding-inline: 0.7rem;
   max-block-size: min(14rem, 31dvh);
   overflow: auto;
   scrollbar-width: thin;
@@ -96,7 +100,7 @@
 }
 
 .tag {
-  color: #dcfb84;
+  color: var(--venue-ink, #dcfb84);
   font-weight: 750;
   font-size: 0.63rem;
   letter-spacing: 0.08em;
@@ -130,7 +134,7 @@
 }
 
 .action {
-  background: #dffe91;
+  background: var(--venue-ink, #dcfb84);
   color: #151b12;
   margin-left: auto;
 }

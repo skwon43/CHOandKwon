@@ -107,7 +107,10 @@ try {
   console.log("Guide complete, skip, replay and persistence", browser.version());
 
   const track = await upload();
+  const cue = fan.getByTestId("set-cue");
   const id = await queue(track);
+  await expect(cue).toHaveAttribute("data-start", "true", { timeout: 10000 });
+  await expect(cue).toContainText(artistName);
   const stats = url(`/api/engagement/performances/${id}`);
   const anon = await browser.newContext();
   assert.equal((await anon.request.get(stats)).status(), 401);
@@ -134,6 +137,9 @@ try {
   console.log("Stats audience 1, applause 1, active new follows 1, access 401/404");
   const recap = fan.getByTestId("world-after-show");
   await expect(recap).toContainText(artistName, { timeout: 30000 });
+  await expect(cue).toHaveAttribute("data-start", "false");
+  await expect(cue).toContainText(artistName);
+  console.log("PASS opening and closing cues");
   await expect(recap).toContainText("No next set announced yet.");
   await expect(artist.getByTestId("world-after-show")).toHaveCount(0);
   await expect(artist.getByTestId("world-set-stats")).toHaveCount(0, { timeout: 5000 });
@@ -159,7 +165,20 @@ try {
 
   const id2 = await queue(track);
   assert.notEqual(id2, id);
-  await expect(alert).toContainText(artistName, { timeout: 10000 });
+  try {
+    await expect(alert).toContainText(artistName, { timeout: 10000 });
+  } catch (error) {
+    // Separate timeline changes, API eligibility and alert rendering on failure.
+    const api = await fan.request.get(url("/api/engagement/on-stage"));
+    const timeline = await fan.request.get(url("/api/showcase/session"));
+    console.error("Follow alert diagnostics", {
+      eligible: api.ok() && (await api.json()).live?.id === id2,
+      active: timeline.ok() && (await timeline.json()).track?.id === id2,
+      seen: await fan.evaluate((id) => Object.values(sessionStorage).includes(id), id2),
+      card: await fan.getByTestId("world-stage-card").textContent(),
+    });
+    throw error;
+  }
   await expect(artist.getByTestId("follow-live-alert")).toHaveCount(0);
   await expect(artist.getByTestId("set-follows")).toHaveText("0");
   await button(alert, "Dismiss").click();

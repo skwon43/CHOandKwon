@@ -1,22 +1,35 @@
 .restore {
   position: absolute;
-  right: 1rem;
-  top: 1rem;
+  inset: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) auto
+    auto;
+  display: flex;
+  gap: 0.45rem;
   z-index: 9;
-  padding: 0.65rem 1rem;
-  color: #fff;
-  background: #0a0a1191;
-  opacity: 0.6;
-  border: 1px solid #ffffff40;
-  border-radius: 8px;
 }
-.restore:hover,
-.restore:focus-visible {
-  opacity: 1;
+.restore button {
+  min-height: 44px;
+  background: #09090dcf;
+  color: #fff;
+  border: 1px solid #ffffff45;
+  border-radius: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+  font-size: 0.78rem;
+}
+.restore button:where(:first-child:not(:only-child)) {
+  background: #74192a;
+}
+.restore button:where(:hover) {
+  border-color: var(--venue-ink);
 }
 .shell {
-  --world-edge: clamp(0.75rem, 1.9vw, 1.75rem);
-  --world-bottom-space: 6rem;
+  --world-edge: clamp(0.82rem, 2.8vw, 3.5rem);
+  font-family: var(--stage-body);
+  --venue-ink: #ffad83;
+  --venue-tint: color-mix(in srgb, var(--venue-ink) 12%, transparent);
+  --world-bottom-space: 5rem;
+  --player-edge: max(0.75rem, env(safe-area-inset-bottom));
+  --encore-width: clamp(10rem, 15vw, 14rem);
   --world-hud-target: max(44px, 2.75rem);
   --world-hud-header-top: max(var(--world-edge), env(safe-area-inset-top));
   --world-hud-header-height: var(--world-hud-target);
@@ -35,6 +48,18 @@
   outline: none;
 }
 
+.shell:has([data-venue-look="Redline"]) {
+  --venue-ink: #ff9970;
+}
+.shell:has([data-venue-look="Acid"]) {
+  --venue-ink: #dcff83;
+}
+.shell:has([data-venue-look="Halogen"]) {
+  --venue-ink: #ffdc97;
+}
+.shell:has([data-venue-look="Ultraviolet"]) {
+  --venue-ink: #ccbcff;
+}
 :global(body):has(.shell) {
   overflow: hidden;
 }
@@ -79,8 +104,8 @@
   padding: 5rem var(--world-edge);
   text-align: center;
   background:
-    radial-gradient(ellipse at 49% 30%, #28213c 0%, transparent 52%),
-    radial-gradient(ellipse at 70% 53%, #132831 0%, transparent 58%), #0b0d15;
+    linear-gradient(#09090c77, #09090ddd),
+    url("/sublevel-01-hero.webp") center / cover #09090b;
 }
 
 .loading {
@@ -120,12 +145,17 @@
 .player {
   position: absolute;
   z-index: 4;
-  left: 50%;
-  bottom: max(0.375rem, env(safe-area-inset-bottom));
-  width: min(52vw, 47rem);
-  transform: translateX(-50%);
+  bottom: var(--player-edge);
+  left: max(var(--world-edge), env(safe-area-inset-left));
+  right: max(var(--world-edge), env(safe-area-inset-right));
 }
-
+.shell:has([data-venue-encore]:not(:empty)) .player {
+  right: calc(
+    max(var(--world-edge), env(safe-area-inset-right)) +
+    var(--encore-width) +
+    1rem
+  );
+}
 .seatControl {
   position: absolute;
   z-index: 5;
@@ -194,34 +224,6 @@
   }
 }
 
-@media (width <= 64rem) {
-  .player {
-    width: min(61vw, 38rem);
-  }
-}
-
-@media (width <= 51rem) {
-  .shell {
-    --world-bottom-space: 8rem;
-  }
-
-  .seatControl {
-    bottom: calc(
-      var(--showcase-dock-size, 8rem) +
-      6.5rem +
-      env(safe-area-inset-bottom)
-    );
-  }
-
-  .player {
-    left: var(--world-edge);
-    right: var(--world-edge);
-    bottom: max(0.5rem, env(safe-area-inset-bottom));
-    width: auto;
-    transform: none;
-  }
-}
-
 @media (width <= 40rem) {
   .shell {
     --world-hud-header-height: calc(var(--world-hud-target) * 2 + 0.25rem);
@@ -250,4 +252,26 @@
 .shell[data-clean="true"] .scene::after {
   visibility: hidden;
   pointer-events: none;
+}
+@media (width <= 43rem) {
+  .shell {
+    --encore-width: clamp(7.4rem, 34vw, 10rem);
+    --player-edge: max(0.4rem, env(safe-area-inset-bottom));
+  }
+  .shell:has([data-venue-encore]:not(:empty)) .player {
+    right: max(var(--world-edge), env(safe-area-inset-right));
+    pointer-events: none;
+  }
+  .player :is(button, input, a) {
+    pointer-events: auto;
+  }
+  .seatControl {
+    bottom: calc(var(--showcase-dock-size, 6rem) + var(--player-edge) + 7rem);
+  }
+}
+.shell[data-motion-reduced="true"]
+  [data-world-hud]
+  :is([data-testid="set-cue"], [data-testid="world-dock"]),
+.shell[data-motion-reduced="true"] [data-testid="set-cue"]::after {
+  animation: none;
 }

@@ -51,6 +51,7 @@ export function useLivePerformance(
   const [transportConnected, setTransportConnected] = useState(false);
   const [microphone, setMicrophone] = useState<MicrophoneState>("idle");
   const [microphoneStoppedOnLeave, setMicrophoneStoppedOnLeave] = useState(false);
+  const [voiceConnections, setVoiceConnections] = useState(0);
   const [voice, setVoice] = useState<VoiceState>("waiting");
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
   const [microphoneDevices, setMicrophoneDevices] = useState<MediaDeviceInfo[]>([]);
@@ -352,6 +353,15 @@ export function useLivePerformance(
       setVoice(nextState);
     }
 
+    // Connection count only. A connected browser may be paused or muted.
+    function updateVoiceConnections() {
+      let count = 0;
+      for (const { connection } of peers.values()) {
+        if (connection.connectionState === "connected") count++;
+      }
+      setVoiceConnections(count);
+    }
+
     function stopMicrophone() {
       const stoppedCapture = localStream !== null || capturing;
       ++captureGeneration;
@@ -371,6 +381,7 @@ export function useLivePerformance(
       void previousChain?.close().catch(() => undefined);
       for (const { connection } of peers.values()) connection.close();
       peers.clear();
+      setVoiceConnections(0);
       setMicrophone("idle");
       if (stoppedCapture) leaveVoice();
       return stoppedCapture;
@@ -390,13 +401,16 @@ export function useLivePerformance(
       const connection = standby.take();
       peers.set(listenerId, { connection, startedAt: Date.now() });
       connection.addEventListener("connectionstatechange", () => {
+        if (peers.get(listenerId)?.connection !== connection || lifetime.signal.aborted)
+          return;
         if (
-          connection.connectionState === "failed" &&
-          peers.get(listenerId)?.connection === connection
+          connection.connectionState === "failed" ||
+          connection.connectionState === "closed"
         ) {
           peers.delete(listenerId);
           connection.close();
         }
+        updateVoiceConnections();
       });
       for (const track of stream.getTracks()) {
         const sender = connection.addTrack(track, stream);
@@ -555,8 +569,10 @@ export function useLivePerformance(
       } else if (message.type === "leave") {
         if (artistSender === message.senderId) closeAudiencePeer();
         const connection = peers.get(message.senderId)?.connection;
-        peers.delete(message.senderId);
-        connection?.close();
+        if (peers.delete(message.senderId)) {
+          connection?.close();
+          updateVoiceConnections();
+        }
       } else if (message.type === "reaction") {
         if (message.senderId === connectionId) return;
         setReceivedReactions((count) => count + 1);
@@ -919,6 +935,7 @@ export function useLivePerformance(
     transportConnected: Boolean(transportConnected && bootstrap && performanceId),
     microphone: allowMicrophone ? microphone : ("idle" as const),
     microphoneError,
+    voiceConnections: isPerformer && microphone === "live" ? voiceConnections : 0,
     microphoneStoppedOnLeave,
     meterRef,
     rawAudio,

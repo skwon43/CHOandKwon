@@ -96,8 +96,8 @@ export function MiniPlayer({
       data-connection={player.connection}
     >
       <div className={styles.dockInner}>
-        <div className={styles.identity}>
-          {!immersive && (
+        {!immersive && (
+          <div className={styles.identity}>
             <span className={styles.meter} aria-hidden="true">
               <i />
               <i />
@@ -105,47 +105,26 @@ export function MiniPlayer({
               <i />
               <i />
             </span>
-          )}
-          {performance && (
-            <PerformanceArtwork performance={performance} className={styles.cover} />
-          )}
-          {immersive && !performance && (
-            <span className={styles.emptyCover} aria-hidden="true">
-              <svg
-                aria-hidden="true"
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-              >
-                <path
-                  d="M9 18V5l11-2v12M9 18a3 3 0 1 1-3-3h3m11 0a3 3 0 1 1-3-3h3"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-          )}
-          <div className={styles.identityText}>
-            {performance && !immersive && (
-              <ServiceStatus tone="live">{copy.live}</ServiceStatus>
-            )}
-            <strong>
-              {performance ? (
-                <Link href={publicPerformanceHref(performance.id)} prefetch={false}>
-                  {immersive ? (track?.title ?? performance.title) : performance.title}
-                </Link>
-              ) : (
-                (track?.title ?? copy.title)
-              )}
-            </strong>
             {performance && (
-              <span className={styles.artist}>{performance.artistName}</span>
+              <PerformanceArtwork performance={performance} className={styles.cover} />
             )}
+            <div className={styles.identityText}>
+              {performance && <ServiceStatus tone="live">{copy.live}</ServiceStatus>}
+              <strong>
+                {performance ? (
+                  <Link href={publicPerformanceHref(performance.id)} prefetch={false}>
+                    {performance.title}
+                  </Link>
+                ) : (
+                  (track?.title ?? copy.title)
+                )}
+              </strong>
+              {performance && (
+                <span className={styles.artist}>{performance.artistName}</span>
+              )}
+            </div>
           </div>
-        </div>
+        )}
         <div className={styles.timeline}>
           <p className={styles.state} role="status" aria-label={copy.status}>
             {status}

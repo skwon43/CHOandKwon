@@ -1,6 +1,7 @@
 "use client";
 import { label } from "../../i18n/launch";
 import DiscoveryShell from "../discover/discovery-shell";
+import { ListenerMixPanel } from "../playback/listener-mix";
 import { useShowcasePlayer } from "../playback/showcase-player";
 import { ServiceButton, ServiceLink } from "../service-ui";
 import { publicPerformanceHref } from "../showcases/public-schedule-links";
@@ -55,6 +56,7 @@ export default function Listen() {
             {label("Join the 3D floor", "3D 공연장 입장", "3Dフロアへ")}
           </ServiceLink>
         </div>
+        <ListenerMixPanel />
         <p>
           {label(
             "Listen without an account. Sign in to dance, chat and follow.",

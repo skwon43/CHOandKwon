@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
+import { verifyVenueHud } from "./venue-controls.mjs";
 import { chromium } from "playwright";
 import {
   browserTestBase,
@@ -13,7 +14,11 @@ requireIsolatedShowcaseOrigin(base);
 const root = path.dirname(process.env.KC_DATABASE_FILE);
 const url = (p) => new URL(p, base).href;
 const headers = { Origin: base.origin };
-const browser = await chromium.launch({ channel: "chrome" });
+const verifyHud = process.argv.includes("--hud");
+const browser = await chromium.launch({
+  channel: "chrome",
+  args: verifyHud ? ["--enable-gpu"] : [],
+});
 const artist = await browser.newPage({ viewport: { width: 960, height: 540 } });
 const fan = await browser.newPage({ viewport: { width: 1440, height: 810 } });
 const errors = [];
@@ -38,7 +43,7 @@ const get = async () =>
     };
   });
 async function register(page, name) {
-  page.setDefaultTimeout(18000);
+  page.setDefaultTimeout(verifyHud ? 30000 : 18000);
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
     if (/GL_INVALID|Shader Error|VALIDATE_STATUS|ERROR: 0:/.test(m.text()))
@@ -98,12 +103,20 @@ try {
     data: { trackPublicId: (await track.json()).publicId },
   });
   assert.equal(queue.status(), 201);
-  await Promise.all([enter(artist), enter(fan)]);
+  if (verifyHud) {
+    await enter(artist);
+    console.log("Artist joined");
+  } else await Promise.all([enter(artist), enter(fan)]);
   await artist.waitForFunction(() => window.venueRenderSnapshot?.()?.stage);
   await artist.getByTestId("world-header-settings").click();
   await artist.getByTestId("world-quality").selectOption("low");
   await artist.getByTestId("world-dock-close").click();
   await artist.getByTestId("world-live-controls").click();
+  if (verifyHud) {
+    console.log("Artist controls ready");
+    await enter(fan);
+    console.log("Listener joined");
+  }
   await fan.getByRole("button", { name: "Join listening", exact: true }).click();
   await fan.waitForFunction(() => window.venueRenderSnapshot?.()?.stage?.reactive);
   await settings("balanced");
@@ -118,6 +131,7 @@ try {
     );
     await artist.getByTestId(`desk-${cmd}`).click();
   };
+  if (verifyHud) await verifyVenueHud({ artist, fan, shot, root });
   if (process.argv.includes("--launch")) {
     await artist.getByTestId("backstage").waitFor();
     await fan.getByTestId("encore").click();
@@ -288,6 +302,15 @@ try {
     );
     await fan.waitForFunction(() => window.venueRenderSnapshot().stage.impact > 0.87);
     await shot(name);
+    if (process.argv.includes("--hud")) {
+      const ink = await fan
+        .locator("[data-world-preview]")
+        .evaluate((el) => getComputedStyle(el).getPropertyValue("--venue-ink").trim());
+      assert.equal(
+        ink,
+        { Redline: "#ff9970", Acid: "#dcff83", Halogen: "#ffdc97" }[name],
+      );
+    }
   }
   await settings("low");
   await fan.waitForFunction(() => !window.venueRenderSnapshot().fogJets);
@@ -439,6 +462,15 @@ try {
     "Every desk trigger reaches the renderer",
   );
   console.log("PASS stage visuals", browser.version());
+} catch (error) {
+  if (verifyHud) {
+    console.error(String(error).slice(0, 650));
+    await Promise.allSettled([
+      shot("error"),
+      artist.screenshot({ path: path.join(root, "error-stage.jpg") }),
+    ]);
+  }
+  throw error;
 } finally {
   await browser.close();
 }

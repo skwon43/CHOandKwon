@@ -156,195 +156,108 @@
 }
 
 .dock.immersive {
+  --stage-accent: var(--venue-ink);
   position: relative;
-  z-index: auto;
   inset: auto;
   padding: 0;
-  overflow: hidden;
-  border: 1px solid rgb(226 221 252 / 15%);
-  border-radius: 0.8rem;
-  background: rgb(14 15 23 / 94%);
-  color: #f1effa;
-  box-shadow: 0 14px 42px rgb(0 0 0 / 36%);
+  border: 0;
+  border-top: 1px solid #ffffff45;
+  background: transparent;
+  color: #fff;
 }
-
 .immersive .dockInner {
   width: 100%;
-  min-height: 4.9rem;
-  padding: 0.7rem clamp(0.75rem, 1.22vw, 1.15rem);
-  grid-template-columns: minmax(5.5rem, 1.12fr) auto minmax(5rem, 1.3fr) auto clamp(
-      2.75rem,
-      5.5vw,
-      5.4rem
-    ) auto;
-  gap: 0.35rem clamp(0.35rem, 0.85vw, 0.85rem);
+  min-height: 4.1rem;
+  padding: 0.6rem 0.15rem;
+  grid-template-columns: 44px minmax(0, 1fr) 44px clamp(3.5rem, 8vw, 8rem) auto;
+  gap: 0.25rem clamp(0.35rem, 1.5vw, 1.4rem);
 }
-
-.immersive .identityText {
-  overflow: hidden;
-}
-
-.immersive .identity strong,
-.immersive .artist {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.immersive .identity strong {
-  font-size: 0.81rem;
-  letter-spacing: 0.025em;
-}
-
-.immersive .artist,
-.immersive .state,
-.immersive .position {
-  color: #b0acc3;
-  font-size: 0.7rem;
-}
-
-.immersive .cover,
-.emptyCover {
-  width: 3.1rem;
-  flex: 0 0 3.1rem;
-  border: 1px solid rgb(162 133 248 / 32%);
-  border-radius: 0.42rem;
-}
-
-.emptyCover {
-  display: grid;
-  aspect-ratio: 1;
-  place-items: center;
-  background: linear-gradient(145deg, #25203e, #121724 80%);
-  color: #b198ff;
-}
-
 .immersive .actions {
   display: contents;
 }
-
 .immersive .timeline {
-  grid-column: 3;
-  grid-row: 1;
+  grid-area: 1 / 2;
+  gap: 0.15rem;
 }
-
-.immersive .position progress {
-  height: 0.19rem;
-  border-radius: 1rem;
+.immersive .position,
+.immersive .state {
+  font: 600 0.77rem / 1.3 var(--stage-body);
+  color: #e8e6eb;
+  text-shadow: 0 1px 4px #000;
+}
+.immersive .state {
   overflow: hidden;
-  background: #30303d;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
-
+.immersive[data-playback="playing"][data-connection="connected"]
+  .state:has(+ .position) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.immersive .position progress {
+  height: 1.1rem;
+  background: #82818a;
+  border-radius: 0;
+  mask:
+    repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 6px),
+    repeating-linear-gradient(90deg, #000 0 9px, transparent 9px 30px) center / 100% 35%
+    no-repeat;
+  mask-composite: subtract;
+}
 .immersive .position progress::-webkit-progress-bar {
-  background: #30303d;
+  background: #82818a;
 }
-
 .immersive .position progress::-webkit-progress-value {
-  background: linear-gradient(90deg, #9579eb, #76dfd1);
+  background: var(--venue-ink);
 }
-
 .immersive .position progress::-moz-progress-bar {
-  background: linear-gradient(90deg, #9579eb, #76dfd1);
+  background: var(--venue-ink);
 }
-
-.immersive .playControl,
-.immersive .muteControl,
-.immersive .endControl {
+.immersive :is(.playControl, .muteControl, .endControl) {
   display: grid;
-  min-width: 2.2rem;
-  min-height: 2.65rem;
   place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 0;
+  min-height: 0;
   padding: 0;
   border: 0;
-  border-radius: 0.55rem;
-  background: transparent;
-  color: #dbd6ea;
-}
-
-.immersive .playControl {
-  grid-column: 2;
-  grid-row: 1;
-  width: 2.7rem;
-  height: 2.7rem;
-  border: 1px solid rgb(212 202 248 / 34%);
   border-radius: 50%;
-  background: #262732;
-  color: #faf8ff;
-}
-
-.immersive .muteControl {
-  grid-column: 4;
-  grid-row: 1;
-}
-
-.immersive .volume {
-  grid-column: 5;
-  grid-row: 1;
-}
-
-.immersive .endControl {
-  grid-column: 6;
-  grid-row: 1;
-  color: #a7a1b5;
-  font-size: 0.65rem;
-}
-
-.immersive .volume input {
-  width: 100%;
-  accent-color: #c7badf;
-}
-
-.immersive .extraControl {
-  grid-column: 2 / -1;
-  justify-self: end;
-}
-
-.immersive button:hover {
-  background: #323042;
+  background: transparent;
   color: #fff;
 }
-
-@media (width <= 38rem) {
-  .immersive .dockInner {
-    grid-template-columns: minmax(0, 1fr) repeat(2, auto) minmax(2.6rem, 18%) auto;
-    gap: 0.25rem;
-  }
-
-  .immersive .timeline {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    padding-inline: 0.15rem;
-  }
-
-  .immersive .muteControl {
-    grid-column: 3;
-  }
-
-  .immersive .volume {
-    grid-column: 4;
-  }
-
-  .immersive .endControl {
-    grid-column: 5;
-  }
-
-  .immersive .cover,
-  .emptyCover {
-    width: 2.35rem;
-    flex-basis: 2.35rem;
-  }
-
-  .immersive .identity {
-    gap: 0.4rem;
-  }
-
-  .immersive .state {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+.immersive .playControl {
+  grid-area: 1 / 1;
+  background: #fff;
+  color: #070709;
 }
-
+.immersive .muteControl {
+  grid-area: 1 / 3;
+}
+.immersive .volume {
+  grid-area: 1 / 4;
+}
+.immersive .volume input {
+  width: 100%;
+  accent-color: var(--venue-ink);
+}
+.immersive .endControl {
+  grid-area: 1 / 5;
+  font-size: 0.68rem;
+}
+.immersive .extraControl,
+.immersive .notice {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.immersive button:hover {
+  background: var(--venue-ink);
+  color: #08080b;
+}
 .meter {
   display: flex;
   align-items: center;
@@ -397,4 +310,57 @@
 }
 .dock:not(.immersive) :global(.service-button) {
   border-radius: 2rem;
+}
+@media (width <= 43rem) {
+  .immersive .dockInner {
+    grid-template-columns: 44px 40px minmax(0, 1fr) 40px;
+    gap: 0.2rem;
+    padding: 0.4rem 0 0.48rem;
+  }
+  .immersive .timeline {
+    grid-row: 1;
+    grid-column: 1 / -1;
+  }
+  .immersive .position progress {
+    height: 0.6rem;
+  }
+  .immersive .playControl {
+    grid-area: 2 / 1;
+  }
+  .immersive .muteControl {
+    grid-area: 2 / 2;
+  }
+  .immersive .volume {
+    grid-area: 2 / 3;
+    min-width: 0;
+  }
+  .immersive .endControl {
+    grid-area: 2 / 4;
+  }
+  .immersive .volume input {
+    min-width: 0;
+  }
+  .immersive .extraControl,
+  .immersive .notice {
+    grid-row: 1;
+    grid-column: 1 / -1;
+  }
+  .immersive .dockInner:has(.extraControl, .notice) .timeline {
+    display: none;
+  }
+  :global([data-world-preview]):has(:global([data-venue-encore]):not(:empty))
+    .immersive
+    .dockInner {
+    grid-template-columns: 44px 40px minmax(0, 1fr) 40px calc(
+        var(--encore-width) +
+        0.5rem
+      );
+  }
+}
+@media (width < 374px) {
+  :global([data-world-preview]):has(:global([data-venue-encore]):not(:empty))
+    .immersive
+    .volume {
+    display: none;
+  }
 }

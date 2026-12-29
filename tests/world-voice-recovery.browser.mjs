@@ -56,6 +56,7 @@ const errors = [];
 const button = (p, name) => p.getByRole("button", { name, exact: true });
 const audio = '[data-playback-engine="showcase"]';
 const samples = [];
+const checkMix = process.argv.includes("--mix");
 const startupOnly = process.argv.includes("--startup-only");
 const dropAnswer = process.argv.includes("--drop-answer");
 const slowPeer = process.argv.includes("--slow-peer");
@@ -189,6 +190,102 @@ async function join(page, name) {
   await page.goto(url(stage ? "/venue?worldDiagnostics=1" : "/venue"));
   await button(page, "Skip").click();
   await expect(page.getByTestId("world-hud-status")).toContainText("Connected");
+}
+async function levels(page, track, voice, masterMuted = false) {
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        ["showcase", "voice"].map((key) => {
+          const el = document.querySelector(`[data-playback-engine="${key}"]`);
+          return [Math.round(el.volume * 100), el.muted];
+        }),
+      ),
+    )
+    .toEqual([
+      [track, masterMuted || !track],
+      [voice, masterMuted || !voice],
+    ]);
+}
+
+async function checkPersonalMix() {
+  const count = artist.getByTestId("mic-connections").locator("strong");
+  await expect(count).toHaveText("1");
+  await expect(artist.getByTestId("listener-mix")).toHaveCount(0);
+  await expect(artist.getByTestId("mic-badge")).toHaveText("1");
+  await fan.getByTestId("world-header-settings").click();
+  const panel = fan.getByTestId("listener-mix");
+  await expect(panel).toBeVisible();
+  assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+  await fan.getByTestId("mix-focus").click();
+  if (process.argv.includes("--mix-screens")) {
+    await panel.screenshot({ path: ".data/mix-mobile.png" });
+    await artist
+      .getByTestId("world-hud-actions")
+      .screenshot({ path: ".data/mix-header.png" });
+  }
+  await levels(fan, 45, 100);
+  await fan.getByTestId("mix-voice").fill("65");
+  await levels(fan, 45, 65);
+  await fan.getByTestId("mix-track-only").click();
+  await levels(fan, 100, 0);
+  await fan.getByTestId("world-dock-close").click();
+  await button(fan, "Pause listening").click();
+  await button(fan, "Resume listening").click();
+  await playing(fan);
+  await levels(fan, 100, 0);
+  await expect(count).toHaveText("1");
+  await fan.getByTestId("world-panel-schedule").click();
+  await expect(fan.getByTestId("mix-voice")).toHaveValue("0");
+  await fan.getByTestId("mix-reset").click();
+  await levels(fan, 100, 100);
+  await fan.getByTestId("world-dock-close").click();
+  await button(fan, "Mute").click();
+  await fan.getByTestId("world-header-settings").click();
+  await fan.getByTestId("mix-track").fill("70");
+  await levels(fan, 70, 100, true);
+  await fan.getByTestId("world-dock-close").click();
+  await button(fan, "Unmute").click();
+  await levels(fan, 70, 100);
+  await audible();
+  await expect(artist.locator(audio)).toHaveJSProperty("volume", 1);
+  const guest = await receiver.newPage({ viewport: { width: 360, height: 740 } });
+  try {
+    await guest.goto(url("/listen"));
+    await guest.getByTestId("listen-now").click();
+    await playing(guest);
+    await expect(count).toHaveText("2", { timeout: 12000 });
+    await expect(artist.getByTestId("mic-badge")).toHaveText("2");
+    await guest.getByTestId("mix-track-only").click();
+    await levels(guest, 100, 0);
+    await levels(fan, 70, 100);
+    await button(guest, "End listening").click();
+    await expect(guest.getByTestId("listener-mix")).toHaveCount(0);
+    await expect(count).toHaveText("1", { timeout: 10000 });
+    await guest.getByTestId("listen-now").click();
+    await expect(guest.getByTestId("mix-voice")).toHaveValue("100");
+    await playing(guest);
+    // Simulate hardware-only volume with a read-only backing track.
+    await guest
+      .locator(audio)
+      .evaluate((el) => Object.defineProperty(el, "volume", { get: () => 1 }));
+    await guest.getByTestId("mix-focus").click();
+    const switches = guest.getByTestId("listener-mix").getByRole("checkbox");
+    await expect(switches).toHaveCount(2);
+    await switches.first().uncheck();
+    await expect(guest.locator(audio)).toHaveJSProperty("muted", true);
+    await switches.first().check();
+    await expect(guest.locator(audio)).toHaveJSProperty("muted", false);
+    await switches.last().uncheck();
+    await levels(guest, 100, 0);
+    await switches.last().check();
+    await levels(guest, 100, 100);
+    await button(guest, "End listening").click();
+  } finally {
+    await guest.close();
+  }
+  console.log(
+    "PASS local mix, mobile panels, master mute, isolated guest and performer counts",
+  );
 }
 async function playing(page) {
   await page.waitForFunction(
@@ -533,6 +630,7 @@ try {
   });
   const micMs = Math.round(performance.now() - start);
   await verifyPath();
+  if (checkMix) await checkPersonalMix();
   const networkPanel = artist.getByTestId("voice-network").locator("summary");
   await networkPanel.click();
   const sample = artist.locator('[data-testid="voice-sample"][data-connected="1"]');
@@ -697,6 +795,7 @@ try {
       );
       const voice = Math.round(performance.now() - t);
       if (relayOnly) await verifyPath();
+      if (checkMix) await levels(fan, 70, 100);
       await pause(600);
       const diff = await delta();
       const setupMs = await fan.evaluate(() => {
@@ -726,7 +825,14 @@ try {
       { timeout: 12000 },
     );
     await audible();
+    if (checkMix) {
+      await levels(fan, 70, 100);
+      await expect(artist.getByTestId("mic-connections").locator("strong")).toHaveText(
+        "1",
+      );
+    }
     await artist.getByTestId("stop-live-mic").click();
+    if (checkMix) await expect(artist.getByTestId("mic-connections")).toHaveCount(0);
     await button(artist, "Start microphone").waitFor();
     await artist.waitForFunction(() =>
       window.soundProbe.stream.getTracks().every((t) => t.readyState === "ended"),

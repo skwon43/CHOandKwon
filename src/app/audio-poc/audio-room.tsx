@@ -16,6 +16,7 @@ import {
 } from "../../showcase/live-vocal-chain";
 import type { ShowcasePerformanceView } from "../../showcase/types";
 import type { VoiceSample } from "../../showcase/voice-diagnostics";
+import { ListenerMixPanel } from "../playback/listener-mix";
 import { usePlaybackAccess, useShowcasePlayer } from "../playback/showcase-player";
 import { PerformanceArtwork, ServiceLink } from "../service-ui";
 import { publicPerformanceHref } from "../showcases/public-schedule-links";
@@ -284,6 +285,76 @@ function DemoRoom() {
   );
 }
 
+function VocalDial({
+  name,
+  value,
+  min,
+  max,
+  step = 1,
+  unit,
+  onChange,
+}: {
+  name: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  unit: string;
+  onChange: (next: number) => void;
+}) {
+  const drag = useRef<{ x: number; y: number; start: number } | null>(null);
+  const degrees = (270 * (value - min)) / (max - min);
+  return (
+    <label className={styles.dial}>
+      <span>{name}</span>
+      <span
+        className={styles.knob}
+        aria-hidden="true"
+        style={{
+          backgroundImage: `conic-gradient(from 225deg, var(--venue-ink,#ffac84) ${degrees}deg,#414146 ${degrees}deg 270deg,transparent 270deg)`,
+        }}
+      >
+        <i style={{ transform: `rotate(${degrees - 135}deg)` }} />
+      </span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        aria-label={name}
+        aria-valuetext={value + unit}
+        onChange={(event) => onChange(event.currentTarget.valueAsNumber)}
+        onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return;
+          e.preventDefault();
+          e.currentTarget.focus({ preventScroll: true });
+          e.currentTarget.setPointerCapture(e.pointerId);
+          drag.current = { x: e.clientX, y: e.clientY, start: value };
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current;
+          if (!d || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+          const delta = e.clientX - d.x + (d.y - e.clientY);
+          const next =
+            d.start + Math.round((delta * (max - min)) / (135 * step)) * step;
+          const bounded = Math.min(max, Math.max(min, next));
+          if (bounded !== value) onChange(bounded);
+        }}
+        onLostPointerCapture={() => {
+          drag.current = null;
+        }}
+        onPointerCancel={() => {
+          drag.current = null;
+        }}
+      />
+      <output>
+        {value}
+        {unit}
+      </output>
+    </label>
+  );
+}
 function VocalControls({
   checking = false,
   inputs,
@@ -335,100 +406,64 @@ function VocalControls({
               ))}
           </select>
         </label>
-        <label>
-          <span>{showcaseCopy.inputGain}</span>
-          <input
-            type="range"
-            min="-12"
-            max="12"
-            step="1"
+        <div className={styles.dials}>
+          <VocalDial
+            name={showcaseCopy.inputGain}
+            unit=" dB"
+            min={-12}
+            max={12}
             value={live.vocalSettings.inputGainDb}
-            onChange={(event) =>
-              live.updateVocalSettings({
-                inputGainDb: event.currentTarget.valueAsNumber,
-              })
-            }
+            onChange={(inputGainDb) => live.updateVocalSettings({ inputGainDb })}
           />
-          <output>{live.vocalSettings.inputGainDb} dB</output>
-        </label>
-        <label>
-          <span>{showcaseCopy.highpass}</span>
-          <input
-            type="range"
-            min="40"
-            max="180"
-            step="5"
+          <VocalDial
+            name={showcaseCopy.highpass}
+            unit=" Hz"
+            min={40}
+            max={180}
+            step={5}
             value={live.vocalSettings.highpassHz}
-            onChange={(event) =>
-              live.updateVocalSettings({
-                highpassHz: event.currentTarget.valueAsNumber,
-              })
-            }
+            onChange={(highpassHz) => live.updateVocalSettings({ highpassHz })}
           />
-          <output>{live.vocalSettings.highpassHz} Hz</output>
-        </label>
-        <label>
-          <span>{showcaseCopy.warmth}</span>
-          <input
-            type="range"
-            min="-6"
-            max="6"
-            step="1"
+          <VocalDial
+            name={showcaseCopy.warmth}
+            unit=" dB"
+            min={-6}
+            max={6}
             value={live.vocalSettings.warmthDb}
-            onChange={(event) =>
-              live.updateVocalSettings({
-                warmthDb: event.currentTarget.valueAsNumber,
-              })
-            }
+            onChange={(warmthDb) => live.updateVocalSettings({ warmthDb })}
           />
-          <output>{live.vocalSettings.warmthDb} dB</output>
-        </label>
-        <label>
-          <span>{showcaseCopy.presence}</span>
-          <input
-            type="range"
-            min="-6"
-            max="6"
-            step="1"
+          <VocalDial
+            name={showcaseCopy.presence}
+            unit=" dB"
+            min={-6}
+            max={6}
             value={live.vocalSettings.presenceDb}
-            onChange={(event) =>
-              live.updateVocalSettings({
-                presenceDb: event.currentTarget.valueAsNumber,
-              })
-            }
+            onChange={(presenceDb) => live.updateVocalSettings({ presenceDb })}
           />
-          <output>{live.vocalSettings.presenceDb} dB</output>
-        </label>
-        <label>
-          <span>{showcaseCopy.compression}</span>
-          <input
-            type="range"
-            min="0"
-            max="100"
+          <VocalDial
+            name={showcaseCopy.compression}
+            unit="%"
+            min={0}
+            max={100}
             value={Math.round(live.vocalSettings.compression * 100)}
-            onChange={(event) =>
-              live.updateVocalSettings({
-                compression: event.currentTarget.valueAsNumber / 100,
-              })
-            }
+            onChange={(v) => live.updateVocalSettings({ compression: v / 100 })}
           />
-          <output>{Math.round(live.vocalSettings.compression * 100)}%</output>
-        </label>
-        <label>
-          <span>{showcaseCopy.reverb}</span>
-          <input
-            type="range"
-            min="0"
-            max="40"
+          <VocalDial
+            name={showcaseCopy.reverb}
+            unit="%"
+            min={0}
+            max={40}
             value={Math.round(live.vocalSettings.reverb * 100)}
-            onChange={(event) =>
-              live.updateVocalSettings({
-                reverb: event.currentTarget.valueAsNumber / 100,
-              })
-            }
+            onChange={(v) => live.updateVocalSettings({ reverb: v / 100 })}
           />
-          <output>{Math.round(live.vocalSettings.reverb * 100)}%</output>
-        </label>
+        </div>
+        <small className={styles.dialHint}>
+          {label(
+            "Drag up or right to increase. Arrow keys fine-tune.",
+            "위나 오른쪽으로 끌어 높이고 방향키로 미세 조절하세요.",
+            "上か右にドラッグ、矢印キーで微調整。",
+          )}
+        </small>
       </div>
       <div className={styles.captureOptions}>
         {(
@@ -674,7 +709,10 @@ function ShowcaseRoom() {
       />
 
       <div className={styles.playerBody}>
-        <RoomStatus player={player} showcase />
+        <details className={styles.network}>
+          <summary>{label("Playback details", "재생 세부 정보", "再生の詳細")}</summary>
+          <RoomStatus player={player} showcase />
+        </details>
 
         {currentPerformance && (
           <section className={styles.livePanel} aria-labelledby="live-voice-title">
@@ -712,8 +750,8 @@ function ShowcaseRoom() {
                       />
                     </label>
                   ))}
-                <VocalControls />
                 <button
+                  data-broadcast={live.microphone === "live"}
                   type="button"
                   className={styles.playButton}
                   disabled={
@@ -731,12 +769,30 @@ function ShowcaseRoom() {
                     : showcaseCopy.microphoneStart}
                 </button>
                 <p role="status">{microphoneStatus}</p>
+                <VocalControls />
+                {live.microphone === "live" && (
+                  <p
+                    className={styles.liveHint}
+                    data-testid="mic-connections"
+                    role="status"
+                  >
+                    {label("Voice connections", "음성 연결 수", "音声接続数")} ·{" "}
+                    <strong>{live.voiceConnections}</strong>
+                    {live.voiceConnections === 0 &&
+                      label(
+                        " — waiting for listeners",
+                        " · 관객 연결 대기 중",
+                        " · 接続待ち",
+                      )}
+                  </p>
+                )}
               </div>
             ) : (
               <div className={styles.voiceControls}>
                 <p role="status">
                   {player.active ? voiceStatus : showcaseCopy.audienceJoinHint}
                 </p>
+                <ListenerMixPanel />
               </div>
             )}
 

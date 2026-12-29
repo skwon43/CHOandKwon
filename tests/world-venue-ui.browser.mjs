@@ -26,7 +26,10 @@ const url = (pathname) => new URL(pathname, base).href;
 const diagnosticsPage = url("/venue?worldDiagnostics=1");
 const canvas = (page) => page.getByTestId("world-play-canvas");
 const world = (page) => page.locator('[data-world-preview="true"]');
-const button = (page, panel) => page.getByTestId(`world-panel-${panel}`);
+const button = (page, panel) =>
+  page.getByTestId(
+    panel === "settings" ? "world-header-settings" : `world-panel-${panel}`,
+  );
 const dock = (page) => page.getByTestId("world-dock");
 const browsers = [];
 const offOrigin = new Set();

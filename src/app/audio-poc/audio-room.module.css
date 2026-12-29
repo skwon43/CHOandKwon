@@ -155,7 +155,7 @@
   cursor: default;
 }
 
-.playButton:hover:not(:disabled) {
+.playButton:hover:where(:not(:disabled)) {
   background: #e7d4f7;
 }
 
@@ -292,38 +292,150 @@
 
 .vocalGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem 1rem;
-  margin-top: 0.85rem;
+  min-width: 0;
+  gap: 0.75rem;
+  margin-block-start: 0.85rem;
 }
-
 .vocalGrid label {
   display: grid;
-  grid-template-columns: minmax(7rem, 1fr) minmax(7rem, 1.4fr) auto;
-  align-items: center;
-  gap: 0.5rem;
+  min-width: 0;
+  gap: 0.35rem;
   font-size: 0.82rem;
 }
-
-.vocalGrid label:has(select) {
-  grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr);
-}
-
 .vocalGrid select {
+  width: 100%;
   min-width: 0;
+  min-height: 42px;
   border: 1px solid var(--border);
+  border-radius: 0.35rem;
   padding: 0.45rem;
-  background: #17131d;
+  background: #18181c;
   color: var(--foreground);
 }
-
-.vocalGrid output {
-  min-width: 3.8rem;
-  color: var(--muted);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+.dials {
+  display: grid;
+  gap: 0.42rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.2rem), 1fr));
 }
-
+.dials .dial {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 3.3rem auto;
+  align-items: end;
+  justify-items: center;
+  gap: 0.3rem;
+  border: 1px solid #ffffff1e;
+  border-radius: 0.4rem;
+  padding: 0.52rem 0.15rem;
+  background: linear-gradient(#222227, #16161c);
+  text-align: center;
+  font-size: 0.73rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.dial:focus-within {
+  outline: 2px solid var(--venue-ink, #ffa785);
+  outline-offset: 1px;
+}
+.dial output {
+  font: 650 0.78rem / 1.55 monospace;
+  color: var(--venue-ink, #ffa785);
+}
+.knob {
+  display: grid;
+  place-items: center;
+  width: 3.24rem;
+  height: 3.24rem;
+  border-radius: 50%;
+}
+.knob i {
+  display: block;
+  width: 2.85rem;
+  height: 2.85rem;
+  border: 2px solid #121217;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2a2b30 55%, #48484f);
+  box-shadow: inset 0 0 0 1px #ffffff1a;
+}
+.knob i:before {
+  display: block;
+  content: "";
+  width: 3px;
+  height: 0.8rem;
+  background: white;
+  margin: 2px auto;
+  border-radius: 3px;
+}
+.dials .dial input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  touch-action: none;
+  cursor: ns-resize;
+}
+.dialHint {
+  color: var(--muted);
+  line-height: 1.4;
+}
+.network {
+  order: 2;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.network summary,
+.vocalControls summary {
+  min-height: 2.5rem;
+  line-height: 2.5rem;
+  cursor: pointer;
+}
+.voiceControls meter {
+  height: 1.25rem;
+  accent-color: #aeed82;
+}
+.voiceControls .playButton {
+  width: 100%;
+  background: var(--venue-ink, #ffac84);
+  color: #111;
+  padding: 0.8rem;
+  font-weight: 750;
+}
+.voiceControls .playButton[data-broadcast="true"] {
+  background: #ff6a70;
+}
+.player[data-mode="showcase"] .track {
+  background: none;
+  padding: 0.7rem 0;
+}
+.player[data-mode="showcase"] .track h2 {
+  font-size: 1.15rem;
+  margin: 0;
+}
+.player[data-mode="showcase"] .track > p {
+  display: none;
+}
+.player[data-mode="showcase"] .playerBody {
+  padding: 0;
+  gap: 0.8rem;
+}
+.player[data-mode="showcase"] .livePanel {
+  padding: 0.6rem 0;
+  background: none;
+  border: 0;
+  min-width: 0;
+}
+.voiceControls {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+.vocalControls {
+  border-color: var(--hud-border, #ffffff30);
+  border-radius: 0.6rem;
+  background: #0c0c0e;
+}
 .captureOptions {
   display: flex;
   flex-wrap: wrap;
@@ -398,28 +510,6 @@
   .vocalControls {
     box-sizing: border-box;
     padding: 0.7rem;
-  }
-
-  .vocalGrid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.85rem;
-  }
-
-  .vocalGrid label,
-  .vocalGrid label:has(select) {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: stretch;
-    gap: 0.32rem;
-  }
-
-  .vocalGrid :is(input[type="range"], select) {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .vocalGrid output {
-    min-width: 0;
-    text-align: start;
   }
 
   .captureOptions {

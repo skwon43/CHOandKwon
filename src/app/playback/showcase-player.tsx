@@ -7,11 +7,17 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import {
+  type ListenerMix,
+  originalMix,
+  playbackLevels,
+} from "../../audio/listener-mix";
 import { useSharedPlayback } from "../../audio/use-shared-playback";
 import { authClient } from "../../auth/client";
 import type { ShowcasePerformanceView } from "../../showcase/types";
@@ -19,6 +25,15 @@ import { useLivePerformance } from "../../showcase/use-live-performance";
 import { FollowAlert, useFollowAlert } from "./follow-alert";
 import { MiniPlayer } from "./mini-player";
 import styles from "./showcase-player.module.css";
+
+function applyVolume(audio: HTMLAudioElement, gain: number) {
+  try {
+    audio.volume = gain;
+    return Math.abs(audio.volume - gain) < 0.001;
+  } catch {
+    return false;
+  }
+}
 
 type AlternateKind = "demo" | "preview";
 type Alternate = { kind: AlternateKind; stop: () => void };
@@ -36,6 +51,10 @@ type ShowcasePlayer = PlaybackAccess & {
   currentPerformance: ShowcasePerformanceView | null;
   followAlert: ReturnType<typeof useFollowAlert>;
   listen: () => void;
+  mix: ListenerMix;
+  setMix: (levels: ListenerMix) => void;
+  masterMuted: boolean;
+  deviceVolumeOnly: boolean;
   setVenueGain: (gain: number) => void;
   setVenueDockTarget: (element: HTMLDivElement | null) => void;
 };
@@ -78,6 +97,16 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
   const [venueGain, setVenueGain] = useState(1);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
+  const [personalMix, setPersonalMix] = useState<{
+    performanceId: string;
+    levels: ListenerMix;
+  } | null>(null);
+  const [deviceVolumeOnly, setDeviceVolumeOnly] = useState(false);
+  const mix =
+    personalMix && personalMix.performanceId === currentPerformance?.id
+      ? personalMix.levels
+      : originalMix;
+  const levels = playbackLevels(volume, inVenue ? venueGain : 1, mix);
   const alternate = useRef<Alternate | null>(null);
   const [alternateKind, setAlternateKind] = useState<AlternateKind | null>(null);
   const [returnPending, setReturnPending] = useState(false);
@@ -91,7 +120,7 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
     player.listening &&
     player.connection === "connected" &&
     !muted &&
-    volume > 0 &&
+    levels.voice > 0 &&
     !alternateKind;
   const live = useLivePerformance(
     currentPerformance?.id ?? null,
@@ -119,6 +148,7 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
     quietVoice();
     stopAlternate();
     setReturnPending(false);
+    setPersonalMix(null);
     player.endListening();
   }, [player.endListening, quietVoice, stopAlternate]);
 
@@ -170,11 +200,15 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
     [player.active, startAlternate, releaseAlternate, ownsAlternate, resetForAuth],
   );
 
-  useEffect(() => {
-    const gain = volume * (inVenue ? venueGain : 1);
-    if (player.audioRef.current) player.audioRef.current.volume = gain;
-    if (live.remoteAudioRef.current) live.remoteAudioRef.current.volume = gain;
-  }, [player.audioRef, live.remoteAudioRef, volume, venueGain, inVenue]);
+  useLayoutEffect(() => {
+    const track = player.audioRef.current;
+    const voice = live.remoteAudioRef.current;
+    if (!track || !voice) return;
+    // Keep the other channel responsive even if one volume setter is read-only.
+    const trackAdjusted = applyVolume(track, levels.track);
+    const voiceAdjusted = applyVolume(voice, levels.voice);
+    if (!trackAdjusted || !voiceAdjusted) setDeviceVolumeOnly(true);
+  }, [player.audioRef, live.remoteAudioRef, levels.track, levels.voice]);
 
   useEffect(() => {
     const target = dock.current;
@@ -194,7 +228,7 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
     if (player.active) {
       if (
         !muted &&
-        volume > 0 &&
+        levels.voice > 0 &&
         player.connection === "connected" &&
         live.remoteAudioRef.current
       ) {
@@ -244,6 +278,14 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
         value={{
           ...access,
           listen: start,
+          mix,
+          masterMuted: muted || volume === 0,
+          deviceVolumeOnly,
+          setMix: (levels) => {
+            if (currentPerformance && !live.isPerformer && player.active) {
+              setPersonalMix({ performanceId: currentPerformance.id, levels });
+            }
+          },
           player,
           live,
           currentPerformance,
@@ -261,7 +303,7 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
             data-performance-id={currentPerformance?.id}
             data-listening={player.active}
             preload="auto"
-            muted={muted}
+            muted={muted || levels.track === 0}
             onLoadedMetadata={player.onLoadedMetadata}
             onPlaying={player.onPlaying}
             onWaiting={player.onWaiting}

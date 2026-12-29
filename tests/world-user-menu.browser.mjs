@@ -125,7 +125,7 @@ async function ready(page, participants = 2) {
 }
 
 async function balanced(page) {
-  await page.getByTestId("world-panel-settings").click();
+  await page.getByTestId("world-header-settings").click();
   await page.getByTestId("world-quality").selectOption("balanced");
   await page.getByTestId("world-dock-close").click();
   await page.waitForFunction(

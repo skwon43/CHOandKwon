@@ -1,0 +1,121 @@
+.mix {
+  display: grid;
+  width: 100%;
+  max-width: 26rem;
+  min-width: 0;
+  gap: 0.2rem;
+  padding: clamp(0.65rem, 3cqi, 1rem);
+  color: #f4f3f7;
+  background: #100f15ed;
+  border: 1px solid #ffffff26;
+  border-radius: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.head,
+.presets {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.head {
+  justify-content: space-between;
+  margin-bottom: 0.3rem;
+}
+
+.head strong {
+  font-size: 1rem;
+  letter-spacing: -0.025em;
+}
+
+.mix button {
+  min-height: 2.5rem;
+  padding: 0.35rem 0.55rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  color: #ddd9ea;
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.presets button {
+  flex: 1 1 auto;
+  background: #ffffff0b;
+  border-color: #ffffff24;
+}
+
+.mix button:hover,
+.mix button[aria-pressed="true"] {
+  color: var(--venue-ink, #dafa8a);
+  border-color: #dafa8a99;
+  background: #dafa8a10;
+}
+
+.mix :focus-visible {
+  outline: 2px solid var(--venue-ink, #dafa8a);
+  outline-offset: 2px;
+}
+
+.mix .channel label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0;
+  font-size: 0.84rem;
+  font-weight: 550;
+}
+
+.channel span + span {
+  font-variant-numeric: tabular-nums;
+  color: var(--venue-ink, #dafa8a);
+}
+
+.channel input {
+  accent-color: var(--venue-ink, #dafa8a);
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  height: 2.5rem;
+  cursor: pointer;
+}
+
+.channel input[type="range"] {
+  width: 100%;
+  appearance: none;
+  background:
+    repeating-linear-gradient(90deg, #ffffff50 0 1px, transparent 1px 10%) center / 100%
+    1rem no-repeat,
+    linear-gradient(#505057, #505057) center / 100% 3px no-repeat;
+}
+.channel input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.45rem;
+  height: 2rem;
+  border: 1px solid #ffffff60;
+  border-radius: 4px;
+  background: linear-gradient(
+    #424249 44%,
+    var(--venue-ink, #dafa8a) 44% 55%,
+    #232327 55%
+  );
+  box-shadow: 0 2px 5px #000;
+}
+
+.channel input[type="checkbox"] {
+  width: 1.25rem;
+  justify-self: start;
+}
+
+.mix small {
+  margin-block-start: 0.35rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #c0bdcb;
+}
+
+.mix small[role="status"] {
+  color: #ffc392;
+}

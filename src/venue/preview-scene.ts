@@ -671,6 +671,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let interior = { batches: 0, sourceMeshes: 0 };
   let camera: ReturnType<typeof createStudioCamera> | undefined;
   let stage: ReturnType<typeof createWorldStageLighting> | undefined;
+  let displayedLook = "";
   let reflection: ReturnType<typeof createWorldStageReflection>;
   let zoneReflections: Awaited<ReturnType<typeof createWorldZoneReflections>>;
   let deckDetail: { mesh: Object3D; center: Vector3 } | undefined;
@@ -1462,6 +1463,11 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       duration,
       show,
     );
+    // Mirror only changes to the resolved look, including automatic cues.
+    if (displayedLook !== stage.look.name) {
+      displayedLook = stage.look.name;
+      host.dataset.venueLook = displayedLook;
+    }
     const lightHit = reduced
       ? 0
       : Math.min(

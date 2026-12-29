@@ -315,15 +315,18 @@ async function openQuickOnAvatar(page, peer) {
 }
 
 async function switchToLightweightVenue(page) {
-  await byId(page, "world-panel-settings").click();
+  await byId(page, "world-header-settings").click();
   await byId(page, "world-toggle-lite").click();
   await expect(page.locator('[data-venue-mode="lite"]')).toBeVisible();
   await byId(page, "world-dock-close").click();
 }
 
 async function openFriends(page) {
-  if (!(await friends(page).isVisible()))
+  if (!(await friends(page).isVisible())) {
+    if (!(await byId(page, "world-panel-friends").isVisible()))
+      await byId(page, "world-panel-roster").click();
     await byId(page, "world-panel-friends").click();
+  }
   await expect(friends(page)).toBeVisible();
 }
 

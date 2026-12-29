@@ -155,7 +155,7 @@ async function gpu(page) {
 }
 
 async function setPreset(page, name) {
-  await page.getByTestId("world-panel-settings").click();
+  await page.getByTestId("world-header-settings").click();
   const select = page.getByTestId("world-quality");
   await select.selectOption(name);
   assert.equal(await select.inputValue(), name);
@@ -502,7 +502,7 @@ try {
       renderer.unmasked && /Intel.*Iris.*Xe.*Direct3D11/i.test(renderer.renderer),
       "This benchmark requires the actual Iris Xe D3D11 venue context.",
     );
-    await page.getByTestId("world-panel-settings").click();
+    await page.getByTestId("world-header-settings").click();
     assert.equal(await page.getByTestId("world-quality").inputValue(), "auto");
     await page.getByTestId("world-dock-close").click();
   }

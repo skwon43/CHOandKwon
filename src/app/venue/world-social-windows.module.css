@@ -4,6 +4,7 @@
   min-inline-size: 0;
   padding: 0.85rem;
   font-size: 0.86rem;
+  accent-color: var(--venue-ink);
 }
 
 .group {
@@ -40,7 +41,7 @@
   padding: 0.45rem 0.55rem;
   border: 1px solid #dcc7ff25;
   border-radius: 0.6rem;
-  background: #251c3559;
+  background: #20202559;
 }
 
 .peerIdentity {

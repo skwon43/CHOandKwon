@@ -65,9 +65,9 @@
   padding-inline: 3px;
 }
 .dances button[aria-pressed="true"] {
-  color: #afffe1;
-  background: #64efbc1a;
-  border-color: #8afacfaa;
+  color: var(--venue-ink);
+  background: var(--venue-tint);
+  border-color: var(--venue-ink);
 }
 .dances button[aria-pressed="true"] span {
   color: inherit;
@@ -106,7 +106,8 @@
   padding: 0.8rem;
   border-radius: 0.75rem;
   color: var(--hud-text);
-  background: #100f1dc2;
+  background: #101014;
+  border-top: 2px solid var(--venue-ink);
   margin-bottom: 0.5rem;
 }
 .desk h3,

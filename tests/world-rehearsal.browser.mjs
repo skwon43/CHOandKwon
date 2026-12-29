@@ -151,6 +151,15 @@ try {
       });
       assert.ok(fps[0] > 0);
     }
+    await page.getByTestId("world-focus").click();
+    await page.getByTestId("focus-cut").waitFor();
+    await page.getByTestId("focus-cut").click();
+    await page.getByTestId("focus-cut").waitFor({ state: "detached" });
+    await page.waitForFunction(() => !window.venueRenderSnapshot().headliner?.singing);
+    await page.getByTestId("restore-hud").click();
+    await page.getByTestId("world-live-controls").waitFor();
+    assert.equal(await page.getByTestId("stop-live-mic").count(), 0);
+    console.log("PASS focus mode emergency mic cut and HUD restore");
     assert.deepEqual(errors, []);
     console.log("PASS rehearsal", browser.version());
   }

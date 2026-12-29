@@ -284,7 +284,7 @@ async function ready(page, count = 2) {
 }
 
 async function balanced(page) {
-  await page.getByTestId("world-panel-settings").click();
+  await page.getByTestId("world-header-settings").click();
   await page.getByTestId("world-quality").selectOption("balanced");
   await page.getByTestId("world-dock-close").click();
   await page.waitForFunction(
@@ -939,7 +939,7 @@ async function verifyChat(first, second) {
 async function verifyControls(first, second) {
   const left = first.page;
   const right = second.page;
-  await left.getByTestId("world-panel-settings").click();
+  await left.getByTestId("world-header-settings").click();
   await left.getByTestId("world-chat-bubbles").uncheck();
   await left.getByTestId("world-dock-close").click();
   await first.context.setOffline(true);
