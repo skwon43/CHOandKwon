@@ -485,6 +485,14 @@ export function RoomControls({
     </>
   );
 }
+const styleFields = [
+  ["outfit", 12],
+  ["tone", 8],
+  ["cut", 4],
+  ["hair", 6],
+  ["shape", 4],
+] as const;
+
 function Wardrobe({
   guest,
   save,
@@ -496,6 +504,8 @@ function Wardrobe({
   const current = selection ?? guest.style ?? defaultStyle(guest.id);
   const [previous, remember] = useState<Style>();
   function apply(next: Style) {
+    // A repeated tap must not replace the last distinct look or send another update.
+    if (styleFields.every(([key]) => current[key] === next[key])) return;
     remember(current);
     select(next);
     save(next);
@@ -544,8 +554,7 @@ function Wardrobe({
       </div>
       <details>
         <summary data-testid="wardrobe-toggle">{copy.avatar}</summary>
-        {(["outfit", "tone", "cut", "hair", "shape"] as const).map((key, i) => {
-          const count = [12, 8, 4, 6, 4][i];
+        {styleFields.map(([key, count]) => {
           function step(delta: number) {
             const next = { ...current, [key]: (current[key] + count + delta) % count };
             apply(next);

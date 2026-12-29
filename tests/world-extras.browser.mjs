@@ -117,14 +117,38 @@ try {
   assert.equal(await speed.inputValue(), "1.5");
   const wardrobe = p.getByTestId("wardrobe-toggle");
   const heat = p.getByTestId("look-Heat");
-  await heat.tap();
-  assert.equal(await heat.getAttribute("aria-pressed"), "true");
-  await p.getByTestId("look-undo").tap();
-  assert.ok(await p.getByTestId("look-undo").isDisabled());
+  // A new account can already match a preset. Pick a different look to test undo.
+  const preset =
+    (await heat.getAttribute("aria-pressed")) === "true"
+      ? p.getByTestId("look-Pulse")
+      : heat;
+  const undo = p.getByTestId("look-undo");
+  const reset = p.getByTestId("look-reset");
   await wardrobe.tap();
   await p.getByTestId("style-outfit").waitFor({ state: "visible" });
+  const readLook = () =>
+    p.getByRole("region", { name: "My look" }).locator("output").allTextContents();
+  const original = await readLook();
+  assert.equal(original.length, 5);
+  await preset.tap();
+  const changed = await readLook();
+  assert.notDeepEqual(changed, original);
+  await preset.tap();
+  assert.equal(await preset.getAttribute("aria-pressed"), "true");
+  await undo.tap();
+  assert.deepEqual(await readLook(), original, "Repeated preset must preserve Undo");
+  assert.ok(await undo.isDisabled());
+  await reset.tap();
+  assert.ok(await undo.isDisabled(), "Resetting an unchanged look must be a no-op");
+  await preset.tap();
+  await reset.tap();
+  await reset.tap();
+  await undo.tap();
+  assert.deepEqual(await readLook(), changed, "Repeated reset must preserve Undo");
+  await reset.tap();
+  assert.deepEqual(await readLook(), original);
   await wardrobe.tap();
-  console.log("PASS look sensitivity, Heat preset and undo");
+  console.log("PASS look sensitivity, repeated preset, reset and undo");
   for (const mode of ["free", "cinema"]) {
     await p.getByTestId("venue-camera").selectOption(mode);
     await p.waitForFunction((m) => window.venueRenderSnapshot().cameraMode === m, mode);
