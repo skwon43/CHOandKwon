@@ -13,6 +13,9 @@ import {
 
 const base = browserTestBase(process.argv[2]);
 requireIsolatedShowcaseOrigin(base);
+for (const key of ["TURNIX_API_TOKEN", "WEBRTC_TURN_SECRET", "KC_LOOPBACK_SECRET"]) {
+  assert.ok(!process.env[key], "Relay secret reached the browser test runner");
+}
 const url = (path) => new URL(path, base).href;
 const headers = { Origin: base.origin };
 const root = await mkdtemp(path.join(os.tmpdir(), "first-stage-pulse-"));
@@ -22,16 +25,22 @@ for (let i = 44; i < pulse.length; i += 2) {
   pulse.writeInt16LE(i < 44 + 4800 ? pulse.readInt16LE(i) * 18 : 0, i);
 }
 await writeFile(filename, pulse);
+// Chrome enumerates physical interfaces after granting mic access. Include
+// loopback only for this test so its UDP socket can reach Docker on 127.0.0.1.
+const loopback = process.env.KC_LOOPBACK_RELAY
+  ? ["--allow-loopback-in-peer-connection"]
+  : [];
 const source = await chromium.launch({
   channel: "chrome",
   args: [
+    ...loopback,
     "--use-fake-device-for-media-stream",
     "--use-fake-ui-for-media-stream",
     `--use-file-for-fake-audio-capture=${filename}`,
   ],
 });
 const channel = process.argv.includes("--chrome") ? "chrome" : "msedge";
-const receiver = await chromium.launch({ channel });
+const receiver = await chromium.launch({ channel, args: loopback });
 const stage = process.argv.includes("--stage");
 const artist = await source.newPage({
   reducedMotion: stage ? "no-preference" : "reduce",
@@ -53,7 +62,10 @@ const slowPeer = process.argv.includes("--slow-peer");
 let dropped = false,
   answers = 0,
   offers = 0;
-function instrument(slow) {
+const externalRelay = process.argv.includes("--turnix");
+const relayOnly = externalRelay || process.argv.includes("--relay-only");
+const requireStun = process.argv.includes("--stun");
+function instrument({ slow, forceRelay }) {
   const monitor = { events: [], peak: 0, peer: null, stream: null, started: 0 };
   window.soundProbe = monitor;
   const trace = [];
@@ -73,9 +85,19 @@ function instrument(slow) {
   window.RTCPeerConnection = class extends Original {
     constructor(...args) {
       stamp("construct");
+      if (forceRelay) args[0] = { ...args[0], iceTransportPolicy: "relay" };
       super(...args);
       stamp("constructed");
       monitor.peer = this;
+      monitor.types = [];
+      monitor.issues = [];
+      monitor.servers = this.getConfiguration().iceServers?.length;
+      this.addEventListener("icecandidateerror", (e) =>
+        monitor.issues.push(e.errorCode),
+      );
+      this.addEventListener("icecandidate", (e) => {
+        if (e.candidate) monitor.types.push(e.candidate.type);
+      });
       this.addEventListener("icegatheringstatechange", () =>
         stamp(`ICE ${this.iceGatheringState}`),
       );
@@ -148,7 +170,10 @@ function instrument(slow) {
 async function provision(page, name) {
   page.setDefaultTimeout(18000);
   page.on("pageerror", (e) => errors.push(e.message.slice(0, 100)));
-  await page.addInitScript(instrument, slowPeer && page === fan);
+  await page.addInitScript(instrument, {
+    slow: slowPeer && page === fan,
+    forceRelay: relayOnly,
+  });
   const r = await page.request.post(url("/api/auth/sign-up/email"), {
     headers,
     data: {
@@ -199,6 +224,77 @@ async function delta() {
   );
   return Math.round(Math.abs(left - right) * 1000);
 }
+async function verifyPath() {
+  const paths = await Promise.all(
+    [artist, fan].map((p) =>
+      p.evaluate(async () => {
+        const { peer, types } = window.soundProbe;
+        const stats = await peer.getStats();
+        const transport = [...stats.values()].find(
+          (s) => s.type === "transport" && s.selectedCandidatePairId,
+        );
+        const pair = stats.get(transport?.selectedCandidatePairId);
+        const local = stats.get(pair?.localCandidateId);
+        const servers = peer.getConfiguration().iceServers ?? [];
+        const urls = servers.flatMap((server) => server.urls);
+        return {
+          local: local?.candidateType,
+          remote: stats.get(pair?.remoteCandidateId)?.candidateType,
+          via: local?.relayProtocol,
+          srflx: types.includes("srflx"),
+          stun: urls.includes("stun:stun.cloudflare.com:3478"),
+          hasTurn: urls.some((url) => url.startsWith("turn:")),
+          region: urls
+            .map((url) => /^turns?:([a-z0-9-]+)\.turnix\.io:/.exec(url)?.[1])
+            .find(Boolean),
+          errors: window.soundProbe.issues,
+        };
+      }),
+    ),
+  );
+  console.log("ICE path", JSON.stringify(paths));
+  for (const path of paths) {
+    if (relayOnly) {
+      assert.equal(path.local, "relay");
+      if (!externalRelay)
+        assert.equal(path.via, process.env.KC_LOOPBACK_RELAY?.split("=")[1]);
+    } else {
+      assert.ok(path.local && path.local !== "relay" && path.remote !== "relay");
+      if (requireStun) assert.equal(path.stun, true);
+      if (process.argv.includes("--bad-relay")) {
+        assert.equal(path.hasTurn, true);
+        assert.ok(path.errors.includes(401), "Expected the test TURN rejection");
+      }
+    }
+  }
+}
+// A direct connection can be nominated before STUN gathering finishes.
+// Exercise each browser independently with no remote candidates as well.
+async function checkStun(page) {
+  const elapsed = await page.evaluate(async () => {
+    const peer = new RTCPeerConnection({
+      iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }],
+    });
+    try {
+      const start = performance.now();
+      const candidate = new Promise((resolve) => {
+        const timer = setTimeout(() => resolve(null), 5000);
+        peer.onicecandidate = (e) => {
+          if (e.candidate?.type !== "srflx") return;
+          clearTimeout(timer);
+          resolve(Math.round(performance.now() - start));
+        };
+      });
+      peer.createDataChannel("probe");
+      await peer.setLocalDescription(await peer.createOffer());
+      return await candidate;
+    } finally {
+      peer.close();
+    }
+  });
+  assert.ok(typeof elapsed === "number", "External STUN yielded no srflx candidate");
+  return elapsed;
+}
 async function measure() {
   await pause(6000);
   const [a, b] = await Promise.all(
@@ -239,6 +335,8 @@ async function measure() {
   assert.ok(transport.received > 0);
 }
 try {
+  if (requireStun)
+    console.log("PASS STUN srflx ms", await Promise.all([artist, fan].map(checkStun)));
   if (stage) {
     await provision(artist, "Mic probe");
     await provision(fan, "Mobile probe");
@@ -415,13 +513,42 @@ try {
   await button(fan, "Join listening").click();
   await playing(fan);
   const joinMs = Math.round(performance.now() - start);
-  await audible();
+  await audible().catch(async (error) => {
+    for (const page of [artist, fan]) {
+      console.log(
+        "ICE path failure",
+        await page.evaluate(() => {
+          const { servers, types, issues, peer } = window.soundProbe;
+          return JSON.stringify({
+            servers,
+            types,
+            issues,
+            state: peer?.connectionState,
+            trace: window.voiceTrace.slice(-14).map(([action]) => action),
+          });
+        }),
+      );
+    }
+    throw error;
+  });
   const micMs = Math.round(performance.now() - start);
+  await verifyPath();
   const networkPanel = artist.getByTestId("voice-network").locator("summary");
   await networkPanel.click();
   const sample = artist.locator('[data-testid="voice-sample"][data-connected="1"]');
   await sample.waitFor({ timeout: 8000 });
   assert.match((await sample.textContent()) ?? "", /RTT/);
+  const mode =
+    relayOnly || process.argv.includes("--bad-relay")
+      ? "turn"
+      : requireStun || process.argv.includes("--blocked-stun")
+        ? "stun"
+        : "direct";
+  await expect(sample.getByTestId("voice-ice-config")).toHaveAttribute(
+    "data-config",
+    mode,
+  );
+  if (relayOnly) await expect(sample).toContainText("TURN · RTT");
   console.log(
     "PASS performer voice stats",
     ((await sample.textContent()) ?? "").replaceAll("\n", " "),
@@ -569,6 +696,7 @@ try {
         "Reconnection must establish a fresh stream",
       );
       const voice = Math.round(performance.now() - t);
+      if (relayOnly) await verifyPath();
       await pause(600);
       const diff = await delta();
       const setupMs = await fan.evaluate(() => {

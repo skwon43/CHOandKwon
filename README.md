@@ -2,11 +2,11 @@
 
 ## 2026-12-28 출시 준비 01~04
 
-[변경 내용과 검증 기록](docs/LAUNCH_01_04_KO.md)에서 계정·임시 운영 권한, 마이크 진단, 동시 접속 비용, 모바일 동작을 확인한다. 이번 코드는 **0024와 0025가 적용된 DB**를 사용한다. 2026-12-28 운영 DB에 두 마이그레이션을 적용하고 [Production](https://kc-first-stage.vercel.app)에 배포했다. 복구 메일과 외부 회선 마이크 연결은 추가 설정과 검증이 필요하다.
+[변경 내용과 검증 기록](docs/LAUNCH_01_04_KO.md)에서 계정·임시 운영 권한, 마이크 진단, 동시 접속 비용, 모바일 동작을 확인한다. 이번 코드는 **0024와 0025가 적용된 DB**를 사용한다. 2026-12-28 운영 DB에 두 마이그레이션을 적용하고 [Production](https://kc-first-stage.vercel.app)에 배포했다. 복구 메일 설정과 서로 다른 실기기·회선에서의 마이크 리허설은 남아 있다. 실제 외부 TURN 중계 측정 결과는 [연결 검증 기록](docs/VOICE_NETWORK_KO.md)에 정리했다.
 
 - 로컬 전용 사본은 외부 DB·Storage 값과 `.env.local`이 없는 상태로 준비한다. `npm ci`, `npm run db:migrate`, `npm run dev` 순서로 시작한다. 브라우저 검증은 개발 서버와 분리한 사본에서 `npm run build` 후 `node scripts/verify-venue-local.mjs account`로 실행한다. 시나리오마다 빈 로컬 DB와 임의 포트를 만들며 외부 메일은 발송하지 않는다.
 - 이메일 확인은 서버 환경 변수 `RESEND_API_KEY`, `KC_RESET_EMAIL_FROM`, `KC_VERIFY_EMAIL=1`이 모두 있을 때 프로필에서 사용한다. 마지막 옵션이 없으면 전자의 두 값은 비밀번호 복구에만 쓰인다.
-- 선택형 마이크 중계는 `WEBRTC_TURN_URLS`와 `WEBRTC_TURN_SECRET`을 모두 설정해야 한다. 기본은 비활성이다. STUN 예시, 메일 및 서버 전용 변수는 [.env.example](.env.example)을 참고한다.
+- [마이크 외부 연결 설정과 검증](docs/VOICE_NETWORK_KO.md) · STUN은 `WEBRTC_STUN_URLS=stun:stun.cloudflare.com:3478`로 설정한다. TURN은 무료 전용 Turnix 프로젝트의 `TURNIX_API_TOKEN` 또는 별도 coturn의 `WEBRTC_TURN_URLS`, `WEBRTC_TURN_SECRET`으로 설정한다. 중계 키 없이도 직접 연결을 시도한다. 서버용 비밀값을 소스와 브라우저에 넣지 않는다. [.env.example](.env.example)
 
 신진·독립 아티스트가 첫 관객을 만나는 공동 청취 및 공연 프로젝트다. 홈페이지는 현재 공연과 대기열, 새로 등록된 공개 음악, 아티스트를 보여준다. `Discover music`으로 음악을 탐색하고 `Enter the venue`로 공동 공연장에 들어갈 수 있다. 하단의 `Try shared listening`은 공동 청취 데모를 연다.
 

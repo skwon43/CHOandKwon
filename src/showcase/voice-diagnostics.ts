@@ -17,6 +17,8 @@ type Stat = {
 };
 export type VoiceSample = {
   connected: number;
+  // Configuration is distinct from the route actually selected by ICE.
+  configured?: "waiting" | "direct" | "stun" | "turn";
   route?: "relay" | "direct";
   rtt?: number;
   jitter?: number;

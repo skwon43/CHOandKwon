@@ -73,6 +73,8 @@ const env = {
   KC_VERIFY_EMAIL: scenario === "account" ? "1" : "0",
   KC_RESET_EMAIL_FROM: scenario === "account" ? "test@example.test" : "",
   KC_FIXTURE_MAIL: scenario === "account" ? file("local-reset-link") : "",
+  TURNIX_API_TOKEN: "",
+  KC_LOOPBACK_SECRET: "",
   WEBRTC_STUN_URLS: "",
   WEBRTC_TURN_URLS: "",
   WEBRTC_TURN_SECRET: "",
@@ -91,8 +93,31 @@ const env = {
   KC_SCHEDULE_FIXTURE: file("fixture.json"),
   KC_WORLD_CHAT_EVIDENCE: root,
 };
+if (scenario === "voice") {
+  if (args.includes("--turnix")) {
+    assert.ok(!args.includes("--relay-only") && !args.includes("--bad-relay"));
+    assert.ok(process.env.TURNIX_API_TOKEN?.trim(), "Missing TURNIX_API_TOKEN");
+  }
+  if (args.includes("--stun")) env.WEBRTC_STUN_URLS = "stun:stun.cloudflare.com:3478";
+  if (args.includes("--blocked-stun")) env.WEBRTC_STUN_URLS = "stun:127.0.0.1:43478";
+  if (args.includes("--relay-only") || args.includes("--bad-relay")) {
+    const address = process.env.KC_LOOPBACK_RELAY ?? "";
+    assert.match(address, /^turn:127\.0\.0\.1:[0-9]{1,5}\?transport=(udp|tcp)$/);
+    const secret = process.env.KC_LOOPBACK_SECRET ?? "";
+    assert.match(secret, /^[0-9a-f]{64}$/);
+    env.WEBRTC_TURN_URLS = address;
+  }
+}
 const entry = `tests/${scenarios[scenario]}.browser.mjs`;
 const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
+// Only the local Next.js server contacts the provider or signs TURN credentials.
+const serverEnv = { ...env };
+if (scenario === "voice" && args.includes("--turnix"))
+  serverEnv.TURNIX_API_TOKEN = process.env.TURNIX_API_TOKEN.trim();
+if (env.WEBRTC_TURN_URLS)
+  serverEnv.WEBRTC_TURN_SECRET = args.includes("--bad-relay")
+    ? randomBytes(32).toString("hex")
+    : process.env.KC_LOOPBACK_SECRET;
 const options = { env, windowsHide: true, stdio: "inherit" };
 async function run(command, extra = {}) {
   const child = spawn(process.execPath, command, {
@@ -114,7 +139,7 @@ async function online(...params) {
       "--port",
       port,
     ],
-    { ...options, stdio: ["ignore", "pipe", "pipe"] },
+    { ...options, env: serverEnv, stdio: ["ignore", "pipe", "pipe"] },
   );
   const exited = once(server, "close");
   let serverError = false;

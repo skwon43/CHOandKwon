@@ -64,6 +64,19 @@ function VoiceDiagnostics() {
           <p>
             {label("Connected peers", "연결된 상대", "接続先")} · {sample.connected}
           </p>
+          <small data-testid="voice-ice-config" data-config={sample.configured}>
+            {sample.configured === "turn"
+              ? label("TURN configured", "TURN 설정됨", "TURN 設定済み")
+              : sample.configured === "stun"
+                ? label(
+                    "STUN configured · No TURN relay",
+                    "STUN 설정됨 · TURN 중계 없음",
+                    "STUN 設定済み · TURN 中継なし",
+                  )
+                : sample.configured === "direct"
+                  ? label("No STUN or TURN", "STUN·TURN 미설정", "STUN・TURN 未設定")
+                  : label("Checking connection…", "연결 확인 중…", "接続確認中…")}
+          </small>
           {sample.connected > 0 && (
             <>
               {live.isPerformer && (

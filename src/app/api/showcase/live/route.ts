@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { isSameOrigin } from "../../../../auth/request-origin";
 import { getSession } from "../../../../auth/server";
 import { getPresenceProfile } from "../../../../profile/repository";
+import { freeRelay } from "../../../../showcase/free-relay";
 import { voiceRelay } from "../../../../showcase/ice-servers";
 import { publishLiveSignal, readLiveSignals } from "../../../../showcase/live-room";
 import { liveSignalSchema } from "../../../../showcase/live-signals";
@@ -56,23 +57,28 @@ export async function GET(request: Request) {
   if (!id) return error("Missing live connection", 403);
   const expected = query.get("connectionId");
   if (expected && expected !== id) return error("Live connection changed", 403);
-  const relay =
-    !expected &&
+  const [signals, relay] = await Promise.all([
+    readLiveSignals(performanceId, id, after),
+    !query.has("connectionId") &&
+    after === 0 &&
     session &&
     isSameOrigin(request) &&
-    request.headers.get("sec-fetch-site") !== "cross-site"
-      ? voiceRelay(
+    ["same-origin", null].includes(request.headers.get("sec-fetch-site"))
+      ? (voiceRelay(
           {
             urls: process.env.WEBRTC_TURN_URLS,
             secret: process.env.WEBRTC_TURN_SECRET,
           },
           id,
-        )
-      : undefined;
-  return Response.json(
-    { connectionId: id, relay, ...(await readLiveSignals(performanceId, id, after)) },
-    { headers },
-  );
+        ) ??
+        freeRelay(
+          process.env.TURNIX_API_TOKEN,
+          session.user.id,
+          process.env.TURNIX_PREFERRED_REGION,
+        ))
+      : undefined,
+  ]);
+  return Response.json({ connectionId: id, relay, ...signals }, { headers });
 }
 
 export async function POST(request: Request) {

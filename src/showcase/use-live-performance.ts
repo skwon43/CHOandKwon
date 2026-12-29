@@ -15,6 +15,7 @@ import {
 } from "./live-vocal-chain";
 import { captureMicrophoneError, type MicrophoneError } from "./microphone-error";
 
+import { waitForIceGathering, watchVoiceConnection } from "./voice-connection";
 import { summarizeVoice, type VoiceSample } from "./voice-diagnostics";
 import { createVoiceStandby } from "./voice-standby";
 
@@ -33,25 +34,6 @@ type VoiceState = "waiting" | "connecting" | "live" | "blocked" | "error";
 type ReactionCounts = Record<LiveReaction, number>;
 
 const emptyReactions: ReactionCounts = { clap: 0, heart: 0, fire: 0 };
-
-function waitForIceGathering(connection: RTCPeerConnection, signal: AbortSignal) {
-  if (signal.aborted || connection.iceGatheringState === "complete")
-    return Promise.resolve();
-  return new Promise<void>((resolve) => {
-    const timeout = window.setTimeout(finish, 3_000);
-    function finish() {
-      window.clearTimeout(timeout);
-      signal.removeEventListener("abort", finish);
-      connection.removeEventListener("icegatheringstatechange", changed);
-      resolve();
-    }
-    function changed() {
-      if (connection.iceGatheringState === "complete") finish();
-    }
-    signal.addEventListener("abort", finish, { once: true });
-    connection.addEventListener("icegatheringstatechange", changed);
-  });
-}
 
 function stopStream(stream: MediaStream | null) {
   for (const track of stream?.getTracks() ?? []) track.stop();
@@ -204,6 +186,7 @@ export function useLivePerformance(
       { connection: RTCPeerConnection; startedAt: number }
     >();
     let audiencePeer: RTCPeerConnection | null = null;
+    let unwatch: (() => void) | undefined;
     let handshakeTimer: number | undefined;
     let answerRetry: number | undefined;
     let artistSender: string | null = null;
@@ -220,7 +203,9 @@ export function useLivePerformance(
     let cursor = 0;
     let failures = 0;
     let pollTimer: number | undefined;
+    let negotiatingUntil = 0;
     let pollRequest: AbortController | null = null;
+    let relayConfigured = false;
     const rtcConfiguration: RTCConfiguration = bootstrap.iceServers.length
       ? { iceServers: [{ urls: bootstrap.iceServers }] }
       : {};
@@ -229,6 +214,15 @@ export function useLivePerformance(
       try {
         return new RTCPeerConnection(rtcConfiguration);
       } catch {
+        if (relayConfigured && bootstrap.iceServers.length) {
+          try {
+            return new RTCPeerConnection({
+              iceServers: [{ urls: bootstrap.iceServers }],
+            });
+          } catch {
+            // The browser rejected both ICE configurations.
+          }
+        }
         return new RTCPeerConnection();
       }
     });
@@ -241,11 +235,21 @@ export function useLivePerformance(
           peer ??= connection;
           connected++;
         }
-      if (!peer) return { connected };
+      const configured: VoiceSample["configured"] = !connectionId
+        ? "waiting"
+        : relayConfigured
+          ? "turn"
+          : bootstrap?.iceServers.length
+            ? "stun"
+            : "direct";
+      if (!peer) return { connected, configured };
       try {
-        return summarizeVoice(await peer.getStats(), isPerformer, connected);
+        return {
+          ...summarizeVoice(await peer.getStats(), isPerformer, connected),
+          configured,
+        };
       } catch {
-        return { connected };
+        return { connected, configured };
       }
     };
     setTransportConnected(false);
@@ -304,7 +308,22 @@ export function useLivePerformance(
       if (!response.ok) throw new Error("Live signal failed");
     }
 
+    // Speed up the SDP exchange briefly, without increasing idle polling or
+    // duplicating a request in flight. Repeated listener heartbeats do not arm it.
+    function expectReply() {
+      if (lifetime.signal.aborted || !navigator.onLine || document.hidden || failures)
+        return;
+      const now = performance.now();
+      if (now < negotiatingUntil) return;
+      negotiatingUntil = now + 1800;
+      if (!pollRequest) {
+        window.clearTimeout(pollTimer);
+        pollTimer = window.setTimeout(poll, signalInterval(false, false, 0, true));
+      }
+    }
+
     function leaveVoice() {
+      negotiatingUntil = 0;
       standby.clear();
       if (!joinedWire) return;
       joinedWire = false;
@@ -317,6 +336,8 @@ export function useLivePerformance(
     function closeAudiencePeer(nextState: VoiceState = "waiting") {
       window.clearTimeout(handshakeTimer);
       window.clearTimeout(answerRetry);
+      unwatch?.();
+      unwatch = undefined;
       const previous = audiencePeer;
       audiencePeer = null;
       artistSender = null;
@@ -386,7 +407,7 @@ export function useLivePerformance(
         void sender.setParameters(parameters).catch(() => undefined);
       }
       await connection.setLocalDescription(await connection.createOffer());
-      await waitForIceGathering(connection, lifetime.signal);
+      await waitForIceGathering(connection, lifetime.signal, relayConfigured);
       if (
         !connection.localDescription ||
         !canCapture() ||
@@ -401,6 +422,11 @@ export function useLivePerformance(
         targetId: listenerId,
         description: { type: "offer", sdp: connection.localDescription.sdp },
       });
+      if (
+        peers.get(listenerId)?.connection === connection &&
+        !connection.remoteDescription
+      )
+        expectReply();
     }
 
     async function answerOffer(message: Extract<LiveSignal, { type: "offer" }>) {
@@ -417,15 +443,11 @@ export function useLivePerformance(
         resetListener = true;
         listenerReady();
       }, 8000);
-      connection.addEventListener("connectionstatechange", () => {
-        if (
-          audiencePeer === connection &&
-          (connection.connectionState === "failed" ||
-            connection.connectionState === "disconnected")
-        ) {
-          leaveVoice();
-          closeAudiencePeer("error");
-        }
+      unwatch = watchVoiceConnection(connection, () => {
+        if (audiencePeer !== connection || !canReceive()) return;
+        closeAudiencePeer("connecting");
+        resetListener = true;
+        listenerReady();
       });
       connection.addEventListener("track", (event) => {
         if (!canReceive() || audiencePeer !== connection) return;
@@ -444,7 +466,7 @@ export function useLivePerformance(
       });
       await connection.setRemoteDescription(message.description);
       await connection.setLocalDescription(await connection.createAnswer());
-      await waitForIceGathering(connection, lifetime.signal);
+      await waitForIceGathering(connection, lifetime.signal, relayConfigured);
       if (!connection.localDescription || !canReceive() || audiencePeer !== connection)
         return;
       const answer: LiveSignal = {
@@ -494,6 +516,7 @@ export function useLivePerformance(
         })
           .then(() => {
             resetListener = false;
+            joinedWire = false;
           })
           .catch(() => undefined)
           .finally(() => {
@@ -502,6 +525,7 @@ export function useLivePerformance(
           });
         return;
       }
+      if (!joinedWire) expectReply();
       joinedWire = true;
       void send({
         type: "listener-ready",
@@ -557,7 +581,10 @@ export function useLivePerformance(
       if (lifetime.signal.aborted || pollRequest || !navigator.onLine) return;
       const request = new AbortController();
       pollRequest = request;
-      const timeout = window.setTimeout(() => request.abort(), 2_000);
+      const timeout = window.setTimeout(
+        () => request.abort(),
+        connectionId ? 2_000 : 6_000,
+      );
       try {
         const query = new URLSearchParams({
           performanceId: activePerformanceId,
@@ -586,6 +613,7 @@ export function useLivePerformance(
         failures = 0;
         const firstPoll = !connectionId;
         if (firstPoll && body.relay) {
+          relayConfigured = true;
           standby.clear();
           rtcConfiguration.iceServers = [
             ...(rtcConfiguration.iceServers ?? []),
@@ -614,6 +642,7 @@ export function useLivePerformance(
                 document.hidden,
                 audiencePeer?.connectionState === "connected",
                 failures,
+                performance.now() < negotiatingUntil,
               ),
             );
         }
@@ -630,6 +659,7 @@ export function useLivePerformance(
     }
 
     function offline() {
+      negotiatingUntil = 0;
       standby.clear();
       setTransportConnected(false);
       window.clearTimeout(pollTimer);

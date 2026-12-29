@@ -14,4 +14,8 @@ it("keeps fast negotiations and limits failed requests", () => {
   expect(signalInterval(false, true, 0)).toBe(500);
   expect(signalInterval(true, true, 0)).toBe(1500);
   expect(signalInterval(false, true, 100)).toBe(8000);
+  expect(signalInterval(false, false, 0, true)).toBe(150);
+  expect(signalInterval(true, false, 0, true)).toBe(500);
+  expect(signalInterval(false, true, 0, true)).toBe(500);
+  expect(signalInterval(false, false, 2, true)).toBe(1000);
 });
