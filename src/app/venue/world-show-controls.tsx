@@ -25,6 +25,10 @@ export type VenueControls = {
   clip: (vertical: boolean) => void;
   dance: (index?: number) => void;
   setCameraMode: (value: CameraMode) => void;
+  effectLevel: number;
+  muted: boolean;
+  setEffectLevel: (value: number) => void;
+  previewSound: (kind: "fog" | "confetti") => void;
   distanceSound: boolean;
   setDistanceSound: (value: boolean) => void;
   changeStyle: (value: Style) => void;
@@ -195,6 +199,127 @@ const copy = {
     calls: "描画",
   },
 }[defaultLocale];
+export function ViewControls({ controls }: { controls: VenueControls }) {
+  return (
+    <label>
+      {copy.camera}
+      <select
+        data-testid="venue-camera"
+        value={controls.cameraMode}
+        onChange={(e) => controls.setCameraMode(e.target.value as CameraMode)}
+      >
+        {(
+          [
+            "follow",
+            "eyes",
+            "stage",
+            "cinema",
+            "portrait",
+            "shoulder",
+            "crane",
+            "free",
+          ] as const
+        ).map((mode) => (
+          <option key={mode} value={mode}>
+            {copy[mode]}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+export function SoundControls({ controls }: { controls: VenueControls }) {
+  const { effectLevel, muted, setEffectLevel, previewSound } = controls;
+  const title = label("Stage sounds", "무대 효과음", "ステージ効果音");
+  return (
+    <section className={styles.sound}>
+      <h3>{label("Sound", "사운드", "サウンド")}</h3>
+      <label className={styles.level}>
+        {title}
+        <output>
+          {effectLevel === 0 ? label("Off", "꺼짐", "オフ") : `${effectLevel}%`}
+        </output>
+        <input
+          type="range"
+          data-testid="fx-level"
+          aria-label={title}
+          value={effectLevel}
+          min="0"
+          max="100"
+          step="5"
+          onChange={(e) => setEffectLevel(e.currentTarget.valueAsNumber)}
+        />
+      </label>
+      <div className={styles.preview}>
+        <span>
+          {muted
+            ? label("Muted", "음소거", "ミュート")
+            : label("Preview", "미리 듣기", "試聴")}
+        </span>
+        {(["fog", "confetti"] as const).map((kind) => (
+          <button
+            type="button"
+            key={kind}
+            disabled={muted || !effectLevel}
+            data-testid={`fx-${kind}`}
+            onClick={() => previewSound(kind)}
+          >
+            <svg aria-hidden="true" viewBox="0 0 12 12" width="11" height="11">
+              <path d="M2 1v10l9-5z" fill="currentColor" />
+            </svg>
+            {kind === "fog" ? copy.actions[4] : copy.actions[9]}
+          </button>
+        ))}
+      </div>
+      <label>
+        {copy.distance}
+        <input
+          type="checkbox"
+          data-testid="venue-distance"
+          checked={controls.distanceSound}
+          onChange={(e) => controls.setDistanceSound(e.target.checked)}
+        />
+      </label>
+    </section>
+  );
+}
+
+// Each silhouette is a compact key pose of its corresponding move.
+const poses = [
+  "M10 8l4 1 3 5 5-2M10 8l-4 6-4-2m10-3-2 8 5 2 1 7m-6-9-5 3-1 6",
+  "M11 9 6 10l-4 5m9-6 5 4 7 1M11 9l3 8 5 3 3 5m-8-8-4 5-8 2",
+  "M12 8 6 6 3 11m9-3 5 3 5-5M12 8l3 5-5 4 6 3-1 6m-5-9-4 4 3 5",
+  "M12 9H5V4m7 5h7v6M12 9v8l-5 3v6m5-9 6 3 3 6",
+  "M12 9 7 13l-6-2m11-2 4 5 6-4M12 9l-3 8 9-1 3 6M9 17l-2 6-5 2",
+  "M12 10 6 16l-4-4m10-2 6 6 4-4m-10-2v9l-7-2 2 8m5-6 7-2-2 8",
+  "M12 10 7 8l-5 3m10-1 5-5 5 2m-10 3 2 7 5 4 2 5m-7-9-6 3-3 6",
+  "M12 9 7 7 3 1m9 8 6-2 3-6m-9 8v7l-5 3-5-2m10-1 5 3 5-2",
+  "M12 9 6 9 2 5m10 4 7-1 3-4M12 9v8l6 1-2 4m-4-5-3 9M3 15q-6 7 15 1",
+];
+function MoveIcon({ index }: { index: number }) {
+  return (
+    <svg
+      className={styles.pose}
+      aria-hidden="true"
+      viewBox="0 0 24 28"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle
+        cx={index === 0 ? 11 : 12}
+        cy={index === 5 ? 5 : 4}
+        r="2.65"
+        fill="currentColor"
+        stroke="none"
+      />
+      <path d={poses[index]} />
+    </svg>
+  );
+}
+
 export function DancePad({
   controls,
   guest,
@@ -205,7 +330,7 @@ export function DancePad({
   const [queue, showQueue] = useState("");
   const metrics = useRef(controls.metrics);
   useEffect(() => {
-    const timer = setInterval(() => showQueue(metrics.current()?.queue ?? ""), 120);
+    const timer = setInterval(() => showQueue(metrics.current()?.queue ?? ""), 200);
     return () => clearInterval(timer);
   }, []);
   return (
@@ -215,15 +340,23 @@ export function DancePad({
       disabled={!guest || !!guest.seat}
     >
       <span className={styles.combo} data-testid="dance-combo">
-        {queue
-          ? `♫  ${queue}`
-          : {
-              en: "Queue on beat · Dance to jump on drops",
-              ko: "연속 입력으로 콤보 · 댄스 중 드롭에 점프",
-              ja: "連続入力でコンボ · ダンス中はドロップでジャンプ",
-            }[defaultLocale]}
+        {guest?.seat
+          ? label(
+              "Stand up to dance",
+              "자리에서 일어나면 춤출 수 있어요",
+              "立ち上がると踊れます",
+            )
+          : !guest
+            ? label("Joining the floor…", "입장 중…", "入場中…")
+            : queue
+              ? `♫  ${queue}`
+              : label(
+                  "Tap a move or press 1–9. Chain moves on the beat.",
+                  "동작을 누르거나 1–9 키로 비트에 맞춰 이어 보세요.",
+                  "動きをタップ、または1〜9でビートに合わせてつなげます。",
+                )}
       </span>
-      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => (
+      {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
         <button
           key={n}
           type="button"
@@ -232,17 +365,30 @@ export function DancePad({
           data-testid={`world-dance-${n}`}
           onClick={() => controls.dance(n)}
         >
-          <span>{n}</span>
-          {n ? copy.moves[n - 1] : copy.stopDance}
+          <kbd>{n}</kbd>
+          <MoveIcon index={n - 1} />
+          <span>{copy.moves[n - 1]}</span>
         </button>
       ))}
       <button
         type="button"
         data-testid="world-dance-auto"
+        className={styles.auto}
         aria-pressed={!!guest && guest.dance === undefined}
         onClick={() => controls.dance()}
       >
         {copy.autoDance}
+      </button>
+      <button
+        type="button"
+        className={styles.stop}
+        data-testid="world-dance-0"
+        aria-pressed={guest?.dance === 0}
+        aria-keyshortcuts="0"
+        onClick={() => controls.dance(0)}
+      >
+        <kbd>0</kbd>
+        {copy.stopDance}
       </button>
     </fieldset>
   );
@@ -265,81 +411,51 @@ export function RoomControls({
   }, []);
   return (
     <>
-      <label>
-        {copy.camera}
-        <select
-          data-testid="venue-camera"
-          value={controls.cameraMode}
-          onChange={(e) => controls.setCameraMode(e.target.value as CameraMode)}
-        >
-          {(
-            [
-              "follow",
-              "eyes",
-              "stage",
-              "cinema",
-              "portrait",
-              "shoulder",
-              "crane",
-              "free",
-            ] as const
-          ).map((mode) => (
-            <option key={mode} value={mode}>
-              {copy[mode]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        {copy.distance}
-        <input
-          type="checkbox"
-          data-testid="venue-distance"
-          checked={controls.distanceSound}
-          onChange={(e) => controls.setDistanceSound(e.target.checked)}
-        />
-      </label>
-      <div className={styles.capture}>
-        <button type="button" data-testid="venue-photo" onClick={controls.photo}>
-          {copy.photo}
-        </button>
-        <button
-          type="button"
-          data-testid="venue-clip"
-          disabled={film === "busy" || stats === undefined}
-          onClick={() => controls.clip(false)}
-        >
-          {film === "busy" ? "● REC" : film === "error" ? copy.error : copy.clip}
-        </button>
-        <button
-          type="button"
-          data-testid="venue-shorts"
-          disabled={film === "busy" || stats === undefined}
-          onClick={() => controls.clip(true)}
-        >
-          {
+      <details className={styles.tools}>
+        <summary data-testid="open-capture">
+          {label("Photos & clips", "사진과 영상", "写真と動画")}
+        </summary>
+        <div className={styles.capture}>
+          <button type="button" data-testid="venue-photo" onClick={controls.photo}>
+            {copy.photo}
+          </button>
+          <button
+            type="button"
+            data-testid="venue-clip"
+            disabled={film === "busy" || stats === undefined}
+            onClick={() => controls.clip(false)}
+          >
+            {film === "busy" ? "● REC" : film === "error" ? copy.error : copy.clip}
+          </button>
+          <button
+            type="button"
+            data-testid="venue-shorts"
+            disabled={film === "busy" || stats === undefined}
+            onClick={() => controls.clip(true)}
+          >
             {
-              en: "9:16 · Silent",
-              ko: "세로 9:16 · 무음",
-              ja: "縦 9:16 · 無音",
-            }[defaultLocale]
-          }
-        </button>
-        <select
-          data-testid="shorts-duration"
-          aria-label={label("Portrait length", "세로 영상 길이", "縦動画の長さ")}
-          value={seconds}
-          disabled={film === "busy"}
-          onChange={(e) => duration(e.target.value === "30" ? 30 : 15)}
-        >
-          <option value="15">15s</option>
-          <option value="30">30s</option>
-        </select>
-        <button type="button" data-testid="venue-clean" onClick={hide}>
-          {copy.hide}
-        </button>
-      </div>
-      <DancePad controls={controls} guest={guest} />
+              {
+                en: "9:16 · Silent",
+                ko: "세로 9:16 · 무음",
+                ja: "縦 9:16 · 無音",
+              }[defaultLocale]
+            }
+          </button>
+          <select
+            data-testid="shorts-duration"
+            aria-label={label("Portrait length", "세로 영상 길이", "縦動画の長さ")}
+            value={seconds}
+            disabled={film === "busy"}
+            onChange={(e) => duration(e.target.value === "30" ? 30 : 15)}
+          >
+            <option value="15">15s</option>
+            <option value="30">30s</option>
+          </select>
+          <button type="button" data-testid="venue-clean" onClick={hide}>
+            {copy.hide}
+          </button>
+        </div>
+      </details>
       {stats && (
         <output className={styles.meter}>
           {stats.fps} FPS · {stats.drawCalls} {copy.calls}

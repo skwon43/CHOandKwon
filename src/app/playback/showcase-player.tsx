@@ -14,11 +14,15 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import {
+  keepsVoiceDuringPause,
   type ListenerMix,
-  originalMix,
+  listenerBalance,
+  liveBalance,
   playbackLevels,
 } from "../../audio/listener-mix";
 import { useSharedPlayback } from "../../audio/use-shared-playback";
+import { useVocalActivity } from "../../audio/use-vocal-activity";
+import { vocalTiming } from "../../audio/vocal-activity";
 import { authClient } from "../../auth/client";
 import type { ShowcasePerformanceView } from "../../showcase/types";
 import { useLivePerformance } from "../../showcase/use-live-performance";
@@ -52,8 +56,12 @@ type ShowcasePlayer = PlaybackAccess & {
   followAlert: ReturnType<typeof useFollowAlert>;
   listen: () => void;
   mix: ListenerMix;
-  setMix: (levels: ListenerMix) => void;
+  automaticMix: boolean;
+  vocalActivity: ReturnType<typeof useVocalActivity>;
+  voiceWhilePaused: boolean;
+  setMix: (levels: ListenerMix | null) => void;
   masterMuted: boolean;
+  masterVolume: number;
   deviceVolumeOnly: boolean;
   setVenueGain: (gain: number) => void;
   setVenueDockTarget: (element: HTMLDivElement | null) => void;
@@ -102,11 +110,12 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
     levels: ListenerMix;
   } | null>(null);
   const [deviceVolumeOnly, setDeviceVolumeOnly] = useState(false);
-  const mix =
+  const selectedMix =
     personalMix && personalMix.performanceId === currentPerformance?.id
       ? personalMix.levels
-      : originalMix;
-  const levels = playbackLevels(volume, inVenue ? venueGain : 1, mix);
+      : null;
+  const [pausedFor, setPausedFor] = useState<string | null>(null);
+  const distance = inVenue ? venueGain : 1;
   const alternate = useRef<Alternate | null>(null);
   const [alternateKind, setAlternateKind] = useState<AlternateKind | null>(null);
   const [returnPending, setReturnPending] = useState(false);
@@ -115,12 +124,20 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
   const [venueDockTarget, setVenueDockTarget] = useState<HTMLDivElement | null>(null);
   const immersiveDock = inVenue ? venueDockTarget : null;
   const showDock = !immersiveDock && (pathname !== "/audio-poc" || player.active);
+  const backingPaused = keepsVoiceDuringPause(
+    player.playback,
+    currentPerformance?.id,
+    pausedFor,
+    returnPending,
+  );
   const audible =
     player.active &&
-    player.listening &&
+    (player.listening || backingPaused) &&
     player.connection === "connected" &&
     !muted &&
-    levels.voice > 0 &&
+    volume * distance > 0 &&
+    selectedMix?.voice !== 0 &&
+    !returnPending &&
     !alternateKind;
   const live = useLivePerformance(
     currentPerformance?.id ?? null,
@@ -132,6 +149,20 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
       identityKey: identity ?? "guest",
     },
   );
+
+  const liveVocal = live.voice === "live" && !live.isPerformer && !!currentPerformance;
+  const vocalActivity = useVocalActivity(
+    liveVocal && audible && !selectedMix && !deviceVolumeOnly ? live.voiceStream : null,
+  );
+  const mix = listenerBalance(
+    selectedMix,
+    vocalActivity === "voiced",
+    deviceVolumeOnly,
+  );
+  const levels = playbackLevels(volume, distance, mix);
+  const automaticBalance = mix === liveBalance;
+  const previousBalance = useRef(false);
+  const voiceWhilePaused = backingPaused && audible && liveVocal;
 
   const stopAlternate = useCallback(() => {
     const current = alternate.current;
@@ -148,6 +179,7 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
     quietVoice();
     stopAlternate();
     setReturnPending(false);
+    setPausedFor(null);
     setPersonalMix(null);
     player.endListening();
   }, [player.endListening, quietVoice, stopAlternate]);
@@ -169,6 +201,7 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
       quietVoice();
       if (alternate.current?.stop !== stop) stopAlternate();
       if (player.active) {
+        setPausedFor(null);
         player.pause();
         setReturnPending(true);
       }
@@ -204,11 +237,38 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
     const track = player.audioRef.current;
     const voice = live.remoteAudioRef.current;
     if (!track || !voice) return;
-    // Keep the other channel responsive even if one volume setter is read-only.
-    const trackAdjusted = applyVolume(track, levels.track);
-    const voiceAdjusted = applyVolume(voice, levels.voice);
-    if (!trackAdjusted || !voiceAdjusted) setDeviceVolumeOnly(true);
-  }, [player.audioRef, live.remoteAudioRef, levels.track, levels.voice]);
+    // A short ramp only on automatic transitions. A fader or mute is immediate.
+    const transition = previousBalance.current !== automaticBalance;
+    previousBalance.current = automaticBalance;
+    if (!applyVolume(voice, levels.voice)) setDeviceVolumeOnly(true);
+    const target = levels.track;
+    if (!transition || selectedMix || track.paused || !target || document.hidden) {
+      if (!applyVolume(track, target)) setDeviceVolumeOnly(true);
+      return;
+    }
+    const from = track.volume;
+    const start = performance.now();
+    const duration = automaticBalance ? vocalTiming.attackMs : vocalTiming.releaseMs;
+    let frame = 0;
+    const step = (now: number) => {
+      const elapsed = Math.max(0, now - start);
+      const fraction = Math.min(1, elapsed / duration);
+      if (!applyVolume(track, from + (target - from) * fraction)) {
+        setDeviceVolumeOnly(true);
+        return;
+      }
+      if (fraction < 1) frame = window.setTimeout(() => step(performance.now()), 16);
+    };
+    frame = window.setTimeout(() => step(performance.now()), 16);
+    return () => window.clearTimeout(frame);
+  }, [
+    player.audioRef,
+    live.remoteAudioRef,
+    levels.track,
+    levels.voice,
+    automaticBalance,
+    selectedMix,
+  ]);
 
   useEffect(() => {
     const target = dock.current;
@@ -223,6 +283,7 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
   }, [showDock]);
 
   function start() {
+    setPausedFor(null);
     stopAlternate();
     setReturnPending(false);
     if (player.active) {
@@ -240,7 +301,7 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
   }
 
   function pause() {
-    quietVoice();
+    setPausedFor(liveVocal && currentPerformance ? currentPerformance.id : null);
     player.pause();
   }
 
@@ -255,6 +316,8 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
       returnPending={returnPending}
       volume={volume}
       muted={muted || volume === 0}
+      backingControl={liveVocal || backingPaused}
+      voiceWhilePaused={voiceWhilePaused}
       voiceBlocked={live.voice === "blocked" && audible}
       microphoneEnded={live.microphoneStoppedOnLeave}
       onStart={start}
@@ -279,11 +342,17 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
           ...access,
           listen: start,
           mix,
+          automaticMix: !selectedMix,
+          vocalActivity,
+          voiceWhilePaused,
           masterMuted: muted || volume === 0,
+          masterVolume: volume,
           deviceVolumeOnly,
           setMix: (levels) => {
             if (currentPerformance && !live.isPerformer && player.active) {
-              setPersonalMix({ performanceId: currentPerformance.id, levels });
+              setPersonalMix(
+                levels ? { performanceId: currentPerformance.id, levels } : null,
+              );
             }
           },
           player,

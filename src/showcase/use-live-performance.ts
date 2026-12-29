@@ -946,6 +946,7 @@ export function useLivePerformance(
     applyVocalPreset,
     updateVocalSettings,
     voice: receiveVoice ? voice : ("waiting" as const),
+    voiceStream: receiveVoice && voice === "live" ? remoteStream : null,
     reactions,
     receivedReactions,
     lastReaction,

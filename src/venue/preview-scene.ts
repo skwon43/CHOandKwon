@@ -88,6 +88,11 @@ import {
 } from "./world-stage-lighting";
 import { createWorldStageReflection } from "./world-stage-reflections";
 import {
+  createEffectEdges,
+  createStageSounds,
+  type StageSound,
+} from "./world-stage-sounds";
+import {
   readWorldStageCue,
   WORLD_STAGE_PATTERNS,
   WORLD_STAGE_PRESETS,
@@ -554,6 +559,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       clip(_vertical?: boolean, _onError?: () => void) {
         return false;
       },
+      configureSounds(_volume: number, _playing: boolean) {},
+      previewSound(_kind: StageSound) {},
       chooseDance(_index?: number) {},
       changeCamera(_mode: CameraMode) {},
       metrics() {
@@ -635,6 +642,27 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let latestGesture: WorldGesture | null = null;
   let heardGesture: string | null = null;
   let audio: AudioContext | undefined;
+  let sounds: ReturnType<typeof createStageSounds> | undefined;
+  const cueEdges = createEffectEdges();
+  const ignoreSound = () => {};
+  let effectVolume = 0,
+    playing = false;
+  function sound(kind: StageSound) {
+    if (
+      !audio ||
+      !playing ||
+      !effectVolume ||
+      document.hidden ||
+      options.musicElement?.current?.paused
+    )
+      return;
+    try {
+      sounds ??= createStageSounds(audio);
+      sounds.play(kind, effectVolume);
+    } catch {
+      /* Optional audio must not stop the render loop. */
+    }
+  }
   let room: Awaited<ReturnType<typeof loadWorldPreviewAssets>> | undefined;
   let crowd: ReturnType<typeof createWorldCrowd> | undefined;
   let preparingCrowd = false;
@@ -1154,7 +1182,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   );
 
   function unlockAudio() {
-    if (!snapshot?.gestureAvailable && !snapshot?.gestureConsent) return;
+    if (!effectVolume && !snapshot?.gestureAvailable && !snapshot?.gestureConsent)
+      return;
     try {
       audio ??= new AudioContext();
       if (audio.state === "suspended") void audio.resume().catch(() => {});
@@ -1163,6 +1192,19 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     }
   }
 
+  // The play button is outside the canvas. Share the existing gesture context.
+  function armSounds() {
+    if (effectVolume && (!audio || audio.state === "suspended")) unlockAudio();
+  }
+  window.addEventListener("click", armSounds, { signal, capture: true });
+  window.addEventListener("keydown", armSounds, { signal, capture: true });
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.hidden) sounds?.stop();
+    },
+    { signal },
+  );
   function requestGesture() {
     if (
       !snapshot?.active ||
@@ -1493,6 +1535,14 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       stage.house.rig,
       show.fogAge,
       fxBudget.level === 2,
+    );
+    const paper = desk?.confettiAt ?? 0;
+    cueEdges(
+      now,
+      jets?.mesh.visible ? jets.age : -1,
+      paper,
+      presentedTime - paper,
+      !reduced && !renderReview ? sound : ignoreSound,
     );
     if (artist) focal.copy(artist.avatar.root.position);
     else focal.set(0, 0.75, -10.91);
@@ -2610,6 +2660,27 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       };
       img.src = url;
     },
+    configureSounds(volume: number, active: boolean) {
+      if (playing && !active) sounds?.stop();
+      playing = active;
+      effectVolume = volume;
+      sounds?.volume(volume);
+    },
+    previewSound(kind: StageSound) {
+      if (!effectVolume) return;
+      unlockAudio();
+      const context = audio;
+      if (!context) return;
+      const preview = () => {
+        if (signal.aborted || !effectVolume) return;
+        sounds ??= createStageSounds(context);
+        sounds.play(kind, effectVolume);
+      };
+      void context
+        .resume()
+        .then(preview)
+        .catch(() => {});
+    },
     cheer(kind: CrowdResponse = "clap") {
       const now = performance.now();
       if (now - reactionAt < 700) return;
@@ -2715,6 +2786,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       avatarScene.environment = null;
       art.dispose();
       labels.remove();
+      sounds?.dispose();
       if (audio) void audio.close().catch(() => {});
       if (options.diagnostics) {
         for (const [key, value] of Object.entries(diagnosticsMethods)) {

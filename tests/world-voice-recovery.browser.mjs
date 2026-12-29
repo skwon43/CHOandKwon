@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
@@ -20,11 +20,30 @@ const url = (path) => new URL(path, base).href;
 const headers = { Origin: base.origin };
 const root = await mkdtemp(path.join(os.tmpdir(), "first-stage-pulse-"));
 const filename = path.join(root, "pulse.wav");
-const pulse = fixtureWav(1);
-for (let i = 44; i < pulse.length; i += 2) {
-  pulse.writeInt16LE(i < 44 + 4800 ? pulse.readInt16LE(i) * 18 : 0, i);
+const speech = process.argv.includes("--speech");
+if (speech) {
+  assert.ok(
+    process.argv.includes("--startup-only"),
+    "Speech has no periodic latency pulses",
+  );
+  const pcm = await readFile(".data/duck-speech.pcm");
+  const fixture = fixtureWav(Math.ceil(pcm.length / 16000) + 3);
+  fixture.fill(0, 44);
+  pcm.copy(fixture, 44 + 16000);
+  await writeFile(filename, fixture);
+} else {
+  const pulse = fixtureWav(1);
+  for (let i = 44; i < pulse.length; i += 2) {
+    // Keep the timing probe, with two harmonics for the voiced detector.
+    const phase = (Math.PI * 220 * (i - 44)) / 8000;
+    const harmonic = 1800 * Math.sin(phase * 2) + 1350 * Math.sin(phase * 3);
+    pulse.writeInt16LE(
+      i < 44 + 4800 ? Math.round(pulse.readInt16LE(i) * 18 + harmonic) : 0,
+      i,
+    );
+  }
+  await writeFile(filename, pulse);
 }
-await writeFile(filename, pulse);
 // Chrome enumerates physical interfaces after granting mic access. Include
 // loopback only for this test so its UDP socket can reach Docker on 127.0.0.1.
 const loopback = process.env.KC_LOOPBACK_RELAY
@@ -142,6 +161,7 @@ function instrument({ slow, forceRelay }) {
     monitor.stream = stream;
     monitor.peak = 0;
     monitor.events = [];
+    monitor.lastSignal = performance.now();
     monitor.ctx ??= new AudioContext();
     const ctx = monitor.ctx;
     void ctx.resume();
@@ -159,6 +179,7 @@ function instrument({ slow, forceRelay }) {
       let peak = 0;
       for (const v of data) peak = Math.max(peak, Math.abs(v));
       monitor.peak = Math.max(monitor.peak, peak);
+      if (peak > 0.01) monitor.lastSignal = performance.now();
       if (peak > 0.01 && !above) {
         const now = performance.timeOrigin + performance.now();
         if (!monitor.events.length || now - monitor.events.at(-1) > 650)
@@ -207,15 +228,139 @@ async function levels(page, track, voice, masterMuted = false) {
     ]);
 }
 
+async function waitForDucking(page) {
+  await page.waitForFunction(
+    () => {
+      const track = document.querySelector('[data-playback-engine="showcase"]');
+      const voice = document.querySelector('[data-playback-engine="voice"]');
+      return (
+        track &&
+        !track.muted &&
+        Math.abs(track.volume - 0.35) < 0.001 &&
+        voice &&
+        !voice.muted &&
+        voice.volume === 1
+      );
+    },
+    undefined,
+    { polling: 30, timeout: 10000 },
+  );
+}
+
+async function checkSpeech() {
+  // Independent monitor on the received stream, measured against the actual
+  // backing element. Wait for a complete quiet period before timing speech.
+  const cycles = await fan.evaluate(async () => {
+    const track = document.querySelector('[data-playback-engine="showcase"]');
+    const voice = document.querySelector('[data-playback-engine="voice"]');
+    const stream = voice.srcObject;
+    const results = [];
+    const began = performance.now();
+    let phase = "quiet",
+      ready = 0,
+      onset = 0,
+      attack = 0;
+    while (performance.now() - began < 34000) {
+      await new Promise((resolve) => setTimeout(resolve, 15));
+      const now = performance.now();
+      const last = window.soundProbe.lastSignal;
+      const volume = track.volume;
+      if (
+        voice.muted ||
+        voice.volume !== 1 ||
+        voice.srcObject !== stream ||
+        voice.paused ||
+        track.paused ||
+        track.muted
+      )
+        throw Error("Audio path interrupted");
+      if (phase === "quiet" && now - last > 1250 && volume === 1) {
+        ready = now;
+        phase = "waiting";
+      } else if (phase === "waiting") {
+        if (last > ready) {
+          phase = "speaking";
+          onset = last;
+        } else if (volume < 0.99) throw Error("Ducked during silence");
+      } else if (phase === "speaking" && volume <= 0.351) {
+        attack = Math.round(now - onset);
+        phase = "release";
+      } else if (phase === "release" && volume === 1 && now - last > 350) {
+        results.push({ attack, release: Math.round(now - last) });
+        if (results.length === 2) return results;
+        phase = "quiet";
+      }
+    }
+    throw Error(JSON.stringify({ phase, results, level: track.volume }));
+  });
+  console.log("Speech ducking ms", JSON.stringify(cycles));
+  assert.ok(
+    cycles.every(
+      ({ attack, release }) =>
+        attack > 0 && attack < 650 && release > 350 && release < 1800,
+    ),
+  );
+}
+async function checkBackingPause() {
+  const voice = fan.locator('[data-playback-engine="voice"]');
+  const track = fan.locator(audio);
+  await waitForDucking(fan);
+  const snapshot = await fan.evaluate(() => {
+    const remote = document.querySelector('[data-playback-engine="voice"]');
+    window.pauseStream = remote.srcObject;
+    return {
+      voice: remote.volume,
+      track: document.querySelector('[data-playback-engine="showcase"]').volume,
+    };
+  });
+  await button(fan, "Pause backing track").click();
+  await expect(track).toHaveJSProperty("paused", true);
+  const muted = await voice.evaluate((el) => el.muted);
+  console.log("Backing pause", snapshot, { voiceMuted: muted });
+  assert.equal(muted, false, "Pausing the song must not mute the artist");
+  await expect(voice).toHaveJSProperty("paused", false);
+  await expect(
+    fan.getByText("Music paused · Voice live", { exact: true }),
+  ).toBeVisible();
+  const at = await track.evaluate((el) => el.currentTime);
+  await fan.waitForFunction(
+    (n) => window.soundProbe.events.length > n,
+    await fan.evaluate(() => window.soundProbe.events.length),
+    { timeout: 5500 },
+  );
+  assert.equal(await track.evaluate((el) => el.currentTime), at);
+  await button(fan, "Mute").click();
+  await expect(voice).toHaveJSProperty("muted", true);
+  await button(fan, "Unmute").click();
+  await expect(voice).toHaveJSProperty("muted", false);
+  await expect(track).toHaveJSProperty("paused", true);
+  await button(fan, "Resume backing track").click();
+  await playing(fan);
+  await audible();
+  assert.ok(await voice.evaluate((el) => el.srcObject === window.pauseStream));
+  await expect
+    .poll(async () => await delta(), { timeout: 8000 })
+    .toBeLessThanOrEqual(500);
+  console.log(
+    "PASS new voice pulse while music is paused, master mute, same stream on resume; gap ms",
+    await delta(),
+  );
+}
 async function checkPersonalMix() {
+  await checkBackingPause();
   const count = artist.getByTestId("mic-connections").locator("strong");
   await expect(count).toHaveText("1");
   await expect(artist.getByTestId("listener-mix")).toHaveCount(0);
   await expect(artist.getByTestId("mic-badge")).toHaveText("1");
-  await fan.getByTestId("world-header-settings").click();
+  await fan.getByTestId("world-panel-mix").click();
   const panel = fan.getByTestId("listener-mix");
   await expect(panel).toBeVisible();
   assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+  await expect(fan.getByTestId("mix-reset")).toHaveAttribute("aria-pressed", "true");
+  await fan.getByTestId("mix-voice-only").click();
+  await levels(fan, 0, 100);
+  await audible();
+  await playing(fan);
   await fan.getByTestId("mix-focus").click();
   if (process.argv.includes("--mix-screens")) {
     await panel.screenshot({ path: ".data/mix-mobile.png" });
@@ -223,24 +368,25 @@ async function checkPersonalMix() {
       .getByTestId("world-hud-actions")
       .screenshot({ path: ".data/mix-header.png" });
   }
-  await levels(fan, 45, 100);
+  await levels(fan, 18, 100);
   await fan.getByTestId("mix-voice").fill("65");
-  await levels(fan, 45, 65);
+  await levels(fan, 18, 65);
   await fan.getByTestId("mix-track-only").click();
   await levels(fan, 100, 0);
   await fan.getByTestId("world-dock-close").click();
-  await button(fan, "Pause listening").click();
-  await button(fan, "Resume listening").click();
+  await button(fan, "Pause backing track").click();
+  await levels(fan, 100, 0);
+  await button(fan, "Resume backing track").click();
   await playing(fan);
   await levels(fan, 100, 0);
   await expect(count).toHaveText("1");
   await fan.getByTestId("world-panel-schedule").click();
   await expect(fan.getByTestId("mix-voice")).toHaveValue("0");
   await fan.getByTestId("mix-reset").click();
-  await levels(fan, 100, 100);
+  await waitForDucking(fan);
   await fan.getByTestId("world-dock-close").click();
   await button(fan, "Mute").click();
-  await fan.getByTestId("world-header-settings").click();
+  await fan.getByTestId("world-panel-mix").click();
   await fan.getByTestId("mix-track").fill("70");
   await levels(fan, 70, 100, true);
   await fan.getByTestId("world-dock-close").click();
@@ -250,11 +396,18 @@ async function checkPersonalMix() {
   await expect(artist.locator(audio)).toHaveJSProperty("volume", 1);
   const guest = await receiver.newPage({ viewport: { width: 360, height: 740 } });
   try {
+    await guest.addInitScript(instrument, { slow: false, forceRelay: relayOnly });
     await guest.goto(url("/listen"));
     await guest.getByTestId("listen-now").click();
     await playing(guest);
     await expect(count).toHaveText("2", { timeout: 12000 });
     await expect(artist.getByTestId("mic-badge")).toHaveText("2");
+    await waitForDucking(guest);
+    await button(guest, "Pause backing track").click();
+    await expect(guest.locator(audio)).toHaveJSProperty("paused", true);
+    await audible(guest);
+    await button(guest, "Resume backing track").click();
+    await playing(guest);
     await guest.getByTestId("mix-track-only").click();
     await levels(guest, 100, 0);
     await levels(fan, 70, 100);
@@ -459,6 +612,7 @@ try {
   await playing(artist);
   if (stage) {
     await artist.getByTestId("world-header-settings").click();
+    await artist.getByTestId("open-mic-check").click();
     const check = artist.getByTestId("mic-check");
     await check.locator("summary").click();
     await check.locator("select").first().selectOption("warm");
@@ -485,6 +639,7 @@ try {
     console.log("PASS preflight level, no peer, release on close");
     if (process.argv.includes("--timeout-check")) {
       await artist.getByTestId("world-header-settings").click();
+      await artist.getByTestId("open-mic-check").click();
       const began = performance.now();
       await artist.getByTestId("mic-check-toggle").click();
       await artist.waitForFunction(
@@ -630,6 +785,7 @@ try {
   });
   const micMs = Math.round(performance.now() - start);
   await verifyPath();
+  if (speech) await checkSpeech();
   if (checkMix) await checkPersonalMix();
   const networkPanel = artist.getByTestId("voice-network").locator("summary");
   await networkPanel.click();
@@ -723,7 +879,7 @@ try {
     assert.ok(micMs <= 5000, "Slow recovery of a missing answer");
   } else if (slowPeer)
     assert.equal(offers, 1, "Do not replace the offer during negotiation");
-  await measure();
+  if (!speech) await measure();
   assert.equal(errors.length, 0);
   if (process.argv.includes("--group")) {
     const guests = [fan];
@@ -758,6 +914,20 @@ try {
     assert.ok(
       after.every((count, i) => count > before[i]) && gap <= 500 && errors.length === 0,
     );
+  }
+  if (checkMix && startupOnly) {
+    await fan.getByTestId("world-panel-mix").click();
+    await fan.getByTestId("mix-reset").click();
+    await waitForDucking(fan);
+    await fan.getByTestId("world-dock-close").click();
+    await artist.getByTestId("stop-live-mic").click();
+    await levels(fan, 100, 100);
+    await expect(fan.locator('[data-playback-engine="voice"]')).toHaveJSProperty(
+      "srcObject",
+      null,
+    );
+    await playing(fan);
+    console.log("PASS original music volume restored when the artist stops the mic");
   }
   if (!startupOnly) {
     const network = await fan.context().newCDPSession(fan);

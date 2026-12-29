@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { originalMix, trackOnly, vocalFocus } from "../../audio/listener-mix";
+import { trackOnly, vocalFocus, voiceOnly } from "../../audio/listener-mix";
 import { label } from "../../i18n/launch";
 import styles from "./listener-mix.module.css";
 import { useShowcasePlayer } from "./showcase-player";
@@ -18,6 +18,9 @@ export function ListenerMixPanel() {
     currentPerformance,
     live,
     mix,
+    automaticMix,
+    vocalActivity,
+    voiceWhilePaused,
     setMix,
     masterMuted,
     deviceVolumeOnly,
@@ -30,26 +33,33 @@ export function ListenerMixPanel() {
         "전체 음량이 꺼져 있어요.",
         "全体がミュート中です。",
       )
-    : !player.listening
-      ? label("Playback paused.", "재생이 일시 정지됐어요.", "再生は一時停止中です。")
-      : !mix.track && !mix.voice
-        ? label(
-            "Both channels muted.",
-            "두 채널이 모두 꺼져 있어요.",
-            "両方のチャンネルがミュート中です。",
-          )
-        : !mix.track && missingVoice
+    : voiceWhilePaused
+      ? label(
+          "Music paused. You can still hear the artist.",
+          "반주를 멈춰도 공연자의 목소리는 계속 들려요.",
+          "伴奏を止めても声は聞こえます。",
+        )
+      : !player.listening
+        ? label("Playback paused.", "재생이 일시 정지됐어요.", "再生は一時停止中です。")
+        : !mix.track && !mix.voice
           ? label(
-              "Track muted. No live vocal yet.",
-              "반주가 꺼져 있고 아직 보컬이 연결되지 않았어요.",
-              "伴奏はミュート中で、ボーカルは未接続です。",
+              "Both channels muted.",
+              "두 채널이 모두 꺼져 있어요.",
+              "両方のチャンネルがミュート中です。",
             )
-          : null;
+          : !mix.track && missingVoice
+            ? label(
+                "Track muted. No live vocal yet.",
+                "반주가 꺼져 있고 아직 보컬이 연결되지 않았어요.",
+                "伴奏はミュート中で、ボーカルは未接続です。",
+              )
+            : null;
 
   return (
     <section
       className={styles.mix}
       data-testid="listener-mix"
+      data-ducking={automaticMix ? vocalActivity : "manual"}
       aria-label={label("Personal mix", "개인 믹스", "自分用ミックス")}
     >
       <div className={styles.head}>
@@ -57,9 +67,10 @@ export function ListenerMixPanel() {
         <button
           type="button"
           data-testid="mix-reset"
-          onClick={() => setMix(originalMix)}
+          aria-pressed={automaticMix}
+          onClick={() => setMix(null)}
         >
-          {label("Reset", "초기화", "リセット")}
+          {label("Auto mix", "자동 믹스", "自動ミックス")}
         </button>
       </div>
       {(["track", "voice"] as const).map((channel) => (
@@ -114,6 +125,14 @@ export function ListenerMixPanel() {
         )}
         <button
           type="button"
+          data-testid="mix-voice-only"
+          aria-pressed={!mix.track && mix.voice === voiceOnly.voice}
+          onClick={() => setMix(voiceOnly)}
+        >
+          {label("Voice only", "보컬만", "声のみ")}
+        </button>
+        <button
+          type="button"
           data-testid="mix-track-only"
           aria-pressed={mix.track === trackOnly.track && mix.voice === trackOnly.voice}
           onClick={() => setMix(trackOnly)}
@@ -128,11 +147,29 @@ export function ListenerMixPanel() {
               "음량은 기기에서 조절하세요.",
               "音量は端末で調整してください。",
             )
-          : label(
-              "Only for you, for this set.",
-              "이번 공연에서 나에게만 적용돼요.",
-              "この公演中、自分にだけ適用されます。",
-            )}
+          : automaticMix && vocalActivity === "unavailable"
+            ? label(
+                "Auto detection unavailable. Choose Vocal focus.",
+                "감지를 사용할 수 없어요. 보컬 강조를 선택해 주세요.",
+                "自動検出が使えません。ボーカル重視を選択してください。",
+              )
+            : automaticMix && vocalActivity === "voiced"
+              ? label(
+                  "Voice detected · Music lowered",
+                  "목소리 감지 · 반주 낮춤",
+                  "声を検出 · 伴奏を調整中",
+                )
+              : automaticMix
+                ? label(
+                    "Music dips when the artist speaks or sings.",
+                    "공연자가 말하거나 노래할 때 반주가 작아져요.",
+                    "話し声や歌声に合わせて伴奏が小さくなります。",
+                  )
+                : label(
+                    "Only for you, for this set.",
+                    "이번 공연에서 나에게만 적용돼요.",
+                    "この公演中、自分にだけ適用されます。",
+                  )}
       </small>
       {notice && <small role="status">{notice}</small>}
     </section>

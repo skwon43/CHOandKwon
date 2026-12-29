@@ -637,10 +637,10 @@
     24rem,
     calc(100% - 2 * var(--hud-edge) - var(--hud-rail) - var(--hud-gap))
   );
-  max-block-size: min(36rem, calc(100% - var(--hud-top) - var(--hud-bottom)));
+  max-block-size: min(41rem, calc(100% - var(--hud-top) - var(--hud-bottom)));
   overflow: hidden;
-  background: var(--hud-surface);
-  border-radius: 0.15rem 0.15rem 0.85rem 0.85rem;
+  background: linear-gradient(135deg, var(--venue-tint), transparent 8rem), #101014fa;
+  border-radius: 0.25rem 1rem 0.85rem 0.85rem;
   border-top: 2px solid var(--hud-accent);
   box-shadow: 0 1.25rem 4.5rem #0007;
 }
@@ -665,10 +665,58 @@
 
 .dockHeading h2 {
   margin-block-start: 0.26rem;
-  font-size: 1.13rem;
-  font-weight: 790;
+  font: italic 870 1.48rem / 1.06 var(--stage-heading);
+  letter-spacing: -0.035em;
 }
 
+.bars {
+  display: inline-block;
+  vertical-align: middle;
+  width: 0.75rem;
+  height: 0.62rem;
+  margin-right: 0.5rem;
+  background: repeating-linear-gradient(
+    to right,
+    currentColor 0 2px,
+    transparent 2px 4px
+  );
+  transform: skewX(-18deg);
+}
+.subhead {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  margin: 0;
+  color: var(--hud-accent);
+  font: 700 0.68rem / 1.3 var(--stage-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.subhead::after {
+  content: "";
+  height: 1px;
+  background: #ffffff26;
+  flex: 1;
+}
+.preflight {
+  min-width: 0;
+}
+.preflight summary {
+  padding: 0.8rem;
+  border-radius: 0.6rem;
+  background: #ffffff08;
+  border: 1px solid #ffffff26;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 630;
+}
+.preflight summary::marker {
+  color: var(--hud-accent);
+}
+.preflight[open] > summary {
+  margin-bottom: 0.65rem;
+}
 .dockHeading .iconButton {
   inline-size: 2.45rem;
   block-size: 2.45rem;
@@ -805,7 +853,24 @@ button.guestRow:focus-visible {
   display: grid;
   gap: 0.85rem;
 }
+.settings > label > select {
+  max-width: 60%;
+  min-width: 0;
+}
+.settings input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--hud-accent);
+  flex: none;
+}
+.settings > label:where(:has(input)) {
+  min-height: 2rem;
+  cursor: pointer;
+}
 
+.preflight summary:hover {
+  border-color: var(--hud-accent);
+}
 .renderResolution {
   display: flex;
   flex-wrap: wrap;
@@ -816,7 +881,7 @@ button.guestRow:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.settings label {
+.settings > label {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -824,9 +889,10 @@ button.guestRow:focus-visible {
   font-size: 0.87rem;
 }
 
-.settings select,
+.settings > label select,
 .settingButton {
-  min-block-size: 2.45rem;
+  min-block-size: 44px;
+  cursor: pointer;
   padding: 0.38rem 0.65rem;
   border: 1px solid var(--hud-border);
   border-radius: 0.55rem;
@@ -1417,5 +1483,36 @@ button.guestRow:focus-visible {
   }
   .rail {
     bottom: calc(var(--hud-bottom) + 6.5rem);
+  }
+}
+@media (width <= 43rem) and (height <= 48rem) {
+  .hud[data-panel="dance"] .dock {
+    max-height: calc(100% - var(--hud-top) - var(--hud-bottom));
+  }
+  .hud[data-panel="dance"] .dockBody {
+    padding: 0.5rem 0.65rem;
+  }
+}
+@media (width > 43rem) and (height <= 31rem) {
+  .hud[data-panel="dance"] .dock {
+    inline-size: min(
+      34rem,
+      calc(100% - 2 * var(--hud-edge) - var(--hud-rail) - var(--hud-gap))
+    );
+  }
+  .hud[data-panel="dance"] .dockHeading {
+    min-height: 44px;
+    min-block-size: 44px;
+    padding: 0 0.6rem;
+  }
+  .hud[data-panel="dance"] .dockHeading h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+  .hud[data-panel="dance"] .eyebrow {
+    display: none;
+  }
+  .hud[data-panel="dance"] .dockBody {
+    padding: 0.3rem 0.55rem;
   }
 }

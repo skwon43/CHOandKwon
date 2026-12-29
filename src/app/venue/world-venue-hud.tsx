@@ -26,6 +26,7 @@ import type { VenueFollows } from "../../venue/world-follow";
 import type { WorldQuality } from "../../venue/world-render-quality";
 import type { stageProgram } from "../../venue/world-stage-program";
 import AudioRoom, { MicCheck } from "../audio-poc/audio-room";
+import { ReactionBursts, ReactionKeys } from "../playback/crowd-reactions";
 import { FollowAlert } from "../playback/follow-alert";
 import { ListenerMixPanel } from "../playback/listener-mix";
 import { useShowcasePlayer } from "../playback/showcase-player";
@@ -142,10 +143,13 @@ import {
   DancePad,
   LiveDesk,
   RoomControls,
+  SoundControls,
   type VenueControls,
+  ViewControls,
 } from "./world-show-controls";
 
 type HudProps = {
+  reducedEffects: boolean;
   controls: VenueControls;
   follows: VenueFollows;
   program: ReturnType<typeof stageProgram>;
@@ -223,6 +227,7 @@ export default function WorldVenueHud({
   onToggleSocial,
   onCloseSocial,
   onReportMessage,
+  reducedEffects,
 }: HudProps) {
   const { player, live, followAlert, listen } = useShowcasePlayer();
   const [tourReplay, setTourReplay] = useState(0);
@@ -388,6 +393,7 @@ export default function WorldVenueHud({
       data-chat-open={chatOpen}
       data-live-set={!!onStage}
     >
+      {onStage && <ReactionBursts key={onStage.id} reduced={reducedEffects} />}
       <SetCue
         live={onStage}
         connected={isConnected && player.connection === "connected"}
@@ -651,6 +657,9 @@ export default function WorldVenueHud({
             stageArtist={card.artistName}
           />
         ) : null}
+        {onStage && !panel && !socialPanel && !live.isPerformer && (
+          <ReactionKeys compact />
+        )}
         {snapshot && (
           <div
             className={journey.stack}
@@ -821,15 +830,20 @@ export default function WorldVenueHud({
             <span />
           </button>
           <div>
-            <span className={styles.eyebrow}>{hudCopy.venue}</span>
+            <span className={styles.eyebrow}>
+              <span className={styles.bars} aria-hidden="true" />
+              {hudCopy.venue}
+            </span>
             <h2 id={`${dockId}-title`}>
               {panel === "schedule" && live.isPerformer
                 ? showcaseCopy.liveVoiceTitle
-                : panel === "mix"
-                  ? label("Sound", "사운드", "サウンド")
-                  : panel
-                    ? hudCopy[panel]
-                    : hudCopy.roster}
+                : panel === "dance"
+                  ? label("Dance floor", "댄스 플로어", "ダンスフロア")
+                  : panel === "mix"
+                    ? label("Sound", "사운드", "サウンド")
+                    : panel
+                      ? hudCopy[panel]
+                      : hudCopy.roster}
             </h2>
           </div>
           <button
@@ -1031,26 +1045,8 @@ export default function WorldVenueHud({
           )}
           {panel === "settings" && (
             <div className={styles.settings}>
-              <ListenerMixPanel />
-              {!lite && (
-                <RoomControls
-                  hide={() => {
-                    setPanel(null);
-                    onPanelChange(false);
-                    controls.hide();
-                  }}
-                  controls={controls}
-                  guest={
-                    snapshot?.active
-                      ? snapshot.guests.find((g) => g.id === snapshot.selfId)
-                      : undefined
-                  }
-                />
-              )}
-              {(live.microphone === "idle" || live.microphone === "error") && (
-                <MicCheck key={snapshot?.selfId} />
-              )}
-              <p className={styles.eyebrow}>{hudCopy.display}</p>
+              <h3 className={styles.subhead}>{hudCopy.display}</h3>
+              {!lite && <ViewControls controls={controls} />}
               <label>
                 <span>{copy.worldQuality}</span>
                 <select
@@ -1113,15 +1109,6 @@ export default function WorldVenueHud({
                   <span>{copy.stageReducedMotion}</span>
                 </label>
               )}
-              <label className={styles.consent}>
-                <input
-                  type="checkbox"
-                  checked={showBubbles}
-                  data-testid="world-chat-bubbles"
-                  onChange={(event) => onToggleBubbles(event.currentTarget.checked)}
-                />
-                <span>{chatCopy.bubbles}</span>
-              </label>
               <button
                 type="button"
                 className={styles.settingButton}
@@ -1131,6 +1118,20 @@ export default function WorldVenueHud({
                 {lite ? copy.show3d : copy.lite}
               </button>
               {unavailable && <p className={styles.notice}>{copy.webglUnavailable}</p>}
+
+              {!lite && <SoundControls controls={controls} />}
+              <h3 className={styles.subhead}>
+                {label("In the room", "공연장", "会場")}
+              </h3>
+              <label className={styles.consent}>
+                <input
+                  type="checkbox"
+                  checked={showBubbles}
+                  data-testid="world-chat-bubbles"
+                  onChange={(event) => onToggleBubbles(event.currentTarget.checked)}
+                />
+                <span>{chatCopy.bubbles}</span>
+              </label>
               {typeof snapshot?.gestureConsent === "boolean" && (
                 <label className={styles.consent}>
                   <input
@@ -1140,6 +1141,25 @@ export default function WorldVenueHud({
                   />
                   <span>{copy.worldConsent}</span>
                 </label>
+              )}
+              <h3 className={styles.subhead}>{label("Tools", "도구", "ツール")}</h3>
+              {(live.microphone === "idle" || live.microphone === "error") && (
+                <PrivateCheck key={snapshot?.selfId} />
+              )}
+              {!lite && (
+                <RoomControls
+                  hide={() => {
+                    setPanel(null);
+                    onPanelChange(false);
+                    controls.hide();
+                  }}
+                  controls={controls}
+                  guest={
+                    snapshot?.active
+                      ? snapshot.guests.find((g) => g.id === snapshot.selfId)
+                      : undefined
+                  }
+                />
               )}
             </div>
           )}
@@ -1276,5 +1296,23 @@ export default function WorldVenueHud({
         </p>
       )}
     </div>
+  );
+}
+function PrivateCheck() {
+  const [opened, open] = useState(false);
+  return (
+    <details
+      className={styles.preflight}
+      onToggle={(event) => open(event.currentTarget.open)}
+    >
+      <summary data-testid="open-mic-check">
+        {label(
+          "Mic check & vocal effects",
+          "마이크 점검과 보컬 효과",
+          "マイクテストとボーカル設定",
+        )}
+      </summary>
+      {opened && <MicCheck />}
+    </details>
   );
 }

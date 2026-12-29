@@ -12,6 +12,7 @@ const base = browserTestBase(process.argv[2]);
 requireIsolatedShowcaseOrigin(base);
 const root = path.dirname(process.env.KC_DATABASE_FILE);
 const check = process.argv.includes("--check");
+const duo = process.argv.includes("--duo");
 const url = (p) => new URL(p, base).href;
 const browser = await chromium.launch({
   channel: "chrome",
@@ -29,8 +30,8 @@ page.on("console", (m) => {
   if (/GL_INVALID|Shader Error|VALIDATE_STATUS|ERROR: 0:/.test(m.text()))
     errors.push(m.text().slice(0, 300));
 });
-const post = async (p, data, multipart) => {
-  const res = await page.request.post(url(p), {
+const post = async (p, data, multipart, client = page) => {
+  const res = await client.request.post(url(p), {
     headers: { Origin: base.origin },
     data,
     multipart,
@@ -93,7 +94,45 @@ try {
       window.venueRenderSnapshot().headliner,
     ]),
   );
-  if (!check) {
+  if (duo) {
+    // Two isolated local identities. The listener chooses whether to enable sound.
+    const listener = await browser.newPage({
+      viewport: check ? { width: 1280, height: 720 } : null,
+    });
+    listener.on("pageerror", (e) => errors.push(e.message));
+    await post(
+      "/api/auth/sign-up/email",
+      {
+        email: `${randomUUID()}@example.test`,
+        password: `${randomUUID()}_local`,
+        name: "Front row",
+      },
+      undefined,
+      listener,
+    );
+    await listener.goto(url("/venue?worldDiagnostics=1"));
+    await listener.getByRole("button", { name: "Skip", exact: true }).click();
+    await listener.getByTestId("react-heart").waitFor({ timeout: 60000 });
+    if (await listener.getByTestId("world-chat").isVisible())
+      await listener.getByTestId("world-panel-chat").click();
+    await listener.getByTestId("world-header-settings").click();
+    await listener.getByTestId("world-quality").selectOption("low");
+    await listener.getByTestId("venue-camera").selectOption("stage");
+    await listener.getByTestId("world-dock-close").click();
+    await listener.bringToFront();
+    if (check) {
+      await Promise.all([
+        page.getByTestId("burst-heart").waitFor({ timeout: 10000 }),
+        listener.getByTestId("burst-heart").waitFor({ timeout: 10000 }),
+        listener.getByTestId("react-heart").click(),
+      ]);
+      assert.deepEqual(errors, []);
+      console.log("PASS two local rehearsal windows");
+    } else {
+      console.log("Close the artist window to end the rehearsal.");
+      await page.waitForEvent("close", { timeout: 0 });
+    }
+  } else if (!check) {
     await page.bringToFront();
     await page.waitForEvent("close", { timeout: 0 });
   } else {

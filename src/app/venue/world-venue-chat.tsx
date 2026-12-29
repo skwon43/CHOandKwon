@@ -1,6 +1,7 @@
 "use client";
 
 import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { label } from "../../i18n/launch";
 import { defaultLocale } from "../../i18n/messages";
 import { worldChatMessages } from "../../i18n/world-chat-messages";
 import { worldSocialMessages } from "../../i18n/world-social-messages";
@@ -272,6 +273,7 @@ export default function WorldVenueChat({
       hidden={!open}
       data-testid="world-chat"
       data-chat-view={view}
+      data-ready={chat.status === "ready"}
       data-world-user-menu-avoid
     >
       <div className={styles.heading}>
@@ -413,7 +415,21 @@ export default function WorldVenueChat({
               })}
             </ol>
           ) : (
-            chat.status === "ready" && <p className={styles.notice}>{copy.empty}</p>
+            chat.status === "ready" && (
+              <div className={styles.empty}>
+                <span aria-hidden="true">
+                  <Icon name="chat" />
+                </span>
+                <strong>
+                  {label(
+                    "Who are you here to hear?",
+                    "오늘 누구의 무대를 보러 오셨나요?",
+                    "今日は誰のステージを見に来ましたか？",
+                  )}
+                </strong>
+                <p>{copy.empty}</p>
+              </div>
+            )
           )}
         </div>
         {chat.unread > 0 && (
@@ -469,7 +485,7 @@ export default function WorldVenueChat({
           rows={1}
           maxLength={WORLD_CHAT_MAX_LENGTH * 4}
           value={text}
-          placeholder={copy.input}
+          placeholder={label("Say something…", "메시지 입력…", "メッセージを入力…")}
           aria-label={copy.input}
           aria-invalid={length > WORLD_CHAT_MAX_LENGTH || undefined}
           aria-describedby={length > WORLD_CHAT_MAX_LENGTH ? `${id}-length` : undefined}
@@ -516,6 +532,13 @@ export default function WorldVenueChat({
         >
           <Icon name="send" />
         </button>
+        {expanded && length <= WORLD_CHAT_MAX_LENGTH - 25 && (
+          <p className={styles.hint}>
+            {" "}
+            <kbd>Enter</kbd> {copy.send} <kbd>Shift + Enter</kbd>{" "}
+            {label("New line", "줄바꿈", "改行")}
+          </p>
+        )}
         {length > WORLD_CHAT_MAX_LENGTH - 25 && (
           <output id={`${id}-length`} className={styles.limit}>
             {length} / {WORLD_CHAT_MAX_LENGTH}

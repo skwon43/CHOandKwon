@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { verifyVenueHud } from "./venue-controls.mjs";
 import { chromium } from "playwright";
 import {
   browserTestBase,
   fixtureWav,
   requireIsolatedShowcaseOrigin,
 } from "./showcase-browser-fixture.mjs";
+import { verifyVenueHud } from "./venue-controls.mjs";
 
 const base = browserTestBase(process.argv[2]);
 requireIsolatedShowcaseOrigin(base);
@@ -21,6 +21,24 @@ const browser = await chromium.launch({
 });
 const artist = await browser.newPage({ viewport: { width: 960, height: 540 } });
 const fan = await browser.newPage({ viewport: { width: 1440, height: 810 } });
+if (verifyHud)
+  await fan.addInitScript(() => {
+    window.__stageSounds = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      const result = start.apply(this, args);
+      const buf = this.buffer;
+      if (
+        this.context.state === "running" &&
+        buf?.sampleRate === 24000 &&
+        buf.getChannelData(0).some((x) => Math.abs(x) > 0.01)
+      ) {
+        if (buf.length === 31680) window.__stageSounds.push("fog");
+        if (buf.length === 22080) window.__stageSounds.push("confetti");
+      }
+      return result;
+    };
+  });
 const errors = [];
 const get = async () =>
   fan.evaluate(() => {
@@ -157,15 +175,11 @@ try {
     await fan.getByTestId("venue-camera").selectOption("follow");
     await fan.getByTestId("world-dock-close").click();
     await fan.getByTestId("world-panel-schedule").click();
-    for (const [icon, name] of [
-      ["👏", "clap"],
-      ["♥", "heart"],
-      ["🔥", "fire"],
-    ]) {
+    for (const name of ["clap", "heart", "fire"]) {
       await artist.waitForFunction(
         () => window.venueRenderSnapshot().stage.feedback < 0.12,
       );
-      await fan.getByRole("button").filter({ hasText: icon }).first().click();
+      await fan.getByTestId(`react-${name}`).click();
       await artist.waitForFunction(
         () => window.venueRenderSnapshot().stage.feedback > 0.18,
         undefined,
@@ -240,6 +254,17 @@ try {
     await settings("balanced");
     console.log("Shared dance 5 and stop passed");
   }
+  if (verifyHud) {
+    await fan.evaluate(() => {
+      window.__stageSounds = [];
+    });
+    await action("Confetti");
+    await fan.waitForFunction(
+      () => window.__stageSounds.includes("confetti"),
+      undefined,
+      { timeout: 6500 },
+    );
+  }
   const fog = [];
   for (const quality of ["balanced", "low", "low", "high"]) {
     if ((await get()).quality !== quality) await settings(quality);
@@ -275,6 +300,14 @@ try {
       { timeout: 2500 },
     );
     await shot(`fog${fog.length}`);
+  }
+  if (verifyHud) {
+    const sounds = await fan.evaluate(() => window.__stageSounds);
+    console.log("Stage cues", sounds);
+    assert.ok(
+      sounds.filter((kind) => kind === "fog").length >= 2,
+      "repeated fog audio",
+    );
   }
   for (const name of ["Redline", "Acid", "Halogen"]) {
     await action(name);
@@ -368,6 +401,7 @@ try {
     });
     await fan.getByTestId("world-header-settings").click();
     const waiting = fan.waitForEvent("download", { timeout: 22000 });
+    await fan.getByTestId("open-capture").click();
     await fan.getByTestId("venue-shorts").click();
     await fan.getByTestId("world-dock-close").click();
     const clip = await waiting;
@@ -433,6 +467,7 @@ try {
     await action("Fog");
     await fan.getByTestId("world-header-settings").click();
     const download = fan.waitForEvent("download", { timeout: 20000 });
+    await fan.getByTestId("open-capture").click();
     await fan.getByTestId("venue-clip").click();
     await fan.getByTestId("venue-camera").selectOption("stage");
     await fan.getByTestId("world-dock-close").click();

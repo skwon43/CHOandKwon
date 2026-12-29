@@ -457,34 +457,6 @@
   padding-top: 0.85rem;
 }
 
-.reactions > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.reactions button {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  gap: 0.4rem;
-  border: 1px solid var(--border);
-  padding: 0.55rem 0.75rem;
-  background: #17131d;
-  color: var(--foreground);
-  cursor: pointer;
-}
-
-.reactions button:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-
-.reactions button strong {
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-}
-
 @container (max-width: 24rem) {
   .playerBody {
     gap: 1rem;

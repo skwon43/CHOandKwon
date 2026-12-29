@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { RefObject } from "react";
 import type { useSharedPlayback } from "../../audio/use-shared-playback";
+import { label } from "../../i18n/launch";
 import { defaultLocale } from "../../i18n/messages";
 import { playerMessages } from "../../i18n/player-messages";
 import type { ShowcasePerformanceView } from "../../showcase/types";
@@ -31,6 +32,8 @@ type MiniProps = {
   returnPending: boolean;
   volume: number;
   muted: boolean;
+  backingControl: boolean;
+  voiceWhilePaused: boolean;
   voiceBlocked: boolean;
   microphoneEnded: boolean;
   onStart: () => void;
@@ -51,6 +54,8 @@ export function MiniPlayer({
   returnPending,
   volume,
   muted,
+  backingControl,
+  voiceWhilePaused,
   voiceBlocked,
   microphoneEnded,
   onStart,
@@ -69,7 +74,13 @@ export function MiniPlayer({
           ? copy.reconnecting
           : player.active && player.connection === "connecting"
             ? copy.connecting
-            : copy[player.playback];
+            : voiceWhilePaused
+              ? label(
+                  "Music paused · Voice live",
+                  "반주 정지 · 보컬 청취 중",
+                  "伴奏停止中・ボーカル再生中",
+                )
+              : copy[player.playback];
   const needsRetry = player.playback === "blocked" || player.playback === "error";
   const shouldPause =
     player.listening && !alternateKind && !returnPending && !needsRetry;
@@ -79,9 +90,13 @@ export function MiniPlayer({
       : needsRetry
         ? copy.retry
         : shouldPause
-          ? copy.pause
+          ? backingControl
+            ? label("Pause backing track", "반주 일시정지", "伴奏を一時停止")
+            : copy.pause
           : player.active
-            ? copy.resume
+            ? backingControl
+              ? label("Resume backing track", "반주 재개", "伴奏を再開")
+              : copy.resume
             : copy.join;
   const track = player.connection === "disconnected" ? null : player.track;
   const duration = track?.durationSeconds;

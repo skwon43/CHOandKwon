@@ -16,6 +16,7 @@ import {
 } from "../../showcase/live-vocal-chain";
 import type { ShowcasePerformanceView } from "../../showcase/types";
 import type { VoiceSample } from "../../showcase/voice-diagnostics";
+import { ReactionKeys } from "../playback/crowd-reactions";
 import { ListenerMixPanel } from "../playback/listener-mix";
 import { usePlaybackAccess, useShowcasePlayer } from "../playback/showcase-player";
 import { PerformanceArtwork, ServiceLink } from "../service-ui";
@@ -801,20 +802,7 @@ function ShowcaseRoom() {
             )}
             <div className={styles.reactions}>
               <h4>{showcaseCopy.reactions}</h4>
-              <div>
-                {(["clap", "heart", "fire"] as const).map((reaction) => (
-                  <button
-                    type="button"
-                    key={reaction}
-                    onClick={() => live.sendReaction(reaction)}
-                    disabled={!live.transportConnected}
-                  >
-                    {reaction === "clap" ? "👏" : reaction === "heart" ? "♥" : "🔥"}
-                    <span>{showcaseCopy.reaction[reaction]}</span>
-                    <strong>{live.reactions[reaction]}</strong>
-                  </button>
-                ))}
-              </div>
+              <ReactionKeys />
               <p aria-live="polite" className={styles.liveHint}>
                 {live.lastReaction &&
                   `${live.lastReaction.displayName} · ${showcaseCopy.reaction[live.lastReaction.reaction]}`}

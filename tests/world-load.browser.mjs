@@ -54,6 +54,8 @@ async function danceCrowd() {
   await page.getByTestId("world-quality").selectOption(quality);
   // Wait for the server echo before admitting the other dancers. Closing
   // settings and sending a key in the same frame can precede input restoration.
+  await page.getByTestId("world-dock-close").click();
+  await page.getByTestId("world-panel-dance").click();
   const jump = page.getByTestId("world-dance-8");
   await jump.click();
   try {

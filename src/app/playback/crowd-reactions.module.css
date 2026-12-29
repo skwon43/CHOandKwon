@@ -1,0 +1,252 @@
+.keys {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  pointer-events: auto;
+}
+.keys[data-compact="true"] {
+  grid-row: 1;
+  gap: 0.25rem;
+  flex-wrap: nowrap;
+  width: fit-content;
+  max-width: 100%;
+}
+.keys [data-kind="clap"],
+.pop[data-kind="clap"] {
+  --spark: #ffe293;
+}
+.keys [data-kind="heart"],
+.pop[data-kind="heart"] {
+  --spark: #ff7fa8;
+}
+.keys [data-kind="fire"],
+.pop[data-kind="fire"] {
+  --spark: #ff9062;
+}
+.keys button {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  flex: 1;
+  flex-wrap: wrap;
+  padding: 0.42rem;
+  cursor: pointer;
+  background: #101015e6;
+  color: var(--spark);
+  border: 1px solid color-mix(in srgb, var(--spark) 32%, transparent);
+  font-size: 0.74rem;
+  font-weight: 650;
+  border-radius: 0.6rem;
+  line-height: 1.1;
+}
+.keys button span {
+  color: white;
+  flex-basis: 100%;
+  order: 3;
+}
+.keys strong {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.keys[data-compact="true"] button {
+  padding: 0.3rem 0.65rem;
+  flex-wrap: nowrap;
+  min-width: 44px;
+}
+.keys button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.keys button:enabled:is(:hover, :focus-visible) {
+  border-color: var(--spark);
+  background: color-mix(in srgb, var(--spark) 18%, #08080c);
+}
+.keys button:enabled:active {
+  background: var(--spark);
+  color: #140b11;
+}
+.bursts {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 1;
+  pointer-events: none;
+  contain: layout paint;
+}
+.pop {
+  position: absolute;
+  left: 37%;
+  bottom: 26%;
+  display: grid;
+  justify-items: center;
+  transform: translateX(-50%);
+  color: var(--spark);
+  animation: exit 1.6s both;
+}
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  max-width: min(18rem, 72vw);
+  border: 1px solid currentColor;
+  border-radius: 2rem;
+  background: #09090ef2;
+  font-size: 0.81rem;
+  padding: 0.44rem 0.82rem;
+  white-space: nowrap;
+}
+.badge b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: white;
+}
+.spark {
+  position: absolute;
+  bottom: 120%;
+  width: 3rem;
+  height: 3rem;
+}
+.bursts .spark > svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 8px currentColor);
+  animation: hit 1.2s both;
+}
+.spark i {
+  position: absolute;
+  top: 25%;
+  left: 25%;
+  animation: scatter 1.12s var(--lag) both;
+}
+.pop[data-kind="clap"] .spark::before,
+.pop[data-kind="clap"] .spark::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border: 2px solid;
+  border-radius: 100%;
+  animation: ring 0.68s both;
+}
+.pop[data-kind="clap"] .spark::after {
+  animation-delay: 0.16s;
+}
+.pop[data-kind="fire"] .spark i {
+  animation-name: embers;
+}
+.pop[data-kind="heart"] .spark i {
+  animation-name: hearts;
+}
+@keyframes hit {
+  0% {
+    transform: scale(0.4);
+  }
+  18% {
+    transform: scale(1.34) rotate(-8deg);
+  }
+  72% {
+    transform: scale(1) translateY(-0.7rem);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-2rem);
+  }
+}
+@keyframes exit {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes scatter {
+  0% {
+    transform: scale(0.4);
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(0.6);
+  }
+}
+@keyframes ring {
+  from {
+    transform: scale(0.65);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.3);
+  }
+}
+@keyframes hearts {
+  0% {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  38% {
+    opacity: 1;
+    transform: translate(calc(var(--x) * 0.8), -2rem) rotate(var(--turn));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) scale(0.74);
+  }
+}
+@keyframes embers {
+  0% {
+    transform: scale(0.6);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 0.55), calc(var(--y) * 1.4)) scale(0.3, 1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .keys strong {
+    animation: count 0.3s;
+  }
+  @keyframes count {
+    40% {
+      transform: scale(1.3);
+    }
+  }
+}
+@media (width <= 64rem) {
+  .pop {
+    left: 50%;
+    bottom: 46%;
+  }
+}
+@media (width <= 43rem) {
+  .keys[data-compact="true"] button {
+    padding: 0.25rem 0.35rem;
+  }
+  .pop {
+    bottom: 54%;
+  }
+}
+@media (width < 376px) {
+  .keys[data-compact="true"] strong {
+    display: none;
+  }
+}
+@media (height <= 31rem) {
+  .pop {
+    bottom: 52%;
+  }
+}

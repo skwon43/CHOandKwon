@@ -42,6 +42,7 @@ import type {
   WorldSocialRelationAction,
 } from "../../venue/world-social-contract";
 import { stageProgram } from "../../venue/world-stage-program";
+import { defaultFx } from "../../venue/world-stage-sounds";
 import { useShowcasePlayer } from "../playback/showcase-player";
 import WorldFloatingWindow from "./world-floating-window";
 import WorldMusicProfile from "./world-music-profile";
@@ -104,8 +105,15 @@ export default function WorldVenueExperience({
     publishSeat,
     seatPending,
   } = useWorldPresence(assetManifest);
-  const { player, currentPerformance, setVenueDockTarget, live, setVenueGain } =
-    useShowcasePlayer();
+  const {
+    player,
+    currentPerformance,
+    setVenueDockTarget,
+    live,
+    setVenueGain,
+    masterVolume,
+    masterMuted,
+  } = useShowcasePlayer();
   const shell = useRef<HTMLElement>(null);
   const dockTarget = useRef<HTMLDivElement | null>(null);
   const renderer: WorldRendererRef = useRef(null);
@@ -171,6 +179,16 @@ export default function WorldVenueExperience({
     setClipCamera(vertical ? "portrait" : "cinema");
     setFilm("busy");
   }
+  const [effectLevel, setEffectLevel] = useState(defaultFx);
+  useEffect(() => {
+    try {
+      const value = localStorage.getItem("first-stage:stage-fx");
+      if (value !== null && /^\d{1,3}$/.test(value) && Number(value) <= 100)
+        setEffectLevel(Number(value));
+    } catch {
+      /* Session-only controls when local storage is unavailable. */
+    }
+  }, []);
   const [distanceSound, setDistanceSound] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [chatFocused, setChatFocused] = useState(false);
@@ -266,6 +284,11 @@ export default function WorldVenueExperience({
   );
   const nextArtist = program.next?.artistName;
   const headliner = program.live;
+  const fxVolume = masterMuted ? 0 : (masterVolume * effectLevel) / 100;
+  const playingFx = player.listening && player.playback === "playing" && !!headliner;
+  useEffect(() => {
+    if (ready && !lite) renderer.current?.configureSounds(fxVolume, playingFx);
+  }, [ready, lite, fxVolume, playingFx]);
   useEffect(() => {
     if (ready && !lite)
       renderer.current?.billing(
@@ -710,6 +733,7 @@ export default function WorldVenueExperience({
       <WorldVenueHud
         follows={follows}
         program={program}
+        reducedEffects={reducedStageMotion}
         controls={{
           cameraMode,
           hide: () => {
@@ -728,6 +752,17 @@ export default function WorldVenueExperience({
           },
           distanceSound,
           setDistanceSound,
+          effectLevel,
+          muted: masterMuted,
+          setEffectLevel: (value) => {
+            setEffectLevel(value);
+            try {
+              localStorage.setItem("first-stage:stage-fx", String(value));
+            } catch {
+              /* keep in memory */
+            }
+          },
+          previewSound: (kind) => renderer.current?.previewSound(kind),
           changeStyle,
           publishProgram,
           directShow,

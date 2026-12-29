@@ -19,7 +19,109 @@ export async function verifyVenueHud({ artist, fan, shot, root }) {
       `${id} out of bounds ${JSON.stringify(rect)}`,
     );
   };
+  await fan
+    .locator('[data-world-connection="connected"]')
+    .waitFor({ state: "attached" });
   await shot("HUD");
+  // Measure each short effect on its first painted frame. Polling from the
+  // test process can miss the entire animation when two WebGL tabs are busy.
+  const screens = [fan, artist];
+  await Promise.all(
+    screens.map((page) =>
+      page.evaluate(() => {
+        window.__reactionFrames = {};
+        const watch = new MutationObserver((entries) => {
+          for (const record of entries) {
+            for (const el of record.addedNodes) {
+              if (
+                !(el instanceof HTMLElement) ||
+                !el.matches('[data-testid^="burst-"]')
+              )
+                continue;
+              requestAnimationFrame(() => {
+                const rect = el.getBoundingClientRect();
+                const icon = el.querySelector("svg");
+                window.__reactionFrames[el.dataset.kind] = {
+                  opacity: Number(getComputedStyle(el).opacity),
+                  particles: el.querySelectorAll("i svg").length,
+                  inView:
+                    rect.top > 0 &&
+                    rect.left > 0 &&
+                    rect.bottom < innerHeight &&
+                    rect.right < innerWidth,
+                  animated: icon
+                    ?.getAnimations()
+                    .some((a) => a.playState === "running"),
+                };
+              });
+            }
+          }
+        });
+        watch.observe(document.querySelector("[data-world-hud]"), {
+          subtree: true,
+          childList: true,
+        });
+        window.__stopReactionWatch = () => watch.disconnect();
+      }),
+    ),
+  );
+  for (const kind of ["clap", "heart", "fire"]) {
+    await click(`react-${kind}`);
+    await Promise.all(
+      screens.map(async (page) => {
+        await page.waitForFunction((name) => window.__reactionFrames[name], kind, {
+          timeout: 12000,
+        });
+        const frame = await page.evaluate(
+          (name) => window.__reactionFrames[name],
+          kind,
+        );
+        assert.equal(frame.particles, 7);
+        assert.ok(
+          frame.opacity > 0.5 && frame.inView && frame.animated,
+          JSON.stringify({ kind, listener: page === fan, frame }),
+        );
+        if (page === fan && kind === "heart") {
+          await fan.waitForTimeout(340);
+          await shot("heart");
+        }
+      }),
+    );
+    await fan.waitForTimeout(850);
+  }
+  await Promise.all(
+    screens.map((page) => page.evaluate(() => window.__stopReactionWatch())),
+  );
+  console.log("PASS clap, heart and fire on listener and artist");
+  await click("world-panel-dance");
+  await fits("world-dance-9");
+  await shot("dance");
+  await close();
+  await click("world-header-settings");
+  await fits("world-quality");
+  assert.equal(await fan.getByTestId("listener-mix").count(), 0);
+  await shot("settings");
+  const fx = fan.getByTestId("fx-level");
+  assert.equal(await fx.inputValue(), "35");
+  await fx.fill("0");
+  assert.ok(await fan.getByTestId("fx-fog").isDisabled());
+  await fx.fill("35");
+  for (const kind of ["fog", "confetti"]) {
+    const count = await fan.evaluate(() => window.__stageSounds.length);
+    await click(`fx-${kind}`);
+    await fan.waitForFunction(
+      ({ kind, count }) => window.__stageSounds.slice(count).includes(kind),
+      { kind, count },
+      { timeout: 4000 },
+    );
+  }
+  await shot("sound");
+  await fan.getByRole("button", { name: "Mute", exact: true }).click();
+  assert.ok(await fan.getByTestId("fx-confetti").isDisabled());
+  await fan.getByRole("button", { name: "Unmute", exact: true }).click();
+  assert.ok(await fan.getByTestId("fx-confetti").isEnabled());
+  await close();
+  console.log("PASS stage sounds off, previews and dance pad");
   await click("world-panel-mix");
   await fits("listener-mix");
   await shot("listener");
@@ -72,7 +174,19 @@ export async function verifyVenueHud({ artist, fan, shot, root }) {
     assert.ok(size.width >= 44 && size.height >= 44);
     await movement.click({ trial: true });
     await fan.getByTestId("world-panel-chat").click({ trial: true });
+    await fits("react-heart");
+    await fan.getByTestId("react-heart").click({ trial: true });
     await shot(`hud-${width}`);
+    await click("world-panel-dance");
+    await fits("world-dance-9");
+    const pad = fan.getByTestId("world-dance-9").locator("..");
+    const overflow = await pad.evaluate(
+      (el) => el.parentElement.scrollHeight - el.parentElement.clientHeight,
+    );
+    assert.ok(overflow <= 1, `dance pad overflows by ${overflow} at ${width}`);
+    await fan.getByTestId("world-dance-9").click({ trial: true });
+    await shot(`dance-${width}`);
+    await close();
     await click("world-panel-mix");
     await fits("world-dock-close");
     if (width < 500) await click("panel-grip");

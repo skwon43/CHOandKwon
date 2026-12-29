@@ -126,6 +126,7 @@ try {
     document.body.append(input);
     return input;
   });
+  await p.getByTestId("open-capture").click();
   for (const type of [
     "photo",
     "video",
@@ -144,6 +145,7 @@ try {
       await p.keyboard.press("Escape");
       await p.getByTestId("venue-camera").waitFor({ state: "hidden" });
       await p.getByTestId("world-header-settings").click();
+      await p.getByTestId("open-capture").click();
       assert.equal(await p.getByTestId("shorts-duration").inputValue(), "30");
       assert.equal(await p.getByTestId("shorts-duration").isDisabled(), true);
       assert.match(await p.getByTestId("venue-clip").textContent(), /REC/);
