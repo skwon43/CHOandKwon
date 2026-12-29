@@ -34,3 +34,50 @@
   color: #dcfb84;
   letter-spacing: 0.13em;
 }
+
+.crate,
+.bill {
+  border-block-start: 1px solid #ffffff38;
+  padding-top: 1rem;
+  min-width: 0;
+}
+.room {
+  grid-template-columns: minmax(0, 1fr);
+}
+.crate h2 {
+  font-size: 1rem;
+  margin: 0 0 0.7rem;
+}
+.crate > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 0.5rem;
+}
+.crate a,
+.bill {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.9rem;
+  color: inherit;
+  background: #0b0b10df;
+  border-inline-start: 2px solid #ff9163;
+  text-decoration: none;
+}
+.crate a:is(:hover, :focus-visible),
+.bill:is(:hover, :focus-visible) {
+  background: #301c19;
+  border-color: #dbfe93;
+}
+.bill span,
+.crate span {
+  font: 700 0.83rem monospace;
+  color: #ffa37c;
+  font-variant-numeric: tabular-nums;
+}
+.bill strong {
+  font-size: clamp(1.1rem, 3.5vw, 1.65rem);
+}
+.crate small,
+.bill time {
+  color: #d6d4df;
+}

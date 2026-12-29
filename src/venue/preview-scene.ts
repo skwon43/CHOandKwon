@@ -562,6 +562,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       configureSounds(_volume: number, _playing: boolean) {},
       previewSound(_kind: StageSound) {},
       chooseDance(_index?: number) {},
+      lookSpeed(_speed: number) {},
       changeCamera(_mode: CameraMode) {},
       metrics() {
         return undefined;
@@ -745,6 +746,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let lastCollision: string | null = null;
   let lastPublished: WorldPose | undefined;
   let nextSend = 0;
+  let sensitivity = 1;
   let nudgeUntil = 0;
   let settleAfter = 0;
   let frameRequest = 0;
@@ -1428,9 +1430,26 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           : (cue.elapsedSeconds * (grid?.bpm || 100)) / 60 - (grid?.offset ?? 0),
         now,
       );
+    const ovation =
+      track && snapshot?.crowd?.performanceId === track.id
+        ? snapshot.crowd.ovation
+        : undefined;
+    const cueAge = ovation ? (presentedTime - ovation.at) / 1000 : -1;
+    const responding =
+      !!ovation &&
+      cueAge >= 0 &&
+      cueAge < 3.2 &&
+      cue.preset !== "STANDBY" &&
+      !(desk?.solo && presentedTime - desk.solo.at < 3600) &&
+      !renderReview;
     const duration = clock?.session.loop === false ? (track?.durationSeconds ?? 0) : 0;
     if (cue.preset === "STANDBY") {
       stage.bill("SUBLEVEL 01", bill.next || "FIRST STAGE");
+    } else if (responding && track && bill.id === track.id) {
+      stage.bill(
+        bill.artist || "FIRST STAGE",
+        ovation?.kind === "encore" ? "ONE MORE SONG" : "MAKE SOME NOISE",
+      );
     } else if (track && bill.id === track.id) {
       stage.bill(bill.artist || "FIRST STAGE", bill.song);
     } else {
@@ -1457,6 +1476,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         cue.preset !== "STANDBY" &&
         !(desk?.solo && presentedTime - desk.solo.at < 3600),
     );
+    if (responding && !reduced) {
+      const swell = Math.sin((Math.PI * cueAge) / 3.2);
+      show.burst = Math.max(show.burst, swell * swell * 0.64);
+    }
     const groupAge =
       desk?.rallyAt === undefined ? -1 : (presentedTime - desk.rallyAt) / 1000;
     groupDance =
@@ -2144,7 +2167,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       if (
         inputBlocked ||
         pointer ||
-        !event.isPrimary ||
+        (!event.isPrimary && event.pointerType !== "touch") ||
         (event.button !== 0 && event.button !== 2)
       )
         return;
@@ -2158,6 +2181,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         startX: event.clientX,
         startY: event.clientY,
         select:
+          event.isPrimary &&
           !!options.onSelectGuest &&
           (event.button === 2 || event.pointerType === "touch"),
         dragged: false,
@@ -2191,7 +2215,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           return;
         pointer.dragged = true;
       }
-      camera?.rotate(event.clientX - pointer.x, event.clientY - pointer.y);
+      camera?.rotate(
+        (event.clientX - pointer.x) * sensitivity,
+        (event.clientY - pointer.y) * sensitivity,
+      );
       pointer.x = event.clientX;
       pointer.y = event.clientY;
     },
@@ -2618,6 +2645,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       seconds?: 12 | 15 | 30,
       onDone?: () => void,
     ) => capture.clip(vertical, onError, seconds, onDone, () => bill),
+    lookSpeed(speed: number) {
+      sensitivity = speed;
+    },
     changeCamera,
     spatial(on: boolean) {
       spatial = on;

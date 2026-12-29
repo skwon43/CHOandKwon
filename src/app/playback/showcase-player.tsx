@@ -28,6 +28,7 @@ import type { ShowcasePerformanceView } from "../../showcase/types";
 import { useLivePerformance } from "../../showcase/use-live-performance";
 import { FollowAlert, useFollowAlert } from "./follow-alert";
 import { MiniPlayer } from "./mini-player";
+import { SetReminder } from "./set-reminder";
 import styles from "./showcase-player.module.css";
 
 function applyVolume(audio: HTMLAudioElement, gain: number) {
@@ -366,6 +367,7 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
         <div ref={shell} className={showDock ? styles.withDock : undefined}>
           {children}
           {!inVenue && <FollowAlert alert={followAlert} />}
+          {!inVenue && !currentPerformance && !followAlert.notice && <SetReminder />}
           <audio
             ref={player.audioRef}
             data-playback-engine="showcase"

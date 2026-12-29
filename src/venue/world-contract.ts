@@ -49,12 +49,14 @@ export type WorldGesture = {
 export type WorldSnapshot = {
   selfId: string;
   active: boolean;
+  full?: boolean;
   guests: WorldGuest[];
   awaitingPose?: boolean;
   desk?: ShowDesk;
   crowd?: {
     performanceId: string;
     energy: number;
+    ovation?: { kind: "encore" | "cheer"; at: number };
     encores?: number;
     requested?: boolean;
   };

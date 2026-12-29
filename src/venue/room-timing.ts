@@ -1,8 +1,14 @@
 // World leases last 5 seconds. Keep a heartbeat even when the tab is hidden.
-export function roomInterval(hidden: boolean, alone: boolean, failures: number) {
+export function roomInterval(
+  hidden: boolean,
+  alone: boolean,
+  failures: number,
+  quietRounds = 0,
+) {
   if (failures > 0) return Math.min(400 * 2 ** Math.min(failures - 1, 3), 3000);
   if (hidden) return 1500;
-  return alone ? 900 : 340;
+  if (alone) return 900;
+  return quietRounds >= 6 ? 650 : 340;
 }
 
 export function signalInterval(

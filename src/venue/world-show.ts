@@ -44,6 +44,16 @@ export type Style = {
   cut: number;
   shape: number;
 };
+// Leave skin tone and body selection intact when trying on a look.
+export const clubLooks = [
+  { name: "Signal", outfit: 0, hair: 1, cut: 1, color: "#eeff68" },
+  { name: "Chrome", outfit: 7, hair: 5, cut: 2, color: "#ababba" },
+  { name: "Heat", outfit: 3, hair: 2, cut: 3, color: "#ee9168" },
+  { name: "Pulse", outfit: 4, hair: 0, cut: 0, color: "#50ffd7" },
+] as const;
+export function tryLook(current: Style, look: (typeof clubLooks)[number]): Style {
+  return { ...current, outfit: look.outfit, hair: look.hair, cut: look.cut };
+}
 export function styleSeed(style: Style) {
   return (
     (style.tone << 12) | (style.hair << 18) | (style.shape << 22) | (style.cut << 24)

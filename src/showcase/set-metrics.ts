@@ -3,6 +3,7 @@ import { sql, type Transaction } from "kysely";
 import { database } from "../db/database";
 import type { Database } from "../db/types";
 export const metricsEnabled = () => process.env.KC_SHOW_METRICS === "1";
+const binsEnabled = () => process.env.KC_REACTION_TIMELINE === "1";
 export async function recordSet(
   tx: Transaction<Database>,
   id: string,
@@ -13,8 +14,14 @@ export async function recordSet(
     offers?: number;
     answers?: number;
   },
+  bin?: number,
 ) {
   if (!metricsEnabled()) return;
+  const countBin =
+    binsEnabled() && bin !== undefined && bin >= 0 && bin < 8 && Number.isInteger(bin);
+  const bins = countBin
+    ? Array.from({ length: 8 }, (_, i) => Number(i === bin))
+    : undefined;
   await tx
     .insertInto("showcase_metrics")
     .values({
@@ -25,6 +32,7 @@ export async function recordSet(
       offers: 0,
       answers: 0,
       ...delta,
+      ...(bins ? { reaction_bins: bins } : {}),
     })
     .onConflict((c) =>
       c.column("performance_id").doUpdateSet({
@@ -33,6 +41,13 @@ export async function recordSet(
         reactions: sql<number>`showcase_metrics.reactions+excluded.reactions`,
         offers: sql<number>`showcase_metrics.offers+excluded.offers`,
         answers: sql<number>`showcase_metrics.answers+excluded.answers`,
+        ...(bins
+          ? {
+              reaction_bins: sql<
+                number[]
+              >`array(select coalesce(showcase_metrics.reaction_bins[i],0) + excluded.reaction_bins[i] from generate_series(1,8) as i order by i)`,
+            }
+          : {}),
         updated_at: new Date(),
       }),
     )
@@ -53,6 +68,7 @@ export async function ownerRecap(userId: string, id: string) {
         .selectFrom("showcase_metrics")
         .where("performance_id", "=", id)
         .select(["peak", "entries", "reactions"])
+        .$if(binsEnabled(), (q) => q.select("reaction_bins as bins"))
         .executeTakeFirst()
     : null;
   return {

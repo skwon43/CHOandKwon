@@ -17,6 +17,7 @@ export function createVocalGate(sampleRate: number) {
   let noise = 0.001;
   let active = false;
   let lastVoiced = -Infinity;
+  let previousFrameVoiced = false;
 
   // Average adjacent samples for the small pitch search. About 8 kHz is enough.
   function voiced(samples: Float32Array) {
@@ -74,9 +75,11 @@ export function createVocalGate(sampleRate: number) {
     const since = now - lastVoiced;
     if (since >= vocalTiming.holdMs) active = false;
     if (voiced(samples)) {
-      if (since <= vocalTiming.sampleMs * 4) active = true;
+      if (previousFrameVoiced && since > 0 && since <= vocalTiming.sampleMs * 4)
+        active = true;
       lastVoiced = now;
-    }
+      previousFrameVoiced = true;
+    } else previousFrameVoiced = false;
     return active;
   };
 }

@@ -15,7 +15,11 @@ import {
   vocalCaptureConstraints,
 } from "../../showcase/live-vocal-chain";
 import type { ShowcasePerformanceView } from "../../showcase/types";
-import type { VoiceSample } from "../../showcase/voice-diagnostics";
+import {
+  checkedGain,
+  networkWarning,
+  type VoiceSample,
+} from "../../showcase/voice-diagnostics";
 import { ReactionKeys } from "../playback/crowd-reactions";
 import { ListenerMixPanel } from "../playback/listener-mix";
 import { usePlaybackAccess, useShowcasePlayer } from "../playback/showcase-player";
@@ -79,6 +83,15 @@ function VoiceDiagnostics() {
                   ? label("No STUN or TURN", "STUN·TURN 미설정", "STUN・TURN 未設定")
                   : label("Checking connection…", "연결 확인 중…", "接続確認中…")}
           </small>
+          {networkWarning(sample) && (
+            <p role="status">
+              {label(
+                "Unstable voice connection. Check Wi-Fi or switch networks.",
+                "음성 연결이 불안정합니다. 무선 신호를 확인하거나 회선을 바꿔 보세요.",
+                "音声接続が不安定です。通信環境を確認してください。",
+              )}
+            </p>
+          )}
           {sample.connected > 0 && (
             <>
               {live.isPerformer && (
@@ -606,18 +619,27 @@ export function MicCheck() {
       }
     }
   }
-  const [hot, setHot] = useState(false);
+  const [peak, setPeak] = useState<number | null>(null);
+  const [suggestion, suggest] = useState<number | null>(null);
   useEffect(() => {
-    if (state !== "ready") {
-      setHot(false);
-      return;
-    }
-    const id = window.setInterval(
-      () => setHot((meter.current?.value ?? -60) >= -3),
-      200,
-    );
+    suggest(null);
+    setPeak(null);
+    if (state !== "ready") return;
+    let max = -60,
+      frames = 0,
+      valid = 0;
+    const id = window.setInterval(() => {
+      const db = meter.current?.value ?? -60;
+      max = Math.max(max, db);
+      if (db >= -36) valid++;
+      if (++frames < 25) return;
+      setPeak(Math.round(max));
+      suggest(checkedGain(max, valid, live.vocalSettings.inputGainDb));
+      max = -60;
+      valid = frames = 0;
+    }, 100);
     return () => window.clearInterval(id);
-  }, [state]);
+  }, [state, live.vocalSettings]);
   const checking = state === "pending" || state === "ready";
   return (
     <section
@@ -664,7 +686,27 @@ export function MicCheck() {
               "モニター再生 · ヘッドホン専用",
             )}
           </label>
-          {hot && (
+          <small data-testid="mic-guidance" role="status">
+            {peak === null || peak < -36
+              ? label(
+                  "Sing a line at show volume for 3 seconds.",
+                  "공연할 때 크기로 3초간 한 소절을 불러 보세요.",
+                  "本番の声量で3秒間歌ってください。",
+                )
+              : `${label("Peak", "최고 출력", "ピーク")} ${peak} dBFS`}
+          </small>
+          {suggestion !== null && (
+            <button
+              type="button"
+              data-testid="mic-match"
+              className={styles.playButton}
+              onClick={() => live.updateVocalSettings({ inputGainDb: suggestion })}
+            >
+              {label("Apply suggested gain", "추천 게인 적용", "推奨ゲインを適用")} ·{" "}
+              {suggestion} dB
+            </button>
+          )}
+          {peak !== null && peak >= -3 && (
             <p role="status">
               {label(
                 "Hot signal · reduce input gain",

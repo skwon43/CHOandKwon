@@ -27,10 +27,36 @@ export function waitForIceGathering(
       if (!settle && (type === "relay" || (!relayConfigured && type === "srflx")))
         settle = setTimeout(finish, 140);
     }
+    // A candidate can arrive before setLocalDescription resolves.
+    const sdp = connection.localDescription?.sdp ?? "";
+    if (/ typ relay\b/.test(sdp) || (!relayConfigured && / typ srflx\b/.test(sdp)))
+      settle = setTimeout(finish, 140);
     signal.addEventListener("abort", finish, { once: true });
     connection.addEventListener("icegatheringstatechange", changed);
     connection.addEventListener("icecandidate", candidate);
   });
+}
+
+// Start after the first unmute. Muted RTP tracks are distinct from quiet samples.
+export function watchVoiceTrack(track: MediaStreamTrack, reconnect: () => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  function clear() {
+    clearTimeout(timer);
+    timer = undefined;
+  }
+  function mute() {
+    timer ??= setTimeout(() => {
+      timer = undefined;
+      if (track.muted && track.readyState === "live") reconnect();
+    }, 1800);
+  }
+  track.addEventListener("mute", mute);
+  track.addEventListener("unmute", clear);
+  return () => {
+    clear();
+    track.removeEventListener("mute", mute);
+    track.removeEventListener("unmute", clear);
+  };
 }
 
 // A transient Wi-Fi handoff may heal on the original peer. Explicit offline,

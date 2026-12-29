@@ -79,6 +79,7 @@ const env = {
   WEBRTC_TURN_URLS: "",
   WEBRTC_TURN_SECRET: "",
   KC_SHOW_METRICS: "1",
+  KC_REACTION_TIMELINE: "1",
   KC_SESSION_EXPIRES_IN: scenario === "expiry" ? "5" : "604800",
   KC_DATABASE_FILE: file("local.tar.gz"),
   KC_TRACK_STORAGE_DIR: file("tracks"),

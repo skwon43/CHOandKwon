@@ -1,0 +1,54 @@
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.7rem), 1fr));
+  gap: 0.45rem;
+  margin: 0.75rem 0;
+}
+.metrics div,
+.figure {
+  border: 1px solid #ffffff24;
+  border-radius: 0.65rem;
+  background: #14141d;
+  color: #fff;
+  padding: 0.8rem;
+}
+.metrics dt,
+.figure {
+  font: 700 0.76rem / 1.6 monospace;
+  color: #e1e0e9;
+}
+.metrics dd {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.figure {
+  margin: 0 0 0.85rem;
+}
+.figure figcaption {
+  color: #ffac81;
+}
+.figure ol {
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-items: end;
+  gap: 4px;
+  list-style: none;
+}
+.figure li {
+  text-align: center;
+}
+.figure i {
+  background: #f09b74;
+  border-radius: 3px 3px 0 0;
+  display: block;
+}
+.figure i[data-peak="true"] {
+  background: #dcfc86;
+}
+.figure div {
+  display: flex;
+  justify-content: space-between;
+}

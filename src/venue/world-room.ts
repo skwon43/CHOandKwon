@@ -122,6 +122,12 @@ type WorldMember = {
   consent: boolean;
 };
 export type WorldRoomState = {
+  ovation?: {
+    performanceId: string;
+    at: number;
+    kind: "encore" | "cheer";
+    encoreShown: boolean;
+  };
   measured?: { id: string; peak: number };
   members: Record<string, WorldMember>;
   gesture: WorldGesture | null;
@@ -253,6 +259,24 @@ export function updateWorldRoom({
   };
   const access = getWorldGestureConfig(mode, gestureEnv);
   let self: WorldMember | undefined = members[publicId];
+  // Checked after expired leases are removed, under the same room lock as join.
+  const limit = Number(env.WORLD_AUDIENCE_LIMIT);
+  if (
+    message.type === "join" &&
+    !self &&
+    role === "audience" &&
+    Number.isSafeInteger(limit) &&
+    limit > 0 &&
+    Object.keys(members).filter((id) => id !== artistId).length >= limit
+  ) {
+    const snapshot: WorldSnapshot = {
+      selfId: publicId,
+      active: false,
+      full: true,
+      guests: [],
+    };
+    return { state, snapshot, changed, rejected: null, audience: 0 };
+  }
   const entrance =
     seatsEnabled &&
     role === "performer" &&
@@ -525,6 +549,7 @@ export function updateWorldRoom({
   // Only the aggregate leaves the room. One audience account gets at most
   // one point, even when it changes dance and sends multiple reactions.
   let encores = 0;
+  let cheering = 0;
   let points = 0,
     audience = 0;
   if (active && performanceId)
@@ -545,13 +570,43 @@ export function updateWorldRoom({
         member.cheer?.performanceId === performanceId
           ? Math.min(1, Math.max(0, (12000 - (now - member.cheer.at)) / 9000))
           : 0;
+      if (recent === 1) cheering++;
       points += moving + (1 - moving) * recent;
     }
+  // One vote per active audience account. A new cue requires a fresh signal,
+  // so polling and late joins cannot restart the effect.
+  if (active && performanceId && message.type === "sync" && role === "audience") {
+    const previous =
+      state.ovation?.performanceId === performanceId ? state.ovation : undefined;
+    const encore =
+      encores >= 3 && !previous?.encoreShown && message.encoreFor === performanceId;
+    const wave =
+      cheering >= 3 &&
+      self?.cheer?.at === now &&
+      message.cheerFor === performanceId &&
+      (!previous || now - previous.at >= 12000);
+    if (encore || wave) {
+      state.ovation = {
+        performanceId,
+        at: now,
+        kind: encore ? "encore" : "cheer",
+        encoreShown: encore || !!previous?.encoreShown,
+      };
+      changed = true;
+    }
+  }
+  const cue = state.ovation;
   const snapshot: WorldSnapshot = {
     ...(active && performanceId
       ? {
           crowd: {
             performanceId,
+            ...(cue &&
+            cue.performanceId === performanceId &&
+            now >= cue.at &&
+            now - cue.at < 3200
+              ? { ovation: { kind: cue.kind, at: cue.at } }
+              : {}),
             ...(encores
               ? {
                   encores,

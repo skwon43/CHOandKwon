@@ -24,6 +24,26 @@ export type VoiceSample = {
   jitter?: number;
   loss?: number;
 };
+export function networkWarning(s: VoiceSample) {
+  return (
+    s.connected > 0 &&
+    ((s.loss ?? 0) >= 5 || (s.jitter ?? 0) >= 45 || (s.rtt ?? 0) >= 400)
+  );
+}
+
+// Peak in dBFS after the vocal chain. Never boost silence or chase one transient.
+export function checkedGain(peak: number, audibleFrames: number, gain: number) {
+  if (
+    !Number.isFinite(peak) ||
+    audibleFrames < 5 ||
+    peak < -36 ||
+    (peak >= -18 && peak <= -6)
+  )
+    return null;
+  const delta = Math.max(-6, Math.min(6, Math.round(-12 - peak)));
+  const next = Math.max(-12, Math.min(12, gain + delta));
+  return next === gain ? null : next;
+}
 function milliseconds(seconds?: number) {
   return seconds !== undefined && Number.isFinite(seconds) && seconds >= 0
     ? Math.round(seconds * 1000)

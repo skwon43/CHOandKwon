@@ -3,6 +3,9 @@ import { roomInterval, signalInterval } from "../src/venue/room-timing";
 
 it("backs off idle views below the world lease without slowing an active crowd", () => {
   expect(roomInterval(false, false, 0)).toBe(340);
+  expect(roomInterval(false, false, 0, 6)).toBe(650);
+  expect(roomInterval(true, false, 0, 6)).toBe(1500);
+  expect(roomInterval(false, false, 1, 6)).toBe(400);
   expect(roomInterval(false, true, 0)).toBe(900);
   expect(roomInterval(true, false, 0)).toBe(1500);
   expect([1, 2, 3, 4, 100].map((n) => roomInterval(false, false, n))).toEqual([

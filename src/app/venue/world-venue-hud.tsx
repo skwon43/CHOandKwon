@@ -18,6 +18,7 @@ import { worldChatMessages } from "../../i18n/world-chat-messages";
 import { worldSocialMessages } from "../../i18n/world-social-messages";
 import { worldVenueHudMessages } from "../../i18n/world-venue-hud-messages";
 import type { WorldRenderResolution } from "../../venue/preview-scene";
+import { touchVector } from "../../venue/touch-motion";
 import type { useWorldChat } from "../../venue/use-world-chat";
 import type { useWorldPresence } from "../../venue/use-world-presence";
 import type { WorldChatMessage } from "../../venue/world-chat-contract";
@@ -260,17 +261,27 @@ export default function WorldVenueHud({
       hud.style.removeProperty("--world-stage-height");
     };
   }, []);
+  const pad = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    right: number;
+    ahead: number;
+  } | null>(null);
   const hold = useRef<number | undefined>(undefined);
   const release = useCallback(() => {
     window.clearInterval(hold.current);
     hold.current = undefined;
+    pad.current = null;
   }, []);
   useEffect(() => {
     if (!readyForPlay) return;
+    window.addEventListener("resize", release);
     window.addEventListener("blur", release);
     document.addEventListener("visibilitychange", release);
     return () => {
       release();
+      window.removeEventListener("resize", release);
       window.removeEventListener("blur", release);
       document.removeEventListener("visibilitychange", release);
     };
@@ -426,7 +437,9 @@ export default function WorldVenueHud({
             role="status"
           >
             <Icon name="network" />
-            {connectionLabel[connection]}
+            {snapshot?.full
+              ? label("Full", "만석", "満員")
+              : connectionLabel[connection]}
           </span>
           <button
             type="button"
@@ -714,6 +727,13 @@ export default function WorldVenueHud({
                   {label("One more song", "한 곡 더", "もう一曲")} ·{" "}
                   {snapshot.crowd.encores ?? 0}
                 </button>
+              )}
+              {snapshot.crowd.ovation && (
+                <span data-testid="ovation" role="status">
+                  {snapshot.crowd.ovation.kind === "encore"
+                    ? label("Encore!", "앙코르!", "アンコール！")
+                    : label("Crowd roar", "함께 환호", "みんなで歓声")}
+                </span>
               )}
               {snapshot.desk?.performanceId === onStage.id &&
                 snapshot.desk.rallyAt &&
@@ -1229,15 +1249,47 @@ export default function WorldVenueHud({
                   aria-label={label}
                   style={{ touchAction: "none" }}
                   onPointerDown={(e) => {
-                    if (e.button !== 0 || !e.isPrimary) return;
-                    release();
+                    if (
+                      e.button !== 0 ||
+                      pad.current ||
+                      (!e.isPrimary && e.pointerType !== "touch")
+                    )
+                      return;
+                    const bounds =
+                      e.currentTarget.parentElement?.getBoundingClientRect();
+                    if (!bounds) return;
                     e.currentTarget.setPointerCapture(e.pointerId);
+                    const stick = {
+                      id: e.pointerId,
+                      x: bounds.left + bounds.width / 2,
+                      y: bounds.top + bounds.height / 2,
+                      right: dx as number,
+                      ahead: dy as number,
+                    };
+                    pad.current = stick;
                     onNudge(dx, dy);
-                    hold.current = window.setInterval(() => onNudge(dx, dy), 150);
+                    hold.current = window.setInterval(() => {
+                      if (stick.right || stick.ahead) onNudge(stick.right, stick.ahead);
+                    }, 150);
                   }}
-                  onPointerUp={release}
-                  onLostPointerCapture={release}
-                  onPointerCancel={release}
+                  onPointerMove={(e) => {
+                    const stick = pad.current;
+                    if (!stick || stick.id !== e.pointerId || e.pointerType !== "touch")
+                      return;
+                    Object.assign(
+                      stick,
+                      touchVector(e.clientX - stick.x, e.clientY - stick.y),
+                    );
+                  }}
+                  onPointerUp={(e) => {
+                    if (e.pointerId === pad.current?.id) release();
+                  }}
+                  onLostPointerCapture={(e) => {
+                    if (e.pointerId === pad.current?.id) release();
+                  }}
+                  onPointerCancel={(e) => {
+                    if (e.pointerId === pad.current?.id) release();
+                  }}
                   onClick={(e) => {
                     if (e.detail === 0) onNudge(dx, dy);
                   }}

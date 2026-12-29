@@ -2,14 +2,22 @@
 import { useState } from "react";
 import { label } from "../../i18n/launch";
 import type { ArtistPerformance } from "../../showcase/artist-performances";
-import { ServiceButton } from "../service-ui";
+import { remaining } from "../../showcase/calendar";
+import { highlight } from "../../showcase/reaction-bins";
+import { ServiceButton, ServiceLink } from "../service-ui";
 import { PrintCard } from "../showcases/print-card";
+import styles from "./recap.module.css";
 
 type Data = {
   artistName: string;
   artistPublicId: string;
   newFollowers: number;
-  totals: { peak: number; entries: number; reactions: number } | null;
+  totals: {
+    peak: number;
+    entries: number;
+    reactions: number;
+    bins?: number[] | null;
+  } | null;
 };
 export function Recap({ show }: { show: ArtistPerformance }) {
   const [result, set] = useState<Data | "busy" | "error">();
@@ -40,6 +48,16 @@ export function Recap({ show }: { show: ArtistPerformance }) {
             : label("Set results", "공연 결과", "公演結果")}
       </ServiceButton>
     );
+  const bins = result.totals?.bins;
+  const top = highlight(bins, result.totals?.reactions ?? 0);
+  const duration = Date.parse(show.endsAt) - Date.parse(show.startsAt);
+  const moment = (i: number) => {
+    const ms = Math.floor((duration * i) / 8);
+    const seconds = remaining(Math.floor(ms / 1000) * 1000).replace(/^00:/, "");
+    return duration >= 8000
+      ? seconds
+      : `${seconds}.${String(ms % 1000).padStart(3, "0")}`;
+  };
   const stats: [string, string][] = [
     [
       label("PEAK AUDIENCE", "최고 동시 관객", "最大同時観客"),
@@ -53,19 +71,59 @@ export function Recap({ show }: { show: ArtistPerformance }) {
   ];
   return (
     <div data-testid="recap" style={{ maxWidth: "100%", overflowWrap: "anywhere" }}>
-      {stats.map(([k, v]) => (
-        <p key={k}>
-          {k}　<strong>{v}</strong>
-        </p>
-      ))}
+      <dl className={styles.metrics}>
+        {[
+          ...stats,
+          [
+            label("ROOM ENTRIES", "입장 횟수", "入場回数"),
+            String(result.totals?.entries ?? "—"),
+          ],
+        ].map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      {top && bins && (
+        <figure className={styles.figure} data-testid="reaction-graph">
+          <figcaption>
+            {label("Biggest response", "반응이 가장 많았던 구간", "反応のピーク")} ·{" "}
+            {moment(top.index)} – {moment(top.index + 1)} · {top.peak}
+          </figcaption>
+          <ol>
+            {bins.map((value, i) => (
+              <li key={moment(i)} title={`${moment(i)} – ${moment(i + 1)} · ${value}`}>
+                <span className="sr-only">
+                  {moment(i)} – {moment(i + 1)}{" "}
+                </span>
+                {value}
+                <i
+                  data-peak={value === top.peak}
+                  style={{ height: (value / top.peak) * 50 + 2 }}
+                />
+              </li>
+            ))}
+          </ol>
+          <div>
+            <span>0:00</span>
+            <span>{moment(8)}</span>
+          </div>
+        </figure>
+      )}
       <small>
         {label(
-          "3D room peak incl. lite · follows still active · — unavailable",
-          "경량 모드 포함 · 현재 유지 중인 팔로우 · — 집계 없음",
-          "軽量モードを含む · 現在も有効なフォロー · — 未集計",
+          "Room peak includes lite, excludes /listen. Entries include returns. Reactions can repeat. Follows still active. — unavailable",
+          "경량 포함, 청취 전용 페이지 제외. 재입장과 반복 반응을 포함하며 팔로우는 유지 중인 수입니다. — 집계 없음",
+          "軽量モードを含み、視聴専用は除外。再入場と複数の反応を含みます。現在有効なフォロー。— 未集計",
         )}
       </small>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <ServiceLink
+          href={`/discover/artists/${encodeURIComponent(result.artistPublicId)}`}
+        >
+          {label("Artist page", "아티스트 페이지", "アーティストページ")} ↗
+        </ServiceLink>
         <PrintCard
           show={{
             artistName: result.artistName,

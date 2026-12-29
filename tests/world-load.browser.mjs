@@ -356,16 +356,29 @@ try {
     const joinWaveMs = Math.round(performance.now() - joining);
     console.log("Concurrent join ms", joinWaveMs);
     assert.equal(new Set(joined.map((s) => s.selfId)).size, clients.length);
+    const ovation = process.argv.includes("--ovation");
+    if (ovation)
+      assert.ok(live && clients.length >= 3 && joined[0].crowd?.performanceId);
+    const setId = joined[0].crowd?.performanceId;
     for (let wave = 0; wave < 5; wave++) {
       const all = await Promise.all(
         clients.map((c, i) => {
           const { x, y } = self(joined[i]);
           return send(c, {
             type: "sync",
+            ...(ovation && i < 3 && wave === 0 ? { cheerFor: setId } : {}),
+            ...(ovation && i < 3 && wave === 3 ? { encoreFor: setId } : {}),
             pose: { x, y, heading: wave / 4, clip: "Idle", dance: wave + 1 },
           });
         }),
       );
+      if (ovation && (wave === 0 || wave === 3)) {
+        const kind = wave === 0 ? "cheer" : "encore";
+        assert.ok(all.some((s) => s.crowd?.ovation?.kind === kind));
+        const other = await send(clients.at(-1), { type: "sync" });
+        assert.equal(other.crowd?.ovation?.kind, kind);
+        console.log("PASS distinct crowd cue observed by peer", kind);
+      }
       for (const s of all) {
         assert.ok(s.active);
         assert.equal(s.guests.length, participants);

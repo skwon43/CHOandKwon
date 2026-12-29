@@ -65,6 +65,14 @@ describe("remote vocal activity", () => {
     expect(gate(voice, 1600)).toBe(false);
     expect(gate(voice, 1620)).toBe(true);
   });
+  it("does not duck on isolated repeating bursts", () => {
+    const gate = createVocalGate(48000);
+    const voice = frame(48000, 180);
+    const quiet = new Float32Array(voice.length);
+    for (let i = 0; i < 20; i++)
+      expect(gate(i % 2 ? voice : quiet, i * 20)).toBe(false);
+    expect(gate(voice, 400)).toBe(true);
+  });
   it("requires consecutive evidence and expires stale activity after a stalled tab", () => {
     const gate = createVocalGate(44100);
     const voice = frame(44100, 190);

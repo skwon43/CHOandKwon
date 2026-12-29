@@ -1,8 +1,72 @@
 import { expect, it } from "vitest";
 import { eventCalendar, remaining } from "../src/showcase/calendar";
 import { emptyWorldRoom, updateWorldRoom, worldMessage } from "../src/venue/world-room";
-import { changeDesk } from "../src/venue/world-show";
+import {
+  changeDesk,
+  clubLooks,
+  defaultStyle,
+  styleValid,
+  tryLook,
+} from "../src/venue/world-show";
 
+it("limits new audience without locking out the artist, a tab change or expired slots", () => {
+  const state = emptyWorldRoom();
+  const join = (id: string, now = 1000) =>
+    updateWorldRoom({
+      state,
+      mode: "local",
+      identity: { publicId: id, displayName: id },
+      role: id === "artist" ? "performer" : "audience",
+      artistId: "artist",
+      message: { type: "join", connectionId: id + now },
+      now,
+      eventId: "e",
+      env: { WORLD_AUDIENCE_LIMIT: "1" },
+    }).snapshot;
+  expect(join("fan").active).toBe(true);
+  expect(join("artist").active).toBe(true);
+  expect(join("fan", 1010).active).toBe(true);
+  expect(join("next", 1020)).toMatchObject({ active: false, full: true, guests: [] });
+  expect(join("next", 9000).active).toBe(true);
+});
+it("makes one bounded cue for three distinct fans, then one encore per set", () => {
+  const state = emptyWorldRoom();
+  const hit = (id: string, now: number, action: "join" | "cheer" | "encore") =>
+    updateWorldRoom({
+      state,
+      mode: "local",
+      role: "audience",
+      identity: { publicId: id, displayName: id },
+      performanceId: "set",
+      message:
+        action === "join"
+          ? { type: "join", connectionId: id }
+          : {
+              type: "sync",
+              connectionId: id,
+              ...(action === "cheer" ? { cheerFor: "set" } : { encoreFor: "set" }),
+            },
+      env: {},
+      now,
+      eventId: "e",
+    }).snapshot.crowd?.ovation;
+  for (const id of ["a", "b", "c"]) hit(id, 100, "join");
+  for (const id of ["a", "a", "b"]) expect(hit(id, 200, "cheer")).toBeUndefined();
+  expect(hit("c", 250, "cheer")).toEqual({ kind: "cheer", at: 250 });
+  hit("a", 300, "encore");
+  hit("b", 300, "encore");
+  expect(hit("c", 320, "encore")).toEqual({ kind: "encore", at: 320 });
+  expect(hit("c", 3600, "encore")).toBeUndefined();
+});
+it("keeps tone and shape when trying outfits", () => {
+  const original = defaultStyle("test-artist");
+  for (const look of clubLooks) {
+    const style = tryLook(original, look);
+    expect(styleValid(style)).toBe(true);
+    expect(style.tone).toBe(original.tone);
+    expect(style.shape).toBe(original.shape);
+  }
+});
 it("excludes a new artist before their first on-stage poll", () => {
   const state = emptyWorldRoom();
   const enter = (person: string, on: boolean) =>

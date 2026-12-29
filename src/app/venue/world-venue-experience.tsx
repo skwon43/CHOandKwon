@@ -16,6 +16,7 @@ import { venueMessages } from "../../i18n/venue-messages";
 import { worldSocialMessages } from "../../i18n/world-social-messages";
 import { worldUserMenuMessages } from "../../i18n/world-user-menu-messages";
 import type { WorldRenderResolution } from "../../venue/preview-scene";
+import { lookSpeed } from "../../venue/touch-motion";
 import { useWorldChat } from "../../venue/use-world-chat";
 import { useWorldPresence } from "../../venue/use-world-presence";
 import { useWorldDirectMessages, useWorldSocial } from "../../venue/use-world-social";
@@ -156,6 +157,14 @@ export default function WorldVenueExperience({
     window.addEventListener("keydown", exit, true);
     return () => window.removeEventListener("keydown", exit, true);
   }, [clean]);
+  const [speed, changeSpeed] = useState(1);
+  useEffect(() => {
+    try {
+      changeSpeed(lookSpeed(Number(localStorage.getItem("first-stage:look-speed"))));
+    } catch {
+      /* optional */
+    }
+  }, []);
   const [manualCamera, setManualCamera] = useState<CameraMode>("follow");
   const [clipCamera, setClipCamera] = useState<CameraMode | null>(null);
   const [film, setFilm] = useState<"idle" | "busy" | "error">("idle");
@@ -253,7 +262,9 @@ export default function WorldVenueExperience({
     social.refresh,
   );
   const lite =
-    unavailable || (preference ? preference === "lite" : reducedMotion || constrained);
+    !!snapshot?.full ||
+    unavailable ||
+    (preference ? preference === "lite" : reducedMotion || constrained);
   const reducedStageMotion = requestedStageReduction || reducedMotion;
   const listener = snapshot?.active
     ? snapshot.guests.find((g) => g.id === snapshot.selfId)
@@ -264,6 +275,9 @@ export default function WorldVenueExperience({
     setVenueGain(gain);
   }, [gain, setVenueGain]);
   useEffect(() => () => setVenueGain(1), [setVenueGain]);
+  useEffect(() => {
+    if (ready && !lite) renderer.current?.lookSpeed(speed);
+  }, [ready, lite, speed]);
   useEffect(() => {
     if (ready && !lite) renderer.current?.changeCamera(cameraMode);
   }, [cameraMode, ready, lite]);
@@ -327,6 +341,9 @@ export default function WorldVenueExperience({
     setQuality("low");
     retryTimer.current = window.setTimeout(() => setUnavailable(false), 1800);
   }, []);
+  useEffect(() => {
+    if (snapshot?.full) setReady(false);
+  }, [snapshot?.full]);
   const onReady = useCallback(() => setReady(true), []);
   const requestSeat = useCallback(
     (command: WorldSeatCommand) => {
@@ -658,32 +675,51 @@ export default function WorldVenueExperience({
         {lite ? (
           <div className={styles.emptyScene}>
             <p role="status">
-              {unavailable ? copy.webglUnavailable : copy.lightweight}
+              {snapshot?.full ? (
+                <span data-testid="venue-full">
+                  {label(
+                    "The floor is full. Retrying every 5 seconds.",
+                    "공연장이 만석입니다. 5초마다 입장을 다시 시도합니다.",
+                    "満員です。5秒ごとに再試行します。",
+                  )}{" "}
+                  <a href="/listen">
+                    {label("Listen now", "청취 페이지로 이동", "音声で参加")}
+                  </a>
+                </span>
+              ) : unavailable ? (
+                copy.webglUnavailable
+              ) : (
+                copy.lightweight
+              )}
             </p>
           </div>
         ) : (
           <>
-            <Canvas
-              assetManifest={assetManifest}
-              snapshot={snapshot}
-              renderer={renderer}
-              quality={quality}
-              reducedStageMotion={reducedStageMotion}
-              musicElement={player.audioRef}
-              getSharedClock={player.getSharedClock}
-              diagnosticsAllowed={diagnosticsAllowed}
-              inputBlocked={inputBlocked}
-              chatBubbles={!clean && showBubbles ? chat.bubbles : undefined}
-              selectedGuestId={liveSelectedGuest?.id ?? liveProfileGuest?.id ?? null}
-              onSelectGuest={selectGuest}
-              onUnavailable={onUnavailable}
-              onReady={onReady}
-              onRenderResolution={setRenderResolution}
-              onPose={publishPose}
-              onGesture={publishGesture}
-              onSeatAction={requestSeat}
-              onSeatPrompt={setSeatPrompt}
-            />
+            {/* Let the room handshake and first HUD paint precede WebGL startup.
+                A full room never needs to load the 3D scene. */}
+            {snapshot && (
+              <Canvas
+                assetManifest={assetManifest}
+                snapshot={snapshot}
+                renderer={renderer}
+                quality={quality}
+                reducedStageMotion={reducedStageMotion}
+                musicElement={player.audioRef}
+                getSharedClock={player.getSharedClock}
+                diagnosticsAllowed={diagnosticsAllowed}
+                inputBlocked={inputBlocked}
+                chatBubbles={!clean && showBubbles ? chat.bubbles : undefined}
+                selectedGuestId={liveSelectedGuest?.id ?? liveProfileGuest?.id ?? null}
+                onSelectGuest={selectGuest}
+                onUnavailable={onUnavailable}
+                onReady={onReady}
+                onRenderResolution={setRenderResolution}
+                onPose={publishPose}
+                onGesture={publishGesture}
+                onSeatAction={requestSeat}
+                onSeatPrompt={setSeatPrompt}
+              />
+            )}
             {!ready && (
               <div className={styles.loading}>
                 <strong role="status">{copy.worldLoading}</strong>
@@ -735,6 +771,16 @@ export default function WorldVenueExperience({
         program={program}
         reducedEffects={reducedStageMotion}
         controls={{
+          lookSpeed: speed,
+          setLookSpeed: (v) => {
+            const next = lookSpeed(v);
+            changeSpeed(next);
+            try {
+              localStorage.setItem("first-stage:look-speed", String(next));
+            } catch {
+              /* optional */
+            }
+          },
           cameraMode,
           hide: () => {
             setClean(true);

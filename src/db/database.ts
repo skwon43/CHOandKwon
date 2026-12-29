@@ -6,6 +6,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { Kysely, PGliteDialect, PostgresDialect } from "kysely";
 import pg from "pg";
 import { assertWorldPreviewStorage } from "../venue/world-environment";
+import { createMetricFlush } from "./metric-flush";
 import { createSnapshotQueue } from "./snapshot-queue";
 import type { Database } from "./types";
 
@@ -13,6 +14,7 @@ type DatabaseGlobals = typeof globalThis & {
   kcPglitePromise?: Promise<PGlite>;
   kcDatabase?: Kysely<Database>;
   kcSnapshotQueue?: ReturnType<typeof createSnapshotQueue>;
+  kcMetricFlush?: ReturnType<typeof createMetricFlush>;
 };
 
 const globals = globalThis as DatabaseGlobals;
@@ -133,6 +135,17 @@ export function persistDatabase(record?: SnapshotTiming) {
   };
   globals.kcSnapshotQueue ??= createSnapshotQueue();
   return globals.kcSnapshotQueue(persist);
+}
+
+// Supabase persists these counters at COMMIT. Do not block local world
+// leases on one full PGlite archive export per crowd member.
+export function persistLocalMetrics() {
+  if (connectionString || isProductionBuild) return;
+  globals.kcMetricFlush ??= createMetricFlush(
+    () => persistDatabase(),
+    () => console.error("Local metric snapshot failed"),
+  );
+  globals.kcMetricFlush();
 }
 
 globals.kcPglitePromise = pglitePromise;

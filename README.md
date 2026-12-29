@@ -313,3 +313,7 @@ Chrome의 공연자와 관객 세션에서 프로젝트 WAV의 앞 25초를 두 
 ## SUBLEVEL 01 공연장 UI 미리보기
 
 로컬 테스트용 사본에서 `npm run build` 후 `node scripts/verify-venue-local.mjs rehearsal`을 실행한다. 테스트용 Chrome 창에서 **Join listening**을 누르면 개인 리허설을 시작할 수 있다. 창을 닫으면 해당 서버가 종료된다. 공연 중 상단에서 공연자 콘솔과 몰입 모드를 열고, Esc로 메뉴에 복귀한다. [조작법 및 자동 검증](docs/VENUE_UI_01_07_KO.md)
+
+## 출시 준비 01–10
+
+[기능별 동작, 검증 명령과 운영 전환 순서](docs/LAUNCH_01_10_KO.md)를 참고한다. 로컬 SMTP·외부 마이크 송출 없이 격리한 환경에서 테스트한다. `WORLD_AUDIENCE_LIMIT`은 선택적인 3D 관객 입장 상한, `KC_SUPPORT_EMAIL`은 공개 문의처다. `KC_REACTION_TIMELINE=1`은 0026 적용을 확인한 뒤 `KC_SHOW_METRICS=1`과 함께 사용한다.

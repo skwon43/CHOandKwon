@@ -273,7 +273,21 @@ async function checkSpeech() {
         track.paused ||
         track.muted
       )
-        throw Error("Audio path interrupted");
+        throw Error(
+          `Audio path interrupted ${JSON.stringify({
+            at: Math.round(now - began),
+            phase,
+            voiceMuted: voice.muted,
+            voicePaused: voice.paused,
+            voiceVolume: voice.volume,
+            replaced: voice.srcObject !== stream,
+            state: stream?.getAudioTracks()[0]?.readyState,
+            musicPaused: track.paused,
+            musicMuted: track.muted,
+            musicReady: track.readyState,
+            rtc: window.soundProbe.peer?.connectionState,
+          })}`,
+        );
       if (phase === "quiet" && now - last > 1250 && volume === 1) {
         ready = now;
         phase = "waiting";

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { label } from "../../i18n/launch";
 import { defaultLocale } from "../../i18n/messages";
 import { publicShowcaseMessages } from "../../i18n/public-showcase-messages";
 import { showcaseReservationMessages } from "../../i18n/showcase-reservation-messages";
@@ -13,11 +14,11 @@ import {
   PublicPerformanceList,
   useLocalScheduleTimeZone,
 } from "./public-performance-view";
+import styles from "./public-schedule.module.css";
 import { localScheduleDay } from "./public-schedule-dates";
 import { publicEditionHref } from "./public-schedule-links";
-import styles from "./public-schedule.module.css";
-import { EditionDetails } from "./schedule-view";
 import sectionStyles from "./schedule.module.css";
+import { EditionDetails } from "./schedule-view";
 
 const copy = publicShowcaseMessages[defaultLocale];
 const scheduleCopy = showcaseScheduleMessages[defaultLocale];
@@ -170,6 +171,19 @@ export function CopyScheduleLink({ path }: { path: string }) {
   const [copied, setCopied] = useState(false);
   const [fallback, setFallback] = useState<string>();
 
+  const [canShare, enableShare] = useState(false);
+  useEffect(() => enableShare(typeof navigator.share === "function"), []);
+  async function share() {
+    const url = new URL(path, window.location.origin).href;
+    try {
+      await navigator.share({ url, title: document.title });
+      setFallback(undefined);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setFallback(url);
+      setCopied(false);
+    }
+  }
   async function copyLink() {
     const href = new URL(path, window.location.origin).href;
     try {
@@ -185,6 +199,11 @@ export function CopyScheduleLink({ path }: { path: string }) {
   return (
     <div className={styles.share}>
       <div className={sectionStyles.controls}>
+        {canShare && (
+          <ServiceButton onClick={share} data-testid="set-share">
+            {label("Share", "공유하기", "共有")}
+          </ServiceButton>
+        )}
         <ServiceButton onClick={copyLink}>{copy.copyLink}</ServiceButton>
         <span aria-live="polite" className={styles.byline}>
           {copied ? copy.linkCopied : ""}

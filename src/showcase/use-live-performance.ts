@@ -15,7 +15,11 @@ import {
 } from "./live-vocal-chain";
 import { captureMicrophoneError, type MicrophoneError } from "./microphone-error";
 
-import { waitForIceGathering, watchVoiceConnection } from "./voice-connection";
+import {
+  waitForIceGathering,
+  watchVoiceConnection,
+  watchVoiceTrack,
+} from "./voice-connection";
 import { summarizeVoice, type VoiceSample } from "./voice-diagnostics";
 import { createVoiceStandby } from "./voice-standby";
 
@@ -114,13 +118,19 @@ export function useLivePerformance(
       const devices = (await navigator.mediaDevices.enumerateDevices()).filter(
         (device) => device.kind === "audioinput",
       );
-      if (active) setMicrophoneDevices(devices);
+      if (!active) return;
+      setMicrophoneDevices(devices);
+      if (devices.some((d) => d.deviceId))
+        setSelectedMicrophoneId((id) =>
+          id && !devices.some((d) => d.deviceId === id) ? "" : id,
+        );
     }
-    void refreshDevices().catch(() => undefined);
-    navigator.mediaDevices.addEventListener("devicechange", refreshDevices);
+    const refresh = () => void refreshDevices().catch(() => undefined);
+    refresh();
+    navigator.mediaDevices.addEventListener("devicechange", refresh);
     return () => {
       active = false;
-      navigator.mediaDevices.removeEventListener("devicechange", refreshDevices);
+      navigator.mediaDevices.removeEventListener("devicechange", refresh);
     };
   }, [allowMicrophone]);
 
@@ -188,6 +198,7 @@ export function useLivePerformance(
     >();
     let audiencePeer: RTCPeerConnection | null = null;
     let unwatch: (() => void) | undefined;
+    let unwatchTrack: (() => void) | undefined;
     let handshakeTimer: number | undefined;
     let answerRetry: number | undefined;
     let artistSender: string | null = null;
@@ -339,6 +350,8 @@ export function useLivePerformance(
       window.clearTimeout(answerRetry);
       unwatch?.();
       unwatch = undefined;
+      unwatchTrack?.();
+      unwatchTrack = undefined;
       const previous = audiencePeer;
       audiencePeer = null;
       artistSender = null;
@@ -415,7 +428,7 @@ export function useLivePerformance(
       for (const track of stream.getTracks()) {
         const sender = connection.addTrack(track, stream);
         const parameters = sender.getParameters();
-        parameters.encodings ??= [{}];
+        if (!parameters.encodings?.length) parameters.encodings = [{}];
         parameters.encodings[0].maxBitrate = 128_000;
         parameters.encodings[0].priority = "high";
         void sender.setParameters(parameters).catch(() => undefined);
@@ -451,18 +464,14 @@ export function useLivePerformance(
       artistSender = message.senderId;
       // A track event can precede the first packet. Do not keep a silent
       // connection forever if an answer disappears during signaling.
-      handshakeTimer = window.setTimeout(() => {
+      const recover = () => {
         if (audiencePeer !== connection || !canReceive()) return;
         closeAudiencePeer("connecting");
         resetListener = true;
         listenerReady();
-      }, 8000);
-      unwatch = watchVoiceConnection(connection, () => {
-        if (audiencePeer !== connection || !canReceive()) return;
-        closeAudiencePeer("connecting");
-        resetListener = true;
-        listenerReady();
-      });
+      };
+      handshakeTimer = window.setTimeout(recover, 8000);
+      unwatch = watchVoiceConnection(connection, recover);
       connection.addEventListener("track", (event) => {
         if (!canReceive() || audiencePeer !== connection) return;
         const stream = event.streams[0] ?? new MediaStream([event.track]);
@@ -470,7 +479,10 @@ export function useLivePerformance(
           if (audiencePeer === connection) closeAudiencePeer();
         });
         const connected = () => {
-          if (audiencePeer === connection) window.clearTimeout(handshakeTimer);
+          if (audiencePeer !== connection) return;
+          window.clearTimeout(handshakeTimer);
+          unwatchTrack?.();
+          unwatchTrack = watchVoiceTrack(event.track, recover);
         };
         if (event.track.muted)
           event.track.addEventListener("unmute", connected, { once: true });
@@ -642,6 +654,8 @@ export function useLivePerformance(
         for (const value of body.messages) consume(value);
         // A performer-ready in the same batch already announced this listener.
         if (firstPoll && !joinedWire) listenerReady();
+        if (firstPoll && !isPerformer && canReceive())
+          standby.prepare(() => canReceive() && navigator.onLine && !audiencePeer);
       } catch {
         if (!lifetime.signal.aborted && pollRequest === request) {
           failures = Math.min(5, failures + 1);

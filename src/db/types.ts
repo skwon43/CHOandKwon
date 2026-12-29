@@ -273,6 +273,7 @@ export type Database = WorldSocialDatabase &
     showcase_operation_audit: ShowcaseOperationAuditTable;
     showcase_control_actions: ShowcaseControlActionTable;
     showcase_metrics: {
+      reaction_bins: ColumnType<number[] | null, number[] | undefined, number[]>;
       performance_id: string;
       peak: number;
       entries: number;

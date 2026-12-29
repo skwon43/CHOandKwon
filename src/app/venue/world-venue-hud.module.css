@@ -499,12 +499,16 @@
   color: var(--hud-accent);
   font-size: 0.8rem;
 }
+.encore span[data-testid="ovation"]:not(:has(+ [data-testid="rally-cue"])),
 .encore span[data-testid="rally-cue"] {
   position: absolute;
   bottom: calc(100% + 0.3rem);
   right: 0;
   padding: 0.32rem 0.5rem;
   background: #0b0b10;
+}
+.encore span[data-testid="ovation"]:has(+ [data-testid="rally-cue"]) {
+  display: none;
 }
 .energy {
   color: #9cd8d1;

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { isSameOrigin } from "../../../../auth/request-origin";
 import { getSession } from "../../../../auth/server";
+import { limitedJson } from "../../../../http/limited-json";
 import { getPresenceProfile } from "../../../../profile/repository";
 import { freeRelay } from "../../../../showcase/free-relay";
 import { voiceRelay } from "../../../../showcase/ice-servers";
@@ -84,7 +85,9 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   if (request.headers.get("sec-fetch-site") === "cross-site" || !isSameOrigin(request))
     return error("Forbidden", 403);
-  const parsed = liveSignalSchema.safeParse(await request.json().catch(() => null));
+  const payload = await limitedJson(request, 131072);
+  if (payload.status !== 200) return error("Invalid live signal", payload.status);
+  const parsed = liveSignalSchema.safeParse(payload.value);
   if (!parsed.success) return error("Invalid live signal", 400);
   const message = parsed.data;
   const [show, session] = await Promise.all([

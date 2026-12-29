@@ -626,6 +626,10 @@ async function verifyLayout(browser, fixture, prepared, current) {
       await check.goto("/showcases/manage");
       assert.equal(await check.getByTestId("operator-pulse").count(), allowed ? 1 : 0);
       assert.equal(
+        await check.getByTestId("operator-readiness").count(),
+        allowed ? 1 : 0,
+      );
+      assert.equal(
         (await check.request.get("/api/showcase/operations")).status(),
         allowed ? 200 : 403,
       );
@@ -641,6 +645,15 @@ async function verifyLayout(browser, fixture, prepared, current) {
     const timeZone = width === 390 ? "Asia/Seoul" : "America/New_York";
     const page = await browserPage(browser, size, timeZone);
     try {
+      if (width === 390)
+        await page.addInitScript(() => {
+          Object.defineProperty(navigator, "share", {
+            configurable: true,
+            value: async ({ url }) => {
+              window.lastShared = url;
+            },
+          });
+        });
       await page.goto("/showcases");
       await page
         .getByRole("heading", { name: "Live & Upcoming", exact: true })
@@ -686,6 +699,13 @@ async function verifyLayout(browser, fixture, prepared, current) {
       }
       if (width === 390) {
         await page.getByTestId("set-countdown").waitFor();
+        await page.getByTestId("set-share").first().click();
+        assert.equal(await page.evaluate(() => window.lastShared), page.url());
+        const title = await page
+          .locator('meta[property="og:title"]')
+          .getAttribute("content");
+        assert.ok(title.includes(" · "));
+        console.log("PASS native share URL via browser stub and public metadata");
         await page.getByTestId("set-going").click();
         await page.reload();
         await page.locator('[data-testid="set-going"][aria-pressed="true"]').waitFor();
@@ -995,6 +1015,13 @@ async function exercise() {
     follower: await apiContext(fixture.follower.storage),
     guest: await apiContext(),
   };
+  // A restart reopens the local PGlite archive. Record this separately
+  // from the latency of the operator write and the 360s live set.
+  const cold = Date.now();
+  const ready = await apis.guest.get(publicApi, { timeout: 60000 });
+  assert.equal(ready.status(), 200);
+  await ready.dispose();
+  console.log("Cold schedule read ms", Date.now() - cold);
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     const prepared = await prepare(browser, fixture, apis);

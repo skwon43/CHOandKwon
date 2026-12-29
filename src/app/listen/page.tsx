@@ -6,6 +6,7 @@ import { useShowcasePlayer } from "../playback/showcase-player";
 import { ServiceButton, ServiceLink } from "../service-ui";
 import { publicPerformanceHref } from "../showcases/public-schedule-links";
 import styles from "./listen.module.css";
+import { Standby } from "./standby";
 
 export default function Listen() {
   const { player, currentPerformance: show, listen } = useShowcasePlayer();
@@ -56,6 +57,9 @@ export default function Listen() {
             {label("Join the 3D floor", "3D 공연장 입장", "3Dフロアへ")}
           </ServiceLink>
         </div>
+        {connected && !show && (
+          <Standby key={next?.id} next={next} clock={player.lastServerTime} />
+        )}
         <ListenerMixPanel />
         <p>
           {label(
@@ -65,7 +69,7 @@ export default function Listen() {
           )}
         </p>
         <div className={styles.row}>
-          {next && (
+          {next && show && (
             <ServiceLink href={publicPerformanceHref(next.id)}>
               {label("Up next", "다음 공연", "次の公演")} · {next.artistName}
             </ServiceLink>

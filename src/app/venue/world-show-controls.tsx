@@ -6,16 +6,20 @@ import type { WorldGuest } from "../../venue/world-contract";
 import {
   artistGestures,
   type CameraMode,
+  clubLooks,
   commands,
   defaultStyle,
   type LiveCommand,
   type Program,
   type ShowDesk,
   type Style,
+  tryLook,
 } from "../../venue/world-show";
 import { ProgramEditor } from "./world-program-editor";
 import styles from "./world-show-controls.module.css";
 export type VenueControls = {
+  lookSpeed: number;
+  setLookSpeed: (v: number) => void;
   cameraMode: CameraMode;
   hide: () => void;
   photo: () => void;
@@ -201,31 +205,47 @@ const copy = {
 }[defaultLocale];
 export function ViewControls({ controls }: { controls: VenueControls }) {
   return (
-    <label>
-      {copy.camera}
-      <select
-        data-testid="venue-camera"
-        value={controls.cameraMode}
-        onChange={(e) => controls.setCameraMode(e.target.value as CameraMode)}
-      >
-        {(
-          [
-            "follow",
-            "eyes",
-            "stage",
-            "cinema",
-            "portrait",
-            "shoulder",
-            "crane",
-            "free",
-          ] as const
-        ).map((mode) => (
-          <option key={mode} value={mode}>
-            {copy[mode]}
-          </option>
-        ))}
-      </select>
-    </label>
+    <>
+      <label>
+        {copy.camera}
+        <select
+          data-testid="venue-camera"
+          value={controls.cameraMode}
+          onChange={(e) => controls.setCameraMode(e.target.value as CameraMode)}
+        >
+          {(
+            [
+              "follow",
+              "eyes",
+              "stage",
+              "cinema",
+              "portrait",
+              "shoulder",
+              "crane",
+              "free",
+            ] as const
+          ).map((mode) => (
+            <option key={mode} value={mode}>
+              {copy[mode]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span>{label("Look speed", "시점 감도", "視点感度")}</span>
+        <select
+          data-testid="look-speed"
+          value={controls.lookSpeed}
+          onChange={(e) => controls.setLookSpeed(Number(e.target.value))}
+        >
+          {[0.5, 0.75, 1, 1.25, 1.5, 2].map((v) => (
+            <option key={v} value={v}>
+              {v}×
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
   );
 }
 export function SoundControls({ controls }: { controls: VenueControls }) {
@@ -474,42 +494,89 @@ function Wardrobe({
 }) {
   const [selection, select] = useState<Style>();
   const current = selection ?? guest.style ?? defaultStyle(guest.id);
+  const [previous, remember] = useState<Style>();
+  function apply(next: Style) {
+    remember(current);
+    select(next);
+    save(next);
+  }
   return (
-    <details className={styles.wardrobe}>
-      <summary>{copy.avatar}</summary>
-      {(["outfit", "tone", "cut", "hair", "shape"] as const).map((key, i) => {
-        const count = [12, 8, 4, 6, 4][i];
-        function step(delta: number) {
-          const next = { ...current, [key]: (current[key] + count + delta) % count };
-          select(next);
-          save(next);
-        }
-        return (
-          <div key={key}>
-            <span>{copy[key]}</span>
-            <button
-              aria-label={`${copy[key]} −`}
-              type="button"
-              onClick={() => step(-1)}
-            >
-              −
-            </button>
-            <output>
-              {current[key] + 1} / {count}
-            </output>
-            <button
-              aria-label={`${copy[key]} +`}
-              data-testid={`style-${key}`}
-              type="button"
-              onClick={() => step(1)}
-            >
-              +
-            </button>
-          </div>
-        );
-      })}
+    <section className={styles.wardrobe} aria-label={copy.avatar}>
+      <h4>{label("Quick looks", "추천 스타일", "おすすめスタイル")}</h4>
+      <div className={styles.looks}>
+        {clubLooks.map((look) => (
+          <button
+            key={look.name}
+            type="button"
+            data-testid={`look-${look.name}`}
+            aria-pressed={
+              look.outfit === current.outfit &&
+              look.hair === current.hair &&
+              look.cut === current.cut
+            }
+            onClick={() => apply(tryLook(current, look))}
+          >
+            <i aria-hidden="true" style={{ background: look.color }} />
+            {look.name}
+          </button>
+        ))}
+        <button
+          type="button"
+          data-testid="look-undo"
+          disabled={!previous}
+          onClick={() => {
+            if (previous) {
+              select(previous);
+              save(previous);
+              remember(undefined);
+            }
+          }}
+        >
+          {label("Undo", "되돌리기", "元に戻す")}
+        </button>
+        <button
+          type="button"
+          data-testid="look-reset"
+          onClick={() => apply(defaultStyle(guest.id))}
+        >
+          {label("Default", "기본 외형", "初期設定")}
+        </button>
+      </div>
+      <details>
+        <summary data-testid="wardrobe-toggle">{copy.avatar}</summary>
+        {(["outfit", "tone", "cut", "hair", "shape"] as const).map((key, i) => {
+          const count = [12, 8, 4, 6, 4][i];
+          function step(delta: number) {
+            const next = { ...current, [key]: (current[key] + count + delta) % count };
+            apply(next);
+          }
+          return (
+            <div key={key}>
+              <span>{copy[key]}</span>
+              <button
+                aria-label={`${copy[key]} −`}
+                type="button"
+                onClick={() => step(-1)}
+              >
+                −
+              </button>
+              <output>
+                {current[key] + 1} / {count}
+              </output>
+              <button
+                aria-label={`${copy[key]} +`}
+                data-testid={`style-${key}`}
+                type="button"
+                onClick={() => step(1)}
+              >
+                +
+              </button>
+            </div>
+          );
+        })}
+      </details>
       <p>{copy.saved}</p>
-    </details>
+    </section>
   );
 }
 export function LiveDesk({

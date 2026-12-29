@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { label } from "../../i18n/launch";
 import { eventCalendar, remaining } from "../../showcase/calendar";
 import type { PublicPerformance } from "../../showcase/public-schedule";
+import { attendanceChanged, attendancePrefix } from "../../showcase/reminder";
 import { ServiceButton, ServiceLink } from "../service-ui";
 import { saveFile } from "./export";
 import { PrintCard } from "./print-card";
@@ -18,7 +19,7 @@ export function SetTools({
   link?: boolean;
 }) {
   const [now, tick] = useState(serverTimeMs);
-  const key = `kc:attend:${show.id}`;
+  const key = `${attendancePrefix}${show.id}`;
   const [saved, mark] = useState(false);
   const [error, fail] = useState(false);
   const scheduled = show.status === "scheduled";
@@ -62,6 +63,7 @@ export function SetTools({
                 if (saved) localStorage.removeItem(key);
                 else localStorage.setItem(key, show.startsAt);
                 mark(!saved);
+                window.dispatchEvent(new Event(attendanceChanged));
                 fail(false);
               } catch {
                 fail(true);
@@ -70,9 +72,9 @@ export function SetTools({
           >
             {saved
               ? label(
-                  "✓ Going · this device",
-                  "✓ 관람 예정 · 이 기기",
-                  "✓ 参加予定 · この端末",
+                  "✓ Going · 10 min alert here",
+                  "✓ 관람 예정 · 사이트에서 10분 전 알림",
+                  "✓ 参加予定 · サイトで10分前に通知",
                 )
               : label("Mark as going", "관람 예정 표시", "参加予定にする")}
           </ServiceButton>

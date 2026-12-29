@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { isPublicId } from "../../../../discovery/query";
 import { defaultLocale, messages } from "../../../../i18n/messages";
 import { publicShowcaseMessages } from "../../../../i18n/public-showcase-messages";
@@ -22,9 +23,45 @@ import sectionStyles from "../../schedule.module.css";
 const copy = publicShowcaseMessages[defaultLocale];
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+const fallback: Metadata = {
   title: `${copy.performance} · ${messages[defaultLocale].productName}`,
 };
+
+const lookup = cache(async (publicId: string) => {
+  const now = new Date();
+  return { now, performance: await getPublicPerformance(publicId, now) };
+});
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ publicId: string }>;
+}): Promise<Metadata> {
+  const { publicId } = await params;
+  if (!isPublicId(publicId)) return fallback;
+  try {
+    const { performance: set } = await lookup(publicId);
+    if (
+      !set ||
+      (set.status !== "scheduled" && set.status !== "live") ||
+      !set.artistName ||
+      !set.title
+    )
+      return fallback;
+    const title = [set.artistName, set.title, messages[defaultLocale].productName].join(
+      " · ",
+    );
+    const description = new Date(set.startsAt).toUTCString();
+    return {
+      title,
+      description,
+      openGraph: { title, description, type: "website" },
+      twitter: { card: "summary", title, description },
+    };
+  } catch {
+    return fallback;
+  }
+}
 
 export default async function PublicPerformancePage({
   params,
@@ -34,10 +71,10 @@ export default async function PublicPerformancePage({
   const { publicId } = await params;
   if (!isPublicId(publicId)) notFound();
 
-  const now = new Date();
+  let now: Date;
   let performance: PublicPerformance | undefined;
   try {
-    performance = await getPublicPerformance(publicId, now);
+    ({ performance, now } = await lookup(publicId));
   } catch {
     return (
       <DiscoveryShell>

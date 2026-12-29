@@ -1,8 +1,9 @@
 import "server-only";
 
 import { sql } from "kysely";
-import { database, persistDatabase } from "../db/database";
+import { database, persistLocalMetrics } from "../db/database";
 import type { LiveSignal } from "./live-signals";
+import { reactionBin } from "./reaction-bins";
 import { metricsEnabled, recordSet } from "./set-metrics";
 
 const expiredBefore = sql<Date>`clock_timestamp() - interval '30 seconds'`;
@@ -12,7 +13,7 @@ export async function publishLiveSignal(message: LiveSignal, artist: boolean) {
     // Serializing inserts per performance keeps committed IDs in cursor order.
     const performance = await tx
       .selectFrom("performances")
-      .select("public_id")
+      .select(["public_id", "starts_at", "ends_at"])
       .where("public_id", "=", message.performanceId)
       .where("status", "in", ["scheduled", "live"])
       .where("starts_at", "<=", sql<Date>`clock_timestamp()`)
@@ -42,10 +43,15 @@ export async function publishLiveSignal(message: LiveSignal, artist: boolean) {
         target_id: "targetId" in message ? message.targetId : null,
         message: JSON.stringify(message),
       })
-      .returning("id")
+      .returning(["id", "sent_at"])
       .executeTakeFirstOrThrow();
     if (message.type === "reaction" && !artist)
-      await recordSet(tx, message.performanceId, { reactions: 1 });
+      await recordSet(
+        tx,
+        message.performanceId,
+        { reactions: 1 },
+        reactionBin(performance.starts_at, performance.ends_at, entry.sent_at),
+      );
     if (message.type === "offer")
       await recordSet(tx, message.performanceId, { offers: 1 });
     if (message.type === "answer")
@@ -58,7 +64,7 @@ export async function publishLiveSignal(message: LiveSignal, artist: boolean) {
     message.type === "reaction" &&
     !artist
   )
-    await persistDatabase();
+    persistLocalMetrics();
   return result;
 }
 

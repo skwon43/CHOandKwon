@@ -112,6 +112,19 @@ try {
   console.log("PASS Save-Data Lite, simulated keyboard and manual 3D", b.version());
   if (!(await p.getByTestId("venue-camera").isVisible()))
     await p.getByTestId("world-header-settings").click();
+  const speed = p.getByTestId("look-speed");
+  await speed.selectOption("1.5");
+  assert.equal(await speed.inputValue(), "1.5");
+  const wardrobe = p.getByTestId("wardrobe-toggle");
+  const heat = p.getByTestId("look-Heat");
+  await heat.tap();
+  assert.equal(await heat.getAttribute("aria-pressed"), "true");
+  await p.getByTestId("look-undo").tap();
+  assert.ok(await p.getByTestId("look-undo").isDisabled());
+  await wardrobe.tap();
+  await p.getByTestId("style-outfit").waitFor({ state: "visible" });
+  await wardrobe.tap();
+  console.log("PASS look sensitivity, Heat preset and undo");
   for (const mode of ["free", "cinema"]) {
     await p.getByTestId("venue-camera").selectOption(mode);
     await p.waitForFunction((m) => window.venueRenderSnapshot().cameraMode === m, mode);

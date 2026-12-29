@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { isSameOrigin } from "../../../../auth/request-origin";
-import { database, persistDatabase } from "../../../../db/database";
+import {
+  database,
+  persistDatabase,
+  persistLocalMetrics,
+} from "../../../../db/database";
+import { limitedJson } from "../../../../http/limited-json";
 import { currentWorldShow } from "../../../../showcase/repository";
 import { metricsEnabled, recordSet } from "../../../../showcase/set-metrics";
 import {
@@ -63,15 +68,9 @@ export async function POST(request: Request) {
   }
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json")
     return deny(415);
-  const payload = await request.text();
-  if (payload.length > 2048) return deny(413);
-  let body: unknown;
-  try {
-    body = JSON.parse(payload);
-  } catch {
-    return deny(400);
-  }
-  const parsed = worldMessage.safeParse(body);
+  const body = await limitedJson(request, 2048);
+  if (body.status !== 200) return deny(body.status);
+  const parsed = worldMessage.safeParse(body.value);
   if (!parsed.success) return deny(400);
 
   const roomKey = worldRoomKey(member.mode);
@@ -144,15 +143,20 @@ export async function POST(request: Request) {
         .execute();
     }
     // No write for a pure heartbeat until at most four seconds of the lease remain.
-    if (next.changed || message.type !== "sync" || message.pose || expiry - now <= 4000)
+    if (
+      next.changed ||
+      (!next.snapshot.full &&
+        (message.type !== "sync" || message.pose || expiry - now <= 4000))
+    )
       await transaction
         .updateTable("world_preview_rooms")
         .set({ state: JSON.stringify(next.state) })
         .where("room_key", "=", roomKey)
         .execute();
-    return { ...next, stored: !!save || measured };
+    return { ...next, savedStyle: !!save, measured };
   });
-  if (result.stored) await persistDatabase();
+  if (result.savedStyle) await persistDatabase();
+  else if (result.measured) persistLocalMetrics();
   if (member.mode === "preview" && result.changed) await notifyWorldChange();
   return Response.json(result.snapshot, { headers });
 }

@@ -51,6 +51,9 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
     let channelToken = "";
     let seatTransition = false;
     let alone = false;
+    let full = false,
+      quietRounds = 0;
+    let previous: WorldSnapshot | undefined;
     let failures = 0;
     let current: AbortController | undefined;
 
@@ -92,7 +95,7 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
           config: { private: true, broadcast: { self: false } },
         })
         .on("broadcast", { event: "changed" }, () => {
-          if (!document.hidden) arm(movingInterval);
+          if (!document.hidden && !full) arm(movingInterval);
         })
         .subscribe();
       refresh = window.setInterval(() => {
@@ -230,6 +233,24 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
           }
         }
         failures = 0;
+        full = !!next.full;
+        const last = previous;
+        quietRounds =
+          next.active &&
+          last?.active &&
+          !next.crowd &&
+          !next.desk &&
+          !next.gesture &&
+          !pose &&
+          next.guests.length === last.guests.length &&
+          next.guests.every(
+            (guest, i) =>
+              guest.id === last.guests[i].id &&
+              guest.sequence === last.guests[i].sequence,
+          )
+            ? Math.min(6, quietRounds + 1)
+            : 0;
+        previous = next;
         alone = next.active && next.guests.length === 1;
         const stillPresent = next.guests.some(({ id }) => id === next.selfId);
         joined = next.active || stillPresent;
@@ -280,9 +301,13 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
           gesture.current ||
           consent.current !== null;
         arm(
-          pending && !failures
-            ? movingInterval
-            : roomInterval(document.hidden, alone, failures),
+          full && !failures
+            ? document.hidden
+              ? 15000
+              : 5000
+            : pending && !failures
+              ? movingInterval
+              : roomInterval(document.hidden, alone, failures, quietRounds),
         );
       }
     }
