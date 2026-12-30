@@ -1,6 +1,6 @@
 import { FogExp2, Points, Scene, SpotLight } from "three";
 import { expect, it } from "vitest";
-import { createNight, houseCue } from "../src/venue/world-night";
+import { artistFocus, createNight, houseCue } from "../src/venue/world-night";
 
 it("opens with one blackout, isolates the stage, then fades in the rig", () => {
   expect(houseCue(0.4, true, false)).toEqual({ blackout: 1, key: 0, rig: 0 });
@@ -10,6 +10,14 @@ it("opens with one blackout, isolates the stage, then fades in the rig", () => {
   expect(houseCue(82, true, false)).toMatchObject({ blackout: 0, rig: 1 });
 });
 
+it("hands the artist light back to the opening and final credit", () => {
+  expect(artistFocus(1, 60, true, 1.6)).toBe(0);
+  expect(artistFocus(20, 60, false, -1)).toBe(0);
+  expect(artistFocus(20, 60, true, -1)).toBeCloseTo(0.54);
+  expect(artistFocus(20, 60, true, 1.6)).toBeCloseTo(1);
+  expect(artistFocus(20, 60, false, 3.2)).toBe(0);
+  expect(artistFocus(58, 60, true, 1.6)).toBe(0);
+});
 it("skips blackout for standby and reduced motion", () => {
   for (const t of [0, 0.45, 1, 3]) {
     expect(houseCue(t, false, false).blackout).toBe(0);

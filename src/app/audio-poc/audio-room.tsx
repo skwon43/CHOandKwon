@@ -97,9 +97,9 @@ function VoiceDiagnostics() {
               {live.isPerformer && (
                 <small>
                   {label(
-                    "Sample from one listener",
-                    "관객 한 명 기준",
-                    "観客1人の測定値",
+                    "One listener at a time · rotating sample",
+                    "관객 한 명씩 순서대로 측정 중",
+                    "観客1人ずつ順番に計測中",
                   )}
                 </small>
               )}
@@ -811,7 +811,15 @@ function ShowcaseRoom() {
                     ? showcaseCopy.microphoneStop
                     : showcaseCopy.microphoneStart}
                 </button>
-                <p role="status">{microphoneStatus}</p>
+                <p role="status" data-testid="mic-input-status">
+                  {live.inputInterrupted
+                    ? label(
+                        "Microphone input interrupted. Check your headset, or stop the mic and select another input.",
+                        "마이크 입력이 끊겼습니다. 헤드셋을 확인하거나 마이크를 끄고 다른 입력을 선택하세요.",
+                        "マイク入力が中断しました。ヘッドセットを確認するか、マイクを止めて別の入力を選んでください。",
+                      )
+                    : microphoneStatus}
+                </p>
                 <VocalControls />
                 {live.microphone === "live" && (
                   <p

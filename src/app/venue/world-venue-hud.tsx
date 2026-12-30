@@ -277,11 +277,15 @@ export default function WorldVenueHud({
   useEffect(() => {
     if (!readyForPlay) return;
     window.addEventListener("resize", release);
+    window.addEventListener("pagehide", release);
+    window.screen.orientation?.addEventListener?.("change", release);
     window.addEventListener("blur", release);
     document.addEventListener("visibilitychange", release);
     return () => {
       release();
       window.removeEventListener("resize", release);
+      window.removeEventListener("pagehide", release);
+      window.screen.orientation?.removeEventListener?.("change", release);
       window.removeEventListener("blur", release);
       document.removeEventListener("visibilitychange", release);
     };

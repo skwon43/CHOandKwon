@@ -104,6 +104,7 @@ export function useWorldChat(
     const next: WorldAvatarChatBubble[] = [];
     for (const row of rows) {
       if ((newestBubbleBySender.current.get(row.senderId) ?? 0) >= row.id) continue;
+      newestBubbleBySender.current.delete(row.senderId);
       newestBubbleBySender.current.set(row.senderId, row.id);
       next.push({
         guestId: row.senderId,
@@ -112,6 +113,13 @@ export function useWorldChat(
       });
     }
     if (!next.length) return;
+    // Keep deduplication bounded even during a long show with many speakers.
+    const recent = newestBubbleBySender.current;
+    while (recent.size > 512) {
+      const oldest = recent.keys().next().value;
+      if (oldest === undefined) break;
+      recent.delete(oldest);
+    }
     setBubbles((current) => {
       const bySender = new Map(
         current
@@ -155,13 +163,20 @@ export function useWorldChat(
     let failures = 0;
     let emptyReads = 0;
 
+    function offline() {
+      window.clearTimeout(timer);
+      if (!signal.aborted) setStatus("reconnecting");
+    }
+
     function schedule(delay: number) {
+      if (!navigator.onLine) return offline();
       window.clearTimeout(timer);
       if (!signal.aborted) timer = window.setTimeout(() => void poll(), delay);
     }
 
     async function poll() {
       if (polling || signal.aborted || !connectionId) return;
+      if (!navigator.onLine) return offline();
       polling = true;
       const cursor = after.current;
       let delay: number | undefined;
@@ -223,6 +238,7 @@ export function useWorldChat(
 
     wakePolling.current = wake;
     void poll();
+    window.addEventListener("offline", offline);
     window.addEventListener("online", wake);
     window.addEventListener("focus", wake);
     document.addEventListener("visibilitychange", wake);
@@ -235,6 +251,7 @@ export function useWorldChat(
         setLoadingOlder(false);
       }
       window.clearTimeout(timer);
+      window.removeEventListener("offline", offline);
       window.removeEventListener("online", wake);
       window.removeEventListener("focus", wake);
       document.removeEventListener("visibilitychange", wake);

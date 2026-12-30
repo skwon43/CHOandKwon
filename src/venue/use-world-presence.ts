@@ -248,7 +248,7 @@ export function useWorldPresence(assetManifest: WorldArtManifestUrl) {
               guest.id === last.guests[i].id &&
               guest.sequence === last.guests[i].sequence,
           )
-            ? Math.min(6, quietRounds + 1)
+            ? Math.min(18, quietRounds + 1)
             : 0;
         previous = next;
         alone = next.active && next.guests.length === 1;

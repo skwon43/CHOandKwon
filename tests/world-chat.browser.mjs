@@ -634,7 +634,10 @@ async function verifyChat(first, second) {
   const originalHeight = (await panel(left).boundingBox()).height;
   await left.getByTestId("world-chat-size").click();
   const expandedHeight = (await panel(left).boundingBox()).height;
-  assert.ok(originalHeight < 190 && expandedHeight > originalHeight);
+  assert.ok(
+    originalHeight < 190 && expandedHeight > originalHeight,
+    `Chat sizes: ${originalHeight} / ${expandedHeight}`,
+  );
   evidence.emptyChatPanelPx = { compact: originalHeight, expanded: expandedHeight };
   await left.getByTestId("world-chat-size").click();
   await canvas(left).focus();
@@ -991,7 +994,9 @@ async function verifyControls(first, second) {
       right: chat.right,
       bottom: chat.bottom,
       audioTop: audio.top,
-      movementTop: movement.top,
+      // The desktop layout hides the touch pad. A zero-size rect cannot overlap chat.
+      movementTop:
+        movement.height > 0 && movement.width > 0 ? movement.top : innerHeight,
       width: innerWidth,
       scrollWidth: document.documentElement.scrollWidth,
     };

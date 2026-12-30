@@ -300,6 +300,8 @@ async function seedExpiredHistory() {
         FROM pg_class WHERE oid='public.showcase_metrics'::regclass`);
       assert.deepEqual(security.rows, [{ rls: true, private: true }]);
       console.log("PASS local metrics RLS and grants");
+      await tx.query(`insert into venue_retention_status(trigger_kind,completed_at,removed,batch_limit_reached) values
+        ('scheduled',now()-interval '27 hours',37,true),('manual',now(),12,false)`);
       for (const table of ["showcase_operators", "showcase_content_operators"]) {
         await tx.query(
           `INSERT INTO ${table} (user_id,granted_at,expires_at)
@@ -625,6 +627,22 @@ async function verifyLayout(browser, fixture, prepared, current) {
     try {
       await check.goto("/showcases/manage");
       assert.equal(await check.getByTestId("operator-pulse").count(), allowed ? 1 : 0);
+      assert.equal(await check.getByTestId("cleanup-history").count(), allowed ? 1 : 0);
+      assert.equal(
+        await check.getByTestId("weekly-connections").count(),
+        allowed ? 1 : 0,
+      );
+      if (allowed) {
+        const cleanups = await check.getByTestId("cleanup-history").textContent();
+        assert.match(cleanups, /Scheduled.+\/ 37/);
+        assert.match(cleanups, /Manual.+\/ 12/);
+        assert.match(cleanups, /batch limit reached/);
+        assert.match(
+          await check.getByTestId("operator-readiness").textContent(),
+          /Chat cleanup · 26h · Review/,
+        );
+        assert.equal(await check.getByTestId("weekly-pairs").textContent(), "1");
+      }
       assert.equal(
         await check.getByTestId("operator-readiness").count(),
         allowed ? 1 : 0,

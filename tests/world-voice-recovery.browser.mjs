@@ -686,10 +686,29 @@ try {
   await artist
     .getByText("Your microphone is live for connected audience members.")
     .waitFor();
+  if (checkMix) {
+    const signal = (name) =>
+      artist.evaluate(
+        (eventName) =>
+          window.soundProbe.stream
+            .getAudioTracks()[0]
+            .dispatchEvent(new Event(eventName)),
+        name,
+      );
+    await signal("mute");
+    await expect(artist.getByTestId("mic-input-status")).toContainText(
+      "input interrupted",
+    );
+    await signal("unmute");
+    await expect(artist.getByTestId("mic-input-status")).toContainText("is live");
+    console.log("PASS simulated input interruption and recovery");
+  }
   if (stage) {
     await artist.waitForFunction(
       () => window.venueRenderSnapshot?.()?.headliner?.singing,
     );
+    await artist.waitForFunction(() => window.venueRenderSnapshot().artistFocus > 0.4);
+    console.log("PASS live artist focus light");
     await artist.getByTestId("world-panel-dance").click();
     for (const move of [8, 9]) {
       await artist.getByTestId(`world-dance-${move}`).click();

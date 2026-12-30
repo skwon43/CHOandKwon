@@ -119,6 +119,31 @@
   min-width: 0;
 }
 
+.rehearsal {
+  container-type: inline-size;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 38rem;
+  box-sizing: border-box;
+  border-inline-start: 2px solid var(--stage-accent);
+  padding: 1rem;
+  background: #100f16;
+  color: #eeeef4;
+  overflow-wrap: anywhere;
+}
+.rehearsal :is(h3, p) {
+  margin: 0;
+}
+.rehearsal p {
+  line-height: 1.5;
+  font-size: 0.88rem;
+}
+.rehearsal :is(select, input, meter) {
+  min-width: 0;
+  max-width: 100%;
+}
 .preview audio {
   width: 100%;
   min-width: 0;

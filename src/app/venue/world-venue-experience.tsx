@@ -288,8 +288,10 @@ export default function WorldVenueExperience({
   }, [live.lastReaction, publishCheer]);
   useEffect(() => {
     if (ready && !lite)
-      renderer.current?.vocal(live.microphone === "live" || live.voice === "live");
-  }, [ready, lite, live.microphone, live.voice]);
+      renderer.current?.vocal(
+        (live.microphone === "live" && !live.inputInterrupted) || live.voice === "live",
+      );
+  }, [ready, lite, live.microphone, live.voice, live.inputInterrupted]);
   const [follows] = useState(createVenueFollows);
   const program = stageProgram(
     player.connection === "connected",

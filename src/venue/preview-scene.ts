@@ -62,7 +62,7 @@ import {
   type WorldRenderReview,
 } from "./world-lightmap-review";
 import { createStageMeter, quietStage } from "./world-music";
-import { createNight } from "./world-night";
+import { artistFocus, createNight } from "./world-night";
 import { createWardrobe, guestSeed } from "./world-outfits";
 import {
   createAutoWorldResolution,
@@ -750,6 +750,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let nudgeUntil = 0;
   let settleAfter = 0;
   let frameRequest = 0;
+  let suspended = false;
   let previousFrame = 0;
   let frames = 0;
   let drawCalls = 0;
@@ -1171,17 +1172,29 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     },
     { signal },
   );
+  function suspendScene() {
+    releaseInput();
+    sounds?.stop();
+    if (frameRequest && !suspended) {
+      cancelAnimationFrame(frameRequest);
+      suspended = true;
+    }
+  }
+  function restoreScene() {
+    if (document.hidden || disposed || unavailable || !suspended) return;
+    suspended = false;
+    autoResolution.reset();
+    previousFrame = 0;
+    frameRequest = requestAnimationFrame(draw);
+  }
   document.addEventListener(
     "visibilitychange",
-    () => {
-      autoResolution.reset();
-      previousFrame = 0;
-      if (document.hidden) releaseInput();
-    },
-    {
-      signal,
-    },
+    () => (document.hidden ? suspendScene() : restoreScene()),
+    { signal },
   );
+  window.addEventListener("pagehide", suspendScene, { signal });
+  window.addEventListener("pageshow", restoreScene, { signal });
+  window.screen.orientation?.addEventListener?.("change", releaseInput, { signal });
 
   function unlockAudio() {
     if (!effectVolume && !snapshot?.gestureAvailable && !snapshot?.gestureConsent)
@@ -1200,13 +1213,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   }
   window.addEventListener("click", armSounds, { signal, capture: true });
   window.addEventListener("keydown", armSounds, { signal, capture: true });
-  document.addEventListener(
-    "visibilitychange",
-    () => {
-      if (document.hidden) sounds?.stop();
-    },
-    { signal },
-  );
+
   function requestGesture() {
     if (
       !snapshot?.active ||
@@ -1383,6 +1390,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   const rimWhite = avatarRim.color.clone();
   let danceLive = false;
   let cameraLift = 0;
+  let focusLevel = 0;
   function updateStage(now: number, dt: number) {
     if (!stage) return;
     const clock = options.getSharedClock?.() ?? null;
@@ -1514,6 +1522,23 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       cue.preset !== "STANDBY"
         ? collective * Math.exp(-Math.max(0, now - reactionAt) / 1200)
         : 0;
+    if (
+      !artist ||
+      reduced ||
+      renderReview ||
+      cue.preset === "STANDBY" ||
+      !stage.focusEnabled
+    )
+      focusLevel = 0;
+    else {
+      const target = artistFocus(
+        cue.elapsedSeconds,
+        duration,
+        singing,
+        responding && ovation?.kind === "encore" ? cueAge : -1,
+      );
+      focusLevel += (target - focusLevel) * (1 - Math.exp(-dt * 5));
+    }
     stage.update(
       cue,
       now,
@@ -1527,6 +1552,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       feedback,
       duration,
       show,
+      focusLevel,
     );
     // Mirror only changes to the resolved look, including automatic cues.
     if (displayedLook !== stage.look.name) {
@@ -1599,7 +1625,11 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   const allowFrame = frameGate();
   function draw(now: number) {
     if (disposed || unavailable || !pose || !camera || !room) return;
-    if (document.hidden || !allowFrame(now)) {
+    if (document.hidden || suspended) {
+      suspended = true;
+      return;
+    }
+    if (!allowFrame(now)) {
       frameRequest = requestAnimationFrame(draw);
       return;
     }
@@ -2378,6 +2408,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           }
         : null,
       stage: stage?.read(),
+      artistFocus: focusLevel,
       selection: { selectedId, hoveredId, ringVisible: selectionRing.visible },
       roomEnvironmentIntensity: scene.environmentIntensity,
       zoneReflections: zoneReflections?.read(),

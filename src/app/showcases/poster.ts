@@ -7,6 +7,7 @@ export type PrintInfo = {
   coverUrl?: string;
   path: string;
   stats?: [string, string][];
+  highlight?: { bins: number[]; peak: number; range: string };
 };
 export async function poster(show: PrintInfo, tall: boolean) {
   const c = document.createElement("canvas");
@@ -66,6 +67,19 @@ export async function poster(show: PrintInfo, tall: boolean) {
   type("SUBLEVEL 01", 756, 100, 34, lime, 252);
   g.fillStyle = lime;
   g.fillRect(68, 150, 940, 4);
+  if (show.highlight) {
+    const { bins, peak, range } = show.highlight;
+    const bottom = imageH - 415;
+    g.fillStyle = "#09090ddd";
+    g.fillRect(66, bottom - 114, 942, 140);
+    type("CROWD PEAK", 87, bottom - 48, 27, lime, 345);
+    type(range, 87, bottom + 1, 37, "white", 380);
+    for (let i = 0; i < bins.length; i++) {
+      g.fillStyle = bins[i] === peak ? lime : "#e7e4f7b8";
+      const height = 5 + Math.round((84 * bins[i]) / peak);
+      g.fillRect(498 + i * 62, bottom - height, 51, height);
+    }
+  }
   type(show.stats ? "AFTER THE SET" : "LIVE   /   ONLINE", 68, imageH - 300, 34, lime);
   type(show.artistName, 60, imageH - 146, 134);
   type(show.title, 65, imageH - 50, 64);

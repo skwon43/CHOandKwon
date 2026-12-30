@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { label } from "../../i18n/launch";
 import type { ShowcasePerformanceView } from "../../showcase/types";
 import type { VenueFollows } from "../../venue/world-follow";
 import { finishedSet } from "../../venue/world-stage-program";
 import { useShowcasePlayer } from "../playback/showcase-player";
+import { GoingButton } from "../showcases/going-button";
 import { LocalPerformanceTime } from "../showcases/public-performance-view";
 import { publicPerformanceHref } from "../showcases/public-schedule-links";
 import { WorldFollowButton } from "./world-follow-button";
@@ -72,6 +74,18 @@ export function AfterShow({
           ×
         </button>
       </div>
+      <Link
+        data-testid="after-artist"
+        prefetch={false}
+        href={`/discover/artists/${encodeURIComponent(artistId)}`}
+      >
+        {label(
+          "More from this artist",
+          "이 아티스트 더 보기",
+          "アーティストをもっと見る",
+        )}{" "}
+        ↗
+      </Link>
       <NextBooking key={ended.id} artistId={artistId} />
     </div>
   );
@@ -115,15 +129,22 @@ function NextBooking({ artistId }: { artistId: string }) {
   }, [artistId, schedule]);
   if (failed)
     return (
-      <Link href={`/discover/artists/${encodeURIComponent(artistId)}`}>
-        {copy.scheduleLink}
-      </Link>
+      <small>
+        {label(
+          "Next set unavailable",
+          "다음 일정을 불러오지 못했어요",
+          "次回の予定を確認できません",
+        )}
+      </small>
     );
   if (next === undefined) return null;
   if (!next) return <small>{copy.unscheduled}</small>;
   return (
-    <Link href={publicPerformanceHref(next.id)} prefetch={false}>
-      {copy.nextShow} · <LocalPerformanceTime value={next.startsAt} />
-    </Link>
+    <div style={{ display: "grid", gap: 6, marginTop: 8 }}>
+      <Link href={publicPerformanceHref(next.id)} prefetch={false}>
+        {copy.nextShow} · <LocalPerformanceTime value={next.startsAt} />
+      </Link>
+      <GoingButton key={next.id} show={next} />
+    </div>
   );
 }

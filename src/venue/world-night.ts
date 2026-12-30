@@ -34,6 +34,20 @@ export function houseCue(seconds: number, live: boolean, reduced: boolean) {
   };
 }
 
+// Reuse the existing artist light. Keep the opening blackout and closing credit in charge.
+export function artistFocus(
+  seconds: number,
+  duration: number,
+  vocal: boolean,
+  encoreAge: number,
+) {
+  const open = ramp(seconds, 3.4, 4.8);
+  const close = duration > 0 ? 1 - ramp(seconds, duration - 6, duration - 4) : 1;
+  const wave =
+    encoreAge >= 0 && encoreAge < 3.2 ? Math.sin((Math.PI * encoreAge) / 3.2) ** 2 : 0;
+  return open * close * Math.min(1, (vocal ? 0.54 : 0) + wave);
+}
+
 function particles() {
   const xyz: number[] = [];
   let seed = 1249;

@@ -7,6 +7,8 @@ export function roomInterval(
 ) {
   if (failures > 0) return Math.min(400 * 2 ** Math.min(failures - 1, 3), 3000);
   if (hidden) return 1500;
+  // Sustained idle only. A local move or Realtime notification can still wake us.
+  if (quietRounds >= 18) return alone ? 1200 : 900;
   if (alone) return 900;
   return quietRounds >= 6 ? 650 : 340;
 }

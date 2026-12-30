@@ -1,9 +1,11 @@
 import { sql } from "kysely";
 import { passwordResetEmailConfig } from "../../../auth/password-reset-email";
+import { supportContact } from "../../../auth/support-contact";
 import { database } from "../../../db/database";
 import { label } from "../../../i18n/launch";
 import { isShowcaseOperator } from "../../../showcase/operators";
 import { metricsEnabled } from "../../../showcase/set-metrics";
+import { weeklyActivity } from "../../../showcase/weekly-activity";
 import { ServiceCard, ServiceNotice } from "../../service-ui";
 
 export async function VenuePulse({ userId }: { userId: string }) {
@@ -11,13 +13,8 @@ export async function VenuePulse({ userId }: { userId: string }) {
     if (!(await isShowcaseOperator(database, userId))) return null;
     const {
       rows: [activity],
-    } = await sql<{ fans: number; saves: number; sets: number; artists: number }>`
- select
- (select count(*)::int from artist_follows where created_at>=now()-interval '7 days') fans,
- (select count(*)::int from saved_tracks where created_at>=now()-interval '7 days') saves,
- count(*)::int as sets, count(distinct artist_user_id)::int as artists
- from performances where starts_at between now()-interval '7 days' and now()
- and status in ('live','scheduled','completed','interrupted')`.execute(database);
+    } = await weeklyActivity.execute(database);
+    const limit = Number(process.env.WORLD_AUDIENCE_LIMIT);
     const metrics = metricsEnabled()
       ? await sql<{
           peak: number;
@@ -37,15 +34,25 @@ export async function VenuePulse({ userId }: { userId: string }) {
       recent: boolean;
       removed: number | null;
       capped: boolean | null;
+      completed: string | null;
+      manual: string | null;
+      manual_removed: number | null;
     }>`
       select exists (select 1 from showcase_content_operators where expires_at is null or expires_at > now()) moderation,
-      coalesce(completed_at >= now()-interval '26 hours',false) recent, removed, batch_limit_reached capped
-      from (select 1) singleton left join venue_retention_status on trigger_kind='scheduled'
+      coalesce(s.completed_at between now()-interval '26 hours' and now(),false) recent, s.removed, s.batch_limit_reached capped,
+      to_char(s.completed_at at time zone 'UTC','YYYY-MM-DD HH24:MI') completed,
+      to_char(m.completed_at at time zone 'UTC','YYYY-MM-DD HH24:MI') manual, m.removed manual_removed
+      from (select 1) singleton left join venue_retention_status s on s.trigger_kind='scheduled'
+      left join venue_retention_status m on m.trigger_kind='manual'
     `
       .execute(database)
       .catch(() => null);
     const status = checks?.rows[0];
     const readiness = [
+      [
+        label("Rights & account contact", "권리·계정 문의처", "権利・アカウント窓口"),
+        !!supportContact(process.env.KC_SUPPORT_EMAIL),
+      ],
       [label("Report operator", "신고 담당자", "通報担当"), status?.moderation],
       [
         label("Chat cleanup · 26h", "채팅 정리 · 26시간", "チャット整理 · 26時間"),
@@ -66,7 +73,19 @@ export async function VenuePulse({ userId }: { userId: string }) {
       [label("Set metrics", "공연 집계", "公演集計"), metricsEnabled()],
     ] as const;
     const tiles = [
-      [label("New follows", "신규 팔로우", "新規フォロー"), activity.fans],
+      [label("Distinct fans", "팔로우한 관객", "フォローした人"), activity.listeners],
+      [
+        label(
+          "Artists gaining fans",
+          "팬을 얻은 아티스트",
+          "新規ファンを得たアーティスト",
+        ),
+        activity.reached,
+      ],
+      [
+        label("Follows during sets", "공연 중 팔로우", "公演中のフォロー"),
+        activity.during,
+      ],
       [label("Track saves", "곡 저장", "楽曲保存"), activity.saves],
       [label("Sets started", "시작 공연", "公演"), activity.sets],
       [label("Artists", "아티스트", "アーティスト"), activity.artists],
@@ -81,6 +100,28 @@ export async function VenuePulse({ userId }: { userId: string }) {
     return (
       <ServiceCard>
         <h2 data-testid="operator-pulse">SUBLEVEL 01　/　7D</h2>
+        <section data-testid="weekly-connections">
+          <h3>
+            {label(
+              "Weekly new artist–fan connections",
+              "주간 신규 아티스트·팬 연결",
+              "週間の新規アーティスト・ファン接点",
+            )}
+          </h3>
+          <strong
+            data-testid="weekly-pairs"
+            style={{ fontSize: "2rem", color: "#dcfb84" }}
+          >
+            {activity.fans}
+          </strong>
+          <p>
+            {label(
+              "Active follow pairs created in the last 7 days. Re-following counts again. Set times do not prove attendance.",
+              "최근 7일 동안 생성되어 현재 유지 중인 팔로우 쌍입니다. 재팔로우도 포함하며 공연 시간과 일치해도 실제 청취를 뜻하지는 않습니다.",
+              "過去7日間の現在有効なフォロー関係。再フォローを含みます。公演中のフォローは視聴を示すものではありません。",
+            )}
+          </p>
+        </section>
         <section data-testid="operator-readiness">
           <h3>{label("Before opening", "개장 전 점검", "開場前チェック")}</h3>
           <ul style={{ paddingInlineStart: "1rem", lineHeight: 1.7 }}>
@@ -97,6 +138,38 @@ export async function VenuePulse({ userId }: { userId: string }) {
               </li>
             ))}
           </ul>
+          <p>
+            {label("Room audience limit", "공연장 관객 상한", "観客数上限")} ·{" "}
+            {Number.isSafeInteger(limit) && limit > 0
+              ? limit
+              : label("Not set", "미설정", "未設定")}
+          </p>
+          <div data-testid="cleanup-history">
+            <strong>
+              {label(
+                "Last chat cleanups · UTC / removed",
+                "최근 채팅 정리 · UTC / 삭제 건수",
+                "最新のチャット整理 · UTC / 削除数",
+              )}
+            </strong>
+            <p>
+              {label("Scheduled", "예약", "定期")} · {status?.completed ?? "—"} /{" "}
+              {status?.removed ?? "—"}
+            </p>
+            <p>
+              {label("Manual", "수동", "手動")} · {status?.manual ?? "—"} /{" "}
+              {status?.manual_removed ?? "—"}
+            </p>
+            {status?.capped && (
+              <p role="status">
+                {label(
+                  "Scheduled batch limit reached. Check for expired rows.",
+                  "예약 정리 상한에 도달했습니다. 만료 메시지가 남았는지 확인하세요.",
+                  "定期処理が上限に達しました。期限切れの残数を確認してください。",
+                )}
+              </p>
+            )}
+          </div>
           <small>
             {label(
               "Configuration only. Confirm inbox delivery and audio in rehearsal.",

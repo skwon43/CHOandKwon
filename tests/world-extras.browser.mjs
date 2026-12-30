@@ -76,7 +76,9 @@ try {
     .waitFor({ state: "detached" });
   assert.equal(await input.inputValue(), "안녕하세요");
   let calls = 0;
+  let chatCalls = 0;
   p.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/venue/world/chat") chatCalls++;
     if (
       new URL(request.url()).pathname === "/api/venue/world" &&
       request.method() === "POST"
@@ -89,9 +91,11 @@ try {
   await p.context().setOffline(true);
   await p.locator('[data-world-connection="reconnecting"]').waitFor();
   calls = 0;
+  chatCalls = 0;
   // Expire the server lease before waking the tab.
   await p.waitForTimeout(5400);
   assert.equal(calls, 0);
+  assert.equal(chatCalls, 0);
   const restored = performance.now();
   await p.context().setOffline(false);
   await p.locator('[data-world-connection="connected"]').waitFor({ timeout: 5000 });
@@ -112,6 +116,23 @@ try {
   console.log("PASS Save-Data Lite, simulated keyboard and manual 3D", b.version());
   if (!(await p.getByTestId("venue-camera").isVisible()))
     await p.getByTestId("world-header-settings").click();
+  const asleep = await p.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    return window.venueRenderSnapshot().frames;
+  });
+  await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => window.venueRenderSnapshot().frames), asleep);
+  await p.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event("visibilitychange"));
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await p.setViewportSize({ width: 844, height: 390 });
+  await p.waitForFunction((n) => window.venueRenderSnapshot().frames > n + 3, asleep);
+  await p.setViewportSize({ width: 390, height: 844 });
+  await ready();
+  console.log("PASS offline chat idle, suspended GPU loop, wake and landscape");
   const speed = p.getByTestId("look-speed");
   await speed.selectOption("1.5");
   assert.equal(await speed.inputValue(), "1.5");

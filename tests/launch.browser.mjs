@@ -13,7 +13,10 @@ const base = browserTestBase(process.argv[2]);
 requireIsolatedShowcaseOrigin(base);
 const url = (p) => new URL(p, base).href;
 const headers = { Origin: base.origin };
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch({
+  channel: "chrome",
+  args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+});
 try {
   const artist = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const fan = await browser.newPage({
@@ -21,6 +24,7 @@ try {
     hasTouch: true,
     isMobile: true,
   });
+  for (const page of [fan, artist]) page.setDefaultTimeout(15000);
   const errors = [];
   for (const page of [fan, artist]) page.on("pageerror", (e) => errors.push(e.message));
   const r = await artist.request.post(url("/api/auth/sign-up/email"), {
@@ -32,7 +36,6 @@ try {
     },
   });
   assert.equal(r.status(), 200);
-  await fan.goto(base.href);
   const eventId = randomUUID(),
     startsAt = new Date(Date.now() + 300000).toISOString();
   const eventUrl = `**/api/showcase/schedule/${eventId}`;
@@ -46,13 +49,14 @@ try {
       },
     }),
   );
-  await fan.evaluate(
+  // Install the saved attendance before hydration so navigation cannot consume the alert.
+  await fan.addInitScript(
     ({ eventId, startsAt }) => {
       localStorage.setItem(`kc:attend:${eventId}`, startsAt);
     },
     { eventId, startsAt },
   );
-  await fan.reload();
+  await fan.goto(base.href);
   await expect(fan.getByTestId("set-reminder")).toContainText("Reminder artist", {
     timeout: 12000,
   });
@@ -85,10 +89,68 @@ try {
     },
   });
   assert.equal(upload.status(), 201);
+  await fan.route(
+    "**/api/discovery/tracks",
+    (route) => route.fulfill({ status: 503 }),
+    { times: 1 },
+  );
   await fan.reload();
+  await fan.getByTestId("discovery-retry").getByRole("button").click();
   await expect(fan.getByTestId("room-discovery")).toContainText("Opening night", {
     timeout: 12000,
   });
+  await artist.goto(url("/tracks"));
+  let publicActions = 0;
+  artist.on("request", (r) => {
+    if (
+      r.method() === "POST" &&
+      /\/api\/showcase\/(queue|live)$/.test(new URL(r.url()).pathname)
+    )
+      publicActions++;
+  });
+  await artist.evaluate(() => {
+    const get = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (opt) => {
+      window.practiceStream = await get(opt);
+      return window.practiceStream;
+    };
+  });
+  await artist.getByRole("button", { name: "Preview track", exact: true }).click();
+  await artist.getByTestId("toggle-rehearsal").click();
+  await artist.setViewportSize({ width: 390, height: 844 });
+  const rehearsal = artist.getByTestId("rehearsal");
+  await rehearsal.locator("summary").click();
+  assert.ok(
+    await rehearsal.evaluate(
+      (el) =>
+        el.scrollWidth <= el.clientWidth + 1 &&
+        document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+    "Mobile rehearsal overflow",
+  );
+  await artist.getByTestId("mic-check-toggle").click();
+  await expect(artist.getByTestId("mic-check")).toHaveAttribute("data-state", "ready");
+  const preview = artist.locator('[data-playback-engine="preview"]');
+  await artist.getByTestId("count-in").click();
+  await expect(preview).toHaveJSProperty("paused", true);
+  await artist.getByTestId("count-in").click();
+  await artist.waitForTimeout(3300);
+  await expect(preview).toHaveJSProperty("paused", true);
+  await artist.getByTestId("count-in").click();
+  await expect(preview).toHaveJSProperty("paused", false, { timeout: 6000 });
+  await artist.getByTestId("toggle-rehearsal").click();
+  assert.equal(
+    await artist.evaluate(() =>
+      window.practiceStream.getTracks().every((t) => t.readyState === "ended"),
+    ),
+    true,
+  );
+  await artist.getByRole("button", { name: "Stop preview", exact: true }).click();
+  assert.equal(publicActions, 0);
+  await artist.setViewportSize({ width: 1280, height: 720 });
+  console.log(
+    "PASS private rehearsal with fake mic, count-in, release, no queue or live posts",
+  );
   const queued = await artist.request.post(url("/api/showcase/queue"), {
     headers,
     data: { trackPublicId: (await upload.json()).publicId },
@@ -148,6 +210,11 @@ try {
   await artist.getByTestId("load-result").first().click();
   await expect(artist.getByTestId("recap")).toContainText("NEW FOLLOWS");
   await expect(artist.getByTestId("reaction-graph").locator("li")).toHaveCount(8);
+  await artist.getByTestId("recap-caption").click();
+  const caption = await artist.getByTestId("share-text").inputValue();
+  assert.match(caption, /Biggest response/);
+  assert.match(caption, /\/discover\/artists\//);
+  assert.ok(!caption.includes("@example.test"));
   const result = await (await artist.request.get(recap)).json();
   assert.equal(result.totals.reactions, 2);
   assert.equal(
@@ -159,7 +226,21 @@ try {
   await artist.getByTestId("poster-story").first().click();
   const img = await sharp(await readFile(await (await download).path())).metadata();
   assert.deepEqual([img.width, img.height], [1080, 1920]);
-  console.log("PASS owner results PNG and access controls");
+  const feed = artist.waitForEvent("download");
+  await artist.getByTestId("poster-feed").first().click();
+  const png = sharp(await readFile(await (await feed).path()));
+  const feedSize = await png.metadata();
+  assert.deepEqual([feedSize.width, feedSize.height], [1080, 1350]);
+  const pixels = await png
+    .extract({ left: 498, top: 430, width: 490, height: 95 })
+    .removeAlpha()
+    .raw()
+    .toBuffer();
+  let lime = 0;
+  for (let i = 0; i < pixels.length; i += 3)
+    if (pixels[i] === 220 && pixels[i + 1] === 251 && pixels[i + 2] === 132) lime++;
+  assert.ok(lime > 3000, "Expected highlighted reaction bar");
+  console.log("PASS owner 9:16 and 4:5 PNG, peak bars, caption and access controls");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

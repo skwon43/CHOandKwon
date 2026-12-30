@@ -13,6 +13,9 @@ const minutes = Number(process.argv[3] ?? 60);
 assert.ok(Number.isInteger(minutes) && minutes > 0 && minutes <= 120);
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+const listener = process.argv.includes("--pair")
+  ? await browser.newPage({ viewport: { width: 960, height: 540 } })
+  : undefined;
 const api = page.request;
 const headers = { Origin: base.origin };
 const errors = [];
@@ -25,17 +28,19 @@ let crashes = 0,
   sets = 0,
   requests = 0,
   audioGaps = 0;
-page.on("pageerror", (e) => errors.push(e.message.slice(0, 100)));
-page.on("crash", () => crashes++);
-page.on("response", (response) => {
-  requests++;
-  if (response.status() >= 500)
-    errors.push(`${new URL(response.url()).pathname}:${response.status()}`);
-});
-await page.exposeFunction("reportLoss", () => losses++);
-await page.addInitScript(() =>
-  document.addEventListener("webglcontextlost", () => window.reportLoss(), true),
-);
+for (const client of listener ? [page, listener] : [page]) {
+  client.on("pageerror", (e) => errors.push(e.message.slice(0, 100)));
+  client.on("crash", () => crashes++);
+  client.on("response", (response) => {
+    requests++;
+    if (response.status() >= 500)
+      errors.push(`${new URL(response.url()).pathname}:${response.status()}`);
+  });
+  await client.exposeFunction("reportLoss", () => losses++);
+  await client.addInitScript(() =>
+    document.addEventListener("webglcontextlost", () => window.reportLoss(), true),
+  );
+}
 async function post(route, data, multipart) {
   const r = await api.post(url(route), { headers, data, multipart });
   try {
@@ -67,28 +72,28 @@ try {
     return performance.now() + Date.parse(current.endsAt) - state.serverTimeMs + 300;
   }
   let end = await play();
-  const enter = async () => {
+  const enter = async (client = page) => {
     const start = performance.now();
-    await page.goto(url("/venue?worldDiagnostics=1"));
-    await page.waitForFunction(
+    await client.goto(url("/venue?worldDiagnostics=1"));
+    await client.waitForFunction(
       () =>
         window.venueRenderSnapshot?.()?.player &&
         window.venueRenderSnapshot().frames > 3,
     );
     const readyMs = Math.round(performance.now() - start);
-    await page.getByTestId("world-header-settings").click();
-    await page.getByTestId("world-quality").selectOption("balanced");
-    await page.getByTestId("world-dock-close").click();
-    const join = page.getByRole("button", { name: "Join listening", exact: true });
+    await client.getByTestId("world-header-settings").click();
+    await client.getByTestId("world-quality").selectOption("balanced");
+    await client.getByTestId("world-dock-close").click();
+    const join = client.getByRole("button", { name: "Join listening", exact: true });
     if (await join.isVisible()) await join.click();
-    await page.waitForFunction(
+    await client.waitForFunction(
       () =>
         document.querySelector('[data-playback-engine="showcase"]')?.paused === false,
     );
     return readyMs;
   };
-  const snapshot = () =>
-    page.evaluate(() => {
+  const snapshot = (client = page) =>
+    client.evaluate(() => {
       const view = window.venueRenderSnapshot();
       const a = document.querySelector('[data-playback-engine="showcase"]');
       return {
@@ -96,6 +101,8 @@ try {
         quality: view.quality,
         playing: !a.paused,
         time: a.currentTime,
+        stamp: performance.timeOrigin + performance.now(),
+        source: a.currentSrc.split("?")[0].split("/").slice(-2).join("/"),
         heap: Math.round(performance.memory.usedJSHeapSize / 1048576),
         nodes: document.getElementsByTagName("*").length,
         connected: document
@@ -104,6 +111,21 @@ try {
       };
     });
   log({ browser: browser.version(), minutes, readyMs: await enter() });
+  let lastFan;
+  if (listener) {
+    const response = await listener.request.post(url("/api/auth/sign-up/email"), {
+      headers,
+      data: {
+        email: `${randomUUID()}@example.test`,
+        password: `${randomUUID()}_local`,
+        name: "Soak fan",
+      },
+    });
+    assert.ok(response.ok());
+    await response.dispose();
+    log({ listenerReadyMs: await enter(listener) });
+    lastFan = await snapshot(listener);
+  }
   if (process.argv.includes("--cancel")) {
     const results = await page.evaluate(async () => {
       const src = document.querySelector(
@@ -162,7 +184,32 @@ try {
       end = await play();
     }
     await pause(Math.max(0, next - performance.now()));
-    const sample = await snapshot();
+    const [sample, fan] = await Promise.all([
+      snapshot(),
+      listener ? snapshot(listener) : undefined,
+    ]);
+    if (fan) {
+      const interval = fan.stamp - lastFan.stamp;
+      const drift = Math.abs(
+        (sample.time - fan.time) * 1000 - (sample.stamp - fan.stamp),
+      );
+      sample.fanFps =
+        Math.round(((fan.frames - lastFan.frames) * 10000) / interval) / 10;
+      sample.fanHeap = fan.heap;
+      sample.driftMs = Math.round(drift);
+      assert.ok(
+        fan.connected &&
+          fan.playing &&
+          fan.frames > lastFan.frames &&
+          fan.quality === "balanced",
+        "Listener stalled",
+      );
+      assert.ok(
+        fan.source && fan.source === sample.source && drift <= 500,
+        `Desync: ${Math.round(drift)} ms`,
+      );
+      lastFan = fan;
+    }
     const now = performance.now();
     const fps =
       Math.round(((sample.frames - last.frames) * 10000) / (now - lastAt)) / 10;
@@ -188,6 +235,15 @@ try {
     lastAt = now;
   }
   const elapsed = Math.round((performance.now() - begin) / 1000);
+  if (listener) {
+    log({
+      pairSamples: samples.length,
+      maxDriftMs: Math.max(...samples.map((s) => s.driftMs)),
+      minFanFps: Math.min(...samples.map((s) => s.fanFps)),
+      peakFanHeap: Math.max(...samples.map((s) => s.fanHeap)),
+    });
+    await listener.close();
+  }
   const reentries = [];
   for (let i = 0; i < 3; i++) {
     await page.getByTestId("world-header-leave").click();

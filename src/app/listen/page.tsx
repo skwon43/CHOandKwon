@@ -58,7 +58,7 @@ export default function Listen() {
           </ServiceLink>
         </div>
         {connected && !show && (
-          <Standby key={next?.id} next={next} clock={player.lastServerTime} />
+          <Standby key={next?.id} next={next} clock={player.estimatedServerTime} />
         )}
         <ListenerMixPanel />
         <p>

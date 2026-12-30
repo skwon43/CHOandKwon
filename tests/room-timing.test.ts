@@ -7,6 +7,9 @@ it("backs off idle views below the world lease without slowing an active crowd",
   expect(roomInterval(true, false, 0, 6)).toBe(1500);
   expect(roomInterval(false, false, 1, 6)).toBe(400);
   expect(roomInterval(false, true, 0)).toBe(900);
+  expect(roomInterval(false, false, 0, 18)).toBe(900);
+  expect(roomInterval(false, true, 0, 18)).toBe(1200);
+  expect(roomInterval(false, true, 1, 18)).toBe(400);
   expect(roomInterval(true, false, 0)).toBe(1500);
   expect([1, 2, 3, 4, 100].map((n) => roomInterval(false, false, n))).toEqual([
     400, 800, 1600, 3000, 3000,

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { supportContact } from "../../auth/support-contact";
 import { authMessages } from "../../i18n/auth-messages";
 import { label } from "../../i18n/launch";
 import { defaultLocale, messages } from "../../i18n/messages";
@@ -18,9 +19,7 @@ export default async function ProfilePage({
 }: {
   searchParams: Promise<{ setup?: string }>;
 }) {
-  const address = process.env.KC_SUPPORT_EMAIL?.trim();
-  const contact =
-    address && /^[a-z0-9_.+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(address) ? address : null;
+  const contact = supportContact(process.env.KC_SUPPORT_EMAIL);
   const { setup } = await searchParams;
   return (
     <div className="service-site">

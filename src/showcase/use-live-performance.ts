@@ -55,6 +55,7 @@ export function useLivePerformance(
   const [transportConnected, setTransportConnected] = useState(false);
   const [microphone, setMicrophone] = useState<MicrophoneState>("idle");
   const [microphoneStoppedOnLeave, setMicrophoneStoppedOnLeave] = useState(false);
+  const [inputInterrupted, setInputInterrupted] = useState(false);
   const [voiceConnections, setVoiceConnections] = useState(0);
   const [voice, setVoice] = useState<VoiceState>("waiting");
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
@@ -204,6 +205,7 @@ export function useLivePerformance(
     let artistSender: string | null = null;
     let receivedStream: MediaStream | null = null;
     let localStream: MediaStream | null = null;
+    let detachInput: (() => void) | undefined;
     let localSourceStream: MediaStream | null = null;
     let vocalChain: LiveVocalChain | null = null;
     let pendingCapture: MediaStream | null = null;
@@ -238,15 +240,17 @@ export function useLivePerformance(
         return new RTCPeerConnection();
       }
     });
+    let sampleIndex = 0;
     sampleRef.current = async () => {
-      // Inspect one connection per sample, independent of audience size.
+      // Rotate through the audience without polling every peer's stats at once.
       let peer = audiencePeer?.connectionState === "connected" ? audiencePeer : null;
       let connected = peer ? 1 : 0;
       for (const { connection } of peers.values())
         if (connection.connectionState === "connected") {
-          peer ??= connection;
+          if (connected === sampleIndex || !peer) peer = connection;
           connected++;
         }
+      sampleIndex = connected ? (sampleIndex + 1) % connected : 0;
       const configured: VoiceSample["configured"] = !connectionId
         ? "waiting"
         : relayConfigured
@@ -389,6 +393,9 @@ export function useLivePerformance(
       pendingCapture = null;
       updateVocalChainRef.current = () => undefined;
       stopStream(previous);
+      detachInput?.();
+      detachInput = undefined;
+      setInputInterrupted(false);
       stopStream(previousSource);
       stopStream(pending);
       void previousChain?.close().catch(() => undefined);
@@ -787,6 +794,17 @@ export function useLivePerformance(
             }
           });
         }
+        const input = localSourceStream.getAudioTracks()[0];
+        if (!input) throw new Error("Microphone disconnected");
+        const interrupted = () => setInputInterrupted(true);
+        const resumed = () => setInputInterrupted(false);
+        input.addEventListener("mute", interrupted);
+        input.addEventListener("unmute", resumed);
+        setInputInterrupted(input.muted);
+        detachInput = () => {
+          input.removeEventListener("mute", interrupted);
+          input.removeEventListener("unmute", resumed);
+        };
         announcing = true;
         await send(marker);
         if (canCapture() && captureGeneration === reservation) {
@@ -950,6 +968,7 @@ export function useLivePerformance(
     microphone: allowMicrophone ? microphone : ("idle" as const),
     microphoneError,
     voiceConnections: isPerformer && microphone === "live" ? voiceConnections : 0,
+    inputInterrupted: microphone === "live" && inputInterrupted,
     microphoneStoppedOnLeave,
     meterRef,
     rawAudio,

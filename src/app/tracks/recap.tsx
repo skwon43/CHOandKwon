@@ -21,6 +21,8 @@ type Data = {
 };
 export function Recap({ show }: { show: ArtistPerformance }) {
   const [result, set] = useState<Data | "busy" | "error">();
+  const [caption, setCaption] = useState<string>();
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">("idle");
   async function load() {
     set("busy");
     try {
@@ -58,6 +60,28 @@ export function Recap({ show }: { show: ArtistPerformance }) {
       ? seconds
       : `${seconds}.${String(ms % 1000).padStart(3, "0")}`;
   };
+  const path = `/discover/artists/${encodeURIComponent(result.artistPublicId)}`;
+  const section = top ? `${moment(top.index)} – ${moment(top.index + 1)}` : undefined;
+  function preparePost() {
+    if (result === undefined || typeof result === "string") return;
+    setCopyState("idle");
+    setCaption(
+      [
+        `${result.artistName} · ${show.title ?? "SUBLEVEL 01"} / FIRST STAGE`,
+        label(
+          "Thanks for being there.",
+          "같은 무대에서 함께해 줘서 고마워요.",
+          "一緒に過ごしてくれてありがとう。",
+        ),
+        section
+          ? `${label("Biggest response", "가장 뜨거웠던 순간", "反応のピーク")} · ${section}`
+          : null,
+        new URL(path, location.origin).href,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
+  }
   const stats: [string, string][] = [
     [
       label("PEAK AUDIENCE", "최고 동시 관객", "最大同時観客"),
@@ -124,17 +148,64 @@ export function Recap({ show }: { show: ArtistPerformance }) {
         >
           {label("Artist page", "아티스트 페이지", "アーティストページ")} ↗
         </ServiceLink>
+        <ServiceButton
+          data-testid="recap-caption"
+          aria-expanded={!!caption}
+          onClick={() => (caption ? setCaption(undefined) : preparePost())}
+        >
+          {label("Share text", "공유 문구", "シェア文")}
+        </ServiceButton>
         <PrintCard
           show={{
             artistName: result.artistName,
             title: show.title ?? "SUBLEVEL 01",
-            path: `/discover/artists/${encodeURIComponent(result.artistPublicId)}`,
+            path,
+            highlight:
+              top && bins && section
+                ? { bins, peak: top.peak, range: section }
+                : undefined,
             startsAt: show.startsAt,
             coverUrl: show.coverUrl,
             stats,
           }}
         />
       </div>
+      {caption && (
+        <div>
+          <textarea
+            data-testid="share-text"
+            aria-label={label("Share text", "공유 문구", "シェア文")}
+            rows={5}
+            style={{ width: "100%", boxSizing: "border-box" }}
+            readOnly
+            value={caption}
+            onFocus={(e) => e.currentTarget.select()}
+          />
+          <ServiceButton
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(caption);
+                setCopyState("copied");
+              } catch {
+                setCopyState("manual");
+              }
+            }}
+          >
+            {copyState === "copied"
+              ? label("Copied", "복사됨", "コピー済み")
+              : label("Copy", "복사", "コピー")}
+          </ServiceButton>
+          {copyState === "manual" && (
+            <p role="status">
+              {label(
+                "Select the text above to copy it.",
+                "위 문구를 선택해 직접 복사하세요.",
+                "上の文章を選択してコピーしてください。",
+              )}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

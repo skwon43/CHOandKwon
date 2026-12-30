@@ -93,6 +93,15 @@
   color: var(--hud-muted);
   font-size: 0.76rem;
 }
+.empty p {
+  margin: 0;
+}
+.chat[data-chat-view="compact"] .empty {
+  padding: 0.48rem;
+}
+.chat[data-chat-view="compact"] .empty :is(span, p) {
+  display: none;
+}
 .empty strong {
   font-size: 0.9rem;
   color: var(--hud-text);
@@ -415,7 +424,7 @@
 
 @media (width <= 43rem), (height <= 40rem) {
   .chat {
-    --chat-bottom: var(--hud-bottom);
+    --chat-bottom: calc(var(--hud-bottom) + 0.4rem);
     --chat-history: 15.75rem;
     z-index: 2;
   }

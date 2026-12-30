@@ -919,12 +919,13 @@ async function verifyReturnBooking() {
     const a = await addSlot(operator, editionId, start, 40);
     const b = await addSlot(operator, editionId, start + 51000, 40);
     await command(operator, "publish-edition", { editionId }, 200);
-    const fan = await chrome.newPage({
+    const fanContext = await chrome.newContext({
       storageState: fixture.second.storage,
       timezoneId: "Asia/Seoul",
       reducedMotion: "reduce",
       viewport: { width: 390, height: 844 },
     });
+    const fan = await fanContext.newPage();
     const performer = await chrome.newPage({
       storageState: fixture.first.storage,
       reducedMotion: "reduce",
@@ -946,6 +947,10 @@ async function verifyReturnBooking() {
     await stage.locator('[aria-pressed="true"]').waitFor();
     const recap = fan.getByTestId("world-after-show");
     await recap.getByText("No next set announced yet.").waitFor({ timeout: 48000 });
+    assert.match(
+      await recap.getByTestId("after-artist").getAttribute("href"),
+      /^\/discover\/artists\//,
+    );
     const initial = performance.now();
     const firstBooking = await finishForm(performer, fixture.first, a.id);
     const link = recap.getByRole("link", { name: /Next set/ });
@@ -977,10 +982,31 @@ async function verifyReturnBooking() {
     await recap.getByText("No next set announced yet.").waitFor({ timeout: 8000 });
     const second = await finishForm(performer, fixture.first, b.id);
     await verifyLink(second);
+    await recap.getByTestId("set-going").click();
+    await recap.locator('[data-testid="set-going"][aria-pressed="true"]').waitFor();
     console.log("Cancelled and rebooked, starting", second.startsAt);
     await link.click();
     await fan.waitForURL(url(`/showcases/performances/${second.performancePublicId}`));
     await fan.getByRole("heading", { name: roles.first.title, exact: true }).waitFor();
+    const standby = await fan.context().newPage();
+    try {
+      await standby.goto(url("/listen"));
+      const going = standby.getByTestId("set-going");
+      await standby
+        .locator('[data-testid="set-going"][aria-pressed="true"]')
+        .waitFor({ timeout: 8000 });
+      await going.click();
+      await fan
+        .locator('[data-testid="set-going"][aria-pressed="false"]')
+        .waitFor({ timeout: 4000 });
+      await going.click();
+      await fan
+        .locator('[data-testid="set-going"][aria-pressed="true"]')
+        .waitFor({ timeout: 4000 });
+      console.log("PASS aftershow to standby and cross-tab reminders");
+    } finally {
+      await standby.close();
+    }
     await fan.goto(url("/venue"));
     if (await btn(fan, "Join listening").isVisible())
       await btn(fan, "Join listening").click();

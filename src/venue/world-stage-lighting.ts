@@ -284,6 +284,7 @@ export function createWorldStageLighting(
       cheer = 0,
       duration = 0,
       dynamics?: import("./world-dynamics").ShowDynamics,
+      artistFocus = 0,
     ) {
       const settings = budget[tier];
       intro = houseCue(cue.elapsedSeconds, cue.preset !== "STANDBY", reduced);
@@ -313,6 +314,8 @@ export function createWorldStageLighting(
       const swell = reduced ? 0 : (phrase?.swell ?? 0);
       const drop = reduced ? 0 : (phrase?.hit ?? 0);
       if (!reduced && !solo && cue.preset !== "STANDBY") {
+        intro.rig *= 1 - 0.22 * artistFocus;
+        intro.key += 0.38 * artistFocus;
         intro.rig *= (1 - dip * 0.82) * (1 + burst * 0.22);
         intro.rig *= passage === "Break" ? 0.46 : 1 - 0.39 * swell;
         intro.key += passage === "Break" ? 0.34 : 0.17 * swell;

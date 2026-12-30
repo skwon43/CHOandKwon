@@ -57,6 +57,15 @@ export function useSharedPlayback(
   const clockRef = useRef<ClockSample | null>(null);
   const observedAt = useRef(0);
   const lastServerTime = useCallback(() => observedAt.current, []);
+  // Interpolate countdowns while the stage is empty. Keep authoritative events on the raw sample.
+  const sampledAt = useRef(0);
+  const estimatedServerTime = useCallback(
+    () =>
+      observedAt.current
+        ? observedAt.current + performance.now() - sampledAt.current
+        : 0,
+    [],
+  );
   const lastSessionRef = useRef<PlaybackSession | null>(null);
   const loadedSessionRef = useRef<PlaybackSession | null>(null);
   const attemptRef = useRef<symbol | null>(null);
@@ -248,6 +257,7 @@ export function useSharedPlayback(
         }
         const receivedAt = performance.now();
         observedAt.current = body.serverTimeMs;
+        sampledAt.current = receivedAt;
         const nextSchedule = body.schedule ?? [];
         setSchedule((current) =>
           JSON.stringify(current) === JSON.stringify(nextSchedule)
@@ -381,6 +391,7 @@ export function useSharedPlayback(
     audioRef,
     getSharedClock,
     lastServerTime,
+    estimatedServerTime,
     track,
     schedule,
     mediaSrc,
