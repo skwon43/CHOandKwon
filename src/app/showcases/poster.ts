@@ -124,7 +124,7 @@ export async function poster(show: PrintInfo, tall: boolean) {
   saveFile(
     blob,
     show.stats
-      ? "first-stage-set.png"
+      ? `first-stage-set-${tall ? "9x16" : "4x5"}.png`
       : tall
         ? "first-stage-story.png"
         : "first-stage-feed.png",

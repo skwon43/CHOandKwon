@@ -127,6 +127,7 @@ import type { ShowDesk } from "./world-show";
 import { createStageMic, headReference } from "./world-stage-mic";
 
 type SceneOptions = {
+  resumeAutoScale?: WorldRenderScale;
   assetManifest?: WorldArtManifestUrl;
   onUnavailable(lost?: boolean): void;
   onReady(): void;
@@ -542,7 +543,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     options.onUnavailable(error === "WebGL context lost.");
   };
   let quality: WorldQuality = "auto";
-  let autoResolution = createAutoWorldResolution();
+  let autoResolution = createAutoWorldResolution(options.resumeAutoScale);
   let nativeDpr = window.devicePixelRatio;
   const surface = createVenueRenderSurface(
     host,

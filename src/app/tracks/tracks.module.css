@@ -72,6 +72,11 @@
   min-width: 0;
 }
 
+.trackTarget {
+  min-width: 0;
+}
+
+.trackTarget,
 .uploadCard {
   scroll-margin-block-start: var(--stage-space-4);
 }
@@ -215,6 +220,7 @@
 }
 
 @media (max-width: 32rem) {
+  .intro .actions,
   .intro a,
   .uploadButton {
     width: 100%;

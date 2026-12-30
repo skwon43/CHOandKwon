@@ -39,6 +39,19 @@ describe("world scene resolution", () => {
     expect(worldScenePixelRatio("high", 0.75)).toBe(0.75);
   });
 
+  it("keeps a reduced AUTO scale across Lite but remeasures before upgrading", () => {
+    const run = playback();
+    const previous = run.frames(5200, 35);
+    expect(previous).toBe(0.5);
+    const resumed = createAutoWorldResolution(previous);
+    expect(resumed.scale).toBe(0.5);
+    for (let t = 0; t < 3200; t += 16) resumed.frame(t);
+    expect(resumed.scale).toBe(0.5);
+    for (let t = 3200; t < 4800; t += 16) resumed.frame(t);
+    expect(resumed.scale).toBe(0.65);
+    expect(createAutoWorldResolution(1).scale).toBe(0.65);
+  });
+
   it("starts balanced and only upgrades one step through the bounded levels", () => {
     const run = playback();
     expect(run.frames(3200, 16)).toBe(0.65);

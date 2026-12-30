@@ -67,9 +67,14 @@ export default async function TracksPage({
             <h1>{copy.studioTitle}</h1>
             <p>{copy.studioIntro}</p>
           </div>
-          <a className="service-button" data-tone="primary" href="#upload-audio">
-            {copy.uploadTitle}
-          </a>
+          <div className={styles.actions}>
+            <a className="service-button" data-tone="secondary" href="#studio-tracks">
+              {copy.yourTracks}
+            </a>
+            <a className="service-button" data-tone="primary" href="#upload-audio">
+              {copy.uploadTitle}
+            </a>
+          </div>
         </header>
         <Suspense
           fallback={

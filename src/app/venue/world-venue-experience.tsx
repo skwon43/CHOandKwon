@@ -142,6 +142,8 @@ export default function WorldVenueExperience({
   const [unavailable, setUnavailable] = useState(false);
   const [ready, setReady] = useState(false);
   const [quality, setQuality] = useState<WorldQuality>("auto");
+  const [resumeAutoScale, setResumeAutoScale] =
+    useState<WorldRenderResolution["scale"]>();
   const [renderResolution, setRenderResolution] =
     useState<WorldRenderResolution | null>(null);
   const [clean, setClean] = useState(false);
@@ -705,6 +707,7 @@ export default function WorldVenueExperience({
                 snapshot={snapshot}
                 renderer={renderer}
                 quality={quality}
+                resumeAutoScale={resumeAutoScale}
                 reducedStageMotion={reducedStageMotion}
                 musicElement={player.audioRef}
                 getSharedClock={player.getSharedClock}
@@ -838,6 +841,11 @@ export default function WorldVenueExperience({
             : undefined
         }
         onToggleLite={() => {
+          // Capture only when the canvas unmounts. Per-frame changes must never remount it.
+          if (!lite)
+            setResumeAutoScale(
+              quality === "auto" ? renderResolution?.scale : undefined,
+            );
           setReady(false);
           setRenderResolution(null);
           setSeatPrompt(null);

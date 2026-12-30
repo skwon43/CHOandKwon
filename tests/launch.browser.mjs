@@ -115,6 +115,8 @@ try {
       return window.practiceStream;
     };
   });
+  await artist.getByRole("link", { name: "Your tracks", exact: true }).click();
+  await expect(artist.locator("#studio-tracks")).toBeInViewport();
   await artist.getByRole("button", { name: "Preview track", exact: true }).click();
   await artist.getByTestId("toggle-rehearsal").click();
   await artist.setViewportSize({ width: 390, height: 844 });
@@ -224,11 +226,15 @@ try {
   console.log("PASS artist discovery, live handshake and private 8-bin results");
   const download = artist.waitForEvent("download");
   await artist.getByTestId("poster-story").first().click();
-  const img = await sharp(await readFile(await (await download).path())).metadata();
+  const storyCard = await download;
+  assert.equal(storyCard.suggestedFilename(), "first-stage-set-9x16.png");
+  const img = await sharp(await readFile(await storyCard.path())).metadata();
   assert.deepEqual([img.width, img.height], [1080, 1920]);
   const feed = artist.waitForEvent("download");
   await artist.getByTestId("poster-feed").first().click();
-  const png = sharp(await readFile(await (await feed).path()));
+  const feedCard = await feed;
+  assert.equal(feedCard.suggestedFilename(), "first-stage-set-4x5.png");
+  const png = sharp(await readFile(await feedCard.path()));
   const feedSize = await png.metadata();
   assert.deepEqual([feedSize.width, feedSize.height], [1080, 1350]);
   const pixels = await png

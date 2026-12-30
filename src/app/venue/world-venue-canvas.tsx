@@ -27,6 +27,7 @@ export default function WorldVenueCanvas({
   snapshot,
   renderer,
   quality,
+  resumeAutoScale,
   reducedStageMotion,
   musicElement,
   getSharedClock,
@@ -47,6 +48,7 @@ export default function WorldVenueCanvas({
   snapshot: WorldSnapshot | null;
   renderer: WorldRendererRef;
   quality: WorldQuality;
+  resumeAutoScale?: WorldRenderResolution["scale"];
   reducedStageMotion: boolean;
   musicElement: RefObject<HTMLAudioElement | null>;
   getSharedClock: () => ClockSample | null;
@@ -73,6 +75,7 @@ export default function WorldVenueCanvas({
     try {
       renderer.current = createWorldVenueScene(host, {
         assetManifest,
+        resumeAutoScale,
         onUnavailable,
         onReady,
         onRenderResolution,
@@ -97,6 +100,7 @@ export default function WorldVenueCanvas({
     };
   }, [
     assetManifest,
+    resumeAutoScale,
     renderer,
     diagnosticsAllowed,
     musicElement,

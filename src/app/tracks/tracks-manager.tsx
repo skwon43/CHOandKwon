@@ -418,26 +418,28 @@ export default function TracksManager() {
             )}
           </form>
         </ServiceCard>
-        {loading ? (
-          <ServiceNotice tone="loading">{copy.loading}</ServiceNotice>
-        ) : tracks?.length ? (
-          <ul className={styles.trackList}>
-            {tracks.map((track) => (
-              <li key={track.publicId}>
-                <TrackEditor
-                  track={track}
-                  pending={pending}
-                  onSave={(event) => update(event, track)}
-                  onQueue={() => queuePerformance(track)}
-                  onDelete={() => remove(track)}
-                  onWithdraw={() => withdrawRights(track)}
-                />
-              </li>
-            ))}
-          </ul>
-        ) : tracks ? (
-          <ServiceNotice>{copy.empty}</ServiceNotice>
-        ) : null}
+        <div id="studio-tracks" tabIndex={-1} className={styles.trackTarget}>
+          {loading ? (
+            <ServiceNotice tone="loading">{copy.loading}</ServiceNotice>
+          ) : tracks?.length ? (
+            <ul className={styles.trackList}>
+              {tracks.map((track) => (
+                <li key={track.publicId}>
+                  <TrackEditor
+                    track={track}
+                    pending={pending}
+                    onSave={(event) => update(event, track)}
+                    onQueue={() => queuePerformance(track)}
+                    onDelete={() => remove(track)}
+                    onWithdraw={() => withdrawRights(track)}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : tracks ? (
+            <ServiceNotice>{copy.empty}</ServiceNotice>
+          ) : null}
+        </div>
       </section>
       <aside className={styles.stage} aria-labelledby="studio-stage">
         <h2 id="studio-stage">{copy.stageTitle}</h2>

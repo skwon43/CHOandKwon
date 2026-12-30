@@ -867,7 +867,12 @@ function ShowcaseRoom() {
             {publicShowcaseMessages[defaultLocale].title}
           </ServiceLink>
           {player.schedule.length === 0 ? (
-            <p>{showcaseCopy.empty}</p>
+            <>
+              <p>{showcaseCopy.empty}</p>
+              <ServiceLink href="/tracks">
+                {label("Open Studio", "스튜디오 열기", "スタジオを開く")}
+              </ServiceLink>
+            </>
           ) : (
             <ol>
               {player.schedule.map((performance) => (

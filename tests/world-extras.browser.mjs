@@ -110,6 +110,13 @@ try {
     reconnectMs,
   });
   await p.getByTestId("world-chat-hide").tap();
+  const schedule = p.getByTestId("world-panel-schedule");
+  await schedule.tap();
+  const studio = p.getByRole("link", { name: "Open Studio", exact: true });
+  await studio.waitFor();
+  assert.equal(await studio.getAttribute("href"), "/tracks");
+  await p.getByTestId("world-dock-close").tap();
+  await studio.waitFor({ state: "hidden" });
   await p.getByTestId("world-header-settings").tap();
   await p.getByTestId("world-toggle-lite").tap();
   await ready();

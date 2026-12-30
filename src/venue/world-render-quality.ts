@@ -41,8 +41,11 @@ const fastP90Ms = 17.8;
 const minimumFps = 57;
 const upgradeFps = 59;
 
-export function createAutoWorldResolution() {
-  let level = WORLD_RENDER_SCALES.indexOf(presetScale.balanced);
+export function createAutoWorldResolution(resumeScale?: WorldRenderScale) {
+  // Reuse a downshift on re-entry, but let the new scene earn any upgrades.
+  const initial =
+    resumeScale === presetScale.low ? presetScale.low : presetScale.balanced;
+  let level = WORLD_RENDER_SCALES.indexOf(initial);
   let ceiling = WORLD_RENDER_SCALES.length - 1;
   let probingHigherLevel = false;
   let cooldownUntil = 0;
