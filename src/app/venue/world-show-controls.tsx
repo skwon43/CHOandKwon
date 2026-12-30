@@ -477,8 +477,10 @@ export function RoomControls({
         </div>
       </details>
       {stats && (
-        <output className={styles.meter}>
-          {stats.fps} FPS · {stats.drawCalls} {copy.calls}
+        <output className={styles.meter} data-testid="world-frame-rate">
+          {stats.fps > 0
+            ? `${stats.fps} FPS · ${stats.drawCalls} ${copy.calls}`
+            : label("Measuring FPS…", "FPS 측정 중…", "FPSを計測中…")}
         </output>
       )}
       {guest && <Wardrobe key={guest.id} guest={guest} save={controls.changeStyle} />}

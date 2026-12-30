@@ -118,9 +118,16 @@ try {
   await p.getByTestId("world-dock-close").tap();
   await studio.waitFor({ state: "hidden" });
   await p.getByTestId("world-header-settings").tap();
+  const frameRate = p.getByTestId("world-frame-rate");
   await p.getByTestId("world-toggle-lite").tap();
+  await frameRate.waitFor({ state: "attached" });
+  assert.match(await frameRate.textContent(), /^(Measuring FPS…|[1-9]\d* FPS ·)/);
   await ready();
-  console.log("PASS Save-Data Lite, simulated keyboard and manual 3D", b.version());
+  await frameRate.filter({ hasText: /^[1-9]\d* FPS ·/ }).waitFor({ state: "attached" });
+  console.log(
+    "PASS Save-Data Lite, simulated keyboard, manual 3D and measured FPS",
+    b.version(),
+  );
   if (!(await p.getByTestId("venue-camera").isVisible()))
     await p.getByTestId("world-header-settings").click();
   const asleep = await p.evaluate(() => {
