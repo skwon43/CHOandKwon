@@ -21,6 +21,7 @@ import {
 import DiscoveryShell from "../discover/discovery-shell";
 import { memberEngagement, signInFor } from "../discover/engagement";
 import { ServiceLink, ServiceNotice } from "../service-ui";
+import { MyNights } from "../showcases/my-nights";
 import styles from "./library.module.css";
 
 const copy = libraryMessages[defaultLocale];
@@ -155,6 +156,7 @@ export default async function LibraryPage({
     <DiscoveryShell>
       <div className={styles.library}>
         <LibraryHeading />
+        <MyNights />
         <DiscoveryPanel id="followed-artists" heading={copy.followedArtists}>
           <LibraryResults
             page={followsPage}

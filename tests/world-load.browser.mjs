@@ -249,13 +249,16 @@ async function openStage() {
     assert.equal(queued.status(), 201);
     browser = await chromium.launch({ channel: "chrome" });
     await Promise.all(
-      pair.map(async (c) => {
+      pair.map(async (c, index) => {
         const page = await browser.newPage({
           storageState: await c.api.storageState(),
-          reducedMotion: "reduce",
+          reducedMotion:
+            process.argv.includes("--circle") && index === 1
+              ? "no-preference"
+              : "reduce",
           viewport: { width: 960, height: 540 },
         });
-        pages.push(page);
+        pages[index] = page;
         page.on("request", (request) => {
           const path = new URL(request.url()).pathname.replace(
             /[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}/gi,
@@ -386,6 +389,28 @@ try {
         assert.doesNotMatch(JSON.stringify(s), /userId|email|connectionId|@example/i);
       }
     }
+    if (process.argv.includes("--circle")) {
+      const room = pages[1];
+      await room.bringToFront();
+      await room.locator('[data-venue-mode="3d"]').waitFor({ timeout: 4500 });
+      await room.getByTestId("dance-circle").waitFor({ timeout: 12000 });
+      await room.getByTestId("world-panel-dance").click({ timeout: 2500 });
+      // The group moves five times while the browser is loading. Join the final cue.
+      const button = room
+        .getByTestId("join-dance-circle")
+        .filter({ hasText: "Running Man" });
+      await button.click({ timeout: 5000 });
+      await room.waitForFunction(
+        () =>
+          document
+            .querySelector('[data-testid="world-dance-5"]')
+            ?.getAttribute("aria-pressed") === "true",
+        null,
+        { timeout: 4500 },
+      );
+      await room.getByTestId("world-dock-close").click({ timeout: 2500 });
+      console.log("PASS audience joined group dance 5");
+    }
     const until = performance.now() + durationSeconds * 1000;
     let rounds = 0,
       roomReads = 0,
@@ -453,7 +478,14 @@ try {
     assert.equal(restored.selfId, joined[0].selfId);
     assert.equal(restored.guests.length, participants);
     times.sort((x, y) => x - y);
+    const p95 = times[Math.ceil(times.length * 0.95) - 1];
     const proof = JSON.stringify({
+      slowSyncCount: times.filter((ms) => ms > 500).length,
+      syncPayloadMB: Math.round(bytes / 10000) / 100,
+      warnings: [
+        ...(p95 > 340 ? ["p95 above movement cycle"] : []),
+        ...(joinWaveMs > 5000 ? ["slow joins"] : []),
+      ],
       sessions: participants,
       browserSessions: pages.length,
       samples: deltas.length,

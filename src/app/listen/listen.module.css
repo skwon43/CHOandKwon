@@ -77,6 +77,46 @@
 .bill strong {
   font-size: clamp(1.1rem, 3.5vw, 1.65rem);
 }
+.run {
+  padding: 0.95rem;
+  border: 1px solid #ffffff26;
+  background: #090912e8;
+  border-radius: 0.85rem;
+}
+.run h2 {
+  margin: 0 0 0.6rem;
+}
+.run > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #ffffff2b;
+  padding-block: 0.75rem;
+}
+.run > div:last-child {
+  padding-bottom: 0;
+}
+.run :where(a) {
+  display: grid;
+  gap: 0.3rem;
+  flex: 1 1 14rem;
+  min-width: 0;
+  color: #fff;
+  text-decoration: none;
+}
+.run a:is(:hover, :focus-visible) {
+  color: #dcfb84;
+}
+.run time {
+  font: 0.78rem monospace;
+  color: #ffb891;
+}
+.run button {
+  white-space: normal;
+  max-width: 100%;
+}
 .crate small,
 .bill time {
   color: #d6d4df;

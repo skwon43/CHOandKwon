@@ -1,6 +1,12 @@
 import { canVerifyEmail } from "../../../auth/password-reset-email";
 import { getSession } from "../../../auth/server";
-import { getOwnProfile, updateOwnProfile } from "../../../profile/repository";
+import { limitedJson } from "../../../http/limited-json";
+import {
+  getOwnProfile,
+  updateOwnProfile,
+  ownSpotlight,
+  InvalidSpotlight,
+} from "../../../profile/repository";
 import { profileInputSchema } from "../../../profile/schema";
 
 const headers = { "Cache-Control": "no-store" };
@@ -12,6 +18,7 @@ export async function GET(request: Request) {
   return Response.json(
     {
       ...(await getOwnProfile(session.user)),
+      spotlight: await ownSpotlight(session.user.id),
       ...(canVerifyEmail() && { emailVerified: session.user.emailVerified }),
     },
     { headers },
@@ -32,14 +39,26 @@ export async function PUT(request: Request) {
   const session = await getSession(request.headers);
   if (!session)
     return Response.json({ error: "Unauthorized" }, { status: 401, headers });
-  const body: unknown = await request.json().catch(() => null);
-  const parsed = profileInputSchema.safeParse(body);
+  const body = await limitedJson(request, 8192);
+  if (body.status !== 200)
+    return Response.json(
+      { error: "Invalid profile" },
+      { status: body.status, headers },
+    );
+  const parsed = profileInputSchema.safeParse(body.value);
   if (!parsed.success) {
     return Response.json({ error: "Invalid profile" }, { status: 400, headers });
   }
+  const profile = await updateOwnProfile(session.user, parsed.data).catch((err) => {
+    if (err instanceof InvalidSpotlight) return null;
+    throw err;
+  });
+  if (!profile)
+    return Response.json({ error: "Invalid featured track" }, { status: 400, headers });
   return Response.json(
     {
-      ...(await updateOwnProfile(session.user, parsed.data)),
+      ...profile,
+      spotlight: await ownSpotlight(session.user.id),
       ...(canVerifyEmail() && { emailVerified: session.user.emailVerified }),
     },
     { headers },

@@ -23,7 +23,45 @@ export type VoiceSample = {
   rtt?: number;
   jitter?: number;
   loss?: number;
+  payloadKbps?: number;
 };
+// Compare the same RTP stream across successive reads. No audio or peer IDs leave the tab.
+export function voiceThroughput() {
+  const samples = new WeakMap<object, { id: string; bytes: number; time: number }>();
+  return (peer: object, stats: RTCStatsReport, outgoing: boolean) => {
+    for (const s of stats.values()) {
+      if (
+        s.type !== (outgoing ? "outbound-rtp" : "inbound-rtp") ||
+        (s.kind ?? s.mediaType) !== "audio"
+      )
+        continue;
+      const bytes = outgoing ? s.bytesSent : s.bytesReceived;
+      const time = s.timestamp;
+      if (!Number.isFinite(time) || !Number.isSafeInteger(bytes) || bytes < 0) continue;
+      const prev = samples.get(peer);
+      samples.set(peer, { id: s.id, bytes, time });
+      if (
+        !prev ||
+        prev.id !== s.id ||
+        time <= prev.time ||
+        bytes < prev.bytes ||
+        time - prev.time > 120000
+      )
+        return;
+      return Math.round((8 * (bytes - prev.bytes)) / (time - prev.time));
+    }
+  };
+}
+
+export function levelCheck(peak: number, frames: number) {
+  if (peak >= -3) return "hot";
+  if (peak < -36) return "quiet";
+  if (frames < 5) return "brief";
+  if (peak < -18) return "low";
+  if (peak > -6) return "high";
+  return "ready";
+}
+
 export function networkWarning(s: VoiceSample) {
   return (
     s.connected > 0 &&

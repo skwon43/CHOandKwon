@@ -4,6 +4,7 @@ import { sql } from "kysely";
 // including when sets overlap. A time match alone is not proof of attendance.
 export const weeklyActivity = sql<{
   fans: number;
+  priorFans: number;
   listeners: number;
   reached: number;
   during: number;
@@ -22,6 +23,7 @@ export const weeklyActivity = sql<{
     where created_at between now()-interval '7 days' and now()
   )
   select count(*)::int as fans,
+    (select count(*)::int from artist_follows where created_at>=now()-interval '14 days' and created_at<now()-interval '7 days') as "priorFans",
     count(distinct f.follower_user_id)::int as listeners,
     count(distinct f.artist_user_id)::int as reached,
     count(*) filter(where exists (
@@ -33,6 +35,12 @@ export const weeklyActivity = sql<{
     (select count(distinct artist_user_id)::int from recent_sets where starts_at>=now()-interval '7 days') as artists
   from recent_follows f
 `;
+
+export function percentOf(part: number, whole: number) {
+  return whole > 0 && part >= 0 && part <= whole
+    ? `${Math.round((1000 * part) / whole) / 10}%`
+    : "—";
+}
 
 // Report only grouped outcomes for the same rolling signup cohort.
 // Repeat performers use complete UTC-independent rolling seven-day windows.

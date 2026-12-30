@@ -5,23 +5,45 @@ import { database } from "../../../db/database";
 import { label } from "../../../i18n/launch";
 import { isShowcaseOperator } from "../../../showcase/operators";
 import { metricsEnabled } from "../../../showcase/set-metrics";
-import { weeklyActivation, weeklyActivity } from "../../../showcase/weekly-activity";
+import {
+  percentOf,
+  weeklyActivation,
+  weeklyActivity,
+} from "../../../showcase/weekly-activity";
 import { ServiceCard, ServiceNotice } from "../../service-ui";
+
+import { floorCount, openingChecks } from "../../../showcase/room-budget";
+import { worldMode } from "../../../venue/world-environment";
+import { worldRoomKey } from "../../../venue/world-server";
+import { SoundBudget } from "./sound-budget";
 
 export async function VenuePulse({ userId }: { userId: string }) {
   try {
     if (!(await isShowcaseOperator(database, userId))) return null;
+    const mode = worldMode();
     const [
       {
         rows: [activity],
       },
       activation,
+      floor,
+      guard,
     ] = await Promise.all([
       weeklyActivity.execute(database),
       weeklyActivation
         .execute(database)
         .then((r) => r.rows[0])
         .catch(() => null),
+      mode
+        ? floorCount(worldRoomKey(mode))
+            .execute(database)
+            .then((r) => r.rows[0]?.audience)
+            .catch(() => undefined)
+        : undefined,
+      openingChecks
+        .execute(database)
+        .then((r) => r.rows[0])
+        .catch(() => undefined),
     ]);
     const limit = Number(process.env.WORLD_AUDIENCE_LIMIT);
     const metrics = metricsEnabled()
@@ -62,6 +84,22 @@ export async function VenuePulse({ userId }: { userId: string }) {
         label("Rights & account contact", "권리·계정 문의처", "権利・アカウント窓口"),
         !!supportContact(process.env.KC_SUPPORT_EMAIL),
       ],
+      [
+        label(
+          "Report coverage · next hour",
+          "향후 1시간 신고 처리 권한",
+          "次の1時間の通報対応権限",
+        ),
+        guard?.coverage,
+      ],
+      [
+        label(
+          "No public messages older than 48h",
+          "48시간 지난 공개 채팅 잔여 없음",
+          "48時間以上の公開チャットなし",
+        ),
+        guard && !guard.overdue,
+      ],
       [label("Report operator", "신고 담당자", "通報担当"), status?.moderation],
       [
         label("Chat cleanup · 26h", "채팅 정리 · 26시간", "チャット整理 · 26時間"),
@@ -81,6 +119,7 @@ export async function VenuePulse({ userId }: { userId: string }) {
       ],
       [label("Set metrics", "공연 집계", "公演集計"), metricsEnabled()],
     ] as const;
+    const gaps = readiness.filter(([, ok]) => ok !== true).length;
     const tiles = [
       [label("Distinct fans", "팔로우한 관객", "フォローした人"), activity.listeners],
       [
@@ -123,6 +162,15 @@ export async function VenuePulse({ userId }: { userId: string }) {
           >
             {activity.fans}
           </strong>
+          <p data-testid="weekly-delta">
+            {label(
+              "Previous 7 days · retained pairs",
+              "직전 7일 · 유지 중인 팔로우 쌍",
+              "前の7日間 · 継続中のフォロー",
+            )}{" "}
+            {activity.priorFans}　/　Δ {activity.fans > activity.priorFans ? "+" : ""}
+            {activity.fans - activity.priorFans}
+          </p>
           <p>
             {label(
               "Active follow pairs created in the last 7 days. Re-following counts again. Set times do not prove attendance.",
@@ -164,6 +212,64 @@ export async function VenuePulse({ userId }: { userId: string }) {
                 )}
                 　{activation.returning} / {activation.previous}
               </p>
+              <dl
+                data-testid="weekly-rates"
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,10rem),1fr))",
+                  gap: "1rem",
+                }}
+              >
+                {(
+                  [
+                    [
+                      label("Accounts uploading", "가입 후 업로드", "新規登録から投稿"),
+                      activation.uploads,
+                      activation.signups,
+                    ],
+                    [
+                      label(
+                        "Uploaders starting a set",
+                        "업로드 후 공연",
+                        "投稿者の出演",
+                      ),
+                      activation.debut,
+                      activation.uploads,
+                    ],
+                    [
+                      label(
+                        "New accounts following",
+                        "가입 후 팔로우",
+                        "新規登録からフォロー",
+                      ),
+                      activation.connected,
+                      activation.signups,
+                    ],
+                    [
+                      label("Artists returning", "재출연", "再出演"),
+                      activation.returning,
+                      activation.previous,
+                    ],
+                  ] as const
+                ).map(([title, n, d]) => (
+                  <div key={title}>
+                    <dt>{title}</dt>
+                    <dd
+                      style={{
+                        margin: 0,
+                        fontWeight: 700,
+                        fontSize: "1.3rem",
+                        color: "#ffb997",
+                      }}
+                    >
+                      {percentOf(n, d)}{" "}
+                      <small style={{ color: "#dfd9e3", fontSize: ".8rem" }}>
+                        ({n}/{d})
+                      </small>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
               <small>
                 {label(
                   "Counts include inactive uploads and interrupted sets. A follow must still be active. Repeat performers use two consecutive 7-day windows.",
@@ -180,6 +286,31 @@ export async function VenuePulse({ userId }: { userId: string }) {
         </section>
         <section data-testid="operator-readiness">
           <h3>{label("Before opening", "개장 전 점검", "開場前チェック")}</h3>
+          <p
+            data-testid="opening-review"
+            style={{ color: gaps ? "#ffaf82" : "#bcf592" }}
+          >
+            {label("Checks needing review", "확인이 필요한 항목", "要確認項目")} ·{" "}
+            {gaps} / {readiness.length}
+          </p>
+          {guard?.coverage === false && (
+            <p>
+              {label(
+                "Confirm a report handler through the end of the show.",
+                "공연 종료까지 신고 담당자의 권한과 대기 여부를 확인하세요.",
+                "終演までの担当権限と待機を確認してください。",
+              )}
+            </p>
+          )}
+          {guard?.overdue && (
+            <p>
+              {label(
+                "Review scheduled cleanup logs before opening.",
+                "개장 전 예약 정리 실행 기록을 확인하세요.",
+                "開場前に定期削除のログを確認してください。",
+              )}
+            </p>
+          )}
           <ul style={{ paddingInlineStart: "1rem", lineHeight: 1.7 }}>
             {readiness.map(([title, ok]) => (
               <li key={title}>
@@ -200,6 +331,29 @@ export async function VenuePulse({ userId }: { userId: string }) {
               ? limit
               : label("Not set", "미설정", "未設定")}
           </p>
+          <p data-testid="floor-count">
+            {label(
+              "Room audience at page load",
+              "페이지를 열 때 공연장 관객",
+              "読込時の会場の観客",
+            )}{" "}
+            · {floor ?? "—"}
+            {floor !== undefined &&
+              Number.isSafeInteger(limit) &&
+              limit > 0 &&
+              floor >= limit * 0.8 && (
+                <strong style={{ color: "#ffad83" }}>
+                  {" "}
+                  ·{" "}
+                  {label(
+                    "Near capacity · share /listen",
+                    "혼잡 · /listen 안내 권장",
+                    "混雑 · /listen を案内",
+                  )}
+                </strong>
+              )}
+          </p>
+          <SoundBudget />
           <div data-testid="cleanup-history">
             <strong>
               {label(

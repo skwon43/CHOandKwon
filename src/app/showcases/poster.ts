@@ -9,7 +9,7 @@ export type PrintInfo = {
   stats?: [string, string][];
   highlight?: { bins: number[]; peak: number; range: string };
 };
-export async function poster(show: PrintInfo, tall: boolean) {
+export async function drawPoster(show: PrintInfo, tall: boolean) {
   const c = document.createElement("canvas");
   const w = 1080,
     h = tall ? 1920 : 1350;
@@ -119,6 +119,10 @@ export async function poster(show: PrintInfo, tall: boolean) {
     for (let j = 0; j < n; j++)
       if (code.isDark(i, j))
         g.fillRect(x + (j + 4) * unit, y + (i + 4) * unit, unit, unit);
+  return c;
+}
+export async function poster(show: PrintInfo, tall: boolean) {
+  const c = await drawPoster(show, tall);
   const blob = await new Promise<Blob | null>((done) => c.toBlob(done, "image/png"));
   if (!blob) throw Error("PNG unavailable");
   saveFile(

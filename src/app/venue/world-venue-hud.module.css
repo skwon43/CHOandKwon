@@ -595,6 +595,34 @@
   text-shadow: 0 1px 4px #000;
   color: #fff;
 }
+.circleCount {
+  position: absolute;
+  top: -3px;
+  right: -2px;
+  pointer-events: none;
+  padding: 2px 5px;
+  font: 800 0.68rem / 1.2 monospace;
+  background: #ffb185;
+  color: #100d10;
+  border-radius: 8px;
+}
+.circleCount[data-group="true"] {
+  background: #dcfb84;
+  box-shadow: 0 0 11px #dcfb8455;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .circleCount[data-motion="true"][data-group="true"] {
+    animation: circleSignal 850ms ease-out 2;
+  }
+}
+@keyframes circleSignal {
+  from {
+    box-shadow: 0 0 0 0 #dcfb8499;
+  }
+  to {
+    box-shadow: 0 0 0 12px #dcfb8400;
+  }
+}
 .rail .iconButton svg {
   width: 1.42rem;
   height: 1.42rem;

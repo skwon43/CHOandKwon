@@ -15,6 +15,14 @@ import { ServiceLink } from "../service-ui";
 const copy = authMessages[defaultLocale];
 
 type Profile = {
+  spotlight?: {
+    genre?: string | null;
+    featuredTrackId: string | null;
+    instagram?: string | null;
+    youtube?: string | null;
+    soundcloud?: string | null;
+    tracks: { id: string; title: string }[];
+  };
   email: string;
   emailVerified?: boolean;
   publicId: string;
@@ -131,6 +139,13 @@ export default function ProfileManager() {
           artistName: String(values.get("artistName") ?? ""),
           bio: String(values.get("bio") ?? ""),
           location: String(values.get("location") ?? ""),
+          spotlight:
+            profile?.spotlight &&
+            Object.fromEntries(
+              ["genre", "featuredTrackId", "instagram", "youtube", "soundcloud"].map(
+                (name) => [name, String(values.get(name) ?? "")],
+              ),
+            ),
           timeZone: String(values.get("timeZone")),
           preferredLocale: String(values.get("preferredLocale")),
         }),
@@ -273,6 +288,68 @@ export default function ProfileManager() {
             <textarea name="bio" maxLength={280} defaultValue={profile.bio ?? ""} />
           </label>
         </div>
+        {profile.spotlight && (
+          <fieldset
+            className={styles.fields}
+            style={{
+              border: "1px solid #ffffff27",
+              borderRadius: 12,
+              padding: "1rem",
+              minWidth: 0,
+            }}
+          >
+            <legend>
+              {label(
+                "Public artist card",
+                "공개 아티스트 카드",
+                "公開アーティストカード",
+              )}
+            </legend>
+            <label className={styles.field}>
+              <span>{label("Genre", "장르", "ジャンル")}</span>
+              <input
+                name="genre"
+                maxLength={40}
+                defaultValue={profile.spotlight.genre ?? ""}
+                placeholder="UK garage"
+              />
+            </label>
+            <label className={styles.field}>
+              <span>{label("Featured track", "대표곡", "代表曲")}</span>
+              <select
+                name="featuredTrackId"
+                defaultValue={profile.spotlight.featuredTrackId ?? ""}
+              >
+                <option value="">
+                  {label("No pinned track", "선택 안 함", "指定なし")}
+                </option>
+                {profile.spotlight.tracks.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <small className={styles.wideField}>
+              {label(
+                "Optional public handles only. Leave blank to remove. No URLs.",
+                "공개할 계정 이름만 입력하세요. 주소는 제외하고 비우면 삭제됩니다.",
+                "公開するユーザー名のみ。URLは不要です。空欄で削除できます。",
+              )}
+            </small>
+            {(["instagram", "youtube", "soundcloud"] as const).map((key, i) => (
+              <label key={key} className={styles.field}>
+                <span>{["Instagram", "YouTube", "SoundCloud"][i]}</span>
+                <input
+                  name={key}
+                  maxLength={key === "soundcloud" ? 51 : 31}
+                  placeholder="@artist"
+                  defaultValue={profile.spotlight?.[key] ?? ""}
+                />
+              </label>
+            ))}
+          </fieldset>
+        )}
         <p className={styles.hint}>{copy.duplicatePolicy}</p>
         {message && (
           <p className={styles.message} data-error={error} role="status">

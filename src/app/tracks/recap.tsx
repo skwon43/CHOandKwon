@@ -6,6 +6,7 @@ import { remaining } from "../../showcase/calendar";
 import { highlight } from "../../showcase/reaction-bins";
 import { ServiceButton, ServiceLink } from "../service-ui";
 import { PrintCard } from "../showcases/print-card";
+import { useProgress } from "./studio-guide";
 import styles from "./recap.module.css";
 
 type Data = {
@@ -20,6 +21,7 @@ type Data = {
   } | null;
 };
 export function Recap({ show }: { show: ArtistPerformance }) {
+  const mark = useProgress();
   const [result, set] = useState<Data | "busy" | "error">();
   const [canShare, setCanShare] = useState(false);
   useEffect(() => setCanShare(typeof navigator.share === "function"), []);
@@ -34,6 +36,7 @@ export function Recap({ show }: { show: ArtistPerformance }) {
       );
       if (!r.ok) throw Error();
       set(await r.json());
+      mark("result", true);
     } catch {
       set("error");
     }

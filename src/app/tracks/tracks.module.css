@@ -10,6 +10,27 @@
   color: var(--stage-text, #faf4ff);
   font-weight: 700;
 }
+.guide summary span {
+  color: #ffbd9d;
+  margin-inline-start: 0.6rem;
+  white-space: nowrap;
+}
+.guide progress {
+  display: block;
+  width: 100%;
+  height: 0.45rem;
+  accent-color: #ff9865;
+  margin: 0.85rem 0;
+}
+.guide small {
+  color: var(--stage-muted);
+}
+.guide li[data-done="true"] {
+  color: #dcfb84;
+}
+.guide li[data-done="true"]::marker {
+  content: "✓  ";
+}
 .guide ol {
   padding-inline-start: 1.35rem;
   margin-top: 0.8rem;

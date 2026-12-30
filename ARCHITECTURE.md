@@ -1,5 +1,11 @@
 # KC 기술 아키텍처
 
+## 2026-12-30 · 첫 베타 공연 01~10 · 로컬
+
+- [설계와 측정 결과](docs/OPENING_NIGHT_KO.md) · `profile/spotlight-ready`가 선택 열을 점검한다. 프로필 소유자만 곡 후보를 받고 `profile/repository`가 소유·활성·권리 확인과 저장을 한 트랜잭션에서 처리한다. `discovery/repository`는 공개 가능한 대표곡만 조인한다. 일반 공개 프로필 API는 기존 형태를 유지한다.
+- 오디오 측정은 `voice-diagnostics`, 춤 추천은 `dance-circle`, 운영자 인원 및 정리 상태는 `room-budget`, 비율은 `weekly-activity`에서 계산한다. 인원은 페이지를 연 시점의 방 데이터이며 운영자 권한 확인 뒤에만 조회한다.
+- 공연 일정과 알림은 청취 플레이어 및 기존 브라우저 저장소를 재사용한다. `encore-film`은 공연자 결과로 그린 포스터에 움직임을 더해 브라우저에서 내보낸다. 별도 미디어 업로드 경로는 없다.
+
 ## Phase 00 구현
 
 - 기존 Git 저장소 루트에 Next.js App Router, React, strict TypeScript, Tailwind CSS와 npm 잠금 파일을 둔다. 이 조합은 로컬 기반을 검증하기 위한 선택이다.

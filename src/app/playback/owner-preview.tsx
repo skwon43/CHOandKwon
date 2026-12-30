@@ -1,5 +1,6 @@
 "use client";
 
+import { useProgress } from "../tracks/studio-guide";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { label } from "../../i18n/launch";
@@ -89,6 +90,7 @@ export function OwnerPreview({ publicId }: { publicId: string }) {
   const { hasLiveSession, startAlternate, releaseAlternate, ownsAlternate } =
     usePlaybackAccess();
   const audioRef = useRef<HTMLAudioElement>(null);
+  const mark = useProgress();
   const previewButton = useRef<HTMLButtonElement>(null);
   const keepButton = useRef<HTMLButtonElement>(null);
   const attempt = useRef(0);
@@ -197,6 +199,9 @@ export function OwnerPreview({ publicId }: { publicId: string }) {
         preload="none"
         onPlay={(event) => {
           if (!ownsAlternate(stop)) event.currentTarget.pause();
+        }}
+        onPlaying={() => {
+          if (ownsAlternate(stop)) mark("preview", true);
         }}
         onEnded={finish}
         onError={() => {

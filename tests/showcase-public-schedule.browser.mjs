@@ -632,6 +632,23 @@ async function verifyLayout(browser, fixture, prepared, current) {
         await check.getByTestId("weekly-connections").count(),
         allowed ? 1 : 0,
       );
+      for (const field of [
+        "weekly-rates",
+        "weekly-delta",
+        "opening-review",
+        "voice-budget",
+        "floor-count",
+      ])
+        assert.equal(await check.getByTestId(field).count(), allowed ? 1 : 0);
+      if (allowed) {
+        const budget = check.getByTestId("voice-budget");
+        await budget.locator("summary").click();
+        assert.match(await budget.textContent(), /0.480 Mbps/);
+        await budget.getByLabel("Remaining GB").fill("0.10");
+        assert.match(await budget.textContent(), /Over remaining traffic/);
+        await budget.locator("summary").click();
+        console.log("PASS operator-only rates and voice budget warning");
+      }
       const activation = check.getByTestId("activation");
       assert.equal(await activation.count(), allowed ? 1 : 0);
       if (allowed) {

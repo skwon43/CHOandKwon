@@ -1,18 +1,39 @@
 "use client";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { label } from "../../i18n/launch";
 import DiscoveryShell from "../discover/discovery-shell";
 import { ListenerMixPanel } from "../playback/listener-mix";
 import { useShowcasePlayer } from "../playback/showcase-player";
 import { ServiceButton, ServiceLink } from "../service-ui";
+import { MyNights } from "../showcases/my-nights";
+import { GoingButton } from "../showcases/going-button";
+import { LocalPerformanceTime } from "../showcases/public-performance-view";
 import { publicPerformanceHref } from "../showcases/public-schedule-links";
 import styles from "./listen.module.css";
 import { Standby } from "./standby";
 
 export default function Listen() {
   const { player, currentPerformance: show, listen } = useShowcasePlayer();
-  const next = player.schedule.find((s) => s.status === "scheduled");
+  const scheduled = player.schedule.filter((s) => s.status === "scheduled");
+  const next = scheduled[0];
+  const later = scheduled.slice(show ? 0 : 1, show ? 3 : 4);
   const connected = player.connection === "connected";
   const active = player.listening && player.playback === "playing";
+  const click = useRef<{ id: string; start: number } | null>(null);
+  const [timing, setTiming] = useState<{ id: string; ms: number }>();
+  useEffect(() => {
+    const request = click.current;
+    if (!request) return;
+    if (request.id !== show?.id || !connected) {
+      click.current = null;
+      return;
+    }
+    if (active) {
+      setTiming({ id: request.id, ms: Math.round(performance.now() - request.start) });
+      click.current = null;
+    }
+  }, [active, show?.id, connected]);
   return (
     <DiscoveryShell>
       <section className={styles.room} data-testid="listen-room">
@@ -41,7 +62,11 @@ export default function Listen() {
             <ServiceButton
               tone="primary"
               disabled={active}
-              onClick={listen}
+              onClick={() => {
+                click.current = { id: show.id, start: performance.now() };
+                setTiming(undefined);
+                listen();
+              }}
               data-testid="listen-now"
             >
               {active
@@ -60,7 +85,38 @@ export default function Listen() {
         {connected && !show && (
           <Standby key={next?.id} next={next} clock={player.estimatedServerTime} />
         )}
+        {active && timing && timing.id === show?.id && (
+          <small data-testid="listen-timing" style={{ color: "#e3e0e7" }}>
+            {label(
+              "Play to backing track",
+              "버튼에서 반주 재생까지",
+              "操作から伴奏再生まで",
+            )}{" "}
+            · {timing.ms} ms
+          </small>
+        )}
         <ListenerMixPanel />
+        <MyNights schedule={connected ? player.schedule : undefined} />
+        {connected && later.length > 0 && (
+          <section className={styles.run} data-testid="listen-bill">
+            <h2 className={styles.tag}>
+              {show
+                ? label("UP NEXT", "다음 공연", "次の公演")
+                : label("LATER ON STAGE", "이후 라인업", "この後の出演")}
+            </h2>
+            {later.map((set) => (
+              <div key={set.id}>
+                <Link prefetch={false} href={publicPerformanceHref(set.id)}>
+                  <LocalPerformanceTime value={set.startsAt} />
+                  <strong>
+                    {set.artistName}　/　{set.title} ↗
+                  </strong>
+                </Link>
+                <GoingButton show={set} />
+              </div>
+            ))}
+          </section>
+        )}
         <p>
           {label(
             "Listen without an account. Sign in to dance, chat and follow.",
@@ -69,11 +125,6 @@ export default function Listen() {
           )}
         </p>
         <div className={styles.row}>
-          {next && show && (
-            <ServiceLink href={publicPerformanceHref(next.id)}>
-              {label("Up next", "다음 공연", "次の公演")} · {next.artistName}
-            </ServiceLink>
-          )}
           <ServiceLink href="/showcases">
             {label("Lineup", "라인업", "ラインナップ")} ↗
           </ServiceLink>

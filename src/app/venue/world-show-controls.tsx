@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { label } from "../../i18n/launch";
 import { defaultLocale } from "../../i18n/messages";
+import type { danceCircle } from "../../venue/dance-circle";
 import type { WorldGuest } from "../../venue/world-contract";
 import {
   artistGestures,
@@ -343,7 +344,9 @@ function MoveIcon({ index }: { index: number }) {
 export function DancePad({
   controls,
   guest,
+  circle,
 }: {
+  circle?: ReturnType<typeof danceCircle>;
   controls: VenueControls;
   guest?: WorldGuest;
 }) {
@@ -376,6 +379,30 @@ export function DancePad({
                   "動きをタップ、または1〜9でビートに合わせてつなげます。",
                 )}
       </span>
+      {circle && (
+        <button
+          data-testid="join-dance-circle"
+          className={styles.joinCircle}
+          type="button"
+          disabled={guest?.dance === circle.move}
+          onClick={() => controls.dance(circle.move)}
+        >
+          <span>
+            {guest?.dance === circle.move
+              ? label("In sync", "함께 춤추는 중", "一緒にダンス")
+              : circle.byArtist
+                ? label(
+                    "Follow the artist’s move",
+                    "공연자 댄스 따라하기",
+                    "出演者と踊る",
+                  )
+                : label("Join the floor", "같이 춤추기", "みんなと踊る")}
+          </span>
+          <strong>
+            {copy.moves[circle.move - 1]}　×{circle.count}
+          </strong>
+        </button>
+      )}
       {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
         <button
           key={n}

@@ -21,7 +21,7 @@ import {
   watchVoiceTrack,
 } from "./voice-connection";
 import { readVocalSettings, vocalPreferenceKey } from "./vocal-preferences";
-import { summarizeVoice, type VoiceSample } from "./voice-diagnostics";
+import { summarizeVoice, type VoiceSample, voiceThroughput } from "./voice-diagnostics";
 import { createVoiceStandby } from "./voice-standby";
 
 type Bootstrap = {
@@ -285,6 +285,7 @@ export function useLivePerformance(
         return new RTCPeerConnection();
       }
     });
+    const throughput = voiceThroughput();
     let sampleIndex = 0;
     sampleRef.current = async () => {
       // Rotate through the audience without polling every peer's stats at once.
@@ -305,8 +306,10 @@ export function useLivePerformance(
             : "direct";
       if (!peer) return { connected, configured };
       try {
+        const stats = await peer.getStats();
         return {
-          ...summarizeVoice(await peer.getStats(), isPerformer, connected),
+          ...summarizeVoice(stats, isPerformer, connected),
+          payloadKbps: throughput(peer, stats, isPerformer),
           configured,
         };
       } catch {

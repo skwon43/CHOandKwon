@@ -823,6 +823,7 @@ export default function WorldVenueExperience({
         connection={connection}
         lite={lite}
         unavailable={unavailable}
+        sceneReady={ready}
         readyForPlay={readyForPlay && !inputBlocked && !localSeat}
         quality={quality}
         renderResolution={renderResolution}

@@ -17,6 +17,7 @@ import {
 import type { ShowcasePerformanceView } from "../../showcase/types";
 import {
   checkedGain,
+  levelCheck,
   networkWarning,
   type VoiceSample,
 } from "../../showcase/voice-diagnostics";
@@ -112,6 +113,19 @@ function VoiceDiagnostics() {
                 · RTT {time(sample.rtt)}
               </p>
               <p>
+                {sample.payloadKbps !== undefined && (
+                  <span data-testid="voice-throughput">
+                    {live.isPerformer
+                      ? label(
+                          "Audio sent to sample",
+                          "표본 관객에 전송",
+                          "サンプルへの送信",
+                        )
+                      : label("Audio received", "음성 수신", "音声受信")}{" "}
+                    · {sample.payloadKbps} kbps
+                    <br />
+                  </span>
+                )}
                 {label("Jitter", "지터", "ジッター")} {time(sample.jitter)} ·{" "}
                 {label("Loss", "손실", "損失")}{" "}
                 {sample.loss === undefined ? "—" : `${sample.loss}%`}
@@ -657,10 +671,12 @@ export function MicCheck() {
     }
   }
   const [peak, setPeak] = useState<number | null>(null);
+  const [grade, setGrade] = useState<ReturnType<typeof levelCheck>>();
   const [suggestion, suggest] = useState<number | null>(null);
   useEffect(() => {
     suggest(null);
     setPeak(null);
+    setGrade(undefined);
     if (state !== "ready") return;
     let max = -60,
       frames = 0,
@@ -670,6 +686,7 @@ export function MicCheck() {
       max = Math.max(max, db);
       if (db >= -36) valid++;
       if (++frames < 25) return;
+      setGrade(levelCheck(max, valid));
       setPeak(Math.round(max));
       suggest(checkedGain(max, valid, live.vocalSettings.inputGainDb));
       max = -60;
@@ -724,7 +741,7 @@ export function MicCheck() {
             )}
           </label>
           <small data-testid="mic-guidance" role="status">
-            {peak === null || peak < -36
+            {peak === null || grade === "brief"
               ? label(
                   "Sing a line at show volume for 3 seconds.",
                   "공연할 때 크기로 3초간 한 소절을 불러 보세요.",
@@ -732,6 +749,37 @@ export function MicCheck() {
                 )
               : `${label("Peak", "최고 출력", "ピーク")} ${peak} dBFS`}
           </small>
+          {grade && grade !== "hot" && grade !== "brief" && (
+            <p
+              className={styles.liveHint}
+              data-testid="soundcheck-result"
+              data-level={grade}
+            >
+              {grade === "quiet"
+                ? label(
+                    "Very quiet. Check the input and sing closer to the mic.",
+                    "입력이 매우 작아요. 장치를 확인하고 마이크에 가까이 불러 보세요.",
+                    "入力が小さすぎます。機器を確認しマイクに近づいてください。",
+                  )
+                : grade === "low"
+                  ? label(
+                      "Low level. Move closer or increase gain.",
+                      "입력이 작아요. 조금 더 다가가거나 게인을 높여 보세요.",
+                      "入力が小さいです。近づくかゲインを上げてください。",
+                    )
+                  : grade === "high"
+                    ? label(
+                        "Leave more headroom. Lower the gain slightly.",
+                        "큰 소리에 대비해 게인을 조금 낮춰 보세요.",
+                        "ゲインを少し下げて余裕を持たせましょう。",
+                      )
+                    : label(
+                        "Level in range · try the loudest line too.",
+                        "적정 출력이에요. 가장 큰 소절도 불러 보세요.",
+                        "適正レベルです。一番大きな部分でも確認してください。",
+                      )}
+            </p>
+          )}
           {suggestion !== null && (
             <button
               type="button"
@@ -743,8 +791,8 @@ export function MicCheck() {
               {suggestion} dB
             </button>
           )}
-          {peak !== null && peak >= -3 && (
-            <p role="status">
+          {grade === "hot" && (
+            <p data-testid="soundcheck-result" data-level="hot" role="status">
               {label(
                 "Hot signal · reduce input gain",
                 "출력이 높아요. 입력 게인을 낮춰 주세요.",

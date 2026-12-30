@@ -5,6 +5,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { defaultLocale } from "../../i18n/messages";
 import { showcaseControlMessages } from "../../i18n/showcase-control-messages";
 import { trackMessages } from "../../i18n/track-messages";
+import { useProgress } from "./studio-guide";
 import MediaEditor, { ownerArtworkUrl } from "../media-editor";
 import { OwnerPreview } from "../playback/owner-preview";
 import { usePlaybackAccess } from "../playback/showcase-player";
@@ -63,6 +64,7 @@ type PendingAction =
 export default function TracksManager() {
   const router = useRouter();
   const { resetForAuth } = usePlaybackAccess();
+  const mark = useProgress();
   const [tracks, setTracks] = useState<Track[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [uploadMode, setUploadMode] = useState<UploadMode | null>(null);
@@ -86,12 +88,19 @@ export default function TracksManager() {
       uploadMode: UploadMode;
     };
     setTracks(data.tracks);
+    mark(
+      "track",
+      data.tracks.some(
+        (t) =>
+          t.active && t.rightsConfirmed && !t.rightsBlockedAt && !t.rightsWithdrawnAt,
+      ),
+    );
     setUploadMode(data.uploadMode);
     if (data.uploadMode === "unavailable") {
       setNotice({ error: true, text: copy.storageUnavailable });
     }
     setLoading(false);
-  }, [resetForAuth]);
+  }, [mark, resetForAuth]);
   useEffect(() => {
     loadTracks().catch(() => {
       setNotice({ error: true, text: copy.loadFailed });

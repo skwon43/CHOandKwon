@@ -1,14 +1,30 @@
 import { PGlite } from "@electric-sql/pglite";
 import { Kysely, PGliteDialect } from "kysely";
 import { expect, it } from "vitest";
+import { floorCount, openingChecks } from "../src/showcase/room-budget";
 import { artistWeek } from "../src/showcase/artist-week";
-import { weeklyActivation, weeklyActivity } from "../src/showcase/weekly-activity";
+import {
+  percentOf,
+  weeklyActivation,
+  weeklyActivity,
+} from "../src/showcase/weekly-activity";
 
+it("does not infer a conversion rate when the denominator is absent", () => {
+  expect(percentOf(0, 0)).toBe("—");
+  expect(percentOf(1, 3)).toBe("33.3%");
+  expect(percentOf(0, 3)).toBe("0%");
+});
 it("distinguishes retained pairs from fans, caps interrupted shows and counts overlapping sets once", async () => {
   const pglite = new PGlite();
   const db = new Kysely({ dialect: new PGliteDialect({ pglite }) });
   try {
     await pglite.exec(`
+ create table world_preview_rooms(room_key text,state jsonb);
+ insert into world_preview_rooms values ('test','{"members":{"x":{"expiresAt":9999999999999,"guest":{"role":"audience"}},"y":{"expiresAt":9999999999999,"guest":{"role":"performer"}},"z":{"expiresAt":1,"guest":{"role":"audience"}}}}');
+ create table showcase_content_operators(expires_at timestamptz);
+ insert into showcase_content_operators values(now()+interval '30 minutes');
+ create table world_chat_messages(sent_at timestamptz);
+ insert into world_chat_messages values(now()-interval '32 hours');
  create table artist_follows(follower_user_id text,artist_user_id text,created_at timestamptz);
  create table performances(artist_user_id text,starts_at timestamptz,ends_at timestamptz,interrupted_at timestamptz,status text);
  create table saved_tracks(created_at timestamptz);
@@ -20,8 +36,22 @@ it("distinguishes retained pairs from fans, caps interrupted shows and counts ov
  ('b',now()-interval '6 minutes',now(),null,'cancelled');
  insert into saved_tracks values(now());
  `);
+    expect((await floorCount("test").execute(db)).rows[0].audience).toBe(1);
+    expect((await floorCount("elsewhere").execute(db)).rows[0].audience).toBe(0);
+    expect((await openingChecks.execute(db)).rows[0]).toEqual({
+      coverage: false,
+      overdue: false,
+    });
+    await pglite.exec(
+      "insert into showcase_content_operators values(null);insert into world_chat_messages values(now()-interval '49 hours')",
+    );
+    expect((await openingChecks.execute(db)).rows[0]).toEqual({
+      coverage: true,
+      overdue: true,
+    });
     expect((await weeklyActivity.execute(db)).rows[0]).toEqual({
       fans: 3,
+      priorFans: 1,
       listeners: 2,
       reached: 2,
       during: 1,

@@ -848,6 +848,11 @@ try {
     mode,
   );
   if (relayOnly) await expect(sample).toContainText("TURN · RTT");
+  if (process.argv.includes("--meter")) {
+    await expect(sample.getByTestId("voice-throughput")).toHaveText(/[1-9]\d* kbps/, {
+      timeout: 8500,
+    });
+  }
   console.log(
     "PASS performer voice stats",
     ((await sample.textContent()) ?? "").replaceAll("\n", " "),
@@ -926,6 +931,71 @@ try {
     assert.equal(offers, 1, "Do not replace the offer during negotiation");
   if (!speech) await measure();
   assert.equal(errors.length, 0);
+  if (process.argv.includes("--listeners")) {
+    const n = Number(process.argv[process.argv.indexOf("--listeners") + 1]);
+    assert.ok(startupOnly && n >= 2 && n <= 10 && Number.isInteger(n));
+    assert.equal(base.hostname, "127.0.0.1");
+    const guests = [fan],
+      latencies = [];
+    try {
+      for (let i = 1; i < n; i++) {
+        const page = await receiver.newPage({
+          viewport: { width: 390, height: 740 },
+          reducedMotion: "reduce",
+        });
+        guests.push(page);
+        page.on("pageerror", (e) => errors.push(e.message.slice(0, 80)));
+        await page.addInitScript(instrument, { slow: false, forceRelay: false });
+        await page.goto(url("/listen"));
+        const play = page.getByTestId("listen-now");
+        await play.waitFor({ timeout: 12000 });
+        const start = performance.now();
+        await play.click();
+        await playing(page);
+        await audible(page);
+        latencies.push(Math.round(performance.now() - start));
+      }
+      const listeners = artist.getByTestId("mic-connections").locator("strong");
+      await expect(listeners).toHaveText(String(n), { timeout: 12000 });
+      const measureGroup = () =>
+        Promise.all(
+          guests.map((p) =>
+            p.evaluate(async () => {
+              const stats = await window.soundProbe.peer.getStats();
+              const audio = Array.from(stats.values()).find(
+                (s) => s.kind === "audio" && s.type === "inbound-rtp",
+              );
+              return {
+                packets: audio?.packetsReceived ?? 0,
+                bytes: audio?.bytesReceived ?? 0,
+                at: audio?.timestamp ?? 0,
+              };
+            }),
+          ),
+        );
+      const before = await measureGroup();
+      await pause(6000);
+      const after = await measureGroup();
+      const pos = await Promise.all(
+        [artist, ...guests].map((p) => p.locator(audio).evaluate((a) => a.currentTime)),
+      );
+      const gap = Math.round((Math.max(...pos) - Math.min(...pos)) * 1000);
+      const payloadKbps = after.map((s, i) =>
+        Math.round((8 * (s.bytes - before[i].bytes)) / (s.at - before[i].at)),
+      );
+      console.log(
+        "AUDIENCE",
+        JSON.stringify({ listeners: n, latencies, gap, payloadKbps, errors }),
+      );
+      assert.ok(
+        after.every((s, i) => s.packets > before[i].packets) &&
+          payloadKbps.every((v) => Number.isFinite(v) && v > 0),
+      );
+      assert.ok(gap <= 500 && errors.length === 0);
+    } finally {
+      await Promise.all(guests.slice(1).map((p) => p.close()));
+    }
+  }
   if (process.argv.includes("--group")) {
     const guests = [fan];
     for (let i = 1; i < 3; i++) {

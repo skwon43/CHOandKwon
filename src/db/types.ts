@@ -37,7 +37,13 @@ export type ProfileTable = {
   updated_at: DefaultTimestamp;
 };
 
+type OptionalText = ColumnType<string | null, string | null | undefined, string | null>;
 export type ArtistProfileTable = {
+  genre: OptionalText;
+  featured_track_id: OptionalText;
+  instagram_handle: OptionalText;
+  youtube_handle: OptionalText;
+  soundcloud_handle: OptionalText;
   user_id: string;
   artist_name: string | null;
   bio: string | null;

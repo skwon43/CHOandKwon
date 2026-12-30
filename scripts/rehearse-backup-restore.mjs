@@ -110,6 +110,8 @@ try {
                        mime_type, file_size, duration_seconds, content_type, rights_confirmed)
     VALUES ('restore-track','ad600b9a-17ab-4460-aaaf-10ab8e44def1','restore-user','Restore Fixture','restore-test.wav',
             '${key}','audio/wav',${asset.length},48,'human',true);
+    INSERT INTO artist_profiles(user_id,genre,featured_track_id,youtube_handle)
+    VALUES('restore-user','Garage','ad600b9a-17ab-4460-aaaf-10ab8e44def1','restore-artist');
     INSERT INTO media_assets(kind,owner_user_id,track_id,storage_key,storage_backend,mime_type,width,height,byte_size,rights_confirmed)
     VALUES ('track-cover','restore-user','restore-track','${coverKey}','local','image/webp',1024,1024,${cover.length},true);
   `,
@@ -157,6 +159,8 @@ try {
       `
     SELECT row_to_json(checked) FROM (
       SELECT t.storage_key, t.file_size,
+        exists(select 1 from artist_profiles a where a.user_id=t.user_id and a.featured_track_id=t.public_id and a.genre='Garage' and a.youtube_handle='restore-artist') as spotlight,
+        (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.artist_profiles'::regclass) AS artist_rls,
         (SELECT storage_key FROM media_assets WHERE track_id=t.id and owner_user_id=t.user_id) as cover_key,
         (SELECT byte_size FROM media_assets WHERE track_id=t.id) as cover_bytes,
         (SELECT count(*) FROM kc_migrations) AS migration_count,
@@ -187,6 +191,8 @@ try {
   assert.equal(sha256(await readFile(dest)), coverHash);
   const image = await sharp(dest).metadata();
   assert.deepEqual([image.width, image.height, image.format], [1024, 1024, "webp"]);
+  assert.equal(restoredRow.spotlight, true);
+  assert.equal(restoredRow.artist_rls, true);
   assert.equal(restoredRow.track_rls, true);
   assert.equal(restoredRow.report_rls, true);
   assert.equal(restoredRow.anon_report_access, false);
@@ -209,6 +215,7 @@ try {
         fixture,
         migrationCount: restoredRow.migration_count,
         permissionsRestored: true,
+        spotlightRestored: true,
         mediaBytes: object.length,
         mediaChecksumMatched: true,
         coverChecksumMatched: true,

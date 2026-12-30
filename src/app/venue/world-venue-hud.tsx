@@ -28,6 +28,7 @@ import type { VenueFollows } from "../../venue/world-follow";
 import type { WorldQuality } from "../../venue/world-render-quality";
 import type { stageProgram } from "../../venue/world-stage-program";
 import AudioRoom, { MicCheck } from "../audio-poc/audio-room";
+import { danceCircle } from "../../venue/dance-circle";
 import { ReactionBursts, ReactionKeys } from "../playback/crowd-reactions";
 import { FollowAlert } from "../playback/follow-alert";
 import { ListenerMixPanel } from "../playback/listener-mix";
@@ -159,6 +160,7 @@ type HudProps = {
   connection: ReturnType<typeof useWorldPresence>["connection"];
   lite: boolean;
   unavailable: boolean;
+  sceneReady: boolean;
   readyForPlay: boolean;
   quality: WorldQuality;
   renderResolution: WorldRenderResolution | null;
@@ -200,6 +202,7 @@ export default function WorldVenueHud({
   connection,
   lite,
   unavailable,
+  sceneReady,
   readyForPlay,
   controls,
   quality,
@@ -317,6 +320,10 @@ export default function WorldVenueHud({
   const chatToggle = chatOpen ? chatCopy.hide : chatCopy.show;
   const newMessages = chatCopy.unread.replace("{count}", number.format(chat.unread));
   const isConnected = connection === "connected";
+  const circle =
+    sceneReady && !lite && isConnected && snapshot?.active
+      ? danceCircle(snapshot.guests)
+      : undefined;
   const guestCount = isConnected && snapshot ? snapshot.guests.length : null;
   const selectableGuests = new Set(
     isConnected
@@ -821,9 +828,23 @@ export default function WorldVenueHud({
                 aria-expanded={panel === tool}
                 title={tool === "mix" ? actionLabels.mix : hudCopy[tool]}
                 data-testid={`world-panel-${tool}`}
+                disabled={
+                  tool === "dance" && !(sceneReady && isConnected && snapshot?.active)
+                }
                 onClick={(event) => togglePanel(tool, event.currentTarget)}
               >
                 <Icon name={tool} />
+                {tool === "dance" && circle && (
+                  <span
+                    data-testid="dance-circle"
+                    className={styles.circleCount}
+                    data-group={circle.count >= 3}
+                    data-motion={!reducedEffects}
+                    aria-hidden="true"
+                  >
+                    ×{circle.count}
+                  </span>
+                )}
                 <span className={styles.railLabel}>{actionLabels[tool]}</span>
               </button>
             ),
@@ -1075,9 +1096,10 @@ export default function WorldVenueHud({
 
           {panel === "dance" && !lite && (
             <DancePad
+              circle={circle}
               controls={controls}
               guest={
-                snapshot?.active
+                sceneReady && isConnected && snapshot?.active
                   ? snapshot.guests.find((g) => g.id === snapshot.selfId)
                   : undefined
               }
