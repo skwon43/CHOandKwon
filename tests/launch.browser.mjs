@@ -61,6 +61,19 @@ try {
     "href",
     "/tracks?guide=first",
   );
+  const firstSet = fan.getByRole("link", { name: /Play my first set/ });
+  await expect(firstSet).toBeVisible();
+  assert.ok(
+    await firstSet.evaluate((el) => {
+      const bg = getComputedStyle(el).backgroundColor;
+      return (
+        bg !== "transparent" &&
+        bg !== "rgba(0, 0, 0, 0)" &&
+        el.getBoundingClientRect().height >= 44
+      );
+    }),
+    "First set needs a background over the moving stage",
+  );
   await expect(fan.getByTestId("set-reminder")).toContainText("Reminder artist", {
     timeout: 12000,
   });
@@ -124,6 +137,10 @@ try {
   await help.goto(url(`${artistLink}?from=private`));
   await help.getByTestId("artist-invite").locator("summary").click();
   await expect(help.getByTestId("artist-qr")).toBeVisible();
+  await expect(help.getByTestId("artist-qr")).toHaveAccessibleName(
+    "Artist profile QR code",
+  );
+  await expect(help.getByTestId("artist-qr").locator("title")).toHaveCount(0);
   assert.ok(
     await help.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
     "mobile QR overflow",
@@ -183,6 +200,14 @@ try {
   await rehearsal.locator("summary").click();
   const presets = rehearsal.locator('select:has(option[value="warm"])');
   await presets.selectOption("warm");
+  for (const id of ["vocal-save", "vocal-clear"]) {
+    const action = rehearsal.getByTestId(id);
+    await expect(action).toBeVisible();
+    assert.ok(
+      await action.evaluate((el) => el.getBoundingClientRect().height >= 44),
+      id,
+    );
+  }
   await rehearsal.getByTestId("vocal-save").click();
   await expect(rehearsal).toContainText("Vocal settings saved");
   assert.ok(

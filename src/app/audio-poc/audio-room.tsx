@@ -506,7 +506,7 @@ function VocalControls({
           </label>
         ))}
       </div>
-      <div className={styles.vocalGrid}>
+      <div className={styles.vocalActions}>
         <button
           type="button"
           data-testid="vocal-save"

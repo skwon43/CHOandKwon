@@ -1,8 +1,8 @@
 # FIRST STAGE 첫 초대 공연 준비 01~10
 
-2026-12-30 · 로컬 작업본 · 기준 커밋 `082781a`
+2026-12-30 · 기준 커밋 `082781a` · 운영 기능 커밋 `925bbf9`
 
-첫 공연의 성공 기준은 아티스트가 혼자서 공개 범위와 소리를 점검하고 공연을 마친 뒤, 관객이 해당 아티스트를 다시 찾을 수 있는 것이다. 운영 배포와 공개 테스트는 이번 범위에서 실행하지 않았다.
+첫 공연의 성공 기준은 아티스트가 혼자서 공개 범위와 소리를 점검하고 공연을 마친 뒤, 관객이 해당 아티스트를 다시 찾을 수 있는 것이다. 운영 검증은 기존 공연 기록과 비공개 리허설을 사용했다.
 
 ## 사용자 경험과 기술 선택
 
@@ -78,6 +78,17 @@ node scripts/verify-venue-local.mjs voice --speech --startup-only
 - `/audio-poc`의 Chrome·Edge 안정 상태 10회 표본에서 최대 위치 차이 약 31.5ms, 중간 입장 228ms(위치 차이 74ms), 재접속 189ms(위치 차이 7ms)를 확인했다.
 - 모바일·일정·공연 여정·계정·혼합 부하는 1차 빌드에서 검사했다. 마지막 변경 후 별도 실기기 화면 유지, 20 FPS 미만 지속 시 자동 제안, -3 dBFS 경고의 화면 표시, QR 카메라 스캔, 모든 번역 화면과 장시간 내구성은 직접 확인하지 않았다.
 
+## Production 확인 · 2026-12-30
+
+[기능 커밋 925bbf9](https://github.com/skwon43/CHOandKwon/commit/925bbf9d4e9091ab5d9d0a75c02f086be7f7f186)의 [Vercel 배포](https://vercel.com/tntechskwon-6722s-projects/kc-first-stage/7i8nG7papHXjAiTYSYdu9XaaBySW) 성공 이후 [운영 도메인](https://kc-first-stage.vercel.app)에서 확인했다.
+
+- 비로그인 상태에서 홈, 가입 및 이용 안내, 대기실이 열렸다. 첫 공연 버튼으로 로그인 화면에 들어가면 `/tracks?guide=first` 복귀 경로가 보존됐다. 공연장과 관리 페이지는 로그인으로 이동했다. 대기실에서 공개된 한 아티스트를 확인했다. 여러 아티스트 사이의 이동은 로컬에서만 확인했다.
+- Chrome의 Test1으로 공연 준비 4단계, 기존 공연 결과와 감사 글, 공개 프로필 QR을 열었다. 주간 요약은 당시 최근 7일 8회, 직전 7일 6회였고, 관객 집계가 있는 공연은 4회였다. 일반 계정의 운영 화면 진입은 차단됐다. 외부로 공유하거나 운영 권한을 변경하지 않았다.
+- 3D 공연장 연결, 화면 유지 선택과 해제, 경량 전환을 확인했다. 경량 모드에서 저장한 Warm vocal 설정이 기존 트랙의 비공개 리허설에서 복원됐다. 확인 후 Natural로 되돌리고 재생을 종료했다. 실제 모바일 기기의 절전 동작은 확인하지 않았다.
+- 점검 시 진행 중이거나 예약된 공연이 없었다. 공개 공연과 마이크 송출을 시작하지 않았다. 실시간 믹스, 예약 카운트다운, 종료 직후 안내와 운영자 전용 집계는 운영에서 확인하지 못했다. 공개 문의 주소(`KC_SUPPORT_EMAIL`)는 미설정으로 나타났다.
+- 운영 화면에서 발견한 첫 공연 버튼의 대비 부족, QR을 가리는 툴팁, 작은 보컬 저장·초기화 버튼을 후속 변경에서 보완했다. 로컬 브라우저 시험 `launch`에 버튼 배경과 최소 높이 44px, QR 접근성 이름과 툴팁 부재 검사를 추가했다.
+- 후속 수정본은 운영 환경 변수가 없는 별도 사본에서 556개 파일 일치, 린트·포맷·타입 검사·빌드 및 Chrome 159.0.8154.113의 `launch` 검증을 통과했다. 390px 화면의 버튼·QR, 보컬 저장·복원·초기화, 모의 마이크 리허설, 권한과 결과 이미지 생성이 정상이며 빈 무대 세션 요청은 6.8초간 3회였다.
+
 ## 초대 운영 권고
 
 1. **모집 전에** 담당자와 권한 만료 시각을 정하고 신고 접수·처리와 비밀번호 재설정 메일 실수신을 확인한다. 도메인 확정 후 실제 공개 문의 주소와 개인정보·권리·삭제 정책을 검토한다. 이용 안내만으로 절차가 완성되지는 않는다.
@@ -116,10 +127,12 @@ node scripts/verify-venue-local.mjs voice --speech --startup-only
 - `ROADMAP.md`
 - `docs/INVITE_READINESS_KO.md`
 - `scripts/rehearse-backup-restore.mjs`
+- `src/app/audio-poc/audio-room.module.css`
 - `src/app/audio-poc/audio-room.tsx`
 - `src/app/auth/page.tsx`
 - `src/app/discover/artists/[publicId]/page.tsx`
 - `src/app/discover/artists/artist-invite.tsx`
+- `src/app/home.module.css`
 - `src/app/listen/standby.tsx`
 - `src/app/page.tsx`
 - `src/app/playback/listener-mix.module.css`

@@ -118,6 +118,11 @@
   background: #090612db;
   border-color: #fff7;
 }
+.heroContent .heroAction[data-tone="quiet"] {
+  color: #fff3ea;
+  background: #1e111aec;
+  border-color: #ffb18f;
+}
 .heroContent .heroAction:hover,
 .heroContent .heroAction:focus-visible {
   background: #fcad77;

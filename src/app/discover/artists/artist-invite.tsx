@@ -53,11 +53,12 @@ export function ArtistInvite({ path }: { path: string }) {
             maxWidth: "100%",
             height: "auto",
             display: "block",
+            pointerEvents: "none",
+            marginBottom: ".75rem",
           }}
           shapeRendering="crispEdges"
           viewBox={`0 0 ${code.size} ${code.size}`}
         >
-          <title>{label("Artist page", "아티스트 페이지", "アーティストページ")}</title>
           <rect width="100%" height="100%" fill="white" />
           <path d={code.d} fill="black" />
         </svg>
