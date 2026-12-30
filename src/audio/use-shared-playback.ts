@@ -208,9 +208,13 @@ export function useSharedPlayback(
     if (!enabled || !audio) return;
 
     let request: AbortController | null = null;
+    let idleSamples = 0;
+    let nextPoll = 0;
     setConnection("connecting");
 
     function loseConnection(forceStop = false) {
+      idleSamples = 0;
+      nextPoll = 0;
       setConnection("reconnecting");
       const clock = clockRef.current;
       // A failed timeline poll is not a playback command for a known run.
@@ -259,6 +263,17 @@ export function useSharedPlayback(
         observedAt.current = body.serverTimeMs;
         sampledAt.current = receivedAt;
         const nextSchedule = body.schedule ?? [];
+        // Only throttle a confirmed empty stage. User actions bypass the timer.
+        idleSamples =
+          sessionUrl === "/api/showcase/session" &&
+          !body.track &&
+          nextSchedule.length === 0
+            ? Math.min(6, idleSamples + 1)
+            : 0;
+        nextPoll =
+          idleSamples === 6
+            ? sentAt + (document.hidden ? 3.8 : 1.8) * POLL_INTERVAL_MS
+            : 0;
         setSchedule((current) =>
           JSON.stringify(current) === JSON.stringify(nextSchedule)
             ? current
@@ -338,7 +353,13 @@ export function useSharedPlayback(
 
     refreshRef.current = refresh;
     refresh();
-    const interval = window.setInterval(refresh, POLL_INTERVAL_MS);
+    function resume(event: PageTransitionEvent) {
+      if (event.persisted) refresh();
+    }
+    window.addEventListener("pageshow", resume);
+    const interval = window.setInterval(() => {
+      if (performance.now() >= nextPoll) refresh();
+    }, POLL_INTERVAL_MS);
     window.addEventListener("online", refresh);
     window.addEventListener("offline", goOffline);
     document.addEventListener("visibilitychange", refresh);
@@ -346,6 +367,7 @@ export function useSharedPlayback(
 
     return () => {
       window.clearInterval(interval);
+      window.removeEventListener("pageshow", resume);
       window.removeEventListener("online", refresh);
       window.removeEventListener("offline", goOffline);
       document.removeEventListener("visibilitychange", refresh);

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { label } from "../../i18n/launch";
 import type { ArtistPerformance } from "../../showcase/artist-performances";
 import { remaining } from "../../showcase/calendar";
@@ -21,6 +21,8 @@ type Data = {
 };
 export function Recap({ show }: { show: ArtistPerformance }) {
   const [result, set] = useState<Data | "busy" | "error">();
+  const [canShare, setCanShare] = useState(false);
+  useEffect(() => setCanShare(typeof navigator.share === "function"), []);
   const [caption, setCaption] = useState<string>();
   const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">("idle");
   async function load() {
@@ -195,6 +197,22 @@ export function Recap({ show }: { show: ArtistPerformance }) {
               ? label("Copied", "복사됨", "コピー済み")
               : label("Copy", "복사", "コピー")}
           </ServiceButton>
+          {canShare && (
+            <ServiceButton
+              data-testid="share-recap"
+              onClick={async () => {
+                try {
+                  await navigator.share({ text: caption });
+                  setCopyState("idle");
+                } catch (e) {
+                  if (!(e instanceof DOMException && e.name === "AbortError"))
+                    setCopyState("manual");
+                }
+              }}
+            >
+              {label("Share thank-you", "감사 글 공유", "お礼をシェア")}
+            </ServiceButton>
+          )}
           {copyState === "manual" && (
             <p role="status">
               {label(

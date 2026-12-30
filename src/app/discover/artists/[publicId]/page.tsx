@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ArtistInvite } from "../artist-invite";
 import { isPublicId, parseDiscoveryQuery } from "../../../../discovery/query";
 import {
   getDiscoveryArtist,
@@ -118,6 +119,7 @@ export default async function DiscoveryArtistPage({
                 prominent
               />
               {artistLive && <ServiceLink href="/venue">{copy.listenLive}</ServiceLink>}
+              <ArtistInvite key={artist.publicId} path={path} />
             </div>
           </div>
         </div>

@@ -371,6 +371,18 @@ async function checkPersonalMix() {
   await expect(panel).toBeVisible();
   assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
   await expect(fan.getByTestId("mix-reset")).toHaveAttribute("aria-pressed", "true");
+  await panel.locator("summary").click();
+  const gate = panel.getByLabel("Voice detection"),
+    fade = panel.getByLabel("Music fade back");
+  await gate.selectOption("soft");
+  await fade.selectOption("850");
+  await expect(gate).toHaveValue("soft");
+  await expect(fade).toHaveValue("850");
+  assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+  await gate.selectOption("normal");
+  await fade.selectOption("460");
+  await panel.locator("summary").click();
+  console.log("PASS listener sensitivity and release controls");
   await fan.getByTestId("mix-voice-only").click();
   await levels(fan, 0, 100);
   await audible();

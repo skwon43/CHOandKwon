@@ -35,7 +35,7 @@ export function getAuthReturnTo(value: string | string[] | undefined) {
       : path === "/library"
         ? ["followsPage", "tracksPage", "schedulePage"]
         : path === "/tracks"
-          ? ["performancePage", "performanceKind"]
+          ? ["performancePage", "performanceKind", "guide"]
           : path === "/showcases" || scheduleDetail
             ? ["page"]
             : [];
@@ -57,6 +57,11 @@ export function getAuthReturnTo(value: string | string[] | undefined) {
   for (const [name, input] of params) {
     if (!allowedKeys.includes(name) || validated.has(name))
       return DEFAULT_AUTH_RETURN_TO;
+    if (name === "guide") {
+      if (input !== "first") return DEFAULT_AUTH_RETURN_TO;
+      validated.set(name, input);
+      continue;
+    }
     if (name === "slot" || name === "reservation") {
       if (!isPublicId(input)) return DEFAULT_AUTH_RETURN_TO;
       validated.set(name, input.toLowerCase());

@@ -414,19 +414,33 @@ export function DancePad({
   );
 }
 export function RoomControls({
+  onLite,
   hide,
   controls,
   guest,
 }: {
   controls: VenueControls;
   hide: () => void;
+  onLite: () => void;
   guest?: WorldGuest;
 }) {
   const { film, seconds, duration } = controls;
+  const [slow, setSlow] = useState(false);
   const read = useRef(controls.metrics);
   const [stats, setStats] = useState<ReturnType<VenueControls["metrics"]>>();
   useEffect(() => {
-    const handle = setInterval(() => setStats(read.current()), 900);
+    let slowSamples = 0;
+    const handle = setInterval(() => {
+      if (document.hidden) {
+        slowSamples = 0;
+        return;
+      }
+      const current = read.current();
+      setStats(current);
+      slowSamples =
+        current && current.fps > 0 && current.fps < 20 ? slowSamples + 1 : 0;
+      setSlow(slowSamples >= 4);
+    }, 900);
     return () => clearInterval(handle);
   }, []);
   return (
@@ -482,6 +496,17 @@ export function RoomControls({
             ? `${stats.fps} FPS · ${stats.drawCalls} ${copy.calls}`
             : label("Measuring FPS…", "FPS 측정 중…", "FPSを計測中…")}
         </output>
+      )}
+      {slow && film !== "busy" && (
+        <div className={styles.capture}>
+          <button data-testid="fps-lite" type="button" onClick={onLite}>
+            {label(
+              "Low FPS · switch to Lite and keep listening",
+              "프레임 저하 · 경량 모드에서 계속 듣기",
+              "低FPS・軽量モードで聴き続ける",
+            )}
+          </button>
+        </div>
       )}
       {guest && <Wardrobe key={guest.id} guest={guest} save={controls.changeStyle} />}
     </>

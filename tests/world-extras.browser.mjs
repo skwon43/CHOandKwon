@@ -27,6 +27,21 @@ try {
   });
   assert.ok(r.ok());
   await p.addInitScript(() => {
+    window.wakeCalls = [];
+    Object.defineProperty(navigator, "wakeLock", {
+      configurable: true,
+      value: {
+        request: async (type) => {
+          window.wakeCalls.push(type);
+          const sentinel = new EventTarget();
+          sentinel.release = async () => {
+            window.wakeCalls.push("release");
+            sentinel.dispatchEvent(new Event("release"));
+          };
+          return sentinel;
+        },
+      },
+    });
     Object.defineProperty(navigator, "connection", {
       configurable: true,
       value: { saveData: true },
@@ -118,6 +133,25 @@ try {
   await p.getByTestId("world-dock-close").tap();
   await studio.waitFor({ state: "hidden" });
   await p.getByTestId("world-header-settings").tap();
+  const awake = p.getByTestId("venue-awake");
+  assert.equal(await awake.isChecked(), false);
+  await awake.tap();
+  await p.waitForFunction(() => window.wakeCalls.length === 1);
+  await p.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    delete document.hidden;
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await awake.tap();
+  await p.waitForFunction(() => window.wakeCalls.length === 4);
+  assert.deepEqual(await p.evaluate(() => window.wakeCalls), [
+    "screen",
+    "release",
+    "screen",
+    "release",
+  ]);
+  console.log("PASS opt-in wake lock with mocked screen release, restore and disable");
   const frameRate = p.getByTestId("world-frame-rate");
   await p.getByTestId("world-toggle-lite").tap();
   await frameRate.waitFor({ state: "attached" });

@@ -109,6 +109,34 @@
   justify-self: start;
 }
 
+.tuning {
+  font-size: 0.82rem;
+  min-width: 0;
+  margin-top: 0.25rem;
+}
+.tuning summary {
+  cursor: pointer;
+  padding: 0.65rem 0;
+  color: var(--venue-ink, #dafa8a);
+}
+.mix .tuning label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+}
+.tuning select {
+  max-width: 100%;
+  min-width: 0;
+  color: inherit;
+  font: inherit;
+  background: #211f29;
+  border: 1px solid #ffffff38;
+  padding: 0.6rem;
+  border-radius: 0.45rem;
+}
 .mix small {
   margin-block-start: 0.35rem;
   font-size: 0.78rem;

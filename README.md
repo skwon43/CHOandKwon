@@ -1,5 +1,12 @@
 # KC / FIRST STAGE
 
+## 초대 공연 준비 · 2026-12-30 로컬 변경
+
+- 홈의 **Play my first set**을 누르면 로그인 후 스튜디오의 준비 안내가 열린다. 트랙 미리 듣기에서 비공개 리허설을 시작하고 보컬 효과를 조절한 뒤 **Save on this device**로 저장한다. **Reset & forget**으로 지운다. 마이크는 공연장에서 직접 켜야 한다.
+- 관객은 **My mix → Auto mix → Tune auto mix**에서 음성 감지와 반주가 돌아오는 시간을 고른다. 기기 자체 음량만 지원하는 환경에서는 자동 조절이 제한된다. 공연장 설정의 화면 유지 옵션은 지원 기기에서만 보이고 기본값은 꺼짐이다.
+- `/support`에 권리·계정 문의 경로가 있다. 실제 연락을 받으려면 공개 문의 전용 `KC_SUPPORT_EMAIL`이 필요하다. 운영자 화면에서 설정 여부와 주간 활동을 확인한다.
+- [변경점, 검증 및 첫 초대 공연 진행표](docs/INVITE_READINESS_KO.md) · Docker가 없는 경우에도 `node scripts/rehearse-backup-restore.mjs --embedded`로 테스트 전용 DB와 파일을 복원할 수 있다.
+
 ## 라이브 공연에서 내 소리 조절하기
 
 - 관객은 재생 후 `/venue` 오른쪽의 **My mix**를 연다. `/listen`에서는 로그인하지 않아도 재생 버튼 아래에서 조절할 수 있다.

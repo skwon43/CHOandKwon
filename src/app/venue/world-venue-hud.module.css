@@ -1206,6 +1206,17 @@ button.guestRow:focus-visible {
   text-shadow: 0 1px 9px #000;
   pointer-events: none;
 }
+.cue[data-countdown="true"],
+.cue[data-countdown="true"]::after {
+  animation: none;
+  font-variant-numeric: tabular-nums;
+}
+.cue[data-countdown="true"] {
+  top: 34%;
+  background: linear-gradient(90deg, transparent, #080609db 20% 80%, transparent);
+  padding: 0.65rem 1rem;
+  box-sizing: border-box;
+}
 .cue strong {
   max-width: 100%;
   min-width: 0;
@@ -1224,7 +1235,7 @@ button.guestRow:focus-visible {
   background: linear-gradient(90deg, transparent, var(--hud-accent), transparent);
 }
 .hud:where(:has(.dock:not([hidden]))) .cue,
-.hud[data-chat-open="true"] .cue {
+.hud[data-chat-covering="true"] .cue {
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {

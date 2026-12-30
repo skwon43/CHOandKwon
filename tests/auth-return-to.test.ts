@@ -20,10 +20,20 @@ describe("post-authentication destination", () => {
       "/showcases/reservations?reservation=1cb173de-9556-4d98-b45e-b21ac8d14fcd&action=change",
       "/discover/artists/1cb173de-9556-4d98-b45e-b21ac8d14fcd?schedulePage=2",
       "/library?tracksPage=3&schedulePage=2",
+      "/tracks?guide=first",
       "/tracks?performanceKind=open-stage&performancePage=2",
     ]) {
       expect(getAuthReturnTo(path)).toBe(path);
     }
+  });
+
+  test("only opens the studio guide for a single known choice", () => {
+    for (const value of [
+      "/tracks?guide=unknown",
+      "/tracks?guide=first&guide=first",
+      "/venue?guide=first",
+    ])
+      expect(getAuthReturnTo(value)).toBe(DEFAULT_AUTH_RETURN_TO);
   });
 
   test("allows literal encoded search characters without reading them as URL structure", () => {

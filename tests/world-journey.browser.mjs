@@ -108,6 +108,31 @@ try {
 
   const track = await upload();
   const cue = fan.getByTestId("set-cue");
+  const start = Date.now() + 9500;
+  const next = {
+    id: randomUUID(),
+    artistPublicId: randomUUID(),
+    artistName: "Soundcheck",
+    title: "Ten seconds",
+    durationSeconds: 12,
+    startsAt: new Date(start).toISOString(),
+    endsAt: new Date(start + 12000).toISOString(),
+    status: "scheduled",
+  };
+  const timeline = "**/api/showcase/session";
+  await artist.route(timeline, async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    await route.fulfill({ response, json: { ...json, schedule: [next] } });
+  });
+  const counter = artist.getByTestId("stage-countdown");
+  await expect(counter).toBeVisible({ timeout: 5500 });
+  await expect(counter).toContainText("Soundcheck");
+  const before = await counter.textContent();
+  await expect(counter).not.toHaveText(before, { timeout: 2500 });
+  await artist.unroute(timeline);
+  await expect(counter).toHaveCount(0, { timeout: 4000 });
+  console.log("PASS scheduled countdown and removal using timeline fixture");
   const id = await queue(track);
   await expect(cue).toHaveAttribute("data-start", "true", { timeout: 10000 });
   await expect(cue).toContainText(artistName);
@@ -142,6 +167,9 @@ try {
   console.log("PASS opening and closing cues");
   await expect(recap).toContainText("No next set announced yet.");
   await expect(artist.getByTestId("world-after-show")).toHaveCount(0);
+  await expect(
+    artist.getByTestId("artist-after-show").getByRole("link"),
+  ).toHaveAttribute("href", "/tracks#my-performances", { timeout: 6000 });
   await expect(artist.getByTestId("world-set-stats")).toHaveCount(0, { timeout: 5000 });
   const summary = await (await artist.request.get(`${stats}?recap=1`)).json();
   assert.equal(summary.newFollowers, 1);

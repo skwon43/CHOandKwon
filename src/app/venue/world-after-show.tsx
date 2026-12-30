@@ -49,7 +49,36 @@ export function AfterShow({
     return () => window.clearTimeout(timer);
   }, [ended, lastServerTime]);
 
-  if (!ended || !connected || ended.artistPublicId === viewerId) return null;
+  if (!ended || !connected) return null;
+  if (ended.artistPublicId === viewerId) {
+    if (current?.artistPublicId === viewerId) return null;
+    return (
+      <div className={styles.extra} data-testid="artist-after-show">
+        <div className={styles.row}>
+          <div className={styles.copy}>
+            <span className={styles.tag}>{copy.justPlayed}</span>
+            <strong>{ended.title}</strong>
+          </div>
+          <button
+            type="button"
+            className={styles.close}
+            aria-label={copy.dismiss}
+            onClick={() => setEnded(undefined)}
+          >
+            ×
+          </button>
+        </div>
+        <Link href="/tracks#my-performances" prefetch={false}>
+          {label(
+            "See results & thank your crowd",
+            "결과 확인하고 관객에게 감사 전하기",
+            "結果を確認してお礼を伝える",
+          )}{" "}
+          ↗
+        </Link>
+      </div>
+    );
+  }
   const artistId = ended.artistPublicId;
   return (
     <div className={styles.extra} data-testid="world-after-show">

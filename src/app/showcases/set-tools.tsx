@@ -24,10 +24,16 @@ export function SetTools({
     if (!scheduled) return;
     const start = performance.now(),
       origin = serverTimeMs ?? Date.now();
-    const update = () => tick(origin + performance.now() - start);
+    const update = () => {
+      if (!document.hidden) tick(origin + performance.now() - start);
+    };
+    document.addEventListener("visibilitychange", update);
     update();
     const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
   }, [scheduled, serverTimeMs]);
   if (!scheduled && show.status !== "live") return null;
   const path = publicPerformanceHref(show.id);

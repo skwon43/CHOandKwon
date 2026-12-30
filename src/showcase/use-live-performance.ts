@@ -20,6 +20,7 @@ import {
   watchVoiceConnection,
   watchVoiceTrack,
 } from "./voice-connection";
+import { readVocalSettings, vocalPreferenceKey } from "./vocal-preferences";
 import { summarizeVoice, type VoiceSample } from "./voice-diagnostics";
 import { createVoiceStandby } from "./voice-standby";
 
@@ -63,6 +64,50 @@ export function useLivePerformance(
   const [selectedMicrophoneId, setSelectedMicrophoneId] = useState("");
   const [vocalSettings, setVocalSettings] =
     useState<VocalSettings>(defaultVocalSettings);
+  const [hotInput, setHotInput] = useState(false);
+  const [preferenceState, setPreferenceState] = useState<
+    "ready" | "saved" | "unavailable" | "cleared"
+  >("ready");
+  const preferenceKey = useRef<string | null>(null);
+  const edited = useRef(false);
+  useLayoutEffect(() => {
+    preferenceKey.current = null;
+    edited.current = false;
+    setVocalSettings(defaultVocalSettings);
+    setSelectedMicrophoneId("");
+    setPreferenceState("ready");
+    if (identityKey === "guest") return;
+    let active = true;
+    void vocalPreferenceKey(identityKey)
+      .then((key) => {
+        if (!active) return;
+        preferenceKey.current = key;
+        if (!edited.current)
+          setVocalSettings(readVocalSettings(localStorage.getItem(key)));
+      })
+      .catch(() => {
+        if (active) setPreferenceState("unavailable");
+      });
+    return () => {
+      active = false;
+    };
+  }, [identityKey]);
+  function rememberVocal(reset = false) {
+    const key = preferenceKey.current;
+    if (!key) {
+      setPreferenceState("unavailable");
+      return;
+    }
+    try {
+      if (reset) {
+        localStorage.removeItem(key);
+        setVocalSettings(defaultVocalSettings);
+      } else localStorage.setItem(key, JSON.stringify(vocalSettings));
+      setPreferenceState(reset ? "cleared" : "saved");
+    } catch {
+      setPreferenceState("unavailable");
+    }
+  }
   const [receivedReactions, setReceivedReactions] = useState(0);
   const [reactions, setReactions] = useState<ReactionCounts>(emptyReactions);
   const [lastReaction, setLastReaction] = useState<{
@@ -395,6 +440,7 @@ export function useLivePerformance(
       stopStream(previous);
       detachInput?.();
       detachInput = undefined;
+      setHotInput(false);
       setInputInterrupted(false);
       stopStream(previousSource);
       stopStream(pending);
@@ -765,7 +811,7 @@ export function useLivePerformance(
           }
           vocalChain = createdChain;
           createdChain.update(vocalSettingsRef.current);
-          createdChain.monitor(meterRef);
+          createdChain.monitor(meterRef, setHotInput);
           updateVocalChainRef.current = createdChain.update;
           localStream = createdChain.stream;
         } catch {
@@ -954,13 +1000,20 @@ export function useLivePerformance(
     sendReactionRef.current(reaction);
   }, []);
   const applyVocalPreset = useCallback((preset: VocalPreset) => {
+    edited.current = true;
+    setPreferenceState("ready");
     setVocalSettings({ ...vocalPresets[preset] });
   }, []);
   const updateVocalSettings = useCallback((patch: Partial<VocalSettings>) => {
+    edited.current = true;
+    setPreferenceState("ready");
     setVocalSettings((current) => ({ ...current, ...patch, preset: "custom" }));
   }, []);
 
   return {
+    rememberVocal,
+    preferenceState,
+    hotInput: microphone === "live" && hotInput,
     sampleVoice,
     identity: bootstrap?.identity ?? null,
     isPerformer,

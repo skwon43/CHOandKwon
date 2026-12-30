@@ -33,3 +33,39 @@ export const weeklyActivity = sql<{
     (select count(distinct artist_user_id)::int from recent_sets where starts_at>=now()-interval '7 days') as artists
   from recent_follows f
 `;
+
+// Report only grouped outcomes for the same rolling signup cohort.
+// Repeat performers use complete UTC-independent rolling seven-day windows.
+export const weeklyActivation = sql<{
+  signups: number;
+  uploads: number;
+  debut: number;
+  connected: number;
+  returning: number;
+  previous: number;
+}>`
+ with cohort as (
+   select id, "createdAt" as joined from "user"
+   where "createdAt" between now()-interval '7 days' and now()
+ ), artists as (
+   select artist_user_id,
+      bool_or(starts_at>=now()-interval '7 days') this_week,
+      bool_or(starts_at<now()-interval '7 days') last_week
+   from performances
+   where starts_at between now()-interval '14 days' and now()
+     and status in ('scheduled','live','completed','interrupted')
+   group by artist_user_id
+ ), actions as (
+   select exists (select 1 from tracks t where t.user_id=c.id and t.created_at between c.joined and now()) uploaded,
+    a.this_week played,
+    exists(select 1 from artist_follows f where f.follower_user_id=c.id and f.created_at between c.joined and now()) followed
+   from cohort c left join artists a on c.id=a.artist_user_id
+ )
+ select count(*)::int signups,
+    count(*) filter(where uploaded)::int uploads,
+    count(*) filter(where uploaded and played)::int debut,
+    count(*) filter(where followed)::int connected,
+    (select count(*)::int from artists where last_week and this_week) as "returning",
+    (select count(*)::int from artists where last_week) previous
+ from actions
+`;

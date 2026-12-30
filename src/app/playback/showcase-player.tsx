@@ -58,6 +58,10 @@ type ShowcasePlayer = PlaybackAccess & {
   listen: () => void;
   mix: ListenerMix;
   automaticMix: boolean;
+  sensitivity: "soft" | "normal" | "loud";
+  setSensitivity: (v: "soft" | "normal" | "loud") => void;
+  release: number;
+  setRelease: (v: number) => void;
   vocalActivity: ReturnType<typeof useVocalActivity>;
   voiceWhilePaused: boolean;
   setMix: (levels: ListenerMix | null) => void;
@@ -110,6 +114,8 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
     performanceId: string;
     levels: ListenerMix;
   } | null>(null);
+  const [sensitivity, setSensitivity] = useState<"soft" | "normal" | "loud">("normal");
+  const [release, setRelease] = useState<number>(vocalTiming.releaseMs);
   const [deviceVolumeOnly, setDeviceVolumeOnly] = useState(false);
   const selectedMix =
     personalMix && personalMix.performanceId === currentPerformance?.id
@@ -154,6 +160,7 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
   const liveVocal = live.voice === "live" && !live.isPerformer && !!currentPerformance;
   const vocalActivity = useVocalActivity(
     liveVocal && audible && !selectedMix && !deviceVolumeOnly ? live.voiceStream : null,
+    sensitivity,
   );
   const mix = listenerBalance(
     selectedMix,
@@ -186,6 +193,8 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
   }, [player.endListening, quietVoice, stopAlternate]);
 
   const resetForAuth = useCallback(() => {
+    setSensitivity("normal");
+    setRelease(vocalTiming.releaseMs);
     live.stopMicrophone();
     end();
   }, [end, live.stopMicrophone]);
@@ -249,7 +258,7 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
     }
     const from = track.volume;
     const start = performance.now();
-    const duration = automaticBalance ? vocalTiming.attackMs : vocalTiming.releaseMs;
+    const duration = automaticBalance ? vocalTiming.attackMs : release;
     let frame = 0;
     const step = (now: number) => {
       const elapsed = Math.max(0, now - start);
@@ -268,6 +277,7 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
     levels.track,
     levels.voice,
     automaticBalance,
+    release,
     selectedMix,
   ]);
 
@@ -344,6 +354,10 @@ export function ShowcasePlayerProvider({ children }: { children: ReactNode }) {
           listen: start,
           mix,
           automaticMix: !selectedMix,
+          sensitivity,
+          setSensitivity,
+          release,
+          setRelease,
           vocalActivity,
           voiceWhilePaused,
           masterMuted: muted || volume === 0,

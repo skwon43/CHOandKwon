@@ -24,6 +24,7 @@ export function Standby({
   const [until, setUntil] = useState<number>();
   const [artists, setArtists] = useState<Track[]>([]);
   const [catalog, setCatalog] = useState<"loading" | "ready" | "error">("loading");
+  const [offset, setOffset] = useState(0);
   const [attempt, retry] = useState(0);
   const start = next?.startsAt;
   useEffect(() => {
@@ -56,7 +57,8 @@ export function Standby({
           return true;
         });
         if (active && !cancel.signal.aborted) {
-          setArtists(rows.slice(0, 3));
+          setOffset(0);
+          setArtists(rows);
           setCatalog("ready");
         }
       })
@@ -135,13 +137,13 @@ export function Standby({
       </h2>
       {artists.length ? (
         <div>
-          {artists.map((track, i) => (
+          {artists.slice(offset, offset + 3).map((track, i) => (
             <Link
               key={track.ownerPublicId}
               prefetch={false}
               href={`/discover/artists/${encodeURIComponent(track.ownerPublicId)}`}
             >
-              <span>0{i + 1}　↗</span>
+              <span>{String(offset + i + 1).padStart(2, "0")}　↗</span>
               <strong>{track.artistName || track.ownerDisplayName}</strong>
               <small>{track.title}</small>
             </Link>
@@ -156,6 +158,35 @@ export function Standby({
           )}{" "}
           ↗
         </Link>
+      )}
+      {artists.length > 0 && (
+        <nav
+          className={styles.row}
+          aria-label={label("Artist discovery", "아티스트 탐색", "アーティスト検索")}
+        >
+          {artists.length > 3 && (
+            <button
+              type="button"
+              className="service-button"
+              data-testid="more-artists"
+              onClick={() =>
+                setOffset((current) =>
+                  current + 3 >= artists.length ? 0 : current + 3,
+                )
+              }
+            >
+              {offset + 3 >= artists.length
+                ? label("Back to first artists", "처음으로", "最初に戻る")
+                : label("More artists", "다른 아티스트", "もっと見る")}
+            </button>
+          )}
+          <Link prefetch={false} href="/discover/artists">
+            {label("All artists", "전체 아티스트", "全アーティスト")} ↗
+          </Link>
+          <Link prefetch={false} href="/library#followed-on-stage">
+            {label("Artists I follow", "팔로우 중인 아티스트", "フォロー中")} ↗
+          </Link>
+        </nav>
       )}
     </section>
   );

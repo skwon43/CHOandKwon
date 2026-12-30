@@ -8,7 +8,7 @@ import { listPublicArtists, listPublicTracks } from "../discovery/repository";
 import { audioPocMessages } from "../i18n/audio-poc-messages";
 import { discoveryMessages } from "../i18n/discovery-messages";
 import { homeMessages } from "../i18n/home-messages";
-import { listenLabel } from "../i18n/launch";
+import { label, listenLabel } from "../i18n/launch";
 import { defaultLocale } from "../i18n/messages";
 import { publicShowcaseMessages } from "../i18n/public-showcase-messages";
 import { showcaseMessages } from "../i18n/showcase-messages";
@@ -74,6 +74,14 @@ function Hero({ performance }: { performance?: ShowcasePerformanceView }) {
           </ServiceLink>
           <ServiceLink href="/listen" tone="secondary" className={styles.heroAction}>
             {listenLabel}
+          </ServiceLink>
+          <ServiceLink
+            href="/tracks?guide=first"
+            tone="quiet"
+            prefetch={false}
+            className={styles.heroAction}
+          >
+            {label("Play my first set", "첫 공연 준비하기", "初ステージを準備")} ↗
           </ServiceLink>
         </div>
         {performance && (
@@ -330,6 +338,9 @@ async function HomeCatalog() {
         </ServiceCard>
       )}
       <footer className={styles.footer}>
+        <Link href="/support" prefetch={false}>
+          {label("Community guide", "커뮤니티 이용 안내", "利用ガイド")}
+        </Link>
         <p>{copy.freeListening}</p>
         <Link href="/audio-poc" prefetch={false}>
           {audioPocMessages[defaultLocale].openDemo}

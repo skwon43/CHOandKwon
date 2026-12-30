@@ -506,6 +506,43 @@ function VocalControls({
           </label>
         ))}
       </div>
+      <div className={styles.vocalGrid}>
+        <button
+          type="button"
+          data-testid="vocal-save"
+          onClick={() => live.rememberVocal()}
+        >
+          {label("Save on this device", "이 기기에 저장", "この端末に保存")}
+        </button>
+        <button
+          type="button"
+          data-testid="vocal-clear"
+          onClick={() => live.rememberVocal(true)}
+        >
+          {label("Reset & forget", "설정 초기화·삭제", "設定を削除してリセット")}
+        </button>
+      </div>
+      {live.preferenceState !== "ready" && (
+        <p role="status" className={styles.liveHint}>
+          {live.preferenceState === "saved"
+            ? label(
+                "Vocal settings saved without device selection or mic permission.",
+                "보컬 설정만 저장했어요. 마이크는 직접 켜야 합니다.",
+                "設定のみ保存しました。マイクは手動で開始します。",
+              )
+            : live.preferenceState === "cleared"
+              ? label(
+                  "Saved settings cleared.",
+                  "저장한 설정을 지웠어요.",
+                  "保存設定を削除しました。",
+                )
+              : label(
+                  "Cannot save on this device.",
+                  "이 기기에는 저장할 수 없어요.",
+                  "この端末では保存できません。",
+                )}
+        </p>
+      )}
       <p className={styles.liveHint}>{showcaseCopy.captureRestartHint}</p>
       <p className={styles.liveHint}>{showcaseCopy.externalEffectsHint}</p>
     </details>
@@ -811,6 +848,15 @@ function ShowcaseRoom() {
                     ? showcaseCopy.microphoneStop
                     : showcaseCopy.microphoneStart}
                 </button>
+                {live.hotInput && !live.inputInterrupted && (
+                  <p role="status">
+                    {label(
+                      "Near peak. Lower input gain if your vocal distorts.",
+                      "출력이 높아요. 목소리가 찢어지면 입력 게인을 낮춰 주세요.",
+                      "出力が高めです。音が割れる場合は入力ゲインを下げてください。",
+                    )}
+                  </p>
+                )}
                 <p role="status" data-testid="mic-input-status">
                   {live.inputInterrupted
                     ? label(

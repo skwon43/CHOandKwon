@@ -87,7 +87,10 @@ export function vocalCaptureConstraints(
 
 export type LiveVocalChain = {
   headphones: (enabled: boolean) => void;
-  monitor: (target: { current: HTMLMeterElement | null }) => void;
+  monitor: (
+    target: { current: HTMLMeterElement | null },
+    onHot?: (hot: boolean) => void,
+  ) => void;
   stream: MediaStream;
   update: (settings: VocalSettings) => void;
   close: () => Promise<void>;
@@ -185,18 +188,28 @@ export async function createLiveVocalChain(
         monitorGain = undefined;
       }
     },
-    monitor(target) {
+    monitor(target, onHot) {
       const analyser = context.createAnalyser();
       analyser.fftSize = 2048;
       guard.connect(analyser);
       const samples = new Float32Array(analyser.fftSize);
       window.clearInterval(timer);
+      let previous = false,
+        lastHigh = -Infinity;
       timer = window.setInterval(() => {
-        if (!target.current) return;
+        if (!target.current && !onHot) return;
         analyser.getFloatTimeDomainData(samples);
         let peak = 0;
         for (const value of samples) peak = Math.max(peak, Math.abs(value));
-        target.current.value = Math.max(-60, 20 * Math.log10(peak));
+        const db = Math.max(-60, 20 * Math.log10(peak));
+        if (target.current) target.current.value = db;
+        if (onHot) {
+          const now = performance.now();
+          if (db >= -3) lastHigh = now;
+          const hot = now - lastHigh < 1500;
+          if (hot !== previous) onHot(hot);
+          previous = hot;
+        }
       }, 80);
     },
     stream: destination.stream,

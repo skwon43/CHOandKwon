@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { supportContact } from "../../auth/support-contact";
 import { authMessages } from "../../i18n/auth-messages";
 import { label } from "../../i18n/launch";
@@ -43,6 +44,16 @@ export default async function ProfilePage({
               "공연장 채팅은 해당 메시지에서 신고할 수 있습니다. 음원 철회는 내 트랙에서 진행하세요. 로그아웃 후에도 계정은 유지됩니다.",
               "チャットは各メッセージから通報し、楽曲の取り下げはマイトラックで行えます。ログアウト後もアカウントは残ります。",
             )}
+          </p>
+          <p>
+            <Link href="/support" prefetch={false}>
+              {label(
+                "Read the community guide",
+                "커뮤니티 이용 안내",
+                "利用ガイドを読む",
+              )}{" "}
+              ↗
+            </Link>
           </p>
           {contact && (
             <>

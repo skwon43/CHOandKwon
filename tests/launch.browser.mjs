@@ -57,6 +57,10 @@ try {
     { eventId, startsAt },
   );
   await fan.goto(base.href);
+  await expect(fan.getByRole("link", { name: /Play my first set/ })).toHaveAttribute(
+    "href",
+    "/tracks?guide=first",
+  );
   await expect(fan.getByTestId("set-reminder")).toContainText("Reminder artist", {
     timeout: 12000,
   });
@@ -99,7 +103,62 @@ try {
   await expect(fan.getByTestId("room-discovery")).toContainText("Opening night", {
     timeout: 12000,
   });
-  await artist.goto(url("/tracks"));
+  const artistLink = await fan
+    .getByTestId("room-discovery")
+    .locator('a[href^="/discover/artists/"]')
+    .first()
+    .getAttribute("href");
+  const help = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await help.goto(url("/tracks?guide=first"));
+  assert.equal(new URL(help.url()).searchParams.get("returnTo"), "/tracks?guide=first");
+  await help.goto(url("/support"));
+  await expect(help.getByRole("heading", { name: "Community guide" })).toBeVisible();
+  await help.addInitScript(() => {
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: async (data) => {
+        window.mockShare = data;
+      },
+    });
+  });
+  await help.goto(url(`${artistLink}?from=private`));
+  await help.getByTestId("artist-invite").locator("summary").click();
+  await expect(help.getByTestId("artist-qr")).toBeVisible();
+  assert.ok(
+    await help.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+    "mobile QR overflow",
+  );
+  await help.getByTestId("artist-invite").getByTestId("set-share").click();
+  assert.equal(await help.evaluate(() => window.mockShare.url), url(artistLink));
+  const catalog = ["A", "A", "B", "C", "D"].map((name, i) => ({
+    ownerPublicId: name.padEnd(36, "0"),
+    title: `Song ${i}`,
+    artistName: `Singer ${name}`,
+    ownerDisplayName: name,
+  }));
+  let calls = 0;
+  await help.route("**/api/discovery/tracks", (route) => {
+    calls++;
+    return route.fulfill({ json: { items: catalog } });
+  });
+  await help.goto(url("/listen"));
+  const list = help.getByTestId("room-discovery");
+  await expect(list).toContainText("Singer C");
+  await expect(list).not.toContainText("Singer D");
+  await help.getByTestId("more-artists").click();
+  await expect(list).toContainText("Singer D");
+  await help.getByTestId("more-artists").click();
+  await expect(list).toContainText("Singer A");
+  assert.equal(calls, 1);
+  console.log(
+    "PASS mocked native share strips query, four distinct artists paged in one fetch",
+  );
+  await help.close();
+  console.log("PASS guest support and public QR at mobile width");
+  await artist.goto(url("/tracks?guide=first"));
+  await expect(artist.getByTestId("first-set")).toHaveJSProperty("open", true);
+  await expect(artist.getByTestId("first-set").locator("li")).toHaveCount(4);
+  await artist.getByTestId("first-set").locator("summary").click();
   let publicActions = 0;
   artist.on("request", (r) => {
     if (
@@ -122,6 +181,10 @@ try {
   await artist.setViewportSize({ width: 390, height: 844 });
   const rehearsal = artist.getByTestId("rehearsal");
   await rehearsal.locator("summary").click();
+  const presets = rehearsal.locator('select:has(option[value="warm"])');
+  await presets.selectOption("warm");
+  await rehearsal.getByTestId("vocal-save").click();
+  await expect(rehearsal).toContainText("Vocal settings saved");
   assert.ok(
     await rehearsal.evaluate(
       (el) =>
@@ -148,7 +211,17 @@ try {
     true,
   );
   await artist.getByRole("button", { name: "Stop preview", exact: true }).click();
+  await artist.reload();
+  await artist.getByRole("button", { name: "Preview track", exact: true }).click();
+  await artist.getByTestId("toggle-rehearsal").click();
+  await rehearsal.locator("summary").click();
+  await expect(presets).toHaveValue("warm");
+  await rehearsal.getByTestId("vocal-clear").click();
+  await expect(presets).toHaveValue("natural");
+  await artist.getByTestId("toggle-rehearsal").click();
+  await artist.getByRole("button", { name: "Stop preview", exact: true }).click();
   assert.equal(publicActions, 0);
+  console.log("PASS four steps and save, reload and clear vocal preference");
   await artist.setViewportSize({ width: 1280, height: 720 });
   console.log(
     "PASS private rehearsal with fake mic, count-in, release, no queue or live posts",
@@ -208,7 +281,16 @@ try {
     .getByTestId("listen-room")
     .filter({ hasText: "STANDBY" })
     .waitFor({ timeout: 40000 });
+  await artist.addInitScript(() => {
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: async (data) => {
+        window.mockShare = data;
+      },
+    });
+  });
   await artist.goto(url("/tracks"));
+  await expect(artist.getByTestId("artist-week")).toContainText("1 set");
   await artist.getByTestId("load-result").first().click();
   await expect(artist.getByTestId("recap")).toContainText("NEW FOLLOWS");
   await expect(artist.getByTestId("reaction-graph").locator("li")).toHaveCount(8);
@@ -217,6 +299,9 @@ try {
   assert.match(caption, /Biggest response/);
   assert.match(caption, /\/discover\/artists\//);
   assert.ok(!caption.includes("@example.test"));
+  assert.equal(await artist.evaluate(() => window.mockShare), undefined);
+  await artist.getByTestId("share-recap").click();
+  assert.deepEqual(await artist.evaluate(() => window.mockShare), { text: caption });
   const result = await (await artist.request.get(recap)).json();
   assert.equal(result.totals.reactions, 2);
   assert.equal(
@@ -247,6 +332,19 @@ try {
     if (pixels[i] === 220 && pixels[i + 1] === 251 && pixels[i + 2] === 132) lime++;
   assert.ok(lime > 3000, "Expected highlighted reaction bar");
   console.log("PASS owner 9:16 and 4:5 PNG, peak bars, caption and access controls");
+  // Six empty responses precede the lower idle rate.
+  await fan.waitForTimeout(6200);
+  const requests = [];
+  fan.on("request", (r) => {
+    if (new URL(r.url()).pathname === "/api/showcase/session")
+      requests.push(Date.now());
+  });
+  await fan.waitForTimeout(6800);
+  assert.ok(
+    requests.length >= 2 && requests.length <= 4,
+    `idle requests in 6.8s: ${requests.length}`,
+  );
+  console.log("PASS idle session requests in 6.8s", requests.length);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

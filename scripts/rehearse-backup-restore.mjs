@@ -38,8 +38,14 @@ const docker = (args, input) =>
     stdio: ["pipe", "pipe", "pipe"],
   });
 const exec = (args, input) => docker(["exec", "-i", container, ...args], input);
-const sql = (database, text) =>
-  exec(
+const embedded = process.argv.includes("--embedded");
+let db;
+const sql = async (database, text) => {
+  if (embedded) {
+    const rows = await db.exec(text);
+    return JSON.stringify(rows.at(-1)?.rows[0]?.row_to_json);
+  }
+  return exec(
     [
       "psql",
       "-XqAt",
@@ -56,41 +62,45 @@ const sql = (database, text) =>
   )
     .toString("utf8")
     .trim();
-
-docker([
-  "run",
-  "-d",
-  "--name",
-  container,
-  "--network",
-  "none",
-  "-e",
-  "POSTGRES_HOST_AUTH_METHOD=trust",
-  "postgres:17",
-]);
+};
+if (embedded) {
+  const { PGlite } = await import("@electric-sql/pglite");
+  db = new PGlite();
+} else
+  docker([
+    "run",
+    "-d",
+    "--name",
+    container,
+    "--network",
+    "none",
+    "-e",
+    "POSTGRES_HOST_AUTH_METHOD=trust",
+    "postgres:17",
+  ]);
 try {
-  for (let attempts = 0; ; attempts++) {
-    try {
-      exec(["pg_isready", "-h", "127.0.0.1", "-U", "postgres"]);
-      break;
-    } catch (error) {
-      if (attempts > 40) throw error;
-      await delay(500);
+  if (!embedded)
+    for (let attempts = 0; ; attempts++) {
+      try {
+        exec(["pg_isready", "-h", "127.0.0.1", "-U", "postgres"]);
+        break;
+      } catch (error) {
+        if (attempts > 40) throw error;
+        await delay(500);
+      }
     }
-  }
-  sql(
-    "postgres",
-    `CREATE ROLE anon; CREATE ROLE authenticated; CREATE DATABASE ${source}; CREATE DATABASE ${restored};`,
-  );
-  sql(source, createMigrationLedger);
+  await sql("postgres", "CREATE ROLE anon; CREATE ROLE authenticated;");
+  if (!embedded)
+    await sql("postgres", `CREATE DATABASE ${source}; CREATE DATABASE ${restored};`);
+  await sql(source, createMigrationLedger);
   for (const { name, sql: code } of migrations) {
     assert.match(name, /^[a-z0-9_]+\.sql$/);
-    sql(
+    await sql(
       source,
       `BEGIN;\n${code}\nINSERT INTO kc_migrations (name, checksum) VALUES ('${name}', '${migrationChecksum(code)}');\nCOMMIT;`,
     );
   }
-  sql(
+  await sql(
     source,
     `
     INSERT INTO "user" (id, name, email) VALUES ('restore-user','Restore Fixture','restore@example.test');
@@ -105,16 +115,9 @@ try {
   `,
   );
   const stamp = Date.now();
-  const dump = exec([
-    "pg_dump",
-    "-h",
-    "127.0.0.1",
-    "-U",
-    "postgres",
-    "-Fc",
-    "-d",
-    source,
-  ]);
+  const dump = embedded
+    ? Buffer.from(await (await db.dumpDataDir("none")).arrayBuffer())
+    : exec(["pg_dump", "-h", "127.0.0.1", "-U", "postgres", "-Fc", "-d", source]);
   await writeFile(join(fixture, "database.dump"), dump);
   await mkdir(join(fixture, "object-backup", "tracks"), { recursive: true });
   await mkdir(join(fixture, "object-backup", "artwork"), { recursive: true });
@@ -127,22 +130,29 @@ try {
       { key: coverKey, checksum: coverHash, bytes: cover.length },
     ]),
   );
-  exec(
-    [
-      "pg_restore",
-      "--exit-on-error",
-      "--single-transaction",
-      "-h",
-      "127.0.0.1",
-      "-U",
-      "postgres",
-      "-d",
-      restored,
-    ],
-    await readFile(join(fixture, "database.dump")),
-  );
+  if (embedded) {
+    await db.close();
+    const { PGlite } = await import("@electric-sql/pglite");
+    db = new PGlite({
+      loadDataDir: new Blob([await readFile(join(fixture, "database.dump"))]),
+    });
+  } else
+    exec(
+      [
+        "pg_restore",
+        "--exit-on-error",
+        "--single-transaction",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres",
+        "-d",
+        restored,
+      ],
+      await readFile(join(fixture, "database.dump")),
+    );
   const restoredRow = JSON.parse(
-    sql(
+    await sql(
       restored,
       `
     SELECT row_to_json(checked) FROM (
@@ -195,6 +205,7 @@ try {
   console.log(
     JSON.stringify(
       {
+        engine: embedded ? "PGlite data directory" : "PostgreSQL pg_dump",
         fixture,
         migrationCount: restoredRow.migration_count,
         permissionsRestored: true,
@@ -208,5 +219,6 @@ try {
     ),
   );
 } finally {
-  docker(["rm", "-f", "-v", container]);
+  if (embedded) await db?.close();
+  else docker(["rm", "-f", "-v", container]);
 }

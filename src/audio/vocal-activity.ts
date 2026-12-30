@@ -7,6 +7,7 @@ export const vocalTiming = {
 } as const;
 
 // Look for repeating vocal periods, excluding a single sine, noisy bursts and clicks.
+export type VoiceSensitivity = "soft" | "normal" | "loud";
 export function createVocalGate(sampleRate: number) {
   const stride = Math.max(1, Math.floor(sampleRate / 8000));
   const rate = sampleRate / stride;
@@ -20,7 +21,8 @@ export function createVocalGate(sampleRate: number) {
   let previousFrameVoiced = false;
 
   // Average adjacent samples for the small pitch search. About 8 kHz is enough.
-  function voiced(samples: Float32Array) {
+  function voiced(samples: Float32Array, sensitivity: VoiceSensitivity) {
+    const floor = sensitivity === "soft" ? 0.65 : sensitivity === "loud" ? 1.8 : 1;
     let offset = samples.length - frame.length * stride;
     if (offset < 0) return false;
     let power = 0,
@@ -35,8 +37,8 @@ export function createVocalGate(sampleRate: number) {
     }
     const rms = Math.sqrt(power / frame.length);
     const threshold = active
-      ? Math.max(0.002, noise * 1.6)
-      : Math.max(0.0035, noise * 2.6);
+      ? Math.max(0.002 * floor, noise * 1.6)
+      : Math.max(0.0035 * floor, noise * 2.6);
     if (rms < threshold || peak > rms * 7) {
       if (!active) noise += 0.06 * (Math.min(rms, 0.012) - noise);
       return false;
@@ -71,10 +73,14 @@ export function createVocalGate(sampleRate: number) {
     if (!active) noise += 0.06 * (Math.min(rms, 0.012) - noise);
     return false;
   }
-  return (samples: Float32Array, now: number) => {
+  return (
+    samples: Float32Array,
+    now: number,
+    sensitivity: VoiceSensitivity = "normal",
+  ) => {
     const since = now - lastVoiced;
     if (since >= vocalTiming.holdMs) active = false;
-    if (voiced(samples)) {
+    if (voiced(samples, sensitivity)) {
       if (previousFrameVoiced && since > 0 && since <= vocalTiming.sampleMs * 4)
         active = true;
       lastVoiced = now;

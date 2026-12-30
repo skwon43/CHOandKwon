@@ -1,11 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { createVocalGate, vocalTiming } from "./vocal-activity";
+import { useEffect, useState, useRef } from "react";
+import { createVocalGate, type VoiceSensitivity, vocalTiming } from "./vocal-activity";
 
 type Detection = "quiet" | "voiced" | "unavailable";
 
-export function useVocalActivity(stream: MediaStream | null) {
+export function useVocalActivity(
+  stream: MediaStream | null,
+  sensitivity: VoiceSensitivity,
+) {
+  // Keep the running audio graph and its measured noise floor when the listener tunes it.
+  const mode = useRef(sensitivity);
+  useEffect(() => {
+    mode.current = sensitivity;
+  }, [sensitivity]);
   const [result, setResult] = useState<{
     stream: MediaStream;
     state: Detection;
@@ -59,7 +67,7 @@ export function useVocalActivity(stream: MediaStream | null) {
         if (signal.aborted) return;
         try {
           meter.getFloatTimeDomainData(samples);
-          report(gate(samples, performance.now()) ? "voiced" : "quiet");
+          report(gate(samples, performance.now(), mode.current) ? "voiced" : "quiet");
         } catch {
           report("unavailable");
           close();

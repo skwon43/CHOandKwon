@@ -19,6 +19,7 @@ import { worldSocialMessages } from "../../i18n/world-social-messages";
 import { worldVenueHudMessages } from "../../i18n/world-venue-hud-messages";
 import type { WorldRenderResolution } from "../../venue/preview-scene";
 import { touchVector } from "../../venue/touch-motion";
+import { useScreenAwake } from "../../venue/use-screen-awake";
 import type { useWorldChat } from "../../venue/use-world-chat";
 import type { useWorldPresence } from "../../venue/use-world-presence";
 import type { WorldChatMessage } from "../../venue/world-chat-contract";
@@ -38,7 +39,7 @@ import { AfterShow } from "./world-after-show";
 import { WorldFollowButton } from "./world-follow-button";
 import journey from "./world-journey.module.css";
 import { journeyCopy } from "./world-journey-copy";
-import { SetCue } from "./world-set-cue";
+import { SetCue, StageCountdown } from "./world-set-cue";
 import { SetStats } from "./world-set-stats";
 import WorldVenueChat, {
   type ChatView,
@@ -232,6 +233,7 @@ export default function WorldVenueHud({
 }: HudProps) {
   const { player, live, followAlert, listen } = useShowcasePlayer();
   const [tourReplay, setTourReplay] = useState(0);
+  const awake = useScreenAwake();
   const [panel, setPanel] = useState<Panel | null>(null);
   const [expanded, setExpanded] = useState(false);
   const swipeOrigin = useRef<number | null>(null);
@@ -246,6 +248,7 @@ export default function WorldVenueHud({
       ? "hidden"
       : (chatPreference ?? (narrowChat || program.live ? "hidden" : "compact"));
   const chatOpen = chatView !== "hidden";
+  const coveringChat = chatOpen && (narrowChat || chatView === "expanded");
   const stageRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const stage = stageRef.current;
@@ -406,9 +409,22 @@ export default function WorldVenueHud({
       data-world-hud
       data-panel={panel ?? undefined}
       data-chat-open={chatOpen}
+      data-chat-covering={coveringChat}
       data-live-set={!!onStage}
     >
       {onStage && <ReactionBursts key={onStage.id} reduced={reducedEffects} />}
+      {isConnected &&
+        upcoming &&
+        !onStage &&
+        !panel &&
+        !socialPanel &&
+        !coveringChat && (
+          <StageCountdown
+            key={card.id + card.startsAt}
+            next={card}
+            clock={player.estimatedServerTime}
+          />
+        )}
       <SetCue
         live={onStage}
         connected={isConnected && player.connection === "connected"}
@@ -1143,6 +1159,32 @@ export default function WorldVenueHud({
               </button>
               {unavailable && <p className={styles.notice}>{copy.webglUnavailable}</p>}
 
+              {awake.available && (
+                <label className={styles.consent}>
+                  <input
+                    data-testid="venue-awake"
+                    type="checkbox"
+                    checked={awake.enabled}
+                    onChange={awake.toggle}
+                  />
+                  <span>
+                    {label(
+                      "Keep screen on in this venue · uses more battery",
+                      "공연장에서 화면 켜 두기 · 배터리 사용량 증가",
+                      "画面をオンに保つ・電池消費が増えます",
+                    )}
+                  </span>
+                </label>
+              )}
+              {awake.failed && (
+                <p className={styles.notice} role="status">
+                  {label(
+                    "Your device released the screen lock.",
+                    "기기가 화면 켜 두기를 해제했어요.",
+                    "端末が画面ロックを解除しました。",
+                  )}
+                </p>
+              )}
               {!lite && <SoundControls controls={controls} />}
               <h3 className={styles.subhead}>
                 {label("In the room", "공연장", "会場")}
@@ -1172,6 +1214,7 @@ export default function WorldVenueHud({
               )}
               {!lite && (
                 <RoomControls
+                  onLite={onToggleLite}
                   hide={() => {
                     setPanel(null);
                     onPanelChange(false);

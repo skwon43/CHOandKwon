@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { label } from "../../i18n/launch";
 import { passwordResetEmailConfig } from "../../auth/password-reset-email";
 import { getAuthReturnTo } from "../../auth/return-to";
 import { authMessages } from "../../i18n/auth-messages";
@@ -28,6 +30,16 @@ export default async function AuthPage({
       <main id="main-content" tabIndex={-1} className={styles.shell}>
         <h1>{copy.authTitle}</h1>
         <p className={styles.intro}>{copy.authDescription}</p>
+        <p className={styles.intro}>
+          <Link href="/support" prefetch={false}>
+            {label(
+              "Privacy, music rights & support",
+              "개인정보·음원 권리·문의",
+              "プライバシー・楽曲の権利・サポート",
+            )}{" "}
+            ↗
+          </Link>
+        </p>
         <AuthForm
           key={search.mode === "signin" ? "signin" : "default"}
           returnTo={returnTo}

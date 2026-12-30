@@ -632,7 +632,14 @@ async function verifyLayout(browser, fixture, prepared, current) {
         await check.getByTestId("weekly-connections").count(),
         allowed ? 1 : 0,
       );
+      const activation = check.getByTestId("activation");
+      assert.equal(await activation.count(), allowed ? 1 : 0);
       if (allowed) {
+        assert.match(await activation.textContent(), /\d+ → \d+ → \d+/);
+        console.log(
+          "PASS operator-only grouped activation",
+          await activation.locator("strong").textContent(),
+        );
         const cleanups = await check.getByTestId("cleanup-history").textContent();
         assert.match(cleanups, /Scheduled.+\/ 37/);
         assert.match(cleanups, /Manual.+\/ 12/);

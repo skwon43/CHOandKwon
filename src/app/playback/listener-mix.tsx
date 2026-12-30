@@ -19,6 +19,10 @@ export function ListenerMixPanel() {
     live,
     mix,
     automaticMix,
+    sensitivity,
+    setSensitivity,
+    release,
+    setRelease,
     vocalActivity,
     voiceWhilePaused,
     setMix,
@@ -171,6 +175,41 @@ export function ListenerMixPanel() {
                     "この公演中、自分にだけ適用されます。",
                   )}
       </small>
+      {automaticMix && !deviceVolumeOnly && (
+        <details className={styles.tuning}>
+          <summary>
+            {label("Tune auto mix", "자동 믹스 조정", "自動ミックスの調整")}
+          </summary>
+          <label>
+            {label("Voice detection", "보컬 감지", "ボーカル検出")}
+            <select
+              value={sensitivity}
+              onChange={(e) => setSensitivity(e.target.value as typeof sensitivity)}
+            >
+              <option value="soft">
+                {label("Quiet vocals", "작은 목소리까지", "小さな声も")}
+              </option>
+              <option value="normal">{label("Standard", "기본", "標準")}</option>
+              <option value="loud">
+                {label("Loud vocals only", "큰 목소리 위주", "大きな声のみ")}
+              </option>
+            </select>
+          </label>
+          <label>
+            {label("Music fade back", "반주 복귀 시간", "伴奏の戻り")}
+            <select
+              value={release}
+              onChange={(e) => setRelease(Number(e.target.value))}
+            >
+              {[220, 460, 850].map((ms) => (
+                <option key={ms} value={ms}>
+                  {ms} ms
+                </option>
+              ))}
+            </select>
+          </label>
+        </details>
+      )}
       {notice && <small role="status">{notice}</small>}
     </section>
   );

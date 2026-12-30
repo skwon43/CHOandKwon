@@ -5,15 +5,24 @@ import { database } from "../../../db/database";
 import { label } from "../../../i18n/launch";
 import { isShowcaseOperator } from "../../../showcase/operators";
 import { metricsEnabled } from "../../../showcase/set-metrics";
-import { weeklyActivity } from "../../../showcase/weekly-activity";
+import { weeklyActivation, weeklyActivity } from "../../../showcase/weekly-activity";
 import { ServiceCard, ServiceNotice } from "../../service-ui";
 
 export async function VenuePulse({ userId }: { userId: string }) {
   try {
     if (!(await isShowcaseOperator(database, userId))) return null;
-    const {
-      rows: [activity],
-    } = await weeklyActivity.execute(database);
+    const [
+      {
+        rows: [activity],
+      },
+      activation,
+    ] = await Promise.all([
+      weeklyActivity.execute(database),
+      weeklyActivation
+        .execute(database)
+        .then((r) => r.rows[0])
+        .catch(() => null),
+    ]);
     const limit = Number(process.env.WORLD_AUDIENCE_LIMIT);
     const metrics = metricsEnabled()
       ? await sql<{
@@ -121,6 +130,53 @@ export async function VenuePulse({ userId }: { userId: string }) {
               "過去7日間の現在有効なフォロー関係。再フォローを含みます。公演中のフォローは視聴を示すものではありません。",
             )}
           </p>
+        </section>
+        <section data-testid="activation">
+          <h3>
+            {label("New accounts · 7 days", "최근 7일 가입자", "直近7日の新規登録")}
+          </h3>
+          {activation ? (
+            <>
+              <p>
+                {label(
+                  "Joined → uploaded → started a set",
+                  "가입 → 업로드 → 공연 시작",
+                  "登録 → アップロード → 出演",
+                )}
+                　
+                <strong>
+                  {activation.signups} → {activation.uploads} → {activation.debut}
+                </strong>
+              </p>
+              <p>
+                {label(
+                  "New accounts following an artist",
+                  "신규 가입자 중 팔로우한 사람",
+                  "新規登録後にフォロー",
+                )}
+                　{activation.connected} / {activation.signups}
+              </p>
+              <p>
+                {label(
+                  "Last week's artists back on stage",
+                  "이전 7일 출연자 중 다시 공연한 사람",
+                  "前週から再出演",
+                )}
+                　{activation.returning} / {activation.previous}
+              </p>
+              <small>
+                {label(
+                  "Counts include inactive uploads and interrupted sets. A follow must still be active. Repeat performers use two consecutive 7-day windows.",
+                  "비활성 음원과 중단된 공연을 포함하고 팔로우는 유지 중인 건만 셉니다. 재출연은 연속한 두 7일 구간을 비교합니다.",
+                  "非公開の楽曲と中断した公演を含みます。現在有効なフォローのみ。再出演は連続する7日間同士の比較です。",
+                )}
+              </small>
+            </>
+          ) : (
+            <p role="status">
+              {label("Summary unavailable", "집계 불가", "集計できません")}
+            </p>
+          )}
         </section>
         <section data-testid="operator-readiness">
           <h3>{label("Before opening", "개장 전 점검", "開場前チェック")}</h3>

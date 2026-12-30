@@ -16,6 +16,22 @@ function frame(rate: number, hz: number, gain = 0.1, harmonics = true) {
 }
 
 describe("remote vocal activity", () => {
+  it("detects quieter vocals only at the higher sensitivity", () => {
+    const soft = frame(48000, 195, 0.0039);
+    const active = (mode: "soft" | "normal" | "loud") => {
+      const gate = createVocalGate(48000);
+      gate(soft, 0, mode);
+      return gate(soft, 20, mode);
+    };
+    expect(active("soft")).toBe(true);
+    expect(active("normal")).toBe(false);
+    expect(active("loud")).toBe(false);
+    const gate = createVocalGate(48000);
+    gate(soft, 0, "soft");
+    expect(gate(soft, 20, "soft")).toBe(true);
+    expect(gate(soft, 40, "loud")).toBe(true);
+    expect(gate(soft, 420, "loud")).toBe(false);
+  });
   it.each([8000, 16000, 44100, 48000, 96000])(
     "accepts voiced harmonics at %i Hz without latching in silence",
     (rate) => {
