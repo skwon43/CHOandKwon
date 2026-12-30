@@ -23,6 +23,8 @@ const expectedTables = [
   "track_upload_intents",
   "audio_sessions",
   "showcases",
+  "showcase_metrics",
+  "venue_retention_status",
   "performances",
   "artist_follows",
   "saved_tracks",
@@ -50,6 +52,8 @@ const expectedTables = [
 ];
 
 const clientLockedTables = [
+  "showcase_metrics",
+  "venue_retention_status",
   "artist_follows",
   "saved_tracks",
   "media_assets",
@@ -206,8 +210,53 @@ async function checkClientPrivileges(client, failures) {
       `${result.rows.length} unexpected grants (${samples.join(", ")})`,
     );
   } else {
-    pass("client grants", "server-only tables have no direct client CRUD grants");
+    pass(
+      "client grants",
+      `${existingLockedTables.length} server-only tables have no direct client CRUD grants`,
+    );
   }
+}
+
+// The ledger can still match after an accidental schema edit. Inspect the
+// deployed columns and keys without creating a test profile in production.
+async function checkArtistSpotlight(client, failures) {
+  const {
+    rows: [checks],
+  } = await client.query(`
+    SELECT
+      (SELECT count(*) = 5
+         FROM pg_attribute
+        WHERE attrelid = to_regclass('public.artist_profiles')
+          AND NOT attisdropped AND NOT attnotnull
+          AND (attname::text, format_type(atttypid, atttypmod)) IN (
+            ('genre','character varying(40)'),
+            ('featured_track_id','uuid'),
+            ('instagram_handle','character varying(30)'),
+            ('youtube_handle','character varying(30)'),
+            ('soundcloud_handle','character varying(50)')
+          )) AS columns,
+      EXISTS (
+        SELECT 1 FROM pg_constraint c
+          JOIN pg_attribute a ON a.attrelid = c.conrelid AND c.conkey = ARRAY[a.attnum]
+          JOIN pg_attribute b ON b.attrelid = c.confrelid AND c.confkey = ARRAY[b.attnum]
+         WHERE c.conrelid = to_regclass('public.artist_profiles')
+           AND c.confrelid = to_regclass('public.tracks')
+           AND c.contype = 'f' AND c.convalidated AND c.confdeltype = 'n'
+           AND a.attname = 'featured_track_id' AND b.attname = 'public_id'
+      ) AS track_fk,
+      EXISTS (
+        SELECT 1 FROM pg_index i
+          JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0]
+         WHERE i.indrelid = to_regclass('public.artist_profiles')
+           AND i.indexrelid = to_regclass('public.artist_profiles_featured_track_idx')
+           AND i.indisready AND i.indisvalid AND a.attname = 'featured_track_id'
+           AND pg_get_expr(i.indpred, i.indrelid) = '(featured_track_id IS NOT NULL)'
+      ) AS track_index
+  `);
+  const missing = Object.keys(checks).filter((field) => checks[field] !== true);
+  if (missing.length)
+    fail(failures, "artist spotlight", `verify ${missing.join(", ")}`);
+  else pass("artist spotlight", "five nullable columns, track FK and partial index");
 }
 
 async function checkBuckets(client, failures) {
@@ -257,6 +306,7 @@ try {
     await checkMigrations(client, migrations, failures);
     await checkTables(client, failures);
     await checkClientPrivileges(client, failures);
+    await checkArtistSpotlight(client, failures);
     await checkBuckets(client, failures);
   } finally {
     client.release();

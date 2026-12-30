@@ -1,6 +1,25 @@
 # FIRST STAGE 첫 베타 공연 준비 01~10
 
-2026-12-30 · main의 `ebd0b14` 이후 로컬 변경. [직전 초대 공연 준비](INVITE_READINESS_KO.md)에 이어 첫 공연 준비부터 공연 후 팬과의 연결까지 다룬다. 운영 DB·배포·외부 발송·공개 공연에 변경이 없다.
+2026-12-30 · [직전 초대 공연 준비](INVITE_READINESS_KO.md)에 이어 첫 공연 준비부터 공연 후 팬과의 연결까지 다룬다.
+
+## Production 적용과 실제 웹 검증
+
+- 운영 DB `first-stage-shared`에서 기존 26개 원장의 체크섬을 대조했다. 프로젝트의 `scripts/migrate-supabase-database.mjs`로 승인된 `0027_artist_spotlight.sql`만 트랜잭션으로 적용한 뒤 GitHub [기능 커밋 70bcc8d](https://github.com/skwon43/CHOandKwon/commit/70bcc8db6d3d561af13f020e1bbbf20631a3e5a3)를 main에 푸시했다. [Vercel 배포 성공](https://vercel.com/tntechskwon-6722s-projects/kc-first-stage/67Ea3sZxgdFXYsw5uCY4xCmqQJ24)과 [운영 도메인](https://kc-first-stage.vercel.app)에서 새 UI를 확인했다.
+- 적용 후 체크섬, 선택 열 5개, 삭제 시 연결을 비우는 외래 키, 부분 인덱스가 일치했다. 프로필·트랙 수는 전후 동일했고 새 공개 정보는 모두 비어 있었다. `tracks`와 `artwork`는 비공개이며 용량과 형식 설정이 일치했다.
+- 기존 배포 검사에서 `showcase_metrics`와 `venue_retention_status`가 누락되어 검사 대상을 보완하고 실제 0027 열·외래 키·인덱스 확인을 추가했다. `npm run release:check:supabase`를 다시 실행해 27개 원장, 36개 테이블 RLS, 서버 전용 24개 테이블의 직접 CRUD 권한 차단과 두 버킷을 확인했다. 메모리 PGlite에서 적용 전과 열·인덱스가 달라진 경우를 감지하고 정상 적용 후 통과했다. 변경 후 린트·포맷·타입 검사도 통과했다.
+- Supabase 보안 점검에서 [RLS 사용 및 정책 없음](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy) 정보 36건은 전후 동일했다. 기존 `artist_profiles`에는 클라이언트 역할의 테이블 권한이 남아 있지만 허용 행 정책이 없고 `anon`, `authenticated` 역할로 각기 읽기 전용 조회 시 보이는 행은 0개였다. 이 테이블은 직접 권한을 회수한 24개와 구분한다. 별도 권한 변경은 하지 않았다.
+
+| 범위 | 운영에서 확인한 내용 |
+| --- | --- |
+| 비로그인 | 청취 페이지 대기 상태·아티스트 탐색·공개 곡 목록과 빈 일정을 확인했다. 스튜디오 안내·공연장·무대 관리 페이지는 원래 목적지를 유지해 로그인으로 이동했다. |
+| 스튜디오 | 기존 Chrome Test1에서 준비 상태가 2/4 → 공연 결과 열기 3/4 → 본인 트랙 미리듣기 재생 4/4로 바뀌었다. 비공개 리허설과 입력 검사 메뉴를 열고 미리듣기를 종료했다. 재방문 시 화면 한정 단계가 초기화되어 2/4로 돌아왔다. |
+| 지난 공연 | 집계 행이 없는 예약 공연은 —로 표시됐다. 기록이 있는 다른 공연에서 최대 관객 1명, 입장 2회, 반응 0회가 DB와 일치했다. 기존 공연의 영상 생성을 취소하고 다시 저장해 WebM 3,660,466바이트, VP8 720×1280, 프레임 207개, 마지막 프레임 9.964초, 오디오 트랙 0개를 확인했다. |
+| 대표곡·보관함 | 프로필에 장르와 외부 플랫폼 3종, 본인 트랙 4개와 지정 해제 선택지가 표시됐다. 기존 공개 프로필과 보관함이 열렸다. 프로필을 바꾸거나 외부에 공유하지 않았다. |
+| 3D와 권한 | Chrome에서 SUBLEVEL 01 연결, 5번 Running Man 선택과 아바타 움직임, 자동 모드 복귀와 퇴장을 확인했다. 일반 계정은 관리 화면에 접근할 수 없었다. 운영자용 주간 집계 쿼리는 운영 DB에서 읽기 전용으로 정상 실행됐다. |
+
+### 남은 확인
+
+검증 당시 예정·진행 공연과 유효한 무대 운영자가 없었다. 향후 한 시간 유효한 신고 담당 권한도 없어 실제 초대 전 담당자 지정이 필요하다. 48시간 이상 지난 채팅은 없었다. 권한 부여, 추가 공개 공연, 실제 마이크 사용은 하지 않았다. 운영자 화면·중계량 경고, 합동 춤, 실제 일정 알림과 대표곡 저장·교차 계정 차단은 격리 환경에서 검증했다. 외부 회선과 실제 기기 음성 테스트는 별도다.
 
 ## 사용 방법과 경계
 
@@ -90,7 +109,7 @@ git diff --check
 
 ## 변경 파일
 
-애플리케이션과 검증 코드 47개를 변경하거나 추가했다. 문서는 이 보고서와 저장소 루트의 README, ROADMAP, REPORT, DECISIONS, ARCHITECTURE다.
+기능 커밋의 코드·검증 파일 47개와 운영 점검 후 보완한 검사 스크립트 1개를 포함한다. 문서는 이 보고서와 저장소 루트의 README, ROADMAP, REPORT, DECISIONS, ARCHITECTURE다.
 
 ### src
 
@@ -135,6 +154,7 @@ git diff --check
 
 ### scripts
 
+- `scripts/check-supabase-readiness.mjs`
 - `scripts/rehearse-backup-restore.mjs`
 
 ### tests
