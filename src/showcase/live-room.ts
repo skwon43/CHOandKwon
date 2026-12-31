@@ -1,8 +1,8 @@
 import "server-only";
 
 import { sql } from "kysely";
-import { database, persistLocalMetrics } from "../db/database";
-import type { LiveSignal } from "./live-signals";
+import { database, deferPendingMetrics, persistLocalMetrics } from "../db/database";
+import { deliverySignals, type LiveSignal } from "./live-signals";
 import { reactionBin } from "./reaction-bins";
 import { metricsEnabled, recordSet } from "./set-metrics";
 
@@ -26,6 +26,18 @@ export async function publishLiveSignal(message: LiveSignal, artist: boolean) {
       .where("performance_id", "=", message.performanceId)
       .where("sent_at", "<=", expiredBefore)
       .execute();
+    // Inserts for this show are serialized by the performance row lock.
+    // A repeated resume must not close the newly established connection.
+    if (message.type === "listener-ready" && message.resumeId) {
+      const previous = await tx
+        .selectFrom("showcase_live_signals")
+        .select("id")
+        .where("performance_id", "=", message.performanceId)
+        .where("sender_id", "=", message.senderId)
+        .where(sql<boolean>`message->>'resumeId' = ${message.resumeId}`)
+        .executeTakeFirst();
+      if (previous) return { status: "published", sequence: previous.id } as const;
+    }
     const recent = await tx
       .selectFrom("showcase_live_signals")
       .select("id")
@@ -65,6 +77,12 @@ export async function publishLiveSignal(message: LiveSignal, artist: boolean) {
     !artist
   )
     persistLocalMetrics();
+  if (
+    result.status === "published" &&
+    message.type !== "leave" &&
+    message.type !== "reaction"
+  )
+    deferPendingMetrics();
   return result;
 }
 
@@ -95,6 +113,6 @@ export async function readLiveSignals(
     .execute();
   return {
     cursor: rows.at(-1)?.id ?? after,
-    messages: rows.map(({ message }) => message),
+    messages: rows.flatMap(({ message }) => deliverySignals(message)),
   };
 }

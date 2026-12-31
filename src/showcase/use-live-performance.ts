@@ -22,6 +22,7 @@ import {
 } from "./voice-connection";
 import { readVocalSettings, vocalPreferenceKey } from "./vocal-preferences";
 import { summarizeVoice, type VoiceSample, voiceThroughput } from "./voice-diagnostics";
+import { livePollTimeout, publishHandshake, VoiceRejected } from "./voice-signaling";
 import { createVoiceStandby } from "./voice-standby";
 
 type Bootstrap = {
@@ -134,6 +135,7 @@ export function useLivePerformance(
     () => undefined,
   );
 
+  const voicePriority = useRef(0);
   const sampleRef = useRef<null | (() => Promise<VoiceSample>)>(null);
   const sampleVoice = useCallback(async () => {
     const sample = sampleRef.current;
@@ -222,7 +224,8 @@ export function useLivePerformance(
     let unwatch: (() => void) | undefined;
     let unwatchTrack: (() => void) | undefined;
     let handshakeTimer: number | undefined;
-    let answerRetry: number | undefined;
+    let answering: string | null = null;
+    let listenerGeneration = 0;
     let artistSender: string | null = null;
     let warmingFor: string | null = null;
     let receivedStream: MediaStream | null = null;
@@ -234,8 +237,8 @@ export function useLivePerformance(
     let captureGeneration = 0;
     let capturing = false;
     let joinedWire = false;
-    let resetListener = false;
-    let resetInFlight = false;
+    let resumeId: string | undefined;
+    let readyInFlight = false;
     let cursor = 0;
     let failures = 0;
     let pollTimer: number | undefined;
@@ -323,8 +326,10 @@ export function useLivePerformance(
 
     async function send(message: LiveSignal, leaving = false) {
       if (!connectionId || (lifetime.signal.aborted && !leaving)) return;
+      const setup = !leaving && message.type !== "reaction";
       const response = await fetch("/api/showcase/live", {
         method: "POST",
+        priority: setup ? "high" : "auto",
         headers: {
           "Content-Type": "application/json",
           "x-kc-voice-key": connectionKey,
@@ -334,17 +339,16 @@ export function useLivePerformance(
           ? AbortSignal.timeout(5_000)
           : AbortSignal.any([
               lifetime.signal,
-              AbortSignal.timeout(message.type === "answer" ? 1800 : 5_000),
+              AbortSignal.timeout(setup ? 2000 : 5_000),
             ]),
         ...(leaving ? { keepalive: true } : {}),
       });
-      if (message.type === "answer") {
-        // A successful publish returns a durable sequence. Do not repeat a
-        // permission or rate-limit denial, even if the connection is pending.
-        if (response.status >= 400 && response.status < 500) return;
+      if (response.status >= 400 && response.status < 500)
+        throw new VoiceRejected("Live signal rejected");
+      if (setup && message.type !== "leave") {
         const receipt = response.status === 201 ? await response.json() : null;
         if (!Number.isSafeInteger(receipt?.sequence) || receipt.sequence <= 0)
-          throw new Error("Unconfirmed answer");
+          throw new Error("Unconfirmed handshake");
       }
       if (!response.ok) throw new Error("Live signal failed");
     }
@@ -363,8 +367,23 @@ export function useLivePerformance(
       }
     }
 
-    function leaveVoice() {
+    function prioritizeVoice() {
+      const now = performance.now();
+      // A wave of listeners must not turn a brief limit into a permanent cap.
+      if (!voicePriority.current || now >= voicePriority.current + 3000)
+        voicePriority.current = now + 1800;
+    }
+
+    function invalidateListener() {
+      listenerGeneration++;
+      readyInFlight = false;
+      voicePriority.current = 0;
       negotiatingUntil = 0;
+    }
+
+    function leaveVoice() {
+      invalidateListener();
+      resumeId = undefined;
       standby.clear();
       if (!joinedWire) return;
       joinedWire = false;
@@ -376,7 +395,7 @@ export function useLivePerformance(
 
     function closeAudiencePeer(nextState: VoiceState = "waiting") {
       window.clearTimeout(handshakeTimer);
-      window.clearTimeout(answerRetry);
+      answering = null;
       unwatch?.();
       unwatch = undefined;
       unwatchTrack?.();
@@ -444,6 +463,7 @@ export function useLivePerformance(
       )
         return;
       existing?.connection.close();
+      prioritizeVoice();
       const connection = standby.take();
       peers.set(listenerId, { connection, startedAt: Date.now() });
       connection.addEventListener("connectionstatechange", () => {
@@ -475,32 +495,43 @@ export function useLivePerformance(
         peers.get(listenerId)?.connection !== connection
       )
         return;
-      await send({
+      const offer: LiveSignal = {
         type: "offer",
         performanceId: activePerformanceId,
         senderId: connectionId,
         targetId: listenerId,
         description: { type: "offer", sdp: connection.localDescription.sdp },
-      });
-      if (
+      };
+      const current = () =>
+        canCapture() &&
+        navigator.onLine &&
+        localStream === stream &&
         peers.get(listenerId)?.connection === connection &&
-        !connection.remoteDescription
-      )
-        expectReply();
+        !connection.remoteDescription;
+      // A timed-out POST can already be committed. Keep the peer for a
+      // delayed answer, or the normal stale-peer replacement on a later ready.
+      expectReply();
+      await publishHandshake(() => send(offer), current, lifetime.signal);
     }
 
     async function answerOffer(message: Extract<LiveSignal, { type: "offer" }>) {
       if (!canReceive() || message.targetId !== connectionId || receivedStream) return;
+      // The first publish may have succeeded even when its receipt was lost.
+      if (artistSender === message.senderId && answering === message.description.sdp)
+        return;
       closeAudiencePeer("connecting");
+      prioritizeVoice();
       const connection = standby.take();
+      answering = message.description.sdp;
       audiencePeer = connection;
       artistSender = message.senderId;
       // A track event can precede the first packet. Do not keep a silent
       // connection forever if an answer disappears during signaling.
       const recover = () => {
         if (audiencePeer !== connection || !canReceive()) return;
+        invalidateListener();
         closeAudiencePeer("connecting");
-        resetListener = true;
+        resumeId = crypto.randomUUID();
         listenerReady();
       };
       handshakeTimer = window.setTimeout(recover, 8000);
@@ -514,6 +545,7 @@ export function useLivePerformance(
         const connected = () => {
           if (audiencePeer !== connection) return;
           window.clearTimeout(handshakeTimer);
+          resumeId = undefined;
           unwatchTrack?.();
           unwatchTrack = watchVoiceTrack(event.track, recover);
         };
@@ -535,22 +567,15 @@ export function useLivePerformance(
         targetId: message.senderId,
         description: { type: "answer", sdp: connection.localDescription.sdp },
       };
-      try {
-        await send(answer);
-      } catch {
-        if (audiencePeer !== connection || !canReceive()) return;
-        // Resend the same SDP once. Do not replace a slow WebRTC peer.
-        answerRetry = window.setTimeout(() => {
-          if (
-            audiencePeer === connection &&
-            canReceive() &&
-            navigator.onLine &&
-            connection.connectionState !== "connected"
-          ) {
-            void send(answer).catch(() => undefined);
-          }
-        }, 400);
-      }
+      await publishHandshake(
+        () => send(answer),
+        () =>
+          audiencePeer === connection &&
+          canReceive() &&
+          navigator.onLine &&
+          connection.connectionState !== "connected",
+        lifetime.signal,
+      );
     }
 
     function listenerReady() {
@@ -562,35 +587,34 @@ export function useLivePerformance(
         receivedStream ||
         !navigator.onLine ||
         !connectionId ||
-        resetInFlight
+        readyInFlight
       )
         return;
-      if (resetListener) {
-        resetInFlight = true;
-        // The artist can still have a peer for this ID after a local network loss.
-        void send({
-          type: "leave",
-          performanceId: activePerformanceId,
-          senderId: connectionId,
-        })
-          .then(() => {
-            resetListener = false;
-            joinedWire = false;
-          })
-          .catch(() => undefined)
-          .finally(() => {
-            resetInFlight = false;
-            if (!resetListener) listenerReady();
-          });
-        return;
-      }
-      if (!joinedWire) expectReply();
+      const generation = listenerGeneration;
+      const current = () =>
+        generation === listenerGeneration &&
+        canReceive() &&
+        navigator.onLine &&
+        !audiencePeer;
+      const resume = resumeId;
+      if (!joinedWire || resume) expectReply();
       joinedWire = true;
-      void send({
+      readyInFlight = true;
+      const ready: LiveSignal = {
         type: "listener-ready",
         performanceId: activePerformanceId,
         senderId: connectionId,
-      }).catch(() => undefined);
+        ...(resume ? { resumeId: resume } : {}),
+      };
+      void publishHandshake(() => send(ready), current, lifetime.signal)
+        .then(() => {
+          if (generation === listenerGeneration && resumeId === resume)
+            resumeId = undefined;
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (generation === listenerGeneration) readyInFlight = false;
+        });
     }
 
     async function handle(message: LiveSignal) {
@@ -654,9 +678,11 @@ export function useLivePerformance(
       if (lifetime.signal.aborted || pollRequest || !navigator.onLine) return;
       const request = new AbortController();
       pollRequest = request;
+      const handshaking =
+        performance.now() < negotiatingUntil || (!!localStream && peers.size === 0);
       const timeout = window.setTimeout(
         () => request.abort(),
-        connectionId ? 2_000 : 6_000,
+        livePollTimeout(!!connectionId, handshaking),
       );
       try {
         const query = new URLSearchParams({
@@ -666,6 +692,7 @@ export function useLivePerformance(
         if (connectionId) query.set("connectionId", connectionId);
         const response = await fetch(`/api/showcase/live?${query}`, {
           headers: { "x-kc-voice-key": connectionKey },
+          priority: handshaking || !connectionId ? "high" : "auto",
           cache: "no-store",
           signal: request.signal,
         });
@@ -732,13 +759,13 @@ export function useLivePerformance(
     }
 
     function offline() {
-      negotiatingUntil = 0;
+      invalidateListener();
       standby.clear();
       setTransportConnected(false);
       window.clearTimeout(pollTimer);
       pollRequest?.abort();
       pollRequest = null;
-      if (joinedWire && !isPerformer) resetListener = true;
+      if (joinedWire && !isPerformer) resumeId = crypto.randomUUID();
       closeAudiencePeer();
       stopMicrophone();
     }
@@ -765,6 +792,7 @@ export function useLivePerformance(
       const reservation = ++captureGeneration;
       capturing = true;
       setMicrophoneStoppedOnLeave(false);
+      prioritizeVoice();
       setMicrophone("requesting");
       setRawAudio(false);
       let captured: MediaStream | null = null;
@@ -842,7 +870,15 @@ export function useLivePerformance(
           input.removeEventListener("unmute", resumed);
         };
         announcing = true;
-        await send(marker);
+        await publishHandshake(
+          () => send(marker),
+          () =>
+            canCapture() &&
+            captureGeneration === reservation &&
+            localStream === ownedStream &&
+            navigator.onLine,
+          lifetime.signal,
+        );
         if (canCapture() && captureGeneration === reservation) {
           setMicrophone("live");
           if (!peers.size)
@@ -982,6 +1018,7 @@ export function useLivePerformance(
     transportConnected: Boolean(transportConnected && bootstrap && performanceId),
     microphone: allowMicrophone ? microphone : ("idle" as const),
     microphoneError,
+    voicePriority,
     voiceConnections: isPerformer && microphone === "live" ? voiceConnections : 0,
     inputInterrupted: microphone === "live" && inputInterrupted,
     microphoneStoppedOnLeave,

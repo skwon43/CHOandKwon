@@ -39,6 +39,27 @@ npm run dev
 - `node scripts/verify-venue-local.mjs voice --mix --meter --late-entry`는 마이크 송출 후 31초 기다려 시작 신호가 만료된 상태로 입장한다. 관객 재접속 10회와 공연자 수동 재시작까지 검사한다.
 - `node scripts/verify-venue-local.mjs voice --stage --startup-only --meter`는 3D 공연장에서 마이크 사전 점검 후 입력 선택 목록과 송출을 검사한다.
 
+### 입장 지연과 연결 신호 유실 재현
+
+로컬 전용 환경에서 빌드 후 아래 명령을 순서대로 실행한다. 외부 TURN이나 실제 마이크는 필요 없다. 브라우저와 서버를 같은 컴퓨터에서 실행하므로 다른 앱의 CPU 부하와 실행 순서를 함께 기록한다.
+
+```powershell
+node scripts/verify-venue-local.mjs voice --startup-only --meter --timing
+node scripts/verify-venue-local.mjs voice --startup-only --meter --render --timing
+node scripts/verify-venue-local.mjs voice --startup-only --meter --drop-offer --timing --drop-start
+node scripts/verify-venue-local.mjs voice --mix --meter --late-entry --drop-rejoin --timing --drop-start
+node scripts/verify-venue-local.mjs voice --render --settled --meter --drop-rejoin --timing
+node scripts/verify-venue-local.mjs voice --stage --drop-rejoin --drop-start --meter --timing
+node scripts/verify-venue-local.mjs voice --stage --drop-rejoin --drop-start --meter --timing --low --settled
+node scripts/verify-venue-local.mjs voice --stage --drop-rejoin --drop-start --meter --timing --low --settled --no-local-metrics
+```
+
+- `--render`는 공연자 쪽에서 3D를 사용한다. 첫 명령과 같은 순서로 관객이 들어온다. `--render --settled`는 공연장 화면을 30프레임 넘게 그린 뒤 공연자가 듣기를 시작한다. 입장 직후 결과와 나눠 기록한다. `--stage`는 별도의 사전 점검과 춤 동작을 포함한다. `--render` 또는 `--stage`에 `--low`를 추가하면 공연자 화면의 설정에서 낮은 품질을 선택하고 렌더러에 반영됐는지 확인한 뒤 시작한다.
+- Windows에서 `--background-browser`를 추가하면 자동화용 브라우저를 여는 프로세스의 우선순위를 낮춘다. 서버와 이미 실행 중인 앱의 설정은 바꾸지 않는다. 부하 비교 시 같은 우선순위 조건을 사용한다.
+- `--no-local-metrics`는 이 로컬 음성 검사에서만 공연 통계 집계와 그에 따른 통계 저장을 생략한다. 일반 실행과 비교하기 위한 선택 항목이며 계정 생성과 파일 등록에 따른 저장은 유지한다. 통계가 켜진 기본 검사의 통과로 간주할 수 없다.
+- `--timing`은 로컬 서버에만 시간 측정기를 붙인다. `voice-timing listen`이 관객 조작의 기준 시각이다. GET과 POST는 응답 종료 시각, 소요 시간, 상태 순이다. `lag`는 서버 타이머 지연, `snapshot`은 로컬 DB 내보내기와 압축의 합이다. 단위는 ms이며 HTTP 처리 전 대기와 브라우저 내부 작업은 별도다.
+- `--drop-start`는 공연자가 마이크를 처음 켰을 때 시작 신호만 누락시키고 동일 신호를 한 번 재전송하는지 확인한다. `--drop-offer`는 첫 제안 전송을 한 번 차단한다. 재시도까지 1.5초 미만, 같은 제안 두 번, 응답 한 번을 확인한다. `--drop-rejoin`은 첫 네 회차에 각각 복귀 요청 유실, 같은 요청의 중복 접수, 연결 제안 유실, 응답 유실을 재현한다. 중복 요청에 같은 접수 번호가 돌아오는지 확인한다. 중단 후 새 음성 스트림 수신, 음악 및 음성 5초 이내 복귀, 재생 위치 차이 500ms 이하를 검사한다.
+
 ## 2026-12-28 출시 준비 01~04
 
 [변경 내용과 검증 기록](docs/LAUNCH_01_04_KO.md)에서 계정·임시 운영 권한, 마이크 진단, 동시 접속 비용, 모바일 동작을 확인한다. 이번 코드는 **0024와 0025가 적용된 DB**를 사용한다. 2026-12-28 운영 DB에 두 마이그레이션을 적용하고 [Production](https://kc-first-stage.vercel.app)에 배포했다. 복구 메일 설정과 서로 다른 실기기·회선에서의 마이크 리허설은 남아 있다. 실제 외부 TURN 중계 측정 결과는 [연결 검증 기록](docs/VOICE_NETWORK_KO.md)에 정리했다.

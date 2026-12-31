@@ -79,7 +79,9 @@ const env = {
   WEBRTC_STUN_URLS: "",
   WEBRTC_TURN_URLS: "",
   WEBRTC_TURN_SECRET: "",
-  KC_SHOW_METRICS: "1",
+  // Explicit control run to isolate the cost of local aggregate snapshots.
+  KC_SHOW_METRICS:
+    scenario === "voice" && args.includes("--no-local-metrics") ? "0" : "1",
   KC_REACTION_TIMELINE: "1",
   KC_SESSION_EXPIRES_IN: scenario === "expiry" ? "5" : "604800",
   KC_DATABASE_FILE: file("local.tar.gz"),
@@ -134,6 +136,9 @@ async function online(...params) {
     process.execPath,
     [
       ...(scenario === "account" ? ["--require", "./tests/local-reset-mail.cjs"] : []),
+      ...(scenario === "voice" && args.includes("--timing")
+        ? ["--require", "./tests/local-voice-timing.cjs"]
+        : []),
       next,
       "start",
       "--hostname",

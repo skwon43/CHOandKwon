@@ -9,9 +9,13 @@ export function createMetricFlush(write: () => Promise<void>, onError: () => voi
     quiet = deadline = undefined;
     void write().catch(onError);
   }
-  return () => {
+  return (pendingOnly = false) => {
+    // A handshake can move a pending export, never create another one.
+    if (pendingOnly && !deadline) return;
     clearTimeout(quiet);
-    quiet = setTimeout(flush, 1250);
+    // Let the entry handshake settle before exporting the local DB.
+    // Continuous activity still has the original ten-second upper bound.
+    quiet = setTimeout(flush, 6000);
     deadline ??= setTimeout(flush, 10000);
   };
 }

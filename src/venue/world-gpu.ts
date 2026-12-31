@@ -14,9 +14,14 @@ export function safeRatio(
 }
 export function frameGate() {
   let next = 0;
-  return (now: number) => {
+  let limited = false;
+  return (now: number, voiceSetup = false) => {
+    if (limited !== voiceSetup) {
+      limited = voiceSetup;
+      next = 0;
+    }
     if (now + 0.5 < next) return false;
-    const period = 1000 / 60;
+    const period = 1000 / (limited ? 30 : 60);
     // Keep fractional time across callbacks (e.g. a 144 Hz display), never catch up after a stall.
     next = (next && now - next < period ? next : now) + period;
     return true;

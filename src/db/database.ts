@@ -1,11 +1,13 @@
 import "server-only";
 
+import { channel } from "node:diagnostics_channel";
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { Kysely, PGliteDialect, PostgresDialect } from "kysely";
 import pg from "pg";
 import { assertWorldPreviewStorage } from "../venue/world-environment";
+import { localSnapshot } from "./local-snapshot";
 import { createMetricFlush } from "./metric-flush";
 import { createSnapshotQueue } from "./snapshot-queue";
 import type { Database } from "./types";
@@ -103,13 +105,17 @@ type SnapshotTiming = (
   duration: number,
 ) => void;
 
+const snapshotTimings = channel("kc.db.local-snapshot");
+
 async function writeSnapshot(record?: SnapshotTiming) {
   if (isProductionBuild || !pglitePromise) return;
-  const exportStart = record ? performance.now() : 0;
+  const exportStart = performance.now();
   const pglite = await pglitePromise;
-  const dump = await pglite.dumpDataDir("gzip");
-  const bytes = Buffer.from(await dump.arrayBuffer());
-  record?.("snapshot_export", performance.now() - exportStart);
+  const bytes = await localSnapshot(pglite);
+  const elapsed = performance.now() - exportStart;
+  record?.("snapshot_export", elapsed);
+  if (snapshotTimings.hasSubscribers)
+    snapshotTimings.publish({ ms: Math.round(elapsed) });
   const fileStart = record ? performance.now() : 0;
   await mkdir(path.dirname(snapshotPath), { recursive: true });
   const temporary = `${snapshotPath}.tmp`;
@@ -146,6 +152,10 @@ export function persistLocalMetrics() {
     () => console.error("Local metric snapshot failed"),
   );
   globals.kcMetricFlush();
+}
+
+export function deferPendingMetrics() {
+  if (!connectionString && !isProductionBuild) globals.kcMetricFlush?.(true);
 }
 
 globals.kcPglitePromise = pglitePromise;

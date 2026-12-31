@@ -126,7 +126,9 @@ export async function POST(request: Request) {
       const entry = message.type === "join" && !show.performer && expiry <= now;
       if (count > old || entry) {
         await recordSet(transaction, id, { peak: count, entries: entry ? 1 : 0 });
-        measured = true;
+        // A performer alone only initializes the zero baseline. Keep that
+        // transaction, but don't export the entire local DB for zero guests.
+        measured = count > 0 || entry;
         next.state.measured = { id, peak: Math.max(count, old) };
         next.changed = true;
       }

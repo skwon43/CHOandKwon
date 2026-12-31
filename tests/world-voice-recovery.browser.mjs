@@ -49,6 +49,10 @@ if (speech) {
 const loopback = process.env.KC_LOOPBACK_RELAY
   ? ["--allow-loopback-in-peer-connection"]
   : [];
+// Keep the loopback Next server at its normal scheduling priority even
+// when running the automated browser workload in the background.
+if (process.argv.includes("--background-browser") && process.platform === "win32")
+  os.setPriority(0, os.constants.priority.PRIORITY_BELOW_NORMAL);
 const source = await chromium.launch({
   channel: "chrome",
   args: [
@@ -61,8 +65,10 @@ const source = await chromium.launch({
 const channel = process.argv.includes("--chrome") ? "chrome" : "msedge";
 const receiver = await chromium.launch({ channel, args: loopback });
 const stage = process.argv.includes("--stage");
+// Matched startup runs vary only the artist renderer. --stage also tests backstage UI.
+const render = stage || process.argv.includes("--render");
 const artist = await source.newPage({
-  reducedMotion: stage ? "no-preference" : "reduce",
+  reducedMotion: render ? "no-preference" : "reduce",
   viewport: { width: 960, height: 540 },
 });
 const fan = await receiver.newPage({
@@ -87,6 +93,13 @@ if (musicFirst)
     "Use --music-first with --startup-only without --stage or --mix",
   );
 const dropAnswer = process.argv.includes("--drop-answer");
+const dropOffer = process.argv.includes("--drop-offer");
+const dropRejoin = process.argv.includes("--drop-rejoin");
+assert.ok(!dropRejoin || !startupOnly);
+assert.ok(!dropOffer || (!dropAnswer && !checkMix));
+const offerTimes = [];
+let firstOffer;
+let sameOffer = false;
 const slowPeer = process.argv.includes("--slow-peer");
 let dropped = false,
   answers = 0,
@@ -231,7 +244,7 @@ async function provision(page, name) {
 }
 async function join(page, name) {
   if (name) await provision(page, name);
-  await page.goto(url(stage ? "/venue?worldDiagnostics=1" : "/venue"));
+  await page.goto(url(render ? "/venue?worldDiagnostics=1" : "/venue"));
   await button(page, "Skip").click();
   await expect(page.getByTestId("world-hud-status")).toContainText("Connected");
 }
@@ -685,8 +698,62 @@ try {
   });
   assert.equal(q.status(), 201);
   if (stage) await join(artist);
+  if (render && process.argv.includes("--settled"))
+    await artist.waitForFunction(
+      () => window.venueRenderSnapshot?.()?.frames > 30,
+      undefined,
+      { timeout: 60000 },
+    );
+  if (render && process.argv.includes("--low")) {
+    await artist.getByTestId("world-header-settings").click();
+    await artist.getByTestId("world-quality").selectOption("low");
+    await artist.getByTestId("world-dock-close").click();
+    await artist.waitForFunction(
+      () => window.venueRenderSnapshot?.()?.quality === "low",
+      undefined,
+      { timeout: 45000 },
+    );
+    console.log("PASS artist 3D low via venue settings");
+  }
+  const artistClick = Date.now();
   await button(artist, "Join listening").click();
-  await playing(artist);
+  try {
+    await playing(artist);
+  } finally {
+    if (render)
+      console.log(
+        "Artist startup",
+        JSON.stringify(
+          await artist.evaluate((began) => {
+            const a = document.querySelector('[data-playback-engine="showcase"]');
+            const scene = window.venueRenderSnapshot?.();
+            const gl = document
+              .querySelector('[data-testid="world-play-canvas"]')
+              ?.getContext?.("webgl2");
+            const info = gl?.getExtension("WEBGL_debug_renderer_info");
+            return {
+              musicAt: window.soundProbe.musicAt
+                ? Math.round(window.soundProbe.musicAt - began)
+                : null,
+              ready: a?.readyState,
+              paused: a?.paused,
+              mediaError: a?.error?.code,
+              frames: scene?.frames,
+              startup: scene?.startup,
+              software: info
+                ? /swiftshader|llvmpipe|basic render/i.test(
+                    gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
+                  )
+                : undefined,
+              stalls: window.stalls
+                .filter(([t, d]) => t + d > began - 500)
+                .map(([t, d]) => [Math.round(t - began), d])
+                .slice(-10),
+            };
+          }, artistClick),
+        ),
+      );
+  }
   if (stage) {
     await artist.getByTestId("world-header-settings").click();
     await artist.getByTestId("open-mic-check").click();
@@ -748,11 +815,33 @@ try {
     const applied = artist.locator('select:has(option[value="warm"])');
     assert.equal(await applied.first().inputValue(), "warm");
   }
+  let dropStart = process.argv.includes("--drop-start");
   async function startBroadcast() {
+    const starts = [];
+    const endpoint = "**/api/showcase/live";
+    const intercept = async (route) => {
+      const request = route.request();
+      if (
+        request.method() === "POST" &&
+        request.postDataJSON().type === "performer-ready"
+      ) {
+        starts.push(request.postData());
+        if (starts.length === 1) return route.abort("connectionreset");
+      }
+      return route.fallback();
+    };
+    if (dropStart) await artist.route(endpoint, intercept);
     await button(artist, "Start microphone").click();
     await artist
       .getByText("Your microphone is live for connected audience members.")
       .waitFor();
+    if (dropStart) {
+      await artist.unroute(endpoint, intercept);
+      assert.equal(starts.length, 2);
+      assert.equal(starts[0], starts[1]);
+      dropStart = false;
+      console.log("PASS lost performer-ready recovered with one retry");
+    }
   }
   if (!musicFirst) await startBroadcast();
   if (checkMix) {
@@ -846,13 +935,31 @@ try {
       }
       return route.continue();
     });
+  if (dropOffer)
+    await artist.route("**/api/showcase/live", (route) => {
+      if (
+        !dropped &&
+        route.request().method() === "POST" &&
+        route.request().postDataJSON().type === "offer"
+      ) {
+        dropped = true;
+        return route.abort("connectionreset");
+      }
+      return route.continue();
+    });
   artist.on("request", (request) => {
     if (
       request.method() === "POST" &&
       request.url() === url("/api/showcase/live") &&
       request.postDataJSON().type === "offer"
-    )
+    ) {
       offers++;
+      if (dropOffer) {
+        offerTimes.push(performance.now());
+        if (offers === 1) firstOffer = request.postData();
+        if (offers === 2) sameOffer = request.postData() === firstOffer;
+      }
+    }
   });
   const start = performance.now();
   negotiating = true;
@@ -877,6 +984,7 @@ try {
   const browserStart = await fan.evaluate(
     () => performance.timeOrigin + performance.now(),
   );
+  console.log("voice-timing listen", Math.round(browserStart));
   await button(fan, "Join listening").click();
   await playing(fan);
   const joinMs = Math.round(performance.now() - start);
@@ -948,6 +1056,8 @@ try {
   assert.equal(startup.scans, 0, "Receiving voice should not enumerate input devices");
   if (musicFirst)
     assert.equal(startup.peers, 1, "Reuse the first peer when voice starts");
+  if (render)
+    await artist.waitForFunction(() => window.venueRenderSnapshot?.()?.frames > 0);
   await verifyPath();
   if (speech) await checkSpeech();
   if (checkMix) await checkPersonalMix();
@@ -1043,6 +1153,16 @@ try {
         }, browserStart),
       ),
     );
+  }
+  if (dropOffer) {
+    const retryMs = Math.round(offerTimes[1] - offerTimes[0]);
+    console.log(
+      "Offer recovery",
+      JSON.stringify({ retryMs, sameOffer, offers, answers, micMs }),
+    );
+    assert.ok(dropped && sameOffer && retryMs < 1500, "Retry the same offer promptly");
+    assert.equal(offers, 2);
+    assert.equal(answers, 1);
   }
   if (dropAnswer) {
     assert.ok(dropped);
@@ -1169,6 +1289,34 @@ try {
   if (!startupOnly) {
     const network = await fan.context().newCDPSession(fan);
     await network.send("Network.enable");
+    let lose = "";
+    const losses = [];
+    if (dropRejoin) {
+      for (const page of [fan, artist])
+        await page.route("**/api/showcase/live", async (route) => {
+          if (!lose || route.request().method() !== "POST") return route.continue();
+          const message = route.request().postDataJSON();
+          const resume = lose === "resume" || lose === "duplicate";
+          if (message.type !== (resume ? "listener-ready" : lose))
+            return route.continue();
+          if (resume && !message.resumeId) errors.push("Missing resume ID");
+          const kind = lose;
+          losses.push(kind);
+          lose = "";
+          if (kind === "duplicate") {
+            const first = await route.fetch();
+            const repeat = await route.fetch();
+            if (
+              first.status() !== 201 ||
+              repeat.status() !== 201 ||
+              (await first.json()).sequence !== (await repeat.json()).sequence
+            )
+              errors.push("Duplicate resume created another sequence");
+            return route.fulfill({ response: repeat });
+          }
+          return route.abort("connectionreset");
+        });
+    }
     for (let i = 0; i < 10; i++) {
       if (i === 5)
         await network.send("Network.emulateNetworkConditions", {
@@ -1182,6 +1330,7 @@ try {
       });
       await fan.context().setOffline(true);
       await pause(i === 4 ? 6500 : 1800);
+      if (dropRejoin) lose = ["resume", "duplicate", "offer", "answer"][i] ?? "";
       const t = performance.now();
       await fan.context().setOffline(false);
       const onlineMs = Math.round(performance.now() - t);
@@ -1279,6 +1428,10 @@ try {
     );
     assert.equal(errors.length, 0);
     assert.ok(samples.every((s) => s.music <= 5000 && s.rawMs <= 500 && s.diff <= 500));
+    if (dropRejoin) {
+      assert.deepEqual(losses, ["resume", "duplicate", "offer", "answer"]);
+      console.log("PASS rejoin signal faults", losses.join(" "));
+    }
     assert.ok(joinMs <= 5000);
     assert.ok(
       samples.every((s) => s.voice <= 5000),

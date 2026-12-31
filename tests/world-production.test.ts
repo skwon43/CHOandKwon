@@ -18,6 +18,16 @@ it("limits high-DPI back buffers and 120 Hz animation callbacks", () => {
     Array.from({ length: 120 }, (_, i) => gate((1000 * i) / 120)).filter(Boolean),
   ).toHaveLength(60);
 });
+it("leaves time for a voice handshake then immediately restores the normal cadence", () => {
+  const gate = frameGate();
+  const phases = [false, true, false].map(
+    (priority, second) =>
+      Array.from({ length: 120 }, (_, i) =>
+        gate(second * 1000 + (i * 1000) / 120, priority),
+      ).filter(Boolean).length,
+  );
+  expect(phases).toEqual([60, 30, 60]);
+});
 it("detects a synthetic 120 BPM groove and avoids inventing beats in silence", () => {
   const samples = new Float32Array(160000);
   expect(scanMusic(samples, 10000).bpm).toBe(0);

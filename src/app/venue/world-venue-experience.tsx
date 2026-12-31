@@ -288,12 +288,25 @@ export default function WorldVenueExperience({
     if (live.lastReaction?.localPerformance)
       publishCheer(live.lastReaction.localPerformance);
   }, [live.lastReaction, publishCheer]);
+  const loadingAudio =
+    player.listening &&
+    (player.playback === "joining" || player.playback === "buffering");
   useEffect(() => {
     if (ready && !lite)
       renderer.current?.vocal(
         (live.microphone === "live" && !live.inputInterrupted) || live.voice === "live",
+        live.voicePriority,
+        loadingAudio,
       );
-  }, [ready, lite, live.microphone, live.voice, live.inputInterrupted]);
+  }, [
+    ready,
+    lite,
+    loadingAudio,
+    live.microphone,
+    live.voice,
+    live.inputInterrupted,
+    live.voicePriority,
+  ]);
   const [follows] = useState(createVenueFollows);
   const program = stageProgram(
     player.connection === "connected",

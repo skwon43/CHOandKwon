@@ -570,7 +570,11 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       },
       spatial(_on: boolean) {},
       artwork(_url: string) {},
-      vocal(_active: boolean) {},
+      vocal(
+        _active: boolean,
+        _priority?: { readonly current: number },
+        _loading?: boolean,
+      ) {},
       billing(_id: string, _artist: string, _song: string, _next: string) {},
       cheer(_kind?: CrowdResponse) {},
       setQuality(_quality: WorldQuality) {},
@@ -1378,6 +1382,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let groupDance = false;
   let leadGesture: ShowDesk["gesture"];
   let singing = false;
+  let voicePriority: { readonly current: number } | undefined;
+  let loadingAudio = false;
   let artist: GuestActor | undefined;
   let lightDirection = 0;
   const focal = new Vector3(0, 0.75, -8.54);
@@ -1630,7 +1636,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       suspended = true;
       return;
     }
-    if (!allowFrame(now)) {
+    const voiceSetup = loadingAudio || now < (voicePriority?.current ?? 0);
+    if (!allowFrame(now, voiceSetup)) {
       frameRequest = requestAnimationFrame(draw);
       return;
     }
@@ -1640,16 +1647,19 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     previousFrame = now;
     if (waitingForAvatars) syncGuests();
     frameMs = elapsed;
-    fxBudget.frame(
-      elapsed,
-      !!snapshot?.active &&
-        !renderReview &&
-        resolutionOverride === null &&
-        (quality === "auto" || quality === "high"),
-    );
+    // Don't let deliberately paced frames downgrade automatic quality.
+    if (!voiceSetup)
+      fxBudget.frame(
+        elapsed,
+        !!snapshot?.active &&
+          !renderReview &&
+          resolutionOverride === null &&
+          (quality === "auto" || quality === "high"),
+      );
     if (elapsed > 0 && elapsed < 500)
       averageMs = averageMs ? averageMs * 0.94 + elapsed * 0.06 : elapsed;
     if (
+      !voiceSetup &&
       quality === "auto" &&
       resolutionOverride === null &&
       snapshot?.active &&
@@ -1757,7 +1767,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     actors.visible = avatarsVisible;
     contactShadows?.begin(guests.size);
     const chatFrame = chat.beginFrame();
-    if (art03 && guests.size >= 6 && !crowd) prepareCrowd();
+    if (!voiceSetup && art03 && guests.size >= 6 && !crowd) prepareCrowd();
     const optimized = art03 && guests.size >= 8 && !preparingCrowd;
     const crowdFrame = optimized && avatarsVisible ? crowd : undefined;
     const crowdQuality = worldStageQuality(quality, autoResolution.scale);
@@ -1979,7 +1989,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         !renderReview &&
         !stageMotionReduced &&
         !reducedMotion.matches;
-      if (finish && high && resolutionOverride === null) highBudget.frame(elapsed);
+      if (!voiceSetup && finish && high && resolutionOverride === null)
+        highBudget.frame(elapsed);
       finish?.begin(renderer, high, resolutionOverride === null ? highBudget.scale : 1);
       try {
         if (renderReview?.directLights === false && lightmapReview) {
@@ -2643,9 +2654,9 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       if (art03 && renderer.extensions.has("KHR_parallel_shader_compile")) {
         const start = performance.now();
         updateStage(start, 0);
-        // Use the initial shader linking window so first-time compilation
-        // of the instanced crowd doesn't coincide with a burst of joins.
-        if (!renderReview && !reducedMotion.matches) prepareCrowd();
+        // Smaller shows don't use the instanced crowd. The draw loop also
+        // primes it at six guests, ahead of the switch at eight.
+        if (!renderReview && !reducedMotion.matches && guests.size >= 6) prepareCrowd();
         // Start both passes before presenting a frame, so a cold driver can link programs in parallel.
         await Promise.all([
           renderer.compileAsync(scene, camera.live),
@@ -2684,8 +2695,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     spatial(on: boolean) {
       spatial = on;
     },
-    vocal(active: boolean) {
+    vocal(active: boolean, priority?: { readonly current: number }, loading = false) {
       singing = active;
+      voicePriority = priority;
+      loadingAudio = loading;
     },
     billing(id: string, artist: string, song: string, next: string) {
       bill = { id, artist, song, next };
