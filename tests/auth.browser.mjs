@@ -85,6 +85,13 @@ try {
     .getByText("Password reset emails are unavailable right now.")
     .waitFor();
   assert.equal(await anonymous.locator("main form").count(), 0);
+  const recoveryGap = await anonymous.locator("main h1").evaluate((title) => {
+    const card = title.nextElementSibling;
+    return card
+      ? card.getBoundingClientRect().top - title.getBoundingClientRect().bottom
+      : 0;
+  });
+  assert.ok(recoveryGap >= 12, "The recovery heading needs space above the card.");
   assert.equal(
     await anonymous.getByRole("link", { name: "Contact support", exact: true }).count(),
     0,

@@ -28,6 +28,10 @@
   overflow: hidden;
 }
 
+.shell h1 + .card {
+  margin-block-start: clamp(1rem, 3vw, 1.75rem);
+}
+
 .tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
