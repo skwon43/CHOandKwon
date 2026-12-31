@@ -1,5 +1,13 @@
 # KC / FIRST STAGE 프로젝트 인수인계
 
+## 2026-12-30 · 음성 회귀와 최초 입장 시간 측정 · 로컬
+
+- 신고 변경 후 같은 PC의 Chrome 159.0.8154.113 송신과 Edge 159.0.4402.78 수신을 사용했다. 합성 펄스, 격리된 로컬 계정, 직접 연결로 진행했다. 실제 마이크·외부 회선·TURN·공개 무대는 사용하지 않았다.
+- `node scripts/verify-venue-local.mjs voice --mix --meter` 통과. 10회 중 5회는 지연 100ms를 설정했고 전체 중 1회는 오프라인을 6.5초 유지했다. 온라인 복귀 후 음성 수신 625~1,919ms, 음악 재생 37~143ms, 두 곡 위치 차이 1~74ms였다. 공연자 연결 복구 후 직접 마이크를 다시 켜고 전송을 중단할 수 있었다.
+- 첫 실행의 총 5,423ms에는 테스트 계정 생성과 튜토리얼 건너뛰기가 포함됐다. 청취 클릭부터 음성까지는 1,803ms였다. 수신 측 첫 WebRTC 연결 객체 생성 구간에 약 2.1초 지연이 관측됐다. 단일 측정으로 원인을 확정할 수 없다.
+- `tests/world-voice-recovery.browser.mjs`에 `fixtureSetupMs`, `venueReadyMs`, `venueToVoiceMs`를 추가하고 기존 지표는 유지했다. `node scripts/verify-venue-local.mjs voice --mix --meter --startup-only` 재실행에서 계정 준비 1,009ms, 공연장 열기부터 연결 표시까지 2,494ms, 열기부터 최초 음성까지 3,498ms, 청취 클릭부터 음성까지 999ms였다. 두 실행의 차이는 최적화 효과로 해석하지 않는다.
+- 두 실행 모두 반주 정지 중 음성 유지와 믹서 조절을 확인했다. 두 번째 실행에서는 마이크 종료 시 반주 음량 복구도 확인했다. 테스트 계측만 추가했으며 운영 코드와 인프라 비용에는 변화가 없다.
+
 ## 2026-12-30 · 신고 안정화와 운영 공백 점검 · 로컬
 
 - 신고 API와 모델은 `src/venue/world-moderation*.ts`, `src/app/api/venue/world/reports`, `src/app/api/showcase/venue-reports`에서 수정했다. 작성 화면은 `world-social-windows.tsx`, `world-venue-experience.tsx`와 두 언어 리소스에서 수정했다. 운영 화면은 `room-budget.ts`, `venue-pulse.tsx`, `venue-reports-panel.tsx`, `use-report-access.ts`에서 조정했다.

@@ -740,7 +740,12 @@ try {
     if (!negotiating && r.method() === "POST" && r.url() === url("/api/showcase/live"))
       earlySignals++;
   });
-  await join(fan, stage ? undefined : "Mobile probe");
+  // Preserve entryMs/totalMs for earlier runs, but separate fixture signup
+  // from the time a returning listener spends opening the venue.
+  if (!stage) await provision(fan, "Mobile probe");
+  const venueStart = performance.now();
+  await join(fan);
+  const venueReady = performance.now();
   assert.equal(earlySignals, 0);
   assert.ok(
     await fan.evaluate(() => {
@@ -865,6 +870,9 @@ try {
       version: receiver.version(),
       joinMs,
       micMs,
+      fixtureSetupMs: Math.round(venueStart - enterAt),
+      venueReadyMs: Math.round(venueReady - venueStart),
+      venueToVoiceMs: Math.round(start - venueStart) + micMs,
       entryMs: Math.round(start - enterAt),
       totalMs: Math.round(start - enterAt) + micMs,
       earlySignals,
