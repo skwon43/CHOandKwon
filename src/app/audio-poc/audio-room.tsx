@@ -384,13 +384,45 @@ function VocalDial({
   );
 }
 function VocalControls({
-  checking = false,
-  inputs,
+  checkState,
 }: {
-  checking?: boolean;
-  inputs?: MediaDeviceInfo[];
+  checkState?: "idle" | "pending" | "ready" | "error";
 }) {
   const { live } = useShowcasePlayer();
+  const checking = checkState === "pending" || checkState === "ready";
+  const capturing = checkState === "ready" || live.microphone === "live";
+  const { setSelectedMicrophoneId } = live;
+  const [inputs, setInputs] = useState<MediaDeviceInfo[]>([]);
+  // Only enumerate inputs while the mic check or artist controls are mounted.
+  // Permission can reveal additional inputs after capture starts.
+  useEffect(() => {
+    const media = navigator.mediaDevices;
+    if (!media?.enumerateDevices) return;
+    let generation = 0;
+    const refresh = () => {
+      const current = ++generation;
+      void media
+        .enumerateDevices()
+        .then((devices) => {
+          if (current !== generation) return;
+          const microphones = devices.filter(
+            (d) => d.kind === "audioinput" && d.deviceId,
+          );
+          setInputs(microphones);
+          if (microphones.length && !capturing)
+            setSelectedMicrophoneId((id) =>
+              id && !microphones.some((d) => d.deviceId === id) ? "" : id,
+            );
+        })
+        .catch(() => undefined);
+    };
+    refresh();
+    media.addEventListener("devicechange", refresh);
+    return () => {
+      generation++;
+      media.removeEventListener("devicechange", refresh);
+    };
+  }, [capturing, setSelectedMicrophoneId]);
   return (
     <details className={styles.vocalControls}>
       <summary>{showcaseCopy.vocalControls}</summary>
@@ -425,13 +457,11 @@ function VocalControls({
             }
           >
             <option value="">{showcaseCopy.defaultMicrophone}</option>
-            {(inputs ?? live.microphoneDevices)
-              .filter((device) => device.deviceId)
-              .map((device, index) => (
-                <option key={device.deviceId} value={device.deviceId}>
-                  {device.label || `${showcaseCopy.microphoneDevice} ${index + 1}`}
-                </option>
-              ))}
+            {inputs.map((device, index) => (
+              <option key={device.deviceId} value={device.deviceId}>
+                {device.label || `${showcaseCopy.microphoneDevice} ${index + 1}`}
+              </option>
+            ))}
           </select>
         </label>
         <div className={styles.dials}>
@@ -592,7 +622,6 @@ const checkText = {
 export function MicCheck() {
   const { live } = useShowcasePlayer();
   const [state, status] = useState<"idle" | "pending" | "ready" | "error">("idle");
-  const [devices, setDevices] = useState<MediaDeviceInfo[]>();
   const settings = useRef(live.vocalSettings);
   const meter = useRef<HTMLMeterElement>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -647,13 +676,6 @@ export function MicCheck() {
         t.onended = () => {
           if (ticket === generation.current) stop();
         };
-      void navigator.mediaDevices
-        .enumerateDevices()
-        .then((all) => {
-          if (ticket === generation.current)
-            setDevices(all.filter((d) => d.kind === "audioinput"));
-        })
-        .catch(() => undefined);
       const output = await createLiveVocalChain(source, settings.current);
       if (ticket !== generation.current) {
         await output.close();
@@ -703,7 +725,7 @@ export function MicCheck() {
     >
       <h3>{checkText[0]}</h3>
       <p className={styles.liveHint}>{checkText[1]}</p>
-      <VocalControls checking={checking} inputs={devices} />
+      <VocalControls checkState={state} />
       <label style={{ width: "100%" }}>
         {showcaseCopy.outputLevel}
         <meter

@@ -60,7 +60,6 @@ export function useLivePerformance(
   const [voiceConnections, setVoiceConnections] = useState(0);
   const [voice, setVoice] = useState<VoiceState>("waiting");
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
-  const [microphoneDevices, setMicrophoneDevices] = useState<MediaDeviceInfo[]>([]);
   const [selectedMicrophoneId, setSelectedMicrophoneId] = useState("");
   const [vocalSettings, setVocalSettings] =
     useState<VocalSettings>(defaultVocalSettings);
@@ -157,29 +156,6 @@ export function useLivePerformance(
     selectedMicrophoneRef.current = selectedMicrophoneId;
   }, [selectedMicrophoneId]);
 
-  useEffect(() => {
-    if (!allowMicrophone || !navigator.mediaDevices?.enumerateDevices) return;
-    let active = true;
-    async function refreshDevices() {
-      const devices = (await navigator.mediaDevices.enumerateDevices()).filter(
-        (device) => device.kind === "audioinput",
-      );
-      if (!active) return;
-      setMicrophoneDevices(devices);
-      if (devices.some((d) => d.deviceId))
-        setSelectedMicrophoneId((id) =>
-          id && !devices.some((d) => d.deviceId === id) ? "" : id,
-        );
-    }
-    const refresh = () => void refreshDevices().catch(() => undefined);
-    refresh();
-    navigator.mediaDevices.addEventListener("devicechange", refresh);
-    return () => {
-      active = false;
-      navigator.mediaDevices.removeEventListener("devicechange", refresh);
-    };
-  }, [allowMicrophone]);
-
   useLayoutEffect(() => {
     const previous = gatesRef.current;
     const accountChanged = previous.identityKey !== identityKey;
@@ -248,6 +224,7 @@ export function useLivePerformance(
     let handshakeTimer: number | undefined;
     let answerRetry: number | undefined;
     let artistSender: string | null = null;
+    let warmingFor: string | null = null;
     let receivedStream: MediaStream | null = null;
     let localStream: MediaStream | null = null;
     let detachInput: (() => void) | undefined;
@@ -622,6 +599,14 @@ export function useLivePerformance(
       if (message.type === "listener-ready" && isPerformer) {
         await offerTo(message.senderId);
       } else if (message.type === "performer-ready") {
+        // Keep native startup off the entry / play path. Only overlap it
+        // with a new broadcast when we were already listening to the music.
+        if (artistPublicId && joinedWire && canReceive() && !audiencePeer) {
+          warmingFor = message.senderId;
+          standby.prepare(
+            () => canReceive() && !document.hidden && navigator.onLine && !audiencePeer,
+          );
+        }
         listenerReady();
       } else if (message.type === "offer") {
         await answerOffer(message);
@@ -635,6 +620,10 @@ export function useLivePerformance(
           await connection.setRemoteDescription(message.description);
         }
       } else if (message.type === "leave") {
+        if (warmingFor === message.senderId) {
+          warmingFor = null;
+          standby.clear();
+        }
         if (artistSender === message.senderId) closeAudiencePeer();
         const connection = peers.get(message.senderId)?.connection;
         if (peers.delete(message.senderId)) {
@@ -710,8 +699,6 @@ export function useLivePerformance(
         for (const value of body.messages) consume(value);
         // A performer-ready in the same batch already announced this listener.
         if (firstPoll && !joinedWire) listenerReady();
-        if (firstPoll && !isPerformer && canReceive())
-          standby.prepare(() => canReceive() && navigator.onLine && !audiencePeer);
       } catch {
         if (!lifetime.signal.aborted && pollRequest === request) {
           failures = Math.min(5, failures + 1);
@@ -867,14 +854,6 @@ export function useLivePerformance(
                 navigator.onLine,
             );
         }
-        void navigator.mediaDevices
-          .enumerateDevices()
-          .then((devices) =>
-            setMicrophoneDevices(
-              devices.filter((device) => device.kind === "audioinput"),
-            ),
-          )
-          .catch(() => undefined);
       } catch (error) {
         if (canCapture() && captureGeneration === reservation) {
           stopMicrophone();
@@ -917,26 +896,6 @@ export function useLivePerformance(
     };
 
     online();
-    // Initialize the browser's local media engine during live venue entry,
-    // never on the music play click. No SDP, tracks, ICE or ready messages
-    // until the listener actually chooses playback.
-    if (
-      !isPerformer &&
-      artistPublicId &&
-      gatesRef.current.allowMicrophone &&
-      !gatesRef.current.receiveVoice
-    ) {
-      standby.prepare(
-        () =>
-          !lifetime.signal.aborted &&
-          !document.hidden &&
-          navigator.onLine &&
-          gatesRef.current.allowMicrophone &&
-          !gatesRef.current.receiveVoice &&
-          gatesRef.current.identityKey === identityKey &&
-          gatesRef.current.performanceId === activePerformanceId,
-      );
-    }
     const listenerTimer = window.setInterval(listenerReady, 3_000);
     document.addEventListener("visibilitychange", visible);
     window.addEventListener("online", online);
@@ -1028,7 +987,6 @@ export function useLivePerformance(
     microphoneStoppedOnLeave,
     meterRef,
     rawAudio,
-    microphoneDevices,
     selectedMicrophoneId,
     setSelectedMicrophoneId,
     vocalSettings,

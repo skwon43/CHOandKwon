@@ -30,6 +30,15 @@ npm run dev
 - 공연자가 송출을 시작하면 마이크 버튼에 연결 수가 표시된다. 마이크 패널에서 **Voice connections** 수를 확인할 수 있다. 0이면 아직 연결된 상대가 없으며, 연결된 브라우저도 소리를 꺼 둘 수 있다.
 - 운영 환경 변수가 없는 로컬 전용 사본에서 `npm run build` 후 `node scripts/verify-venue-local.mjs voice --mix`를 실행하면 가상 입력으로 확인할 수 있다. Chrome과 Edge를 사용한다. [자동 덕킹 재현 방법](docs/VENUE_UI_01_07_KO.md#관객용-자동-덕킹)에는 Windows 오프라인 합성 대사로 음성·무음 전환을 검사하는 명령이 있다.
 
+### 관객 입장과 음성 연결을 따로 확인하는 방법
+
+운영 환경 변수가 없는 로컬 사본에서 `npm run build`를 먼저 실행한다. 아래 명령은 각각 임시 로컬 DB와 Chrome 가상 마이크, Edge 관객을 이용한다. 시간 비교 시 한 번에 하나씩 실행한다.
+
+- `node scripts/verify-venue-local.mjs voice --startup-only --meter`로 마이크가 켜진 공연에 입장한다. `venueReadyMs`는 입장 화면 준비까지, `venueToVoiceMs`는 입장부터 첫 음성 감지까지의 시간이다. 테스트 계정 준비는 제외한다.
+- `node scripts/verify-venue-local.mjs voice --startup-only --meter --music-first`로 반주를 먼저 재생한 뒤 마이크를 켠다. `Music-only entry`에서 `peers`와 `scans`가 모두 0인지, `Receiver startup`에서 첫 연결 1개로 음성이 수신되는지 검사한다. `lateMicMs`는 공연자의 마이크 시작 조작부터 관객 음성 감지까지다. 이 경우 `micMs`에는 마이크를 켜기 전 대기 시간도 포함된다.
+- `node scripts/verify-venue-local.mjs voice --mix --meter --late-entry`는 마이크 송출 후 31초 기다려 시작 신호가 만료된 상태로 입장한다. 관객 재접속 10회와 공연자 수동 재시작까지 검사한다.
+- `node scripts/verify-venue-local.mjs voice --stage --startup-only --meter`는 3D 공연장에서 마이크 사전 점검 후 입력 선택 목록과 송출을 검사한다.
+
 ## 2026-12-28 출시 준비 01~04
 
 [변경 내용과 검증 기록](docs/LAUNCH_01_04_KO.md)에서 계정·임시 운영 권한, 마이크 진단, 동시 접속 비용, 모바일 동작을 확인한다. 이번 코드는 **0024와 0025가 적용된 DB**를 사용한다. 2026-12-28 운영 DB에 두 마이그레이션을 적용하고 [Production](https://kc-first-stage.vercel.app)에 배포했다. 복구 메일 설정과 서로 다른 실기기·회선에서의 마이크 리허설은 남아 있다. 실제 외부 TURN 중계 측정 결과는 [연결 검증 기록](docs/VOICE_NETWORK_KO.md)에 정리했다.

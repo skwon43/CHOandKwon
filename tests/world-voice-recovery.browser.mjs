@@ -75,8 +75,17 @@ const errors = [];
 const button = (p, name) => p.getByRole("button", { name, exact: true });
 const audio = '[data-playback-engine="showcase"]';
 const samples = [];
+const pollUrl = `${url("/api/showcase/live")}?`;
 const checkMix = process.argv.includes("--mix");
 const startupOnly = process.argv.includes("--startup-only");
+const musicFirst = process.argv.includes("--music-first");
+const lateEntry = process.argv.includes("--late-entry");
+assert.ok(!musicFirst || !lateEntry, "Choose one entry sequence");
+if (musicFirst)
+  assert.ok(
+    startupOnly && !stage && !checkMix,
+    "Use --music-first with --startup-only without --stage or --mix",
+  );
 const dropAnswer = process.argv.includes("--drop-answer");
 const slowPeer = process.argv.includes("--slow-peer");
 let dropped = false,
@@ -101,6 +110,14 @@ function instrument({ slow, forceRelay }) {
   }).observe({ type: "longtask", buffered: true });
   const stamp = (label) =>
     trace.push([label, Math.round(performance.timeOrigin + performance.now())]);
+  window.addEventListener(
+    "playing",
+    (event) => {
+      if (!monitor.musicAt && event.target?.dataset?.playbackEngine === "showcase")
+        monitor.musicAt = performance.timeOrigin + performance.now();
+    },
+    true,
+  );
   const Original = window.RTCPeerConnection;
   window.RTCPeerConnection = class extends Original {
     constructor(...args) {
@@ -150,6 +167,12 @@ function instrument({ slow, forceRelay }) {
     }
   };
   const media = navigator.mediaDevices;
+  monitor.inputScans = 0;
+  const scan = media.enumerateDevices.bind(media);
+  media.enumerateDevices = () => {
+    monitor.inputScans++;
+    return scan();
+  };
   const capture = media.getUserMedia.bind(media);
   media.getUserMedia = async (options) => {
     const stream = await capture(options);
@@ -494,11 +517,39 @@ async function audible(page = fan) {
     { timeout: dropAnswer ? 24000 : 14000, polling: 50 },
   );
 }
+// Two Playwright commands may reach different main threads at different
+// times. Match the audio POC's common timestamp and keep the raw gap too.
+async function playbackGap() {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const [left, right] = await Promise.all(
+      [artist, fan].map((p) =>
+        p.locator(audio).evaluate((a) => ({
+          positionMs: a.currentTime * 1000,
+          atMs: performance.timeOrigin + performance.now(),
+          rate: !a.paused && !a.seeking && a.readyState >= 3 ? a.playbackRate : 0,
+        })),
+      ),
+    );
+    const rawMs = Math.round(Math.abs(left.positionMs - right.positionMs));
+    const skewMs = Math.round(Math.abs(left.atMs - right.atMs));
+    // Repeat only an asynchronous sample, never a large playback gap.
+    if (skewMs > 50) {
+      console.log(
+        "Asynchronous playback sample",
+        JSON.stringify({ attempt, rawMs, skewMs }),
+      );
+      continue;
+    }
+    const common = Math.max(left.atMs, right.atMs);
+    const position = (sample) =>
+      sample.positionMs + sample.rate * (common - sample.atMs);
+    const diff = Math.round(Math.abs(position(left) - position(right)));
+    return { diff, rawMs, skewMs };
+  }
+  assert.fail("Could not sample both players within 50ms");
+}
 async function delta() {
-  const [left, right] = await Promise.all(
-    [artist, fan].map((p) => p.locator(audio).evaluate((a) => a.currentTime)),
-  );
-  return Math.round(Math.abs(left - right) * 1000);
+  return (await playbackGap()).diff;
 }
 async function verifyPath() {
   const paths = await Promise.all(
@@ -655,6 +706,9 @@ try {
       undefined,
       { timeout: 12000 },
     );
+    await expect
+      .poll(() => check.locator("select").nth(1).locator("option").count())
+      .toBeGreaterThan(1);
     await artist.getByTestId("monitor-headphones").check();
     await artist.getByTestId("monitor-headphones").uncheck();
     assert.equal(await artist.evaluate(() => window.soundProbe.peer === null), true);
@@ -694,10 +748,13 @@ try {
     const applied = artist.locator('select:has(option[value="warm"])');
     assert.equal(await applied.first().inputValue(), "warm");
   }
-  await button(artist, "Start microphone").click();
-  await artist
-    .getByText("Your microphone is live for connected audience members.")
-    .waitFor();
+  async function startBroadcast() {
+    await button(artist, "Start microphone").click();
+    await artist
+      .getByText("Your microphone is live for connected audience members.")
+      .waitFor();
+  }
+  if (!musicFirst) await startBroadcast();
   if (checkMix) {
     const signal = (name) =>
       artist.evaluate(
@@ -733,6 +790,9 @@ try {
     await artist.getByTestId("world-live-controls").click();
     console.log("PASS 3D microphone with jump and spin");
   }
+  // The server retains signaling messages for 30 seconds. Do not mock or
+  // alter its clock: a real late arrival must work without performer-ready.
+  if (lateEntry) await pause(31_000);
   const enterAt = performance.now();
   let negotiating = false;
   let earlySignals = 0;
@@ -744,22 +804,27 @@ try {
   // from the time a returning listener spends opening the venue.
   if (!stage) await provision(fan, "Mobile probe");
   const venueStart = performance.now();
+  const firstPoll = lateEntry
+    ? fan.waitForResponse(
+        (r) => r.ok() && r.request().method() === "GET" && r.url().startsWith(pollUrl),
+      )
+    : undefined;
   await join(fan);
   const venueReady = performance.now();
+  if (firstPoll) {
+    const batch = await (await firstPoll).json();
+    assert.ok(!batch.messages.some((m) => m.type === "performer-ready"));
+    console.log("PASS late arrival without a readiness marker");
+  }
   assert.equal(earlySignals, 0);
   assert.ok(
-    await fan.evaluate(() => {
-      const p = window.soundProbe.peer;
-      return (
+    await fan.evaluate(
+      () =>
+        !window.soundProbe.peer &&
         !window.soundProbe.stream &&
-        (!p ||
-          (!p.localDescription &&
-            !p.remoteDescription &&
-            !p.getSenders().length &&
-            !p.getReceivers().length &&
-            p.iceGatheringState === "new"))
-      );
-    }),
+        !window.voiceTrace.some(([name]) => name === "construct"),
+    ),
+    "No WebRTC startup or capture before listening",
   );
   fan.on("request", (request) => {
     if (
@@ -815,6 +880,36 @@ try {
   await button(fan, "Join listening").click();
   await playing(fan);
   const joinMs = Math.round(performance.now() - start);
+  let lateMicStart;
+  if (musicFirst) {
+    // Exercise a real music-only show through multiple signaling polls.
+    for (let i = 0; i < 2; i++)
+      await fan.waitForResponse(
+        (r) =>
+          r.ok() &&
+          r.request().method() === "GET" &&
+          r.url().startsWith(pollUrl) &&
+          new URL(r.url()).searchParams.has("connectionId"),
+      );
+    const idle = await fan.evaluate(() => ({
+      peers: window.voiceTrace.filter(([name]) => name === "construct").length,
+      scans: window.soundProbe.inputScans,
+      largestTaskMs: Math.max(0, ...window.stalls.map(([, ms]) => ms)),
+      capture: !!window.soundProbe.stream,
+    }));
+    console.log(
+      "Music-only entry",
+      JSON.stringify({
+        ...idle,
+        venueToMusicMs: Math.round(start - venueStart) + joinMs,
+      }),
+    );
+    assert.equal(idle.capture, false);
+    assert.equal(idle.peers, 0, "Music-only entry should not start WebRTC");
+    assert.equal(idle.scans, 0, "Listening should not enumerate input devices");
+    lateMicStart = performance.now();
+    await startBroadcast();
+  }
   await audible().catch(async (error) => {
     for (const page of [artist, fan]) {
       console.log(
@@ -834,6 +929,25 @@ try {
     throw error;
   });
   const micMs = Math.round(performance.now() - start);
+  const lateMicMs =
+    lateMicStart === undefined
+      ? undefined
+      : Math.round(performance.now() - lateMicStart);
+  const startup = await fan.evaluate((startAt) => {
+    const trace = window.voiceTrace;
+    const first = (name) => trace.find(([label]) => label === name)?.[1];
+    return {
+      scans: window.soundProbe.inputScans,
+      peers: trace.filter(([label]) => label === "construct").length,
+      constructorMs: first("constructed") - first("construct"),
+      musicStartedMs: Math.round(window.soundProbe.musicAt - startAt),
+      largestTaskMs: Math.max(0, ...window.stalls.map(([, ms]) => ms)),
+    };
+  }, browserStart);
+  console.log("Receiver startup", JSON.stringify({ ...startup, lateMicMs }));
+  assert.equal(startup.scans, 0, "Receiving voice should not enumerate input devices");
+  if (musicFirst)
+    assert.equal(startup.peers, 1, "Reuse the first peer when voice starts");
   await verifyPath();
   if (speech) await checkSpeech();
   if (checkMix) await checkPersonalMix();
@@ -1090,13 +1204,41 @@ try {
       if (relayOnly) await verifyPath();
       if (checkMix) await levels(fan, 70, 100);
       await pause(600);
-      const diff = await delta();
+      const { diff, rawMs, skewMs } = await playbackGap();
       const setupMs = await fan.evaluate(() => {
         const recent = (label) =>
           window.voiceTrace.findLast(([key]) => key === label)?.[1] ?? 0;
         return recent("constructed") - recent("construct");
       });
-      const row = { round: i + 1, music, voice, diff, onlineMs, setupMs };
+      if (voice > 3500) {
+        const diagnostics = await fan.evaluate(
+          (elapsed) => {
+            const since = performance.timeOrigin + performance.now() - elapsed;
+            return {
+              stalls: window.stalls
+                .filter(([s, d]) => s + d >= since)
+                .map(([s, d]) => [Math.round(s - since), d])
+                .slice(-8),
+              peer: window.voiceTrace
+                .filter(([, at]) => at >= since)
+                .map(([label, at]) => [label, Math.round(at - since)])
+                .slice(-16),
+            };
+          },
+          Math.round(performance.now() - t),
+        );
+        console.log("Slow receiver", i + 1, JSON.stringify(diagnostics));
+      }
+      const row = {
+        round: i + 1,
+        music,
+        voice,
+        diff,
+        rawMs,
+        skewMs,
+        onlineMs,
+        setupMs,
+      };
       samples.push(row);
       console.log(JSON.stringify(row));
     }
@@ -1136,7 +1278,7 @@ try {
       JSON.stringify(errors),
     );
     assert.equal(errors.length, 0);
-    assert.ok(samples.every((s) => s.music <= 5000 && s.diff <= 500));
+    assert.ok(samples.every((s) => s.music <= 5000 && s.rawMs <= 500 && s.diff <= 500));
     assert.ok(joinMs <= 5000);
     assert.ok(
       samples.every((s) => s.voice <= 5000),
