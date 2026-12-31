@@ -72,15 +72,24 @@ try {
   assert.ok((await login(b, password)).ok());
   await b.goto("/profile");
   await b.locator("[name=displayName]").waitFor();
-  await a.goto("/auth/recover");
+  await a.goto("/tracks?guide=first");
+  await a.getByRole("link", { name: "Forgot password?", exact: true }).click();
+  await a.waitForURL(`${baseURL}/auth/recover?next=first`);
   await a.locator("input[name=email]").fill(email);
   await a.getByRole("button", { name: "Send a reset link" }).click();
   await a.getByText(/If an account uses/).waitFor();
   await a.goto(await takeMail());
   const resetPage = a.url();
+  assert.equal(new URL(resetPage).searchParams.get("next"), "first");
   await a.locator("[name=password]").fill(newPassword);
   await a.getByRole("button", { name: "Save new password" }).click();
   await a.getByText(/Your password is updated/).waitFor();
+  await a.waitForURL(`${baseURL}/auth/recover?next=first`);
+  const signIn = a.getByRole("link", { name: "Sign in", exact: true });
+  assert.equal(
+    await signIn.getAttribute("href"),
+    "/auth?mode=signin&returnTo=%2Ftracks%3Fguide%3Dfirst",
+  );
   assert.equal(await status(b), 401);
   await b.getByRole("button", { name: "Save profile" }).click();
   await b.waitForURL(/\/auth\?mode=signin/);
@@ -88,7 +97,19 @@ try {
   await a.locator("[name=password]").fill(password);
   await a.getByRole("button", { name: "Save new password" }).click();
   await a.getByText(/invalid or expired/).waitFor();
-  assert.ok((await login(b, newPassword)).ok());
+  assert.equal(
+    await a
+      .getByRole("link", { name: "Send a reset link", exact: true })
+      .getAttribute("href"),
+    "/auth/recover?next=first",
+  );
+  await signIn.click();
+  await a.locator("[name=email]").fill(email);
+  await a.locator("[name=password]").fill(newPassword);
+  await a.locator("form button[type=submit]").click();
+  await a.waitForURL(`${baseURL}/tracks?guide=first`);
+  assert.equal(await status(a), 200);
+  console.log("PASS first show return after password reset and removal of used token");
   console.log(
     "PASS reset delivery fixture, revoked session, expired form redirect, single use and new login",
   );

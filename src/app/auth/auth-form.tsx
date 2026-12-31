@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 import { authClient } from "../../auth/client";
 import { DEFAULT_AUTH_RETURN_TO } from "../../auth/return-to";
+import { recoveryHref } from "../../auth/recovery-links";
 import { signInFailure } from "../../auth/sign-in-failure";
 import { authMessages } from "../../i18n/auth-messages";
 import { defaultLocale } from "../../i18n/messages";
@@ -193,9 +194,11 @@ export default function AuthForm({
         <button className={styles.submit} type="submit" disabled={pending}>
           {mode === "signup" ? copy.signUp : copy.signIn}
         </button>
-        {mode === "signin" && passwordRecoveryEnabled && (
-          <ServiceLink href="/auth/recover" tone="quiet">
-            {passwordRecoveryMessages[defaultLocale].link}
+        {mode === "signin" && (
+          <ServiceLink href={recoveryHref(returnTo)} tone="quiet">
+            {passwordRecoveryEnabled
+              ? passwordRecoveryMessages[defaultLocale].link
+              : passwordRecoveryMessages[defaultLocale].help}
           </ServiceLink>
         )}
       </form>

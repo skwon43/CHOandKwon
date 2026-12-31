@@ -1,5 +1,16 @@
 # KC / FIRST STAGE 프로젝트 인수인계
 
+## 2026-12-30 · 출시 준비 · 로그인 복구와 첫 공연 복귀 · 로컬
+
+- `src/app/auth/auth-form.tsx`, `src/app/auth/recover/{page,recovery-form}.tsx`, `src/i18n/password-recovery-messages.ts`에 메일 미설정 안내, 게스트 청취, 조건부 문의 링크, 입력 길이와 재시도 안내를 반영했다. 영어·일본어·한국어 문구를 추가했다. 브라우저 검증은 기본 영어 화면에서 했다.
+- 새 `src/auth/recovery-links.ts`는 허용된 7개 화면을 짧은 값으로 전달한다. [복구 경로 결정 근거](DECISIONS.md). 비밀번호 변경 후 다시 로그인해야 하며 원래 복귀 대상이 명확하지 않으면 프로필로 이동한다.
+- 테스트는 `tests/recovery-links.test.ts`, `tests/account-safety.browser.mjs`, `tests/auth.browser.mjs`에 추가했다. `scripts/verify-venue-local.mjs`의 auth 시나리오에서 로컬 문의 주소를 격리했다.
+- 재현 환경은 Windows, Node.js 24.14.0, Next.js 16.4.6, 운영 환경 변수가 없는 작업본이다. `npm ci --offline --no-audit --no-fund`로 기존 캐시를 사용했다. 일반 설치는 `npm ci`를 사용한다. `npm run dev`로 실행해 `/auth?mode=signin&returnTo=%2Fvenue`에서 도움말을 열 수 있다.
+- `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build` 통과. `npm test -- --maxWorkers=1`은 87개 파일 475건 통과, 97.72초.
+- 빌드 후 `node scripts/verify-venue-local.mjs account` 통과. Chrome 159에서 로컬 메일함으로 링크를 받아 비밀번호를 바꾸고 주소에서 사용한 토큰이 사라짐을 확인했다. 기존 세션은 401로 종료됐다. 링크 재사용 거절과 새 비밀번호 로그인 후 `/tracks?guide=first` 복귀를 확인했다.
+- `node scripts/verify-venue-local.mjs auth` 통과. Chrome 159의 390×840 화면에서 가로 넘침 없이 도움말 → 게스트 청취 → 뒤로 가기 → 공연장 로그인 경로를 확인했다. Chrome 159와 Edge 159 두 계정의 프로필 권한, 세션 복원, 공연장 참가자 전환도 통과했다.
+- 추가 패키지, 마이그레이션, 신규 서비스 비용은 없다. 실제 발신 도메인과 메일 수신, 문의 주소가 활성화된 화면, 운영 배포는 검증 범위에서 제외했다. 다음 작업은 신고 담당 공백 시 동작 확인이다.
+
 ## 2026-12-30 · 첫 베타 공연 01~10 · Production
 
 [상세 인수인계와 재현 명령](docs/OPENING_NIGHT_KO.md) · 기능 커밋의 코드 및 테스트 47개, 문서 6개와 후속 배포 검사 스크립트 1개. 신규 DB 변경은 [0027](src/db/migrations/0027_artist_spotlight.sql) 하나다. 운영 적용 후 기능 커밋 `70bcc8d`의 배포 성공과 운영 도메인에서 스튜디오·공연 결과·영상 저장·대표곡 선택지·3D 댄스·권한 차단을 확인했다.

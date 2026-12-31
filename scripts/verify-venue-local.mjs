@@ -69,6 +69,7 @@ const env = {
   SUPABASE_SERVICE_ROLE_KEY: "",
   SUPABASE_PUBLISHABLE_KEY: "",
   SUPABASE_ANON_KEY: "",
+  ...(scenario === "auth" ? { KC_SUPPORT_EMAIL: "" } : {}),
   RESEND_API_KEY: scenario === "account" ? "fixture-only" : "",
   KC_VERIFY_EMAIL: scenario === "account" ? "1" : "0",
   KC_RESET_EMAIL_FROM: scenario === "account" ? "test@example.test" : "",

@@ -1,6 +1,7 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
+import type { recoveryLinks } from "../../../auth/recovery-links";
 import { authClient } from "../../../auth/client";
 import { authMessages } from "../../../i18n/auth-messages";
 import { defaultLocale } from "../../../i18n/messages";
@@ -13,16 +14,23 @@ const copy = passwordRecoveryMessages[defaultLocale];
 export default function RecoveryForm({
   token,
   invalidLink,
+  links,
 }: {
+  links: ReturnType<typeof recoveryLinks>;
   token?: string;
   invalidLink: boolean;
 }) {
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<"changed" | "sent" | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (done === "changed") window.history.replaceState(null, "", links.recovery);
+  }, [done, links.recovery]);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending || done) return;
     const values = new FormData(event.currentTarget);
     setPending(true);
     setError("");
@@ -34,13 +42,19 @@ export default function RecoveryForm({
           })
         : await authClient.requestPasswordReset({
             email: String(values.get("email")),
-            redirectTo: new URL("/auth/recover", window.location.origin).href,
+            redirectTo: new URL(links.recovery, window.location.origin).href,
           });
       if (response.error) {
-        setError(token ? copy.invalidLink : copy.failed);
+        setError(
+          response.error.status === 429
+            ? copy.limited
+            : token && response.error.status === 400
+              ? copy.invalidLink
+              : copy.failed,
+        );
         return;
       }
-      setDone(true);
+      setDone(token ? "changed" : "sent");
     } catch {
       setError(copy.failed);
     } finally {
@@ -51,7 +65,7 @@ export default function RecoveryForm({
   return (
     <div className={`${styles.card} ${styles.form}`}>
       {done ? (
-        <p role="status">{token ? copy.changed : copy.sent}</p>
+        <p role="status">{copy[done]}</p>
       ) : (
         <>
           {invalidLink && <p role="status">{copy.invalidLink}</p>}
@@ -63,10 +77,14 @@ export default function RecoveryForm({
                   name="password"
                   type="password"
                   autoComplete="new-password"
+                  aria-describedby="reset-password-hint"
                   minLength={10}
                   maxLength={128}
                   required
                 />
+                <span id="reset-password-hint" className={styles.hint}>
+                  {authMessages[defaultLocale].passwordHint}
+                </span>
               </label>
             ) : (
               <label className={styles.field}>
@@ -83,9 +101,9 @@ export default function RecoveryForm({
       )}
       <div className={styles.profileActions}>
         {token && !done && error && (
-          <ServiceLink href="/auth/recover">{copy.send}</ServiceLink>
+          <ServiceLink href={links.recovery}>{copy.send}</ServiceLink>
         )}
-        <ServiceLink href="/auth?mode=signin" tone="quiet">
+        <ServiceLink href={links.signIn} tone="quiet">
           {authMessages[defaultLocale].signIn}
         </ServiceLink>
       </div>

@@ -1,5 +1,12 @@
 export const passwordRecoveryMessages = {
   en: {
+    help: "Trouble signing in?",
+    unavailable: "Password reset emails are unavailable right now.",
+    checkEmail:
+      "Use the email you signed up with. Check your saved passwords for this site. Never share your password or a sign-in code.",
+    listen: "Listen as a guest",
+    support: "Contact support",
+    limited: "Too many requests. Wait a moment before trying again.",
     link: "Forgot password?",
     title: "Reset your password",
     newPassword: "New password",
@@ -11,6 +18,13 @@ export const passwordRecoveryMessages = {
     invalidLink: "This reset link is invalid or expired. Request a new link.",
   },
   ja: {
+    help: "ログインできませんか？",
+    unavailable: "現在、パスワード再設定メールは送信できません。",
+    checkEmail:
+      "登録時のメールアドレスと、このサイトに保存したパスワードをご確認ください。パスワードや認証コードは誰にも教えないでください。",
+    listen: "ゲストとして聴く",
+    support: "サポートに問い合わせる",
+    limited: "リクエストが多すぎます。しばらく待ってからお試しください。",
     link: "パスワードを忘れた場合",
     title: "パスワードの再設定",
     newPassword: "新しいパスワード",
@@ -22,6 +36,13 @@ export const passwordRecoveryMessages = {
     invalidLink: "リンクが無効か期限切れです。新しいリンクをリクエストしてください。",
   },
   ko: {
+    help: "로그인이 안 되시나요?",
+    unavailable: "지금은 비밀번호 재설정 메일을 보낼 수 없습니다.",
+    checkEmail:
+      "가입할 때 쓴 이메일과 이 사이트에 저장한 비밀번호를 확인해 주세요. 비밀번호나 인증 코드는 누구에게도 알려주지 마세요.",
+    listen: "게스트로 듣기",
+    support: "고객 지원 문의",
+    limited: "요청이 많습니다. 잠시 후 다시 시도해 주세요.",
     link: "비밀번호를 잊으셨나요?",
     title: "비밀번호 재설정",
     newPassword: "새 비밀번호",

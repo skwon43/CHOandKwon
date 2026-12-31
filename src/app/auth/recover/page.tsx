@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { recoveryLinks } from "../../../auth/recovery-links";
+import { supportContact } from "../../../auth/support-contact";
+import { authMessages } from "../../../i18n/auth-messages";
+import { ServiceLink } from "../../service-ui";
 import { passwordResetEmailConfig } from "../../../auth/password-reset-email";
 import { defaultLocale } from "../../../i18n/messages";
 import { passwordRecoveryMessages } from "../../../i18n/password-recovery-messages";
@@ -15,16 +18,47 @@ export const metadata: Metadata = {
 export default async function RecoveryPage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string | string[]; error?: string | string[] }>;
+  searchParams: Promise<{
+    token?: string | string[];
+    error?: string | string[];
+    next?: string | string[];
+  }>;
 }) {
-  if (!passwordResetEmailConfig()) notFound();
-  const { token, error } = await searchParams;
+  const { token, error, next } = await searchParams;
+  const links = recoveryLinks(next);
+  const copy = passwordRecoveryMessages[defaultLocale];
+  if (!passwordResetEmailConfig()) {
+    const hasContact = !!supportContact(process.env.KC_SUPPORT_EMAIL);
+    return (
+      <main id="main-content" className={styles.shell}>
+        <h1>{copy.help}</h1>
+        <div className={`${styles.card} ${styles.form}`}>
+          <p role="status">{copy.unavailable}</p>
+          <p className={styles.hint}>{copy.checkEmail}</p>
+          <div className={styles.profileActions}>
+            <ServiceLink href={links.signIn}>
+              {authMessages[defaultLocale].signIn}
+            </ServiceLink>
+            <ServiceLink href="/listen" tone="quiet">
+              {copy.listen}
+            </ServiceLink>
+            {hasContact && (
+              <ServiceLink href="/support" tone="quiet">
+                {copy.support}
+              </ServiceLink>
+            )}
+          </div>
+        </div>
+      </main>
+    );
+  }
   return (
     <main id="main-content" className={styles.shell}>
-      <h1>{passwordRecoveryMessages[defaultLocale].title}</h1>
+      <h1>{copy.title}</h1>
       <RecoveryForm
-        token={typeof token === "string" && token ? token : undefined}
-        invalidLink={Boolean(error)}
+        links={links}
+        token={!error && typeof token === "string" && token ? token : undefined}
+        invalidLink={Boolean(error) || Array.isArray(token)}
       />
     </main>
   );

@@ -76,6 +76,33 @@ try {
     page.on("pageerror", (error) => console.error("PAGE ERROR", error));
   }
 
+  await anonymous.goto(new URL("/auth?mode=signin&returnTo=%2Fvenue", base).href);
+  await anonymous
+    .getByRole("link", { name: "Trouble signing in?", exact: true })
+    .click();
+  await anonymous.waitForURL(new URL("/auth/recover?next=venue", base).href);
+  await anonymous
+    .getByText("Password reset emails are unavailable right now.")
+    .waitFor();
+  assert.equal(await anonymous.locator("main form").count(), 0);
+  assert.equal(
+    await anonymous.getByRole("link", { name: "Contact support", exact: true }).count(),
+    0,
+  );
+  assert.ok(
+    await anonymous.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  );
+  await anonymous.getByRole("link", { name: "Listen as a guest", exact: true }).click();
+  await anonymous.waitForURL(new URL("/listen", base).href);
+  await anonymous.locator("main h1").first().waitFor();
+  await anonymous.goBack();
+  await anonymous.waitForURL(new URL("/auth/recover?next=venue", base).href);
+  await anonymous.getByRole("link", { name: "Sign in", exact: true }).click();
+  await anonymous.waitForURL(new URL("/auth?mode=signin&returnTo=%2Fvenue", base).href);
+  console.log("PASS mobile recovery help without mail, guest link, venue return");
+
   const firstId = await register(first, {
     email: firstEmail,
     displayName: "Shared Name",
