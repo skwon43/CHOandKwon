@@ -34,6 +34,10 @@ const optionalNote = (limit: number) =>
     .optional();
 
 export const worldReportInput = z.strictObject({
+  clientId: z
+    .uuidv4()
+    .transform((id) => id.toLowerCase())
+    .optional(),
   targetId: z.uuid().transform((id) => id.toLowerCase()),
   reason: z.enum(worldReportReasons),
   details: optionalNote(1000),
@@ -127,6 +131,38 @@ export async function submitWorldReport(access: ReportAccess, input: WorldReport
     await sql`SELECT pg_advisory_xact_lock(hashtextextended(${reportLock}, 0))`.execute(
       transaction,
     );
+    // A committed request can lose its HTTP response. Reissue only the original
+    // receipt, even after the chat evidence expires or the report is resolved.
+    if (input.clientId) {
+      const prior = await transaction
+        .selectFrom("world_venue_reports")
+        .select([
+          "target_public_id",
+          "reason",
+          "details",
+          "evidence_kind",
+          "evidence_id",
+        ])
+        .where("id", "=", input.clientId)
+        .where("reporter_user_id", "=", access.userId)
+        .executeTakeFirst();
+      if (prior) {
+        if (
+          prior.target_public_id !== input.targetId ||
+          prior.reason !== input.reason ||
+          prior.details !== (input.details ?? null) ||
+          prior.evidence_kind !== (input.evidence?.kind ?? null) ||
+          prior.evidence_id !== (input.evidence?.id ?? null)
+        )
+          return { kind: "conflict" } as const;
+        return {
+          kind: "ok",
+          id: input.clientId,
+          status: "received",
+          replayed: true,
+        } as const;
+      }
+    }
     const { now } = await transaction
       .selectNoFrom(sql<Date>`clock_timestamp()`.as("now"))
       .executeTakeFirstOrThrow();
@@ -149,8 +185,8 @@ export async function submitWorldReport(access: ReportAccess, input: WorldReport
       : undefined;
     if (input.evidence && !evidence) return { kind: "unavailable" } as const;
 
-    const id = randomUUID();
-    await transaction
+    const id = input.clientId ?? randomUUID();
+    const inserted = await transaction
       .insertInto("world_venue_reports")
       .values({
         id,
@@ -166,7 +202,10 @@ export async function submitWorldReport(access: ReportAccess, input: WorldReport
         evidence_sent_at: evidence?.sent_at ?? null,
         created_at: now,
       })
-      .execute();
+      .onConflict((conflict) => conflict.column("id").doNothing())
+      .returning("id")
+      .executeTakeFirst();
+    if (!inserted) return { kind: "conflict" } as const;
     await transaction
       .insertInto("world_venue_report_events")
       .values({
@@ -178,22 +217,34 @@ export async function submitWorldReport(access: ReportAccess, input: WorldReport
       })
       .execute();
 
-    return { kind: "ok", id, status: "received" } as const;
+    return { kind: "ok", id, status: "received", replayed: false } as const;
   });
 
-  if (result.kind === "ok") await persistDatabase();
+  if (result.kind === "ok" && !result.replayed) await persistDatabase();
   return result;
 }
 
-async function hasReportPermission(db: Kysely<Database>, userId: string) {
-  const operator = await db
+function reportGrant(db: Kysely<Database>, userId: string) {
+  return db
     .selectFrom("showcase_content_operators")
-    .select("user_id")
+    .select("expires_at")
     .where(activeGrant)
-    .where("user_id", "=", userId)
-    .forShare()
-    .executeTakeFirst();
-  return Boolean(operator);
+    .where("user_id", "=", userId);
+}
+
+export async function canReviewReports(userId: string) {
+  return Boolean(await reportGrant(database, userId).executeTakeFirst());
+}
+
+// Recheck time-limited grants after waiting for a report row lock.
+async function expired(transaction: Transaction<Database>, until: Date | null) {
+  if (!until) return false;
+  const row = await transaction
+    .selectNoFrom(
+      sql<boolean>`clock_timestamp() >= ${until}::timestamptz`.as("expired"),
+    )
+    .executeTakeFirstOrThrow();
+  return row.expired;
 }
 
 export async function listWorldReports(
@@ -202,7 +253,8 @@ export async function listWorldReports(
   before?: number,
 ): Promise<WorldReportQueue | null> {
   return database.transaction().execute(async (transaction) => {
-    if (!(await hasReportPermission(transaction, userId))) return null;
+    const grant = await reportGrant(transaction, userId).forShare().executeTakeFirst();
+    if (!grant) return null;
 
     let query = transaction
       .selectFrom("world_venue_reports as report")
@@ -229,7 +281,25 @@ export async function listWorldReports(
       .forShare("report")
       .execute();
     const page = rows.slice(0, pageSize);
-    if (!page.length) return { reports: [], nextCursor: null };
+    // Count open cases only. Closed history must not slow down each handoff.
+    const {
+      rows: [summary],
+    } = await sql<{ received: number; reviewing: number; observed: Date }>`
+      select count(*) filter (where status = 'received')::int as received,
+             count(*) filter (where status = 'reviewing')::int as reviewing,
+             clock_timestamp() as observed
+      from world_venue_reports where status in ('received','reviewing')`.execute(
+      transaction,
+    );
+    const observedAt = summary.observed.getTime();
+    const accessUntil = grant.expires_at?.getTime() ?? null;
+    if (accessUntil !== null && observedAt >= accessUntil) return null;
+    const overview = {
+      observedAt,
+      accessUntil,
+      pending: { received: summary.received, reviewing: summary.reviewing },
+    };
+    if (!page.length) return { ...overview, reports: [], nextCursor: null };
 
     const events = await transaction
       .selectFrom("world_venue_report_events")
@@ -244,6 +314,7 @@ export async function listWorldReports(
     const timeline = Map.groupBy(events, ({ reportId }) => reportId);
 
     return {
+      ...overview,
       reports: page.map(
         ({
           sequence: _sequence,
@@ -283,20 +354,34 @@ export async function listWorldReports(
 
 export async function reviewWorldReport(userId: string, command: WorldReportReview) {
   const result = await database.transaction().execute(async (transaction) => {
-    if (!(await hasReportPermission(transaction, userId)))
-      return { kind: "forbidden" } as const;
+    const grant = await reportGrant(transaction, userId).forShare().executeTakeFirst();
+    if (!grant) return { kind: "forbidden" } as const;
     const report = await transaction
       .selectFrom("world_venue_reports")
       .select("status")
       .where("id", "=", command.reportId)
       .forUpdate()
       .executeTakeFirst();
+    if (await expired(transaction, grant.expires_at))
+      return { kind: "forbidden" } as const;
     if (!report) return { kind: "missing" } as const;
 
     const next = command.action === "review" ? "reviewing" : "resolved";
     const required = command.action === "review" ? "received" : "reviewing";
-    if (report.status === next)
+    if (report.status === next) {
+      const previous = await transaction
+        .selectFrom("world_venue_report_events")
+        .select(["actor_user_id", "note"])
+        .where("report_id", "=", command.reportId)
+        .where("status", "=", next)
+        .executeTakeFirst();
+      if (
+        previous?.actor_user_id !== userId ||
+        previous.note !== (command.note ?? null)
+      )
+        return { kind: "conflict" } as const;
       return { kind: "ok", status: next, replayed: true } as const;
+    }
     if (report.status !== required) return { kind: "conflict" } as const;
 
     await transaction

@@ -105,6 +105,8 @@ npm run storage:setup:media
 npm run release:check:supabase
 ```
 
+공연 직전에는 연결 대상을 확인하고 `npm run release:check:supabase -- --opening`으로 무대 운영 권한, 신고 교대 공백·미처리 건수와 공개 채팅 정리 지연까지 점검할 수 있다. 미처리 건수는 인계용 정보다. 담당자 권한과 실제 대기 여부는 모두 확인한다. [신고 처리와 교대 절차](docs/world-social-03/MODERATION_KO.md)
+
 `release:check:supabase`는 데이터를 변경하지 않고 로컬 SQL 파일과 `kc_migrations` 체크섬, 예상 테이블과 RLS, `anon`·`authenticated`의 서버 전용 테이블 직접 권한, 두 Storage 버킷 설정을 검사한다. 실패하면 배포를 진행하지 말고 먼저 출력된 누락 마이그레이션이나 설정 차이를 해결한다. 비밀값과 연결 문자열은 출력하지 않는다.
 
 로컬과 Supabase 마이그레이션은 적용된 SHA-256을 새로 쓰지 않는다. SQL 원문이 일치하거나 UTF-8 파일의 전체 줄바꿈이 LF와 CRLF 사이에서만 바뀐 경우 재실행할 수 있다. Supabase는 전용 연결에서 마이그레이션마다 SQL과 체크섬 등록을 같은 트랜잭션으로 처리한다.

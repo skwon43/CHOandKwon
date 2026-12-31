@@ -1,5 +1,13 @@
 # KC / FIRST STAGE 프로젝트 인수인계
 
+## 2026-12-30 · 신고 안정화와 운영 공백 점검 · 로컬
+
+- 신고 API와 모델은 `src/venue/world-moderation*.ts`, `src/app/api/venue/world/reports`, `src/app/api/showcase/venue-reports`에서 수정했다. 작성 화면은 `world-social-windows.tsx`, `world-venue-experience.tsx`와 두 언어 리소스에서 수정했다. 운영 화면은 `room-budget.ts`, `venue-pulse.tsx`, `venue-reports-panel.tsx`, `use-report-access.ts`에서 조정했다.
+- `scripts/check-supabase-readiness.mjs`에 선택형 `--opening`을 연결했다. `scripts/check-opening.mjs`의 집계 쿼리는 개인정보 없이 권한 공백과 채팅 정리 지연을 확인한다. 별도 마이그레이션·서비스·패키지는 없다. 열린 관리 화면의 권한 확인과 목록 조회 시 미처리 집계가 추가되며 신고 본문을 정기적으로 재조회하지 않는다.
+- `npm test -- --maxWorkers=1`은 88개 파일 478건 통과, 79.67초. `tests/world-moderation.test.ts`, `tests/weekly-activity.test.ts`, `tests/check-opening.test.mjs`에서 재전송 6회와 단일 접수, 중복 없는 처리 이력, 권한 시작·만료와 교대, 읽기 전용 운영 점검을 검증했다. 격리 DB에서 동시 요청을 보낸 결과이며 다중 서버 부하 시험은 별도다.
+- `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build`, `node tests/world-moderation.browser.mjs`의 최종 실행 통과. 첫 브라우저 검사에서 응답 유실 후 테스트가 빈 본문을 다시 읽었다. 네트워크 단계에서 접수증을 확인하도록 고쳤고 실제 화면도 응답 코드와 접수 번호를 대조한다. 이후 만료 기한을 2초로 줄인 화면 시험에서 갱신 직후 경고가 누락됐다. 갱신 응답 수신 시 경고를 즉시 계산하도록 수정했다. Chrome 159 최종 검사에서 페이지 오류와 외부 요청은 각각 0건이었다.
+- [신고 처리 재현·검증 절차](docs/world-social-03/MODERATION_KO.md) · 메일·운영 권한 설정과 서버 배포는 수행하지 않았다. 실제 초대 전에는 운영 담당자와 교대 시간을 정하고 승인된 대상에서 점검한다.
+
 ## 2026-12-30 · 출시 준비 · 로그인 복구와 첫 공연 복귀 · 로컬
 
 - `src/app/auth/auth-form.tsx`, `src/app/auth/recover/{page,recovery-form}.tsx`, `src/i18n/password-recovery-messages.ts`에 메일 미설정 안내, 게스트 청취, 조건부 문의 링크, 입력 길이와 재시도 안내를 반영했다. 영어·일본어·한국어 문구를 추가했다. 브라우저 검증은 기본 영어 화면에서 했다.

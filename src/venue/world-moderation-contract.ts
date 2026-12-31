@@ -18,6 +18,7 @@ export type WorldReportEvidence = {
 };
 
 export type WorldReportInput = {
+  clientId?: string;
   targetId: string;
   reason: WorldReportReason;
   details?: string;
@@ -49,6 +50,9 @@ export type WorldOperatorReport = {
 };
 
 export type WorldReportQueue = {
+  observedAt: number;
+  accessUntil: number | null;
+  pending: { received: number; reviewing: number };
   reports: WorldOperatorReport[];
   nextCursor: number | null;
 };

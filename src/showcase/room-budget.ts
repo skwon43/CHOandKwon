@@ -10,6 +10,13 @@ export function floorCount(key: string) {
 }
 
 // Daily cleanup may legitimately leave 24–48h old rows waiting for the next run.
-export const openingChecks = sql<{ coverage: boolean; overdue: boolean }>`
- select exists(select 1 from showcase_content_operators where expires_at is null or expires_at>now()+interval '1 hour') coverage,
- exists (select 1 from world_chat_messages where sent_at<=now()-interval '48 hours') overdue`;
+export const openingChecks = sql<{
+  moderation: boolean;
+  coverage: boolean;
+  overdue: boolean;
+}>`
+ select count(*) > 0 as moderation,
+ coalesce(bool_or(expires_at is null or expires_at > statement_timestamp() + interval '1 hour'), false) as coverage,
+ exists (select 1 from world_chat_messages where sent_at<=now()-interval '48 hours') overdue
+ from showcase_content_operators
+ where granted_at <= statement_timestamp() and (expires_at is null or expires_at > statement_timestamp())`;

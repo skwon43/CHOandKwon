@@ -107,7 +107,7 @@ type MessageProps = WindowProps & {
 type ConfirmationProps = {
   action: SocialConfirmation;
   pending?: boolean;
-  error?: boolean;
+  error?: string;
   onClose: () => void;
   onBlock: PeerAction;
   onReport: (input: WorldReportInput) => void;
@@ -718,6 +718,11 @@ function Confirmation({
   const detailsId = useId();
   const [reason, setReason] = useState<WorldReportReason | "">("");
   const [details, setDetails] = useState("");
+  const request = useRef<{
+    reason: WorldReportReason;
+    details: string;
+    id: string;
+  } | null>(null);
   const isReport = action.kind === "report";
   const title = (isReport ? copy.reportTitle : copy.blockTitle).replace(
     "{name}",
@@ -752,10 +757,14 @@ function Confirmation({
           if (pending) return;
           if (action.kind === "block") onBlock(action.peer);
           else if (reason) {
+            const text = details.trim();
+            if (request.current?.reason !== reason || request.current.details !== text)
+              request.current = { reason, details: text, id: crypto.randomUUID() };
             onReport({
+              clientId: request.current.id,
               targetId: action.peer.id,
               reason,
-              details: details.trim() || undefined,
+              details: text || undefined,
               evidence: action.evidence,
             });
           }
@@ -764,9 +773,11 @@ function Confirmation({
         <h2 id={titleId}>{title}</h2>
         {isReport ? (
           <>
+            <p className={styles.hint}>{copy.reportAdvice}</p>
             <label htmlFor={reasonId}>{copy.reason}</label>
             <select
               id={reasonId}
+              disabled={pending}
               required
               value={reason}
               onChange={(event) => {
@@ -788,6 +799,7 @@ function Confirmation({
             <label htmlFor={detailsId}>{copy.details}</label>
             <textarea
               id={detailsId}
+              disabled={pending}
               rows={3}
               maxLength={1000}
               value={details}
@@ -800,7 +812,7 @@ function Confirmation({
         )}
         {error && (
           <p className={styles.hint} role="alert">
-            {copy.actionError}
+            {error}
           </p>
         )}
         <div className={styles.confirmActions}>

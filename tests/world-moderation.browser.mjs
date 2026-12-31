@@ -312,17 +312,60 @@ try {
     data: { targetId: reporter.publicId.toUpperCase(), reason: "spam" },
   });
   assert.equal(selfReport.status(), 403);
-  const report = await reporter.context.request.post(origin + pathReport, {
-    headers: reporterLease,
-    data: {
-      targetId: target.publicId,
-      reason: "harassment",
-      details: "Local operator review note",
-      evidence: { kind: "world-chat", id: message.id },
-    },
+  begin("losing a mobile receipt after commit and retrying in the same dialog");
+  const venue = await reporter.context.newPage();
+  venue.on("pageerror", () => evidence.pageErrors++);
+  await venue.setViewportSize({ width: 390, height: 844 });
+  await venue.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", {
+      configurable: true,
+      value: { saveData: true },
+    });
   });
-  assert.equal(report.status(), 201);
-  const receipt = await report.json();
+  await venue.goto(`${origin}/venue`);
+  await venue.locator('[data-venue-mode="lite"]').waitFor();
+  await venue.locator('[data-world-connection="connected"]').waitFor();
+  const tour = venue.getByTestId("world-venue-tour");
+  if (await tour.isVisible()) await tour.getByRole("button", { name: "Skip" }).click();
+  await venue.getByTestId("world-panel-chat").click();
+  await venue.getByTestId("world-chat-report").first().click();
+  const dialog = venue.getByTestId("world-social-confirmation");
+  await dialog.getByText(/Reports are saved for review/).waitFor();
+  await dialog.getByLabel("Reason", { exact: true }).selectOption("harassment");
+  const details = dialog.getByLabel("Details (optional)", { exact: true });
+  await details.fill("Local operator review note");
+  const submit = dialog.getByRole("button", { name: "Submit report" });
+  assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  let committed;
+  let receipt;
+  await venue.route(
+    origin + pathReport,
+    async (route) => {
+      const saved = await route.fetch();
+      assert.equal(saved.status(), 201);
+      if (!committed) {
+        committed = await saved.json();
+        await route.abort("failed");
+      } else {
+        receipt = await saved.json();
+        await route.fulfill({ response: saved });
+      }
+    },
+    { times: 2 },
+  );
+  await submit.click();
+  await dialog
+    .getByRole("alert")
+    .filter({ hasText: /confirm receipt/ })
+    .waitFor();
+  assert.equal(await details.inputValue(), "Local operator review note");
+  await submit.click();
+  await venue.getByText("Report submitted.", { exact: true }).waitFor();
+  assert.deepEqual(receipt, committed);
+  await venue.close();
+  evidence.checks.push(
+    "Mobile retry after a lost response returned the original receipt",
+  );
   assert.deepEqual(Object.keys(receipt).sort(), ["id", "status"]);
   assert.equal(receipt.status, "received");
   assert.equal((await target.context.request.get(origin + pathReview)).status(), 403);
@@ -336,6 +379,18 @@ try {
     [reporter, "stage"],
     [reviewer, "content"],
   ]) {
+    if (role === "content") {
+      await start();
+      const gapPage = await openManage(reporter);
+      await gapPage.getByTestId("report-coverage-gap").waitFor();
+      assert.equal(await gapPage.getByTestId("venue-report-queue").count(), 0);
+      assert.equal(await gapPage.getByText(text, { exact: true }).count(), 0);
+      await gapPage.close();
+      await stop();
+      evidence.checks.push(
+        "Stage operator sees a gap without evidence or reviewer access",
+      );
+    }
     await command([
       "scripts/manage-showcase-operator.mjs",
       "grant",
@@ -356,6 +411,35 @@ try {
   assert.equal(await stagePage.getByTestId("venue-report-queue").count(), 0);
   await stagePage.close();
   evidence.checks.push("Stage-only operator has no moderation queue in the browser");
+
+  begin("checking the expiry timer on an open tab with a shortened test deadline");
+  const expiring = await openManage(reviewer);
+  const expiryQueue = expiring.getByTestId("venue-report-queue");
+  await expiring.route(
+    `${origin}${pathReview}?status=received`,
+    async (route) => {
+      const response = await route.fetch();
+      const data = await response.json();
+      await route.fulfill({
+        response,
+        json: { ...data, accessUntil: data.observedAt + 2000 },
+      });
+    },
+    { times: 1 },
+  );
+  const [refreshed] = await Promise.all([
+    expiring.waitForResponse(
+      (r) => r.url() === `${origin}${pathReview}?status=received`,
+      { timeout: 8000 },
+    ),
+    expiryQueue.getByRole("button", { name: "Refresh reports" }).click(),
+  ]);
+  assert.equal(refreshed.status(), 200);
+  await expiryQueue.getByText(/Less than an hour left/).waitFor({ timeout: 8000 });
+  await expiring.getByText(/Review access has ended/).waitFor({ timeout: 8000 });
+  assert.equal(await expiryQueue.count(), 0);
+  await expiring.close();
+  evidence.checks.push("Shortened UI test deadline warns and hides an open queue");
 
   begin("opening the received queue as the content operator");
   const page = await openManage(reviewer);
@@ -398,14 +482,18 @@ try {
     await entry.waitFor({ state: "detached" });
   }
 
+  const handoff = queue.getByTestId("report-handoff");
   await verifyQueue("Received", "received");
+  assert.match(await handoff.textContent(), /review · 1 \/ Under review · 0/);
   begin("starting review in the browser");
   await clickReview("Start review", "reviewing");
+  assert.match(await handoff.textContent(), /review · 0 \/ Under review · 1/);
   begin("checking the reviewing queue and submitting a resolution in the browser");
   await queue.getByRole("button", { name: "Under review", exact: true }).click();
   await verifyQueue("Under review", "reviewing");
   await entry.getByLabel("Review note (optional)").fill("Verified without a sanction");
   await clickReview("Mark resolved", "resolved");
+  assert.match(await handoff.textContent(), /review · 0 \/ Under review · 0/);
   begin("reading the resolved queue and opening its audit history");
   await queue.getByRole("button", { name: "Resolved", exact: true }).click();
   const resolved = await verifyQueue("Resolved", "resolved");
@@ -430,6 +518,27 @@ try {
   evidence.checks.push(
     "Stored actor, role, event time and note match each operator transition",
   );
+  begin("revoking reviewer access while their history is open");
+  await command([
+    "scripts/manage-showcase-operator.mjs",
+    "revoke",
+    reviewer.userId,
+    "--snapshot",
+    snapshot,
+    "--isolated",
+    "--server-stopped",
+    "--role",
+    "content",
+  ]);
+  await start();
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await page.getByText(/Review access has ended/).waitFor();
+  assert.equal(await queue.count(), 0);
+  assert.equal(await page.getByText(text, { exact: true }).count(), 0);
+  assert.equal((await reviewer.context.request.get(origin + pathReview)).status(), 403);
+  assert.equal(evidence.pageErrors, 0);
+  assert.equal(evidence.offOrigin, 0);
+  evidence.checks.push("Revocation hides evidence and blocks the former reviewer");
   evidence.status = "PASS";
 } catch (error) {
   evidence.failure = { stage, type: error instanceof Error ? error.name : "unknown" };

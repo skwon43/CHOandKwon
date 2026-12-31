@@ -31,6 +31,7 @@ export async function POST(request: Request) {
       input.data,
     );
     if (result.kind === "unavailable") return worldSocialError(403, result.kind);
+    if (result.kind === "conflict") return worldSocialError(409, result.kind);
     if (result.kind === "limited")
       return worldSocialError(429, result.kind, result.retrySeconds);
     return Response.json(

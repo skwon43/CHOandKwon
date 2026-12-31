@@ -61,7 +61,6 @@ export async function VenuePulse({ userId }: { userId: string }) {
       : null;
     const totals = metrics?.rows[0];
     const checks = await sql<{
-      moderation: boolean;
       recent: boolean;
       removed: number | null;
       capped: boolean | null;
@@ -69,8 +68,7 @@ export async function VenuePulse({ userId }: { userId: string }) {
       manual: string | null;
       manual_removed: number | null;
     }>`
-      select exists (select 1 from showcase_content_operators where expires_at is null or expires_at > now()) moderation,
-      coalesce(s.completed_at between now()-interval '26 hours' and now(),false) recent, s.removed, s.batch_limit_reached capped,
+      select coalesce(s.completed_at between now()-interval '26 hours' and now(),false) recent, s.removed, s.batch_limit_reached capped,
       to_char(s.completed_at at time zone 'UTC','YYYY-MM-DD HH24:MI') completed,
       to_char(m.completed_at at time zone 'UTC','YYYY-MM-DD HH24:MI') manual, m.removed manual_removed
       from (select 1) singleton left join venue_retention_status s on s.trigger_kind='scheduled'
@@ -100,7 +98,7 @@ export async function VenuePulse({ userId }: { userId: string }) {
         ),
         guard && !guard.overdue,
       ],
-      [label("Report operator", "신고 담당자", "通報担当"), status?.moderation],
+      [label("Report operator", "신고 담당자", "通報担当"), guard?.moderation],
       [
         label("Chat cleanup · 26h", "채팅 정리 · 26시간", "チャット整理 · 26時間"),
         status?.recent && !status.capped,
@@ -293,14 +291,24 @@ export async function VenuePulse({ userId }: { userId: string }) {
             {label("Checks needing review", "확인이 필요한 항목", "要確認項目")} ·{" "}
             {gaps} / {readiness.length}
           </p>
-          {guard?.coverage === false && (
-            <p>
+          {guard?.moderation === false ? (
+            <p data-testid="report-coverage-gap" role="status">
               {label(
-                "Confirm a report handler through the end of the show.",
-                "공연 종료까지 신고 담당자의 권한과 대기 여부를 확인하세요.",
-                "終演までの担当権限と待機を確認してください。",
+                "No active report reviewer. Reports are saved. Arrange content access for a reviewer before opening and check both pending queues.",
+                "유효한 신고 담당 권한이 없습니다. 신고는 계속 보관됩니다. 입장 전에 담당자의 콘텐츠 권한을 확인하고 접수·검토 중 목록을 모두 점검하세요.",
+                "有効な通報担当権限がありません。通報は保存されます。開場前に担当者の権限を確認し、受付済みと確認中の両方を確認してください。",
               )}
             </p>
+          ) : (
+            guard?.coverage === false && (
+              <p data-testid="report-coverage-short">
+                {label(
+                  "Confirm a report handler through the end of the show.",
+                  "공연 종료까지 신고 담당자의 권한과 대기 여부를 확인하세요.",
+                  "終演までの担当権限と待機を確認してください。",
+                )}
+              </p>
+            )
           )}
           {guard?.overdue && (
             <p>

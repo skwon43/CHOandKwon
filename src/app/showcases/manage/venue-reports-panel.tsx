@@ -17,9 +17,10 @@ import {
 } from "../../service-ui";
 import styles from "../schedule.module.css";
 import reportStyles from "./venue-reports.module.css";
+import { reportApi as api, useReportAccess } from "./use-report-access";
 
 const copy = worldModerationMessages[defaultLocale];
-const api = "/api/showcase/venue-reports";
+
 const date = new Intl.DateTimeFormat(defaultLocale, {
   year: "numeric",
   month: "short",
@@ -105,6 +106,25 @@ export default function VenueReportsPanel({ initial }: { initial: WorldReportQue
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ error: boolean; text: string }>();
   const pending = useRef(false);
+  const { lost, ending, loseAccess } = useReportAccess(
+    queue.accessUntil,
+    queue.observedAt,
+  );
+
+  if (lost) return <ServiceNotice tone="error">{copy.accessLost}</ServiceNotice>;
+
+  async function request(url: string, options: RequestInit = {}) {
+    const response = await fetch(url, {
+      ...options,
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (response.status === 401 || response.status === 403) {
+      loseAccess();
+      return null;
+    }
+    return response;
+  }
 
   async function run(action: () => Promise<void>) {
     if (pending.current) return;
@@ -125,15 +145,16 @@ export default function VenueReportsPanel({ initial }: { initial: WorldReportQue
     void run(async () => {
       const params = new URLSearchParams({ status });
       if (before !== undefined) params.set("before", String(before));
-      const response = await fetch(`${api}?${params}`, { cache: "no-store" });
+      const response = await request(`${api}?${params}`);
+      if (!response) return;
       if (!response.ok) throw new Error("Could not load reports");
       const next = (await response.json()) as WorldReportQueue;
       setQueue((current) =>
         before === undefined
           ? next
           : {
+              ...next,
               reports: [...current.reports, ...next.reports],
-              nextCursor: next.nextCursor,
             },
       );
       setSelected(status);
@@ -142,7 +163,7 @@ export default function VenueReportsPanel({ initial }: { initial: WorldReportQue
 
   function transition(report: WorldOperatorReport, note: string) {
     void run(async () => {
-      const response = await fetch(api, {
+      const response = await request(api, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -151,16 +172,23 @@ export default function VenueReportsPanel({ initial }: { initial: WorldReportQue
           note,
         }),
       });
+      if (!response) return;
       if (response.status === 409) {
         setFeedback({ error: true, text: copy.conflict });
         return;
       }
       if (!response.ok) throw new Error("Could not review report");
+      const { replayed } = (await response.json()) as { replayed: boolean };
+      const started = report.status === "received";
       setQueue((current) => ({
         ...current,
+        pending: {
+          received: Math.max(0, current.pending.received - (started ? 1 : 0)),
+          reviewing: Math.max(0, current.pending.reviewing + (started ? 1 : -1)),
+        },
         reports: current.reports.filter(({ id }) => id !== report.id),
       }));
-      setFeedback({ error: false, text: copy.updated });
+      setFeedback({ error: false, text: replayed ? copy.replay : copy.updated });
     });
   }
 
@@ -177,6 +205,17 @@ export default function VenueReportsPanel({ initial }: { initial: WorldReportQue
           {copy.refresh}
         </ServiceButton>
       </div>
+      <p data-testid="report-handoff" role="status">
+        {copy.pending
+          .replace("{received}", String(queue.pending.received))
+          .replace("{reviewing}", String(queue.pending.reviewing))}
+      </p>
+      {queue.accessUntil !== null && (
+        <p className={styles.help}>
+          {copy.accessUntil} <ReportTime value={queue.accessUntil} />
+        </p>
+      )}
+      {ending && <ServiceNotice>{copy.handoff}</ServiceNotice>}
       <fieldset className={styles.controls}>
         <legend className="sr-only">{copy.queueLabel}</legend>
         {worldReportStatuses.map((status) => (

@@ -1,6 +1,7 @@
 import { isSameOrigin } from "../../../../auth/request-origin";
 import { getSession } from "../../../../auth/server";
 import {
+  canReviewReports,
   listWorldReports,
   parseWorldReportQueue,
   reviewWorldReport,
@@ -13,6 +14,19 @@ import {
 } from "../../../../venue/world-social-access";
 
 export const dynamic = "force-dynamic";
+
+// Revalidate an open panel without polling report bodies or evidence.
+export async function HEAD(request: Request) {
+  const reply = (status: number) =>
+    new Response(null, { status, headers: worldSocialHeaders });
+  try {
+    const session = await getSession(request.headers);
+    if (!session) return reply(401);
+    return reply((await canReviewReports(session.user.id)) ? 204 : 403);
+  } catch {
+    return reply(503);
+  }
+}
 
 export async function GET(request: Request) {
   try {

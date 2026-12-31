@@ -227,7 +227,7 @@ export default function WorldVenueExperience({
   const [messageMinimized, setMessageMinimized] = useState(false);
   const [confirmation, setConfirmation] = useState<SocialConfirmation | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [confirmFailed, setConfirmFailed] = useState(false);
+  const [confirmError, setConfirmError] = useState("");
   const [reportReceived, setReportReceived] = useState(false);
   const socialTrigger = useRef<HTMLElement | null>(null);
   const confirmationTrigger = useRef<HTMLElement | null>(null);
@@ -458,7 +458,7 @@ export default function WorldVenueExperience({
     confirmationTrigger.current =
       trigger ?? (focused instanceof HTMLElement ? focused : null);
     closeSelection(false);
-    setConfirmFailed(false);
+    setConfirmError("");
     setReportReceived(false);
     setConfirmation(action);
   }
@@ -511,10 +511,10 @@ export default function WorldVenueExperience({
   async function submitBlock(peer: SocialPeer) {
     if (confirming) return;
     setConfirming(true);
-    setConfirmFailed(false);
+    setConfirmError("");
     try {
       if (!(await changeRelationship("block", peer))) {
-        setConfirmFailed(true);
+        setConfirmError(socialCopy.actionError);
         return;
       }
       if (messagePeer?.id === peer.id) setMessagePeer(null);
@@ -527,7 +527,7 @@ export default function WorldVenueExperience({
   async function submitReport(input: WorldReportInput) {
     if (confirming) return;
     setConfirming(true);
-    setConfirmFailed(false);
+    setConfirmError("");
     try {
       const headers = new Headers({ "Content-Type": "application/json" });
       if (activeConnectionId)
@@ -538,11 +538,27 @@ export default function WorldVenueExperience({
         body: JSON.stringify(input),
         signal: AbortSignal.timeout(10000),
       });
-      if (!response.ok) throw new Error("Report rejected");
+      if (response.status === 429) {
+        const seconds = Number(response.headers.get("retry-after"));
+        setConfirmError(
+          seconds > 0 && Number.isSafeInteger(seconds)
+            ? socialCopy.reportLimited.replace("{seconds}", String(seconds))
+            : socialCopy.actionError,
+        );
+        return;
+      }
+      if (response.status === 403 || response.status === 409) {
+        setConfirmError(socialCopy.reportUnavailable);
+        return;
+      }
+      if (response.status !== 201) throw new Error("Report rejected");
+      const receipt = await response.json();
+      if (receipt.status !== "received" || receipt.id !== input.clientId)
+        throw new Error("Unconfirmed report");
       closeConfirmation();
       setReportReceived(true);
     } catch {
-      setConfirmFailed(true);
+      setConfirmError(socialCopy.reportRetry);
     } finally {
       setConfirming(false);
     }
@@ -967,7 +983,7 @@ export default function WorldVenueExperience({
         <WorldSocialConfirmation
           action={confirmation}
           pending={confirming}
-          error={confirmFailed}
+          error={confirmError}
           onClose={closeConfirmation}
           onBlock={(peer) => void submitBlock(peer)}
           onReport={(input) => void submitReport(input)}

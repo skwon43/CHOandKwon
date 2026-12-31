@@ -7,6 +7,11 @@ import type {
 type ModerationCopy = {
   title: string;
   queueLabel: string;
+  accessUntil: string;
+  accessLost: string;
+  handoff: string;
+  pending: string;
+  replay: string;
   empty: string;
   unavailable: string;
   conflict: string;
@@ -27,6 +32,12 @@ type ModerationCopy = {
 export const worldModerationMessages = {
   en: {
     title: "Venue reports",
+    accessUntil: "Your review access ends",
+    accessLost:
+      "Review access has ended. Reload after signing in with an authorized account.",
+    handoff: "Less than an hour left. Hand over both queues to the next reviewer.",
+    pending: "Waiting for review · {received} / Under review · {reviewing}",
+    replay: "This update was already saved.",
     queueLabel: "Report status",
     empty: "There are no reports in this queue.",
     unavailable: "Reports could not be loaded or updated.",
@@ -53,6 +64,12 @@ export const worldModerationMessages = {
   },
   ja: {
     title: "会場の通報",
+    accessUntil: "確認権限の終了",
+    accessLost:
+      "確認権限が無効になりました。権限のあるアカウントでログインし、再読み込みしてください。",
+    handoff: "1時間以内に権限が切れます。両方の一覧を次の担当者に引き継いでください。",
+    pending: "受付済み {received}件 / 確認中 {reviewing}件",
+    replay: "この更新は既に保存されています。",
     queueLabel: "通報の状態",
     empty: "この状態の通報はありません。",
     unavailable: "通報を取得または更新できませんでした。",
@@ -82,6 +99,13 @@ export const worldModerationMessages = {
   },
   ko: {
     title: "공연장 신고",
+    accessUntil: "내 검토 권한 종료",
+    accessLost:
+      "검토 권한이 만료되었거나 회수됐습니다. 권한이 있는 계정으로 로그인한 후 새로고침하세요.",
+    handoff:
+      "권한이 1시간 이내에 만료됩니다. 다음 담당자에게 접수와 검토 중 목록을 모두 인계하세요.",
+    pending: "접수 대기 {received}건 / 검토 중 {reviewing}건",
+    replay: "이미 반영된 처리입니다.",
     queueLabel: "신고 상태",
     empty: "이 상태의 신고가 없습니다.",
     unavailable: "신고를 불러오거나 갱신하지 못했습니다.",

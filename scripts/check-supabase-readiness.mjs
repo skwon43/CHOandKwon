@@ -1,6 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { checkOpening } from "./check-opening.mjs";
 import { loadMigrations, verifyMigrationChecksum } from "./migration-utils.mjs";
 
 const connectionString =
@@ -308,6 +309,14 @@ try {
     await checkClientPrivileges(client, failures);
     await checkArtistSpotlight(client, failures);
     await checkBuckets(client, failures);
+    if (process.argv.includes("--opening")) {
+      if (failures.length)
+        fail(failures, "opening", "resolve readiness failures and run again");
+      else
+        await checkOpening(client, pass, (label, detail) =>
+          fail(failures, label, detail),
+        );
+    }
   } finally {
     client.release();
   }

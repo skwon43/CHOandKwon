@@ -4,6 +4,7 @@ import { sql } from "kysely";
 import { afterAll, afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   GET as listReports,
+  HEAD as checkAccess,
   POST as reviewReport,
 } from "../src/app/api/showcase/venue-reports/route";
 import { POST as submitReport } from "../src/app/api/venue/world/reports/route";
@@ -328,6 +329,115 @@ describe("venue reporting", () => {
     const denied = responses.find(({ status }) => status === 429);
     expect(denied?.headers.get("retry-after")).toMatch(/^[1-9][0-9]*$/);
   }, 20_000);
+
+  test("retries a lost receipt without duplicating a report, history or rate usage", async () => {
+    const witness = await account("Retry witness");
+    const target = await account("Retry target");
+    const other = await account("Different witness");
+    const clientId = randomUUID();
+    const send = () =>
+      report(witness, target, { clientId, details: "  same incident " });
+    const results = await Promise.all(Array.from({ length: 6 }, send));
+    for (const response of results) {
+      expect(response.status).toBe(201);
+      expect(await response.json()).toEqual({ id: clientId, status: "received" });
+    }
+    expect(
+      (await report(witness, target, { clientId, details: "changed" })).status,
+    ).toBe(409);
+    expect(
+      (await report(other, target, { clientId, details: "same incident" })).status,
+    ).toBe(409);
+    expect((await report(witness, target, { clientId: "x" })).status).toBe(400);
+    const rows = await database
+      .selectFrom("world_venue_reports")
+      .select("id")
+      .where("reporter_user_id", "=", witness.id)
+      .execute();
+    expect(rows).toEqual([{ id: clientId }]);
+    const events = await database
+      .selectFrom("world_venue_report_events")
+      .select("status")
+      .where("report_id", "=", clientId)
+      .execute();
+    expect(events).toEqual([{ status: "received" }]);
+    for (let n = 0; n < 4; n++)
+      expect((await report(witness, target, { clientId: randomUUID() })).status).toBe(
+        201,
+      );
+    expect((await report(witness, target, { clientId: randomUUID() })).status).toBe(
+      429,
+    );
+    expect((await send()).status).toBe(201);
+  });
+
+  test("hands off open cases and does not acknowledge conflicting audit notes", async () => {
+    const witness = await account("Handoff witness");
+    const target = await account("Handoff target");
+    const a = await account("First reviewer");
+    const b = await account("Next reviewer");
+    const reportId = randomUUID();
+    const receipt = await report(witness, target, { clientId: reportId });
+    expect(await receipt.json()).toEqual({ id: reportId, status: "received" });
+    const access = (who?: Account) =>
+      checkAccess(new Request(request(reviewPath, who), { method: "HEAD" }));
+    expect((await access()).status).toBe(401);
+    await sql`insert into showcase_content_operators(user_id,granted_at,expires_at)
+      values (${a.id},now()+interval '1 day',null),
+             (${b.id},now()-interval '1 day',now()-interval '1 second')`.execute(
+      database,
+    );
+    const review = (who: Account, note: string, action = "review") =>
+      reviewReport(request(reviewPath, who, { reportId, action, note }));
+    for (const who of [a, b]) {
+      expect((await access(who)).status).toBe(403);
+      expect((await listReports(request(reviewPath, who))).status).toBe(403);
+      expect((await review(who, "no access")).status).toBe(403);
+    }
+    await sql`update showcase_content_operators set granted_at=now()-interval '1 minute',expires_at=now()+interval '30 minutes' where user_id in (${a.id},${b.id})`.execute(
+      database,
+    );
+    const header = await access(a);
+    expect(header.status).toBe(204);
+    expect(await header.text()).toBe("");
+    expect(header.headers.get("cache-control")).toContain("no-store");
+    const queue = async (who: Account, status: string) => {
+      const r = await listReports(request(`${reviewPath}?status=${status}`, who));
+      expect(r.status).toBe(200);
+      return (await r.json()) as WorldReportQueue;
+    };
+    const initial = await queue(a, "received");
+    expect(initial.accessUntil).toBeGreaterThan(initial.observedAt);
+    expect(initial.pending.received).toBeGreaterThan(0);
+    const results = await Promise.all([review(a, "A"), review(b, "B")]);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    const [winner, other, note] = results[0].ok
+      ? ([a, b, "A"] as const)
+      : ([b, a, "B"] as const);
+    expect(await (await review(winner, note)).json()).toMatchObject({ replayed: true });
+    expect((await review(winner, "different note")).status).toBe(409);
+    expect((await review(other, note)).status).toBe(409);
+    await sql`update showcase_content_operators set expires_at=now() where user_id=${winner.id}`.execute(
+      database,
+    );
+    expect((await access(winner)).status).toBe(403);
+    expect((await review(winner, "late", "resolve")).status).toBe(403);
+    const next = await queue(other, "reviewing");
+    expect(next.pending).toEqual({
+      received: initial.pending.received - 1,
+      reviewing: initial.pending.reviewing + 1,
+    });
+    expect(
+      next.reports.find((r) => r.id === reportId)?.events.map((e) => e.note),
+    ).toEqual([null, note]);
+    expect((await review(other, "done", "resolve")).status).toBe(200);
+    expect((await queue(other, "resolved")).pending.reviewing).toBe(
+      initial.pending.reviewing,
+    );
+    expect(
+      await (await report(witness, target, { clientId: reportId })).json(),
+    ).toEqual({ id: reportId, status: "received" });
+  });
 
   test("revokes raw report and history access for Supabase browser roles", async () => {
     for (const role of ["anon", "authenticated"]) {

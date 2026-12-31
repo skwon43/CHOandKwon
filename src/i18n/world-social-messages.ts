@@ -45,6 +45,13 @@ const en = {
   evidence: "The selected message will be included.",
   submitReport: "Submit report",
   reportReceived: "Report submitted.",
+  reportAdvice:
+    "Reports are saved for review. A response may take time. Block this person separately to stop contact.",
+  reportLimited: "Report limit reached. Try again in {seconds} seconds.",
+  reportRetry:
+    "We couldn’t confirm receipt. Retry here with the same details to avoid a duplicate.",
+  reportUnavailable:
+    "Couldn’t submit this report. Check your session or report the profile directly.",
   actionError: "Could not complete this action. Try again.",
 };
 
@@ -99,6 +106,13 @@ export const worldSocialMessages = {
     evidence: "선택한 메시지를 함께 제출합니다.",
     submitReport: "신고 접수",
     reportReceived: "신고가 접수되었습니다.",
+    reportAdvice:
+      "신고는 보관 후 검토하며 시간이 걸릴 수 있습니다. 연락을 막으려면 별도로 차단해 주세요.",
+    reportLimited: "신고 횟수 제한에 도달했습니다. {seconds}초 후 다시 시도하세요.",
+    reportRetry:
+      "접수 여부를 확인하지 못했습니다. 중복 접수를 피하려면 이 창에서 같은 내용으로 다시 시도하세요.",
+    reportUnavailable:
+      "신고를 보낼 수 없습니다. 로그인 상태를 확인하거나 프로필에서 직접 신고하세요.",
     actionError: "처리하지 못했습니다. 다시 시도하세요.",
   },
   ja: {
@@ -148,6 +162,13 @@ export const worldSocialMessages = {
     evidence: "選択したメッセージも送信されます。",
     submitReport: "通報する",
     reportReceived: "通報を受け付けました。",
+    reportAdvice:
+      "通報は保存され、確認に時間がかかる場合があります。連絡を止めるには別途ブロックしてください。",
+    reportLimited: "通報の上限に達しました。{seconds}秒後にもう一度お試しください。",
+    reportRetry:
+      "受付を確認できませんでした。重複を防ぐため、この画面で同じ内容で再送してください。",
+    reportUnavailable:
+      "通報できません。ログイン状態を確認するか、プロフィールから直接通報してください。",
     actionError: "処理できませんでした。もう一度お試しください。",
   },
 } satisfies Record<"en" | "ko" | "ja", SocialCopy>;

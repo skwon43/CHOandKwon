@@ -21,8 +21,8 @@ it("distinguishes retained pairs from fans, caps interrupted shows and counts ov
     await pglite.exec(`
  create table world_preview_rooms(room_key text,state jsonb);
  insert into world_preview_rooms values ('test','{"members":{"x":{"expiresAt":9999999999999,"guest":{"role":"audience"}},"y":{"expiresAt":9999999999999,"guest":{"role":"performer"}},"z":{"expiresAt":1,"guest":{"role":"audience"}}}}');
- create table showcase_content_operators(expires_at timestamptz);
- insert into showcase_content_operators values(now()+interval '30 minutes');
+ create table showcase_content_operators(granted_at timestamptz default now(),expires_at timestamptz);
+ insert into showcase_content_operators values(now()+interval '15 minutes',null),(now()-interval '1 day', now()-interval '1 minute');
  create table world_chat_messages(sent_at timestamptz);
  insert into world_chat_messages values(now()-interval '32 hours');
  create table artist_follows(follower_user_id text,artist_user_id text,created_at timestamptz);
@@ -39,13 +39,23 @@ it("distinguishes retained pairs from fans, caps interrupted shows and counts ov
     expect((await floorCount("test").execute(db)).rows[0].audience).toBe(1);
     expect((await floorCount("elsewhere").execute(db)).rows[0].audience).toBe(0);
     expect((await openingChecks.execute(db)).rows[0]).toEqual({
+      moderation: false,
       coverage: false,
       overdue: false,
     });
     await pglite.exec(
-      "insert into showcase_content_operators values(null);insert into world_chat_messages values(now()-interval '49 hours')",
+      "insert into showcase_content_operators(expires_at) values(now()+interval '30 minutes')",
     );
     expect((await openingChecks.execute(db)).rows[0]).toEqual({
+      moderation: true,
+      coverage: false,
+      overdue: false,
+    });
+    await pglite.exec(
+      "insert into showcase_content_operators(expires_at) values(null);insert into world_chat_messages values(now()-interval '49 hours')",
+    );
+    expect((await openingChecks.execute(db)).rows[0]).toEqual({
+      moderation: true,
       coverage: true,
       overdue: true,
     });
