@@ -1,5 +1,9 @@
 # KC / FIRST STAGE
 
+## 2027-01-01 · 비밀번호 재설정 검사
+
+[0028](src/db/migrations/0028_revoke_outstanding_reset_links.sql)은 로컬 검증을 마쳤다. 운영 DB 반영은 별도 승인 대상이다. 운영 환경 변수가 없는 작업본에서 `npm run build` 후 `node scripts/verify-venue-local.mjs account`를 실행하면 Chrome과 임시 메일함으로 링크 두 개와 세션 종료를 확인한다. `node scripts/verify-venue-local.mjs auth`는 발송 설정이 없을 때의 로그인과 복귀를 Chrome·Edge에서 검사한다. 두 명령은 임시 로컬 DB를 각각 준비한다. [실측 및 한계](REPORT.md)
+
 ## 2026-12-30 · 첫 베타 공연 01~10 · Production
 
 [기능별 사용법·검증·운영 전 확인](docs/OPENING_NIGHT_KO.md)에서 이번 변경을 확인한다. 기존 운영 키나 `.env.local`을 복사하지 않은 별도 로컬 작업본에 Node 24와 Chrome·Edge를 준비한다.

@@ -75,10 +75,17 @@ try {
   await a.goto("/tracks?guide=first");
   await a.getByRole("link", { name: "Forgot password?", exact: true }).click();
   await a.waitForURL(`${baseURL}/auth/recover?next=first`);
-  await a.locator("input[name=email]").fill(email);
-  await a.getByRole("button", { name: "Send a reset link" }).click();
-  await a.getByText(/If an account uses/).waitFor();
-  await a.goto(await takeMail());
+  async function requestLink() {
+    await a.locator("input[name=email]").fill(email);
+    await a.getByRole("button", { name: "Send a reset link" }).click();
+    await a.getByText(/If an account uses/).waitFor();
+    return takeMail();
+  }
+  const unusedLink = await requestLink();
+  await a.reload();
+  const latestLink = await requestLink();
+  assert.ok(unusedLink !== latestLink, "Expected independent reset links");
+  await a.goto(latestLink);
   const resetPage = a.url();
   assert.equal(new URL(resetPage).searchParams.get("next"), "first");
   await a.locator("[name=password]").fill(newPassword);
@@ -93,6 +100,15 @@ try {
   assert.equal(await status(b), 401);
   await b.getByRole("button", { name: "Save profile" }).click();
   await b.waitForURL(/\/auth\?mode=signin/);
+  await b.goto(unusedLink);
+  await b.getByText(/invalid or expired/).waitFor();
+  assert.equal(new URL(b.url()).searchParams.has("token"), false);
+  assert.equal(new URL(b.url()).searchParams.get("next"), "first");
+  assert.equal(await b.locator("input[name=password]").count(), 0);
+  await b.locator("input[name=email]").waitFor();
+  console.log(
+    "PASS unused reset email expired after another link changed the password",
+  );
   await a.goto(resetPage);
   await a.locator("[name=password]").fill(password);
   await a.getByRole("button", { name: "Save new password" }).click();

@@ -2,6 +2,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { createPgConfig } from "@electric-sql/pglite/node-postgres";
 import pg from "pg";
 import { describe, expect, test, vi } from "vitest";
+import { resetLinkReadiness } from "../scripts/check-reset-links.mjs";
 import {
   applyPostgresMigrations,
   loadMigrations,
@@ -33,6 +34,69 @@ describe("migration checksum compatibility", () => {
       verifyMigrationChecksum(name, Buffer.from(changed), migrationChecksum(lf)),
     ).toThrow(`Applied migration changed: ${name}`);
   });
+});
+
+test("0028 retires only the changed credential's reset links at commit", async () => {
+  const target = "0028_revoke_outstanding_reset_links.sql";
+  const migrations = (await loadMigrations("src/db/migrations")).filter(
+    ({ name }) => name <= target,
+  );
+  expect(migrations.at(-1)?.name).toBe(target);
+  const database = new PGlite();
+  const pool = new pg.Pool({ ...createPgConfig(database), max: 1, ssl: false });
+  const remaining = async () =>
+    (await database.query("SELECT id FROM verification ORDER BY id")).rows.map(
+      ({ id }) => id,
+    );
+  const change = `UPDATE account SET password = gen_random_uuid()::text WHERE id = 'login-a'`;
+  try {
+    await applyPostgresMigrations(pool, migrations.slice(0, -1), () => {});
+    await database.exec(`
+      INSERT INTO "user" (id, name, email) VALUES
+        ('a', 'Artist', 'artist@example.test'), ('b', 'Guest', 'guest@example.test');
+      INSERT INTO account (id, "accountId", "providerId", "userId") VALUES
+        ('login-a', 'a', 'credential', 'a'), ('other-a', 'a', 'other', 'a'),
+        ('login-b', 'b', 'credential', 'b');
+      INSERT INTO verification (id, identifier, value, "expiresAt") VALUES
+        ('a1', 'reset-password:one', 'a', now() + interval '30 minutes'),
+        ('a2', 'reset-password:two', 'a', now() + interval '30 minutes'),
+        ('b1', 'reset-password:three', 'b', now() + interval '30 minutes'),
+        ('other', 'other:one', 'a', now() + interval '30 minutes');
+    `);
+    expect(await resetLinkReadiness(database)).toEqual({
+      password_trigger: false,
+      reset_index: false,
+    });
+    const applied = [];
+    for (let run = 0; run < 2; run++)
+      await applyPostgresMigrations(pool, migrations, (file) => applied.push(file));
+    expect(applied).toEqual([target]);
+    expect(await resetLinkReadiness(database)).toEqual({
+      password_trigger: true,
+      reset_index: true,
+    });
+    const all = ["a1", "a2", "b1", "other"];
+    expect(await remaining()).toEqual(all);
+    await database.exec(`
+      UPDATE account SET password = password WHERE id = 'login-a';
+      UPDATE account SET password = gen_random_uuid()::text WHERE id = 'other-a';
+    `);
+    expect(await remaining()).toEqual(all);
+    await database.exec(`BEGIN; ${change}; ROLLBACK;`);
+    expect(await remaining()).toEqual(all);
+    await database.exec(change);
+    expect(await remaining()).toEqual(["b1", "other"]);
+    await database.exec(
+      "ALTER TABLE account DISABLE TRIGGER credential_password_changed",
+    );
+    expect(await resetLinkReadiness(database)).toEqual({
+      password_trigger: false,
+      reset_index: true,
+    });
+  } finally {
+    await pool.end();
+    await database.close();
+  }
 });
 
 test("0017 adds private chat storage to a populated 0016 snapshot", async () => {

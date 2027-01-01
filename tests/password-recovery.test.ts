@@ -29,11 +29,13 @@ const delivery: Promise<void>[] = [];
 const origin = "http://127.0.0.1:3000";
 afterAll(() => database.destroy());
 
-test("emails an existing account only, resets once, and revokes its old session", async () => {
+test("a successful reset revokes other reset links and the old session", async () => {
   vi.stubEnv("RESEND_API_KEY", "local-fixture-key");
   vi.stubEnv("KC_RESET_EMAIL_FROM", "qa@example.test");
   vi.stubEnv("BETTER_AUTH_URL", origin);
-  const fetcher = vi.fn(async () => new Response(null, { status: 200 }));
+  const fetcher = vi.fn(
+    async (_url: string, _init: RequestInit) => new Response(null, { status: 200 }),
+  );
   vi.stubGlobal("fetch", fetcher);
   try {
     const { auth } = await import("../src/auth/server");
@@ -73,20 +75,43 @@ test("emails an existing account only, resets once, and revokes its old session"
     expect(await unknown.json()).toEqual(await known.json());
     await Promise.all(delivery);
     expect(fetcher).toHaveBeenCalledTimes(1);
-    const [[endpoint, init]] = fetcher.mock.calls as unknown as [[string, RequestInit]];
-    expect(endpoint).toBe("https://api.resend.com/emails");
-    const mail = JSON.parse(String(init.body)) as { to: string[]; text: string };
-    expect(mail.to).toEqual([email]);
-
-    const link = mail.text.match(/http:\/\/[^\s]+/)?.[0];
-    expect(link).toBeDefined();
-    const confirmation = await auth.handler(new Request(link as string));
+    function resetLink(index: number) {
+      const [endpoint, init] = fetcher.mock.calls[index];
+      expect(endpoint).toBe("https://api.resend.com/emails");
+      const mail = JSON.parse(String(init.body)) as { to: string[]; text: string };
+      expect(mail.to).toEqual([email]);
+      const link = mail.text.match(/http:\/\/[^\s]+/)?.[0];
+      if (!link) throw new Error("Missing local reset link");
+      return link;
+    }
+    const link = resetLink(0);
+    const confirmation = await auth.handler(new Request(link));
     const location = new URL(confirmation.headers.get("location") ?? "", origin);
     expect(location.pathname).toBe("/auth/recover");
     const token = location.searchParams.get("token");
     expect(token).toBeTruthy();
 
+    // Both emails must work until a password change actually succeeds.
+    expect((await request(email)).ok).toBe(true);
+    await Promise.all(delivery);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    const otherLink = resetLink(1);
+    expect(otherLink !== link).toBe(true);
+    const openOther = async () => {
+      const result = await auth.handler(new Request(otherLink));
+      return new URL(result.headers.get("location") ?? "", origin).searchParams;
+    };
+    const openTabToken = (await openOther()).get("token");
+    expect(openTabToken).toBeTruthy();
     expect((await post("reset-password", { token, newPassword })).ok).toBe(true);
+    const reopened = await openOther();
+    expect(reopened.has("token")).toBe(false);
+    expect(reopened.get("error")).toBe("INVALID_TOKEN");
+    const staleForm = await post("reset-password", {
+      token: openTabToken,
+      newPassword: oldPassword,
+    });
+    expect(staleForm.status).toBe(400);
     expect((await post("reset-password", { token, newPassword })).ok).toBe(false);
     expect(await (await getSession()).json()).toBeNull();
     expect((await post("sign-in/email", { email, password: oldPassword })).ok).toBe(
@@ -100,7 +125,6 @@ test("emails an existing account only, resets once, and revokes its old session"
     const validSignIn = () => post("sign-in/email", { email, password: newPassword });
     expect((await validSignIn()).status).toBe(200);
     expect((await validSignIn()).status).toBe(429);
-    expect((await request("unknown@example.test")).ok).toBe(true);
     expect((await request("unknown@example.test")).status).toBe(429);
   } finally {
     vi.unstubAllGlobals();

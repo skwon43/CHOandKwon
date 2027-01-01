@@ -1,5 +1,15 @@
 # KC / FIRST STAGE 프로젝트 인수인계
 
+## 2027-01-01 · 비밀번호 변경과 남은 복구 링크 · 로컬
+
+- `codex/launch-prep`의 `2792d9d`에서 시작했다. GitHub main은 `5794b10`으로 로컬 기준과 일치했다. 운영 환경 변수가 없는 Windows 작업본의 임시 PGlite와 모의 메일함만 사용했다.
+- 변경 전에는 같은 계정에 보낸 두 메일 중 한 링크로 비밀번호를 바꾼 뒤에도 다른 링크를 열면 비밀번호 재설정 양식용 토큰이 반환됐다. 로컬 회귀 검사에서 이 동작을 확인했다. 0028 적용 뒤에는 남은 메일을 열면 유효 기간 안내와 재요청 화면이 나오고, 미리 열어 둔 양식 제출도 HTTP 400으로 거부됐다.
+- 변경 파일은 `src/db/migrations/0028_revoke_outstanding_reset_links.sql`, `scripts/check-reset-links.mjs`, `scripts/check-supabase-readiness.mjs`, `tests/migrations.test.mjs`, `tests/password-recovery.test.ts`, `tests/account-safety.browser.mjs`와 README·ROADMAP·DECISIONS·REPORT다.
+- `vitest run --maxWorkers=1`로 계정 복구·인증 경로·출처·프로필·지원 연락처·로그인 실패·마이그레이션 관련 8개 파일 38개 검사를 통과했다. 0027 데이터가 있는 DB에 이행하고 재실행 시 한 번만 적용되는지, 무변경·다른 인증 방식·다른 계정·다른 인증 목적·롤백 시 관련 없는 행이 보존되는지 확인했다. 준비 검사에서 적용 전, 적용 후, 트리거 비활성화 상태를 구별했다.
+- `npm run lint`, `npm run format:check` 각 514개 파일, `npm run typecheck`와 `npm run build` 통과. `node scripts/verify-venue-local.mjs account`는 Chrome 159.0.8154.113 두 세션으로 이메일 확인, 기존 세션 종료, 먼저 발급된 미사용 링크와 사용한 링크 만료, 재로그인 후 첫 공연 안내 복귀까지 통과했다. `node scripts/verify-venue-local.mjs auth`는 Chrome과 Edge 159.0.4402.78에서 발송 미설정 도움말, 390px 화면, 계정 두 개의 로그인과 프로필 권한, 공연장 계정 전환까지 통과했다.
+- 추가 서비스나 환경 변수는 없다. DB 부분 인덱스와 비밀번호 변경 때의 정리 작업이 추가된다. 이번 로컬 작업은 운영 DB, 사용자 권한, 실메일, 배포에 영향을 주지 않았다. 이미 0028 적용 전에 변경한 계정의 남은 링크를 소급 정리하지 않는다.
+- 실제 PostgreSQL의 동시 비밀번호 변경·동시 발급, 운영 메일 전달과 전체 회귀는 미검증이다. 운영 반영은 승인 후 복원 지점과 적용 대상을 확인하고 0028 이행 및 `npm run release:check:supabase`로 확인한다. 실서비스에 연결하는 준비 검사는 이번에 실행하지 않았다.
+
 ## 2026-12-31 · 신호 재전송과 3D 동시 실행 지연 · 로컬
 
 ### 진단과 변경

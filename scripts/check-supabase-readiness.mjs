@@ -2,6 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { checkOpening } from "./check-opening.mjs";
+import { resetLinkReadiness } from "./check-reset-links.mjs";
 import { loadMigrations, verifyMigrationChecksum } from "./migration-utils.mjs";
 
 const connectionString =
@@ -308,6 +309,13 @@ try {
     await checkTables(client, failures);
     await checkClientPrivileges(client, failures);
     await checkArtistSpotlight(client, failures);
+    const reset = await resetLinkReadiness(client);
+    if (!reset.password_trigger)
+      fail(failures, "password reset", "verify the 0028 credential trigger");
+    if (!reset.reset_index)
+      fail(failures, "password reset", "verify the 0028 partial index");
+    if (reset.password_trigger && reset.reset_index)
+      pass("password reset", "enabled password trigger and partial index");
     await checkBuckets(client, failures);
     if (process.argv.includes("--opening")) {
       if (failures.length)
