@@ -1,5 +1,11 @@
 # KC / FIRST STAGE 프로젝트 인수인계
 
+## 2027-01-02 · Production 모션 검증 완료 범위
+
+- 코드 `7df1997`의 [Vercel 배포](https://vercel.com/tntechskwon-6722s-projects/kc-first-stage/4t9bs4zLKsmgmdfGRNam3ovTEhPk) 성공. 운영 도메인 모션 파일 해시 일치, 로그인 전 인증 화면 이동 및 로그인 후 두 계정 접속 확인.
+- Chrome과 Edge에서 걷기, 달리기, 춤 9종과 정지 전파를 확인했다. 한 PC에서 관객이 다시 입장한 뒤 대기 박자 차이는 연속 14쌍 평균 8.7ms, 최대 27ms였다. [실측값과 검증 한계](docs/VENUE_MOTION_KO.md)
+- 린트 경고 한 건은 테스트 코드의 텍스트 조회를 수정해 제거했다. 린트와 포맷 검사 519개 파일, 타입 검사, 빌드가 통과했다. 운영 공개 공연과 마이크 송출, 0028 운영 적용은 진행하지 않았다.
+
 ## 2027-01-02 · 키 입력과 중간 입장 측정
 
 - GitHub main `9159e00`의 Vercel 배포 성공 및 운영 모션 JSON 해시 일치 확인. 걷기와 달리기 탭이 프레임 사이에서 누락될 수 있어 입력 처리와 안내를 수정하고 [운영 비교 방법](docs/VENUE_MOTION_KO.md)을 추가했다.
