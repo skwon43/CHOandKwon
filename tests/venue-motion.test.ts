@@ -6,6 +6,7 @@ import plan from "../public/world/art-03/club_plan.json";
 import { createTravel, createVenueMotor } from "../src/venue/world-motor";
 import { createStride, addCapture, addDancePhrase } from "../src/venue/world-motion";
 import { ClubPose, pivotAngle } from "../src/venue/world-club-pose";
+import { beatAtSecond, createMotionMeter } from "../src/venue/world-motion-meter";
 
 const from = (x: number, y: number) => ({ x, y, floor: 0, surface: "Main" });
 it("uses a Rapier sweep, slides on contact and still obeys the world plan", async () => {
@@ -201,6 +202,59 @@ it("alternates the jumping arm without breaking contact or changing flight time"
         4,
       );
     }
+  }
+});
+
+it("compares the displayed four-beat phase at the same second across two windows", () => {
+  expect(beatAtSecond(4.1, 0.6, 2060)).toBe(0);
+  expect(beatAtSecond(-0.5, 0.6, 2000)).toBe(2100);
+  for (const period of [0.4, 0.5, 0.6]) {
+    const beat = 3.75;
+    for (const lag of [0, 15, 50, 119]) {
+      expect(beatAtSecond(beat + lag / (period * 1000), period, 71000 + lag)).toBe(
+        beatAtSecond(beat, period, 71000),
+      );
+    }
+  }
+});
+
+it("keeps phase samples local, bounded to the same visible routine and drops stalls", () => {
+  const el = {
+    style: {},
+    dataset: {},
+    textContent: "",
+    setAttribute() {},
+    remove() {},
+  };
+  const previous = globalThis.document;
+  try {
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: { createElement: () => el },
+    });
+    const meter = createMotionMeter({ append: () => {} } as unknown as HTMLElement);
+    const peer = { move: 8, active: true, period: 0.6, beat: 0.5 };
+    meter.see(peer, false);
+    meter.draw("rapier", false, 1000);
+    expect(el.textContent).toContain("1=300");
+    meter.see(peer, false);
+    meter.draw("rapier", false, 2320);
+    expect(el.textContent).not.toContain("2=");
+    meter.see(peer, false);
+    meter.see({ ...peer, move: 4 }, true);
+    meter.draw("rapier", false, 3000);
+    expect(el.textContent).toContain("ME #4");
+    expect(el.textContent).not.toContain("1=300");
+    meter.draw("rapier", false, 4000);
+    expect(el.textContent).not.toContain("ME");
+    meter.dispose();
+  } finally {
+    if (previous)
+      Object.defineProperty(globalThis, "document", {
+        configurable: true,
+        value: previous,
+      });
+    else Reflect.deleteProperty(globalThis, "document");
   }
 });
 

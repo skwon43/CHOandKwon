@@ -25,6 +25,7 @@ import type { CrowdTier } from "../../docs/world-02-a/studio/optimized-crowd";
 import type { ClockSample } from "../audio/timeline";
 import { loadWorldPreviewAssets } from "./preview-assets";
 import { createStride } from "./world-motion";
+import { createMotionMeter } from "./world-motion-meter";
 import { createTravel, createVenueMotor } from "./world-motor";
 import { createVenueRenderSurface } from "./render-surface";
 import {
@@ -299,6 +300,9 @@ function createGuestAvatar(
       rig.traverseVisible((object) => {
         if (object instanceof Mesh) hitMeshes.push(object);
       });
+    },
+    get danceFrame() {
+      return dancer;
     },
     get labelRise() {
       return labelRise;
@@ -633,6 +637,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   labels.style.cssText =
     "position:absolute;inset:0;pointer-events:none;overflow:hidden";
   host.append(labels);
+  const motionMeter =
+    new URLSearchParams(location.search).get("motionMeter") === "1"
+      ? createMotionMeter(host)
+      : undefined;
   const chat = createWorldAvatarChat(labels, options.chatBubbleClassName);
 
   const controller = new AbortController();
@@ -761,6 +769,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let nudgeRight = 0,
     nudgeAhead = 0;
   let nudgeUntil = 0;
+  let nudgeFast = true;
+  let pressed = "",
+    pressedAt = 0,
+    pressedFast = false;
   let settleAfter = 0;
   let frameRequest = 0;
   let suspended = false;
@@ -1304,6 +1316,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     if (inputBlocked || !Number.isFinite(right) || !Number.isFinite(ahead)) return;
     // The pad refreshes every 150 ms. Integrate each impulse over the
     // next frames instead of teleporting almost half a metre per tap.
+    nudgeFast = true;
     nudgeRight = right / 0.54;
     nudgeAhead = ahead / 0.54;
     nudgeUntil = performance.now() + 155;
@@ -1692,17 +1705,25 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         : Number(keys.has("w") || keys.has("arrowup")) -
           Number(keys.has("s") || keys.has("arrowdown"));
     const pad = now < nudgeUntil && !right && !ahead;
+    const sprint = pad ? nudgeFast : keys.has("shift");
     const travel = travelInput.tick(
       pad ? nudgeRight : right,
       pad ? nudgeAhead : ahead,
-      pad || keys.has("shift"),
+      sprint,
       dt,
     );
     if (travel.distance > 0) settleAfter = now + 390;
+    const origin = pose;
     const moved =
       angle !== "free" &&
       travel.distance > 0 &&
       advance(travel.right, travel.ahead, travel.distance);
+    if (motionMeter && moved)
+      motionMeter.moved(
+        Math.hypot(pose.x - origin.x, pose.y - origin.y),
+        pad || right || ahead ? sprint : undefined,
+        dt,
+      );
     heading += turnTo(heading, desiredHeading) * (1 - Math.exp(-15 * dt));
     heading = Math.atan2(Math.sin(heading), Math.cos(heading));
     clip = !self?.seat && moved ? "Walk" : "Idle";
@@ -2088,6 +2109,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       const hideLabel = !visible || billOverlap;
       if (avatar.label.hidden !== hideLabel) avatar.label.hidden = hideLabel;
       if (visible && !billOverlap) {
+        if (motionMeter && tier === "near" && avatar.root.visible)
+          motionMeter.see(avatar.danceFrame, guest.id === localId);
         const x = ((projected.x + 1) * screenWidth) / 2;
         const y = ((1 - projected.y) * screenHeight) / 2;
         if (actor.labelX !== Math.round(x)) {
@@ -2120,6 +2143,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         }
       }
     }
+    motionMeter?.draw(physics, danceLive, Date.now());
     if (chatFrame) chat.endFrame(screenWidth, screenHeight);
     drawCalls = renderer.info.render.calls;
     triangles = renderer.info.render.triangles;
@@ -2144,6 +2168,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
 
   function resetTravel() {
     keys.clear();
+    pressed = "";
     nudgeUntil = 0;
     travelInput.reset();
   }
@@ -2215,14 +2240,52 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       } else if (movementKeys.has(key)) {
         event.preventDefault();
         if (event.shiftKey) keys.add("shift");
-        if (angle === "free" || !localGuest()?.seat) keys.add(key);
+        if (angle === "free" || !localGuest()?.seat) {
+          if (!event.repeat && angle !== "free") {
+            pressed = key;
+            pressedAt = performance.now();
+            pressedFast = event.shiftKey;
+            nudgeUntil = 0;
+          }
+          keys.add(key);
+        }
       }
     },
     { signal },
   );
-  window.addEventListener("keyup", (event) => keys.delete(controlKey(event)), {
-    signal,
-  });
+  window.addEventListener(
+    "keyup",
+    (event) => {
+      const key = controlKey(event);
+      if (!keys.delete(key) || key !== pressed) return;
+      pressed = "";
+      // A tap can begin and end between frames. Preserve one short step, not
+      // a stuck key. Held input still brakes immediately when released.
+      if (
+        performance.now() - pressedAt >= 55 ||
+        inputBlocked ||
+        angle === "free" ||
+        localGuest()?.seat
+      )
+        return;
+      for (const other of keys) if (movementKeys.has(other)) return;
+      nudgeRight =
+        key === "a" || key === "arrowleft"
+          ? -1
+          : key === "d" || key === "arrowright"
+            ? 1
+            : 0;
+      nudgeAhead =
+        key === "w" || key === "arrowup"
+          ? 1
+          : key === "s" || key === "arrowdown"
+            ? -1
+            : 0;
+      nudgeFast = pressedFast;
+      nudgeUntil = pressedAt + (pressedFast ? 235 : 125);
+    },
+    { signal },
+  );
   window.addEventListener("blur", releaseInput, { signal });
   window.addEventListener(
     "focusin",
@@ -2905,6 +2968,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       }
       avatarScene.environment = null;
       art.dispose();
+      motionMeter?.dispose();
       labels.remove();
       sounds?.dispose();
       if (audio) void audio.close().catch(() => {});

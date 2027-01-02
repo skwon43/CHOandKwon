@@ -47,7 +47,9 @@ async function account(mobile = false) {
   return page;
 }
 async function enter(page) {
-  await page.goto(new URL("/venue?worldDiagnostics=1", base).href);
+  const url = new URL("/venue?worldDiagnostics=1", base);
+  if (mode === "--meter") url.searchParams.set("motionMeter", "1");
+  await page.goto(url.href);
   await page.waitForFunction(() => window.venueRenderSnapshot?.()?.player?.id);
   const skip = page.getByRole("button", { name: "Skip", exact: true });
   if (await skip.isVisible()) await skip.click();
@@ -219,6 +221,27 @@ async function verifyPair() {
         jog: p.jogWeight,
       };
     });
+  if (mode === "--meter") {
+    const meter = dancer.getByTestId("motion-meter");
+    await meter.waitFor({ state: "visible" });
+    const start = await sample();
+    await dancer.keyboard.press("w");
+    await dancer.waitForFunction((y) => {
+      const p = window.venueRenderSnapshot().player;
+      return p.y > y + 0.08 && p.strideWeight === 0;
+    }, start.y);
+    const step = await sample();
+    await dancer.keyboard.press("Shift+w");
+    await dancer.waitForFunction((y) => {
+      const p = window.venueRenderSnapshot().player;
+      return p.y > y + 0.25 && p.strideWeight === 0;
+    }, step.y);
+    const run = await sample();
+    assert.ok(run.y - step.y > step.y - start.y);
+    console.log("PASS short step and sprint", await meter.textContent());
+  } else {
+    assert.equal(await dancer.getByTestId("motion-meter").count(), 0);
+  }
   const initial = await sample();
   await dancer.keyboard.down("w");
   try {
@@ -391,6 +414,19 @@ async function verifyPair() {
       }, id),
     ),
   );
+  if (mode === "--meter") {
+    await Promise.all(
+      [dancer, viewer].map((page, i) =>
+        page.waitForFunction(
+          (label) =>
+            document
+              .querySelector('[data-testid="motion-meter"]')
+              ?.textContent?.includes(label),
+          i === 0 ? "ME #8" : "PEER #8",
+        ),
+      ),
+    );
+  }
   const gaps = [];
   for (let i = 0; i < 10; i++) {
     const pulses = await Promise.all(

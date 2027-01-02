@@ -320,7 +320,8 @@ export function createDancer(root: Object3D, seed: number) {
   let trailing = 0;
   let air = 0;
   let exitAir = 0;
-  let lastBeat = 0;
+  let lastBeat = 0,
+    lastPeriod = 0.6;
   const style = ((seed >>> 12) % 97) / 96;
   const accentBias = 0.8 + style * 0.2;
   const offset = ((seed % 101) / 101 - 0.5) * 0.22;
@@ -346,6 +347,9 @@ export function createDancer(root: Object3D, seed: number) {
     },
     get beat() {
       return lastBeat;
+    },
+    get period() {
+      return lastPeriod;
     },
     finishFrame(dt: number, enabled: boolean) {
       if (!enabled || !pelvis || dt <= 0) {
@@ -473,6 +477,7 @@ export function createDancer(root: Object3D, seed: number) {
       save();
       const beat = groove.beat + offset;
       lastBeat = beat;
+      lastPeriod = groove.period;
       const phase = tau * beat;
       const sway = side * Math.sin(phase / 2 - 0.35);
       const push = 0.5 + 0.5 * Math.cos(phase - 0.65);
