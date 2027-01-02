@@ -39,6 +39,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.12.0",
     "@electric-sql/pglite": "^0.6.1",
     "@supabase/supabase-js": "^2.120.0",
     "better-auth": "^1.7.29",

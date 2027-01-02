@@ -1,5 +1,9 @@
 # KC / FIRST STAGE
 
+## 2027-01-01 · SUBLEVEL 01 모션캡처와 이동
+
+운영 키가 없는 작업본에서 `npm run build` 후 `node scripts/verify-venue-local.mjs dance --interactive`를 실행하면 Chrome에 로컬 임시 계정으로 입장한다. WASD로 걷고 Shift를 누른 채 이동하면 달린다. 1~9로 춤을 바꾸고 0으로 해제한다. [동작·검증·재실행 안내](docs/VENUE_MOTION_KO.md)
+
 ## 2027-01-01 · 비밀번호 재설정 검사
 
 [0028](src/db/migrations/0028_revoke_outstanding_reset_links.sql)은 로컬 검증을 마쳤다. 운영 DB 반영은 별도 승인 대상이다. 운영 환경 변수가 없는 작업본에서 `npm run build` 후 `node scripts/verify-venue-local.mjs account`를 실행하면 Chrome과 임시 메일함으로 링크 두 개와 세션 종료를 확인한다. `node scripts/verify-venue-local.mjs auth`는 발송 설정이 없을 때의 로그인과 복귀를 Chrome·Edge에서 검사한다. 두 명령은 임시 로컬 DB를 각각 준비한다. [실측 및 한계](REPORT.md)

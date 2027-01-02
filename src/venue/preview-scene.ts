@@ -1,6 +1,4 @@
 import {
-  type AnimationAction,
-  AnimationMixer,
   Box3,
   CapsuleGeometry,
   DirectionalLight,
@@ -26,6 +24,8 @@ import { instanceInterior } from "../../docs/world-02-a/studio/interior-instance
 import type { CrowdTier } from "../../docs/world-02-a/studio/optimized-crowd";
 import type { ClockSample } from "../audio/timeline";
 import { loadWorldPreviewAssets } from "./preview-assets";
+import { createStride } from "./world-motion";
+import { createTravel, createVenueMotor } from "./world-motor";
 import { createVenueRenderSurface } from "./render-surface";
 import {
   getStudioSpawn,
@@ -145,8 +145,6 @@ type SceneOptions = {
   onDanceChange?(move: number | undefined): void;
 };
 
-const speed = 3.6;
-const fadeSeconds = 0.16;
 const movementKeys = new Set([
   "w",
   "s",
@@ -199,16 +197,12 @@ function createGuestAvatar(
   let mic: ReturnType<typeof createStageMic> | undefined;
   const seating = seatsEnabled ? createWorldSeatAnimation(rig) : undefined;
 
-  const mixer = new AnimationMixer(rig);
-  const actions = {
-    Idle: mixer.clipAction(asset.idle),
-    Walk: mixer.clipAction(asset.walk),
-  };
-  actions.Walk.setEffectiveTimeScale(1.22);
+  const stride = createStride(rig, asset.idle);
+  const priorPosition = root.position.clone();
   let priorYaw = guest.heading;
   let bank = 0;
   let momentum = 0;
-  let current: AnimationAction = actions[guest.clip].play();
+  let current: WorldPose["clip"] = guest.clip;
   const skeletons = new Set<Skeleton>();
   const hitMeshes: Mesh[] = [];
   rig.traverse((object) => {
@@ -355,13 +349,13 @@ function createGuestAvatar(
         armPosed = false;
       }
       if (seatAnimation) seating?.reset();
-      const next = actions[seat ? "Idle" : clip];
-      if (next !== current) {
-        next.reset().setEffectiveWeight(1).play();
-        current.crossFadeTo(next, fadeSeconds, false);
-        current = next;
-      }
-      mixer.update(dt);
+      current = seat ? "Idle" : clip;
+      const distance = Math.hypot(
+        root.position.x - priorPosition.x,
+        root.position.z - priorPosition.z,
+      );
+      priorPosition.copy(root.position);
+      stride.tick(dt, distance, current === "Walk", !!seat);
       animateGesture(seat ? null : event, age);
       dancer.apply(
         groove,
@@ -377,11 +371,7 @@ function createGuestAvatar(
         (Math.max(-1, Math.min(1, turning / 6)) - bank) * (1 - Math.exp(-dt * 10));
       momentum += ((clip === "Walk" ? 1 : 0) - momentum) * (1 - Math.exp(-dt * 12));
       if (styleWalk && dt && !effect && !seat && clip === "Walk")
-        dancer.walk(
-          actions.Walk.time / asset.walk.duration,
-          actions.Walk.getEffectiveWeight(),
-          bank,
-        );
+        dancer.walk(stride.phase, stride.weight * (0.38 + Math.abs(bank) * 0.32), bank);
       if (styleWalk && !seat && !effect && clip === "Idle" && momentum > 0.01) {
         effectRoot.rotation.x -= 0.085 * momentum;
         effectRoot.rotation.z += 0.075 * bank * momentum;
@@ -393,6 +383,7 @@ function createGuestAvatar(
         !seat &&
         clip === "Idle" &&
         !dancer.active &&
+        stride.weight < 0.04 &&
         move === undefined
       )
         dancer.idle(seconds);
@@ -443,8 +434,10 @@ function createGuestAvatar(
         jumpLift: dancer.lift,
         reactionLift: effectRoot.position.y,
         dance: dancer.move,
-        clip: current.getClip().name,
-        clipTime: current.time,
+        clip: current,
+        clipTime: current === "Walk" ? stride.phase : stride.idleTime,
+        strideWeight: stride.weight,
+        jogWeight: stride.jog,
         effect,
         seatAnimation,
         seatProgress,
@@ -468,8 +461,7 @@ function createGuestAvatar(
     },
     dispose() {
       mic?.dispose();
-      mixer.stopAllAction();
-      mixer.uncacheRoot(rig);
+      stride.dispose();
       for (const skeleton of skeletons) skeleton.dispose();
       label.remove();
       root.removeFromParent();
@@ -752,6 +744,11 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
   let lastPublished: WorldPose | undefined;
   let nextSend = 0;
   let sensitivity = 1;
+  const travelInput = createTravel();
+  let motor: Awaited<ReturnType<typeof createVenueMotor>>;
+  let physics: "loading" | "rapier" | "fallback" = "loading";
+  let nudgeRight = 0,
+    nudgeAhead = 0;
   let nudgeUntil = 0;
   let settleAfter = 0;
   let frameRequest = 0;
@@ -990,6 +987,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       pose = { x: self.x, y: self.y, floor: self.floor, surface: "Main" };
       heading = desiredHeading = self.heading;
       clip = self.clip;
+      resetTravel();
       lastCollision = null;
       lastPublished = chosenDance === self.dance ? localPose() : undefined;
       nextSend = 0;
@@ -1006,7 +1004,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
           : undefined;
       localId = null;
       pose = getStudioSpawn(room.plan);
-      keys.clear();
+      resetTravel();
       camera.reset();
       if (angle === "free") camera.changeMode("free");
     }
@@ -1043,12 +1041,12 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       };
       heading = desiredHeading = self.heading;
       clip = "Idle";
-      keys.clear();
+      resetTravel();
       lastPublished = localPose();
       nudgeUntil = settleAfter = 0;
     }
     if (next?.active && self && localId === self.id && previousSeat !== self.seat) {
-      if (previousSeat?.seatId !== self.seat?.seatId) keys.clear();
+      if (previousSeat?.seatId !== self.seat?.seatId) resetTravel();
       if (previousSeat && !self.seat) {
         pose = {
           x: self.x,
@@ -1259,12 +1257,11 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       return false;
     const prior = pose;
     const travel = { right, ahead, lift: 0 };
-    const result = moveStudioPlayer(
-      room.plan,
-      prior,
-      camera.heading(travel, distance),
-      localGuest()?.role ?? "audience",
-    );
+    const delta = camera.heading(travel, distance);
+    const role = localGuest()?.role ?? "audience";
+    const result =
+      motor?.move(prior, delta, role) ??
+      moveStudioPlayer(room.plan, prior, delta, role);
     if (
       occupiedSeats.size &&
       blocksReservedSeatWalk(
@@ -1294,12 +1291,11 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       return;
     }
     if (inputBlocked || !Number.isFinite(right) || !Number.isFinite(ahead)) return;
-    const amount = Math.max(1, Math.hypot(right, ahead));
-    if (advance(right / amount, ahead / amount, Math.min(amount, 1))) {
-      heading = desiredHeading;
-      nudgeUntil = performance.now() + 180;
-      settleAfter = nudgeUntil + 230;
-    }
+    // The pad refreshes every 150 ms. Integrate each impulse over the
+    // next frames instead of teleporting almost half a metre per tap.
+    nudgeRight = right / 0.54;
+    nudgeAhead = ahead / 0.54;
+    nudgeUntil = performance.now() + 155;
   }
 
   function publishPose(now: number) {
@@ -1684,12 +1680,21 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
         ? 0
         : Number(keys.has("w") || keys.has("arrowup")) -
           Number(keys.has("s") || keys.has("arrowdown"));
-    if (right || ahead) settleAfter = now + 390;
+    const pad = now < nudgeUntil && !right && !ahead;
+    const travel = travelInput.tick(
+      pad ? nudgeRight : right,
+      pad ? nudgeAhead : ahead,
+      pad || keys.has("shift"),
+      dt,
+    );
+    if (travel.distance > 0) settleAfter = now + 390;
     const moved =
-      angle !== "free" && !!(right || ahead) && advance(right, ahead, speed * dt);
+      angle !== "free" &&
+      travel.distance > 0 &&
+      advance(travel.right, travel.ahead, travel.distance);
     heading += turnTo(heading, desiredHeading) * (1 - Math.exp(-15 * dt));
     heading = Math.atan2(Math.sin(heading), Math.cos(heading));
-    clip = !self?.seat && (moved || now < nudgeUntil) ? "Walk" : "Idle";
+    clip = !self?.seat && moved ? "Walk" : "Idle";
     publishPose(now);
     settlePrediction(now, dt);
     const viewingPose = ownSeat
@@ -2123,8 +2128,14 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     );
   }
 
-  function releaseInput() {
+  function resetTravel() {
     keys.clear();
+    nudgeUntil = 0;
+    travelInput.reset();
+  }
+
+  function releaseInput() {
+    resetTravel();
     hoverPosition = null;
     setHoveredGuest(null);
     const pointerId = pointer?.id;
@@ -2185,8 +2196,11 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       } else if (key === "f" && !event.repeat && snapshot.gestureAvailable) {
         event.preventDefault();
         requestGesture();
+      } else if (key === "shift") {
+        keys.add(key);
       } else if (movementKeys.has(key)) {
         event.preventDefault();
+        if (event.shiftKey) keys.add("shift");
         if (angle === "free" || !localGuest()?.seat) keys.add(key);
       }
     },
@@ -2346,6 +2360,7 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
     const rect = includePickAnchors === true ? canvas.getBoundingClientRect() : null;
     return {
       ready: Boolean(room && !unavailable),
+      motion: { physics, steps: motor?.steps ?? 0 },
       error: loadError,
       quality,
       frames,
@@ -2668,6 +2683,20 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       measureStartup("shaderPreparationMs");
       options.onReady();
       frameRequest = requestAnimationFrame(draw);
+      // Physics streams in after the venue is usable. Server-equivalent
+      // movement remains available during startup or without WebAssembly.
+      void createVenueMotor(loaded.plan, signal)
+        .then((ready) => {
+          if (signal.aborted || unavailable) {
+            ready?.dispose();
+            return;
+          }
+          motor = ready;
+          physics = ready ? "rapier" : "fallback";
+        })
+        .catch(() => {
+          physics = "fallback";
+        });
     })
     .catch((error: unknown) => {
       if (!disposed) fail(error instanceof Error ? error.message : String(error));
@@ -2829,6 +2858,8 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       disposed = true;
       releaseInput();
       controller.abort();
+      motor?.dispose();
+      motor = undefined;
       cancelAnimationFrame(frameRequest);
       chat.dispose();
       audienceDetail.dispose();

@@ -1,5 +1,9 @@
 # KC / FIRST STAGE 프로젝트 인수인계
 
+## 2027-01-01 · SUBLEVEL 01 모션캡처와 이동
+
+B-03 걷기·조깅과 1·2·5번 춤에 실측 동작을 적용하고 로컬 이동에 Rapier를 연결했다. 관련 Vitest 110건, Chrome 두 세션, 터치 화면, WebAssembly 미지원 동작, 린트·포맷·타입·빌드를 확인했다. 운영 반영은 하지 않았다. [동작·검증·재실행 안내](docs/VENUE_MOTION_KO.md)
+
 ## 2027-01-01 · 비밀번호 변경과 남은 복구 링크 · 로컬
 
 - `codex/launch-prep`의 `2792d9d`에서 시작했다. GitHub main은 `5794b10`으로 로컬 기준과 일치했다. 운영 환경 변수가 없는 Windows 작업본의 임시 PGlite와 모의 메일함만 사용했다.

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { mkdtemp } from "node:fs/promises";
 import { chromium } from "playwright";
 import {
   browserTestBase,
@@ -9,11 +10,17 @@ import {
 
 const base = browserTestBase(process.argv[2]);
 requireIsolatedShowcaseOrigin(base);
-const browser = await chromium.launch({ channel: "chrome" });
+const mode = process.argv[3];
+const interactive = mode === "--interactive";
+const browser = await chromium.launch({ channel: "chrome", headless: !interactive });
 const errors = [];
 function createPage(mobile = false) {
   return browser.newPage({
-    viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 720 },
+    viewport: interactive
+      ? null
+      : mobile
+        ? { width: 390, height: 844 }
+        : { width: 1280, height: 720 },
     hasTouch: mobile,
     isMobile: mobile,
     reducedMotion: "no-preference",
@@ -47,11 +54,118 @@ async function enter(page) {
   await page.getByTestId("world-play-canvas").focus();
   return page;
 }
-try {
+async function review() {
+  const page = await enter(await account());
+  const folder = await mkdtemp(".data/motion-review-");
+  console.log("Review", folder);
+  const photo = (name) =>
+    page.screenshot({ path: `${folder}/${name}.jpg`, quality: 88 });
+  await page.waitForFunction(
+    () => window.venueRenderSnapshot().motion.physics === "rapier",
+  );
+  const sample = () =>
+    page.evaluate(() => {
+      const { frames, motion, player, quality } = window.venueRenderSnapshot();
+      return {
+        frames,
+        now: performance.now(),
+        steps: motion.steps,
+        y: player.y,
+        quality,
+      };
+    });
+  await page.waitForTimeout(1200);
+  const start = await sample();
+  await page.keyboard.down("w");
+  try {
+    await page.waitForTimeout(2800);
+    const end = await sample();
+    console.log(
+      "Walk",
+      JSON.stringify({
+        start,
+        end,
+        fps: ((end.frames - start.frames) * 1000) / (end.now - start.now),
+      }),
+    );
+    assert.ok(end.steps > start.steps && end.y > start.y + 1);
+    await photo("walk");
+    await page.keyboard.down("Shift");
+    await page.waitForFunction(
+      () => window.venueRenderSnapshot().player.jogWeight > 0.92,
+    );
+    await photo("jog");
+  } finally {
+    await page.keyboard.up("Shift");
+    await page.keyboard.up("w");
+  }
+  await page.waitForFunction(
+    () => window.venueRenderSnapshot().player.strideWeight === 0,
+  );
+  const stopped = await sample();
+  for (const key of ["1", "2", "5"]) {
+    await page.keyboard.press(key);
+    await page.waitForFunction(
+      (n) => window.venueRenderSnapshot().player.dance === n,
+      Number(key),
+    );
+    await page.waitForTimeout(800);
+    await photo(`dance-${key}`);
+  }
+  const end = await sample();
+  assert.equal(end.steps, stopped.steps);
+  console.log("PASS stationary dancing has no physics queries", end.steps);
+  assert.deepEqual(errors, []);
+}
+
+async function singleSession() {
+  const page = await account();
+  if (!interactive) {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "WebAssembly", { value: undefined });
+    });
+  }
+  await enter(page);
+  await page.waitForFunction(
+    () => window.venueRenderSnapshot().motion.physics !== "loading",
+  );
+  const physics = await page.evaluate(
+    () => window.venueRenderSnapshot().motion.physics,
+  );
+  if (interactive) {
+    console.log("Local motion preview", `${base.origin}/venue`, physics);
+    await page.waitForEvent("close", { timeout: 0 });
+    return;
+  }
+  assert.equal(physics, "fallback");
+  const start = await page.evaluate(() => window.venueRenderSnapshot().player.y);
+  await page.keyboard.down("w");
+  try {
+    await page.waitForFunction((y) => {
+      const player = window.venueRenderSnapshot().player;
+      return player.y > y + 0.45 && player.strideWeight > 0.8;
+    }, start);
+  } finally {
+    await page.keyboard.up("w");
+  }
+  await page.keyboard.press("2");
+  await page.waitForFunction(() => window.venueRenderSnapshot().player.dancing);
+  assert.deepEqual(errors, []);
+  console.log("PASS walk + dance without WebAssembly");
+}
+
+async function verifyPair() {
   // Provision both sessions before starting either WebGL renderer.
   const dancer = await account();
   const viewer = await account(true);
   await enter(dancer);
+  await dancer.waitForFunction(
+    () => window.venueRenderSnapshot().motion.physics !== "loading",
+  );
+  assert.equal(
+    await dancer.evaluate(() => window.venueRenderSnapshot().motion.physics),
+    "rapier",
+  );
   await enter(viewer);
   const id = await dancer.evaluate(() => window.venueRenderSnapshot().player.id);
   await viewer.waitForFunction(
@@ -63,6 +177,52 @@ try {
     false,
   );
   console.log("Chrome", browser.version(), "standby, no listening consent");
+  const sample = () =>
+    dancer.evaluate(() => {
+      const s = window.venueRenderSnapshot();
+      const p = s.player;
+      return {
+        steps: s.motion.steps,
+        fps: s.fps,
+        x: p.x,
+        y: p.y,
+        blend: p.strideWeight,
+        jog: p.jogWeight,
+      };
+    });
+  const initial = await sample();
+  await dancer.keyboard.down("w");
+  try {
+    await dancer.waitForFunction(
+      () => window.venueRenderSnapshot().player.strideWeight > 0.85,
+    );
+    const walk = await sample();
+    assert.ok(walk.jog < 0.1);
+    await dancer.keyboard.down("Shift");
+    await dancer.waitForFunction(
+      () => window.venueRenderSnapshot().player.jogWeight > 0.7,
+    );
+    const jog = await sample();
+    assert.ok(
+      jog.steps > initial.steps &&
+        Math.hypot(jog.x - initial.x, jog.y - initial.y) > 0.3,
+    );
+    console.log("PASS Rapier + capture walk and jog", JSON.stringify({ walk, jog }));
+    await viewer.waitForFunction(
+      (id) =>
+        window
+          .venueRenderSnapshot()
+          .actors.some((a) => a.id === id && a.strideWeight > 0.1),
+      id,
+    );
+  } finally {
+    await dancer.keyboard.up("Shift");
+    await dancer.keyboard.up("w");
+  }
+  await dancer.waitForFunction(
+    () => window.venueRenderSnapshot().player.strideWeight === 0,
+  );
+  console.log("PASS walk on peer, return to idle");
   for (const move of [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]) {
     await dancer.keyboard.press(String(move));
     await dancer.waitForFunction((n) => {
@@ -217,6 +377,11 @@ try {
   assert.ok(Math.max(...gaps) <= 500);
   assert.deepEqual(errors, []);
   console.log("PASS chat, numpad, walking and resuming");
+}
+try {
+  if (interactive || mode === "--without-wasm") await singleSession();
+  else if (mode === "--review") await review();
+  else await verifyPair();
 } finally {
   await browser.close();
 }

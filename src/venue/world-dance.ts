@@ -1,9 +1,11 @@
 import { type Object3D, Quaternion, Vector3 } from "three";
 import { ClubPose, pivotAngle } from "./world-club-pose";
+import { addCapture } from "./world-motion";
 import type { MusicLevels } from "./world-music";
 
 export type Groove = { beat: number; energy: number; period: number; accent: number };
 const tau = Math.PI * 2;
+const captureMix = [0.43, 0.42, 0, 0, 0.26, 0, 0, 0, 0];
 
 // Track bass attacks using a refractory interval and bounded phase corrections.
 // Do not jump the animation when a sync sample or a kick arrives late.
@@ -413,7 +415,7 @@ export function createDancer(root: Object3D, seed: number) {
         }
       }
     },
-    // Overlay the B-03 walk without changing root motion or foot contact.
+    // Add a small turn and head lead without disturbing the captured footfall.
     walk(cycle: number, blend: number, turn: number) {
       if (!spine || !head || blend <= 0) return;
       save();
@@ -500,8 +502,23 @@ export function createDancer(root: Object3D, seed: number) {
       }
       pose.reset();
       for (let i = 0; i < mix.length; i++) {
-        if (i !== 7 && mix[i] > 0.001)
-          pose.add(i + 1, weight * mix[i], beat, side, groove.accent, groove.period);
+        if (i === 7 || mix[i] <= 0.001) continue;
+        const contribution = weight * mix[i];
+        let mocap = reduced ? 0 : captureMix[i];
+        // Give the raised hand on the last count its full extension.
+        if (i === 4) {
+          const count = ((beat % 4) + 4) % 4;
+          mocap *= Math.min(1, Math.max(0, (Math.abs(count - 3.4) - 0.18) / 0.36));
+        }
+        pose.add(
+          i + 1,
+          contribution * (1 - mocap),
+          beat,
+          side,
+          groove.accent,
+          groove.period,
+        );
+        if (mocap) addCapture(pose, i + 1, contribution * mocap, beat, side);
       }
       pose.ground();
       if (mix[7] > 0.001)
