@@ -221,6 +221,7 @@ function createGuestAvatar(
   const side = new Vector3();
   const up = new Vector3(0, 1, 0);
   let armPosed = false;
+  let labelRise = 0;
   let effect: "gesture" | "stagger" | "recover" | null = null;
   let seatAnimation: string | null = null;
   let seatProgress: number | null = null;
@@ -298,6 +299,9 @@ function createGuestAvatar(
       rig.traverseVisible((object) => {
         if (object instanceof Mesh) hitMeshes.push(object);
       });
+    },
+    get labelRise() {
+      return labelRise;
     },
     get lift() {
       return Math.max(0, dancer.lift + effectRoot.position.y);
@@ -388,6 +392,12 @@ function createGuestAvatar(
       )
         dancer.idle(seconds);
       dancer.finishFrame(dt, styleWalk && !seat && !effect);
+      // Reserve space for the whole phrase. Tracking a wrist frame by frame
+      // would make the name bounce and the profile target hard to click.
+      if (!styleWalk || seat) labelRise = 0;
+      else if (dancer.active && dancer.move >= 3)
+        labelRise = Math.min(0.36, labelRise + dt * 2);
+      else if (labelRise > 0) labelRise = Math.max(0, labelRise - dt * 1.5);
       if (watch && !effect && !seat && clip === "Idle" && move === undefined) {
         const toStage = Math.atan2(root.position.x, root.position.z + 8.54);
         const turn = turnTo(root.rotation.y, toStage);
@@ -432,6 +442,7 @@ function createGuestAvatar(
         dancing: dancer.active,
         danceBeat: dancer.active ? dancer.beat : null,
         jumpLift: dancer.lift,
+        labelRise,
         reactionLift: effectRoot.position.y,
         dance: dancer.move,
         clip: current,
@@ -2047,7 +2058,10 @@ export function createWorldVenueScene(host: HTMLElement, options: SceneOptions) 
       }
       const position = avatar.root.position;
       avatar.labelAnchor(labelAnchor, tier === "near");
-      projected.copy(labelAnchor).project(view);
+      // Keep the head anchor intact for the line-of-sight and picking checks.
+      projected.copy(labelAnchor);
+      if (tier === "near") projected.y += avatar.labelRise;
+      projected.project(view);
       const inFrame =
         projected.z >= -1 &&
         projected.z <= 1 &&

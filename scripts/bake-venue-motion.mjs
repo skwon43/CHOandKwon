@@ -19,7 +19,7 @@ const pack = (values, scale) =>
 
 // Skip the reference T-pose. Normalize to the B-03 leg length. The
 // actor faces local -Z and their anatomical left is local -X.
-function capture(id, start, period, count, heading) {
+function motionSource(id, heading) {
   const { skeleton, clip } = new BVHLoader().parse(
     readFileSync(`.data/motion-input/${id}.bvh`, "utf8"),
   );
@@ -49,11 +49,17 @@ function capture(id, start, period, count, heading) {
       ]),
     );
   }
+  return sample;
+}
+
+function capture(id, start, period, count, heading) {
+  const sample = motionSource(id, heading);
   const first = sample(start),
     end = sample(start + period);
   // Remove global travel and the slow floor drift of the source. Ease
   // the overlap using samples from both sides of the cycle boundary.
   const frames = [];
+  const points = Object.keys(first);
   for (let i = 0; i < count; i++) {
     const phase = i / count;
     const t = start + phase * period;
@@ -230,8 +236,126 @@ function phrase(frames) {
   });
 }
 
+// Each row maps equal parts of a phrase to landmarks in the original take.
+// Repeated frames keep the stops in the lock sharp. The jump uses two real
+// takeoffs. The spin keeps a single support foot and discards root travel.
+function accents(id, cues, count = 48) {
+  const sample = motionSource(id, 0);
+  function read(frame) {
+    const p = sample(frame);
+    const hips = yawOf(p.LeftUpLeg, p.RightUpLeg);
+    const across = p.RightArm.clone().sub(p.LeftArm);
+    const shoulders = yawOf(p.LeftArm, p.RightArm);
+    const delta = shoulders - hips;
+    // Measure in the dancer's facing direction, even during a full turn.
+    for (const v of Object.values(p)) v.applyAxisAngle(up, -hips);
+    const stance = (p.LeftFoot.x + p.RightFoot.x) / 2;
+    const body = p.Neck.clone().sub(p.Hips);
+    const arm = (side) => {
+      const hand = p[`${side}Hand`].clone().sub(p[`${side}Arm`]);
+      return [hand.y, -hand.z, p[`${side}ForeArm`].y - p[`${side}Arm`].y];
+    };
+    return [
+      p.Hips.x - stance,
+      p.Hips.y,
+      Math.atan2(body.z, body.y),
+      Math.asin(clamp(across.y / across.length(), -1, 1)),
+      Math.atan2(Math.sin(delta), Math.cos(delta)),
+      ...arm("Left"),
+      ...arm("Right"),
+    ];
+  }
+  const values = [];
+  for (let i = 0; i <= count; i++) {
+    const t = (i * (cues.length - 1)) / count;
+    const k = Math.min(Math.floor(t), cues.length - 2);
+    const row = read(cues[k] + (cues[k + 1] - cues[k]) * (t - k));
+    values.push(row);
+  }
+  // Blend the last few samples back to the opening stance, then normalize
+  // each channel with a noise floor so near-static arms do not jitter.
+  const fade = Math.round(count / 8);
+  for (let i = 1; i <= fade; i++) {
+    const u = i / fade;
+    const row = values[count - fade + i];
+    for (let j = 0; j < row.length; j++)
+      row[j] += (values[0][j] - row[j]) * u * u * (3 - 2 * u);
+  }
+  const limits = values[0].map((_, c) => {
+    const channel = values.map((v) => v[c]);
+    const lo = Math.min(...channel),
+      hi = Math.max(...channel);
+    const threshold = [0.06, 0.05, 0.13, 0.1, 0.16][c] ?? 0.14;
+    return [(lo + hi) / 2, Math.max(threshold, (hi - lo) / 2)];
+  });
+  return values.slice(0, -1).map((row, i) =>
+    pack(
+      row.map((value, c) => {
+        const prev = values[(i + count - 1) % count][c],
+          next = values[i + 1][c];
+        const filtered = (prev + 6 * value + next) / 8;
+        return (filtered - limits[c][0]) / limits[c][1];
+      }),
+      1000,
+    ),
+  );
+}
+
+function turnProgress() {
+  const sample = motionSource("05_11", 0);
+  let prior = 0,
+    total = 0;
+  const yaw = [];
+  for (let f = 149; f <= 226; f++) {
+    const p = sample(f);
+    const angle = yawOf(p.LeftUpLeg, p.RightUpLeg);
+    const diff = prior - angle;
+    if (f > 149) total += Math.max(0, Math.atan2(Math.sin(diff), Math.cos(diff)));
+    yaw.push(total);
+    prior = angle;
+  }
+  if (Math.abs(total - 2 * Math.PI) > 0.06) throw Error("Not a single pivot");
+  return pack(
+    yaw.map((angle) => angle / total),
+    10000,
+  );
+}
+
 const data = {
   bones,
+  roll: accents("55_02", [1230, 1262, 1294, 1326, 1358, 1390, 1422, 1454, 1486]),
+  lock: accents(
+    "14_01",
+    [
+      266, 291, 291, 291, 315, 335, 335, 335, 315, 291, 315, 335, 356, 365, 373, 380,
+      386,
+    ],
+    64,
+  ),
+  drop: accents(
+    "90_30",
+    [
+      480, 495, 511, 530, 551, 570, 589, 607, 622, 638, 652, 671, 677, 687, 697, 704,
+      714,
+    ],
+  ),
+  liquid: accents("05_02", [334, 369, 405, 441, 474, 495, 515, 550, 588]),
+  jump: accents(
+    "49_02",
+    [
+      118, 146, 168, 182, 199, 214, 228, 237, 242, 247, 265, 281, 293, 305, 320, 329,
+      336,
+    ],
+    64,
+  ),
+  spin: accents(
+    "05_11",
+    [
+      113, 126, 139, 147, 154, 169, 185, 201, 217, 226, 237, 243, 251, 263, 276, 289,
+      302,
+    ],
+  ),
+  turn: turnProgress(),
   walk: gait(capture("07_01", 22, 126, 32, 0), false),
   jog: gait(capture("02_03", 16, 95, 28, -0.055), true),
   salsa: phrase(capture("60_01", 149, 256, 56, 1.56)),

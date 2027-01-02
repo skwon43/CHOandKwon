@@ -1,11 +1,10 @@
 import { type Object3D, Quaternion, Vector3 } from "three";
 import { ClubPose, pivotAngle } from "./world-club-pose";
-import { addCapture } from "./world-motion";
+import { addDancePhrase } from "./world-motion";
 import type { MusicLevels } from "./world-music";
 
 export type Groove = { beat: number; energy: number; period: number; accent: number };
 const tau = Math.PI * 2;
-const captureMix = [0.43, 0.42, 0, 0, 0.26, 0, 0, 0, 0];
 
 // Track bass attacks using a refractory interval and bounded phase corrections.
 // Do not jump the animation when a sync sample or a kick arrives late.
@@ -503,26 +502,29 @@ export function createDancer(root: Object3D, seed: number) {
       pose.reset();
       for (let i = 0; i < mix.length; i++) {
         if (i === 7 || mix[i] <= 0.001) continue;
-        const contribution = weight * mix[i];
-        let mocap = reduced ? 0 : captureMix[i];
-        // Give the raised hand on the last count its full extension.
-        if (i === 4) {
-          const count = ((beat % 4) + 4) % 4;
-          mocap *= Math.min(1, Math.max(0, (Math.abs(count - 3.4) - 0.18) / 0.36));
-        }
-        pose.add(
+        addDancePhrase(
+          pose,
           i + 1,
-          contribution * (1 - mocap),
+          weight * mix[i],
           beat,
           side,
           groove.accent,
           groove.period,
+          reduced,
         );
-        if (mocap) addCapture(pose, i + 1, contribution * mocap, beat, side);
       }
       pose.ground();
       if (mix[7] > 0.001)
-        pose.add(8, weight * mix[7], beat, side, groove.accent, groove.period);
+        addDancePhrase(
+          pose,
+          8,
+          weight * mix[7],
+          beat,
+          side,
+          groove.accent,
+          groove.period,
+          reduced,
+        );
       air = Math.min(pose.limbs[0].height, pose.limbs[1].height);
       const personal = weight * (style - 0.5);
       pose.lean += 0.09 * personal * sway;

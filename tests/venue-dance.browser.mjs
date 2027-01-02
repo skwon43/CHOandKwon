@@ -103,16 +103,45 @@ async function review() {
     () => window.venueRenderSnapshot().player.strideWeight === 0,
   );
   const stopped = await sample();
-  for (const key of ["1", "2", "5"]) {
+  let danceFrames = 0,
+    danceMs = 0;
+  const highlights = [1.85, 0.5, 1.3, 0.38, 3.24, 1.97, 1.3, 0.94, 2.86];
+  for (const [index, beat] of highlights.entries()) {
+    const key = String(index + 1);
+    const before = await sample();
     await page.keyboard.press(key);
     await page.waitForFunction(
       (n) => window.venueRenderSnapshot().player.dance === n,
       Number(key),
     );
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(420);
+    await page.waitForFunction((beat) => {
+      const p = window.venueRenderSnapshot().player;
+      return (
+        p.dancing &&
+        Number.isFinite(p.danceBeat) &&
+        Math.abs((p.danceBeat % 4) - beat) < 0.17
+      );
+    }, beat);
+    const rise = await page.evaluate(
+      () => window.venueRenderSnapshot().player.labelRise,
+    );
+    assert.equal(rise, index < 2 ? 0 : 0.36);
+    const after = await sample();
+    danceFrames += after.frames - before.frames;
+    danceMs += after.now - before.now;
     await photo(`dance-${key}`);
   }
+  await page.keyboard.press("0");
+  await page.waitForFunction(() => {
+    const p = window.venueRenderSnapshot().player;
+    return !p.dancing && p.labelRise === 0;
+  });
   const end = await sample();
+  console.log(
+    "Dance (excluding screenshots)",
+    JSON.stringify({ danceFrames, danceMs, fps: (danceFrames * 1000) / danceMs }),
+  );
   assert.equal(end.steps, stopped.steps);
   console.log("PASS stationary dancing has no physics queries", end.steps);
   assert.deepEqual(errors, []);
@@ -351,26 +380,43 @@ async function verifyPair() {
   const join = viewer.getByRole("button", { name: "Join listening", exact: true });
   if (await join.isVisible()) await join.click();
   await reactive(viewer);
-  await viewer.waitForFunction(
-    (id) =>
-      window
-        .venueRenderSnapshot()
-        .actors.some((a) => a.id === id && a.dancing && a.dance === 8),
-    id,
+  // A listener's first frame after reload can precede the other renderer's
+  // first active frame. Require both to be on the selected routine, then
+  // take ten consecutive pairs. Do not drop missing samples or retry them.
+  await Promise.all(
+    [dancer, viewer].map((page) =>
+      page.waitForFunction((id) => {
+        const a = window.venueRenderSnapshot().actors.find((a) => a.id === id);
+        return a?.dancing && a.dance === 8 && Number.isFinite(a.danceBeat);
+      }, id),
+    ),
   );
   const gaps = [];
   for (let i = 0; i < 10; i++) {
     const pulses = await Promise.all(
       [dancer, viewer].map((p) =>
-        p.evaluate(
-          (id) =>
-            window.venueRenderSnapshot().actors.find((a) => a.id === id)?.danceBeat,
-          id,
-        ),
+        p.evaluate((id) => {
+          const s = window.venueRenderSnapshot();
+          const actor = s.actors.find((a) => a.id === id);
+          return {
+            beat: actor?.danceBeat,
+            move: actor?.dance,
+            active: actor?.dancing,
+            tier: actor?.tier,
+            clip: actor?.clip,
+            reactive: s.stage?.reactive,
+            guests: s.actors.length,
+            frames: s.frames,
+            time: Date.now(),
+          };
+        }, id),
       ),
     );
-    assert.ok(pulses.every(Number.isFinite));
-    gaps.push(Math.round(Math.abs(pulses[0] - pulses[1]) * 600));
+    assert.ok(
+      pulses.every((p) => p.active && p.move === 8 && Number.isFinite(p.beat)),
+      JSON.stringify({ i, pulses }),
+    );
+    gaps.push(Math.round(Math.abs(pulses[0].beat - pulses[1].beat) * 600));
     await viewer.waitForTimeout(310);
   }
   console.log("late entry phase gaps ms", JSON.stringify(gaps));

@@ -20,6 +20,7 @@ import {
 } from "../../docs/world-02-a/studio/optimized-crowd";
 import { isSkin, skinTint } from "./world-appearance";
 import { ClubPose, pivotAngle } from "./world-club-pose";
+import { addDancePhrase } from "./world-motion";
 import type { Groove } from "./world-dance";
 import { clothingPart, outfitFor } from "./world-outfits";
 
@@ -243,7 +244,8 @@ export function createWorldCrowd(
           const beat = groove.beat + ((motionSeed % 101) / 101 - 0.5) * 0.22;
           const side = motionSeed & 1 ? 1 : -1;
           stepPose.reset();
-          stepPose.add(
+          addDancePhrase(
+            stepPose,
             move,
             0.48 + 0.52 * groove.energy,
             beat,

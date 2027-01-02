@@ -4,8 +4,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { expect, it } from "vitest";
 import plan from "../public/world/art-03/club_plan.json";
 import { createTravel, createVenueMotor } from "../src/venue/world-motor";
-import { createStride, addCapture } from "../src/venue/world-motion";
-import { ClubPose } from "../src/venue/world-club-pose";
+import { createStride, addCapture, addDancePhrase } from "../src/venue/world-motion";
+import { ClubPose, pivotAngle } from "../src/venue/world-club-pose";
 
 const from = (x: number, y: number) => ({ x, y, floor: 0, surface: "Main" });
 it("uses a Rapier sweep, slides on contact and still obeys the world plan", async () => {
@@ -120,7 +120,7 @@ it("retargets walking and jogging to B-03 without root motion, floor penetration
   stride.dispose();
 });
 
-it.each([1, 2, 5])(
+it.each([1, 2, 3, 4, 5, 6, 7, 8, 9])(
   "wraps capture %i on the shared phrase and mirrors both arms",
   (move) => {
     const sample = (beat: number, side = 1) => {
@@ -135,3 +135,87 @@ it.each([1, 2, 5])(
     expect(sample(-0.00001).x).toBeCloseTo(sample(0.00001).x, 4);
   },
 );
+
+it.each([3, 4, 6, 7, 8, 9])(
+  "layers take %i on the rig and keeps its authored version in reduced motion",
+  (move) => {
+    let arm = 0,
+      body = 0;
+    for (let i = 0; i < 96; i++) {
+      const beat = i / 24;
+      const original = new ClubPose(),
+        reduced = new ClubPose(),
+        live = new ClubPose();
+      original.add(move, 1, beat, 1, 0.55, 0.5);
+      addDancePhrase(reduced, move, 1, beat, 1, 0.55, 0.5, true);
+      addDancePhrase(live, move, 1, beat, 1, 0.55, 0.5);
+      expect(reduced).toEqual(original);
+      body = Math.max(
+        body,
+        Math.abs(live.lean - original.lean),
+        Math.abs(live.chest - original.chest),
+        Math.abs(live.twist - original.twist),
+        Math.abs(live.pitch - original.pitch),
+      );
+      for (const [j, limb] of live.limbs.entries()) {
+        const baseline = original.limbs[j];
+        arm = Math.max(
+          arm,
+          Math.abs(limb.reach - baseline.reach),
+          Math.abs(limb.spread - baseline.spread),
+          Math.abs(limb.curl - baseline.curl),
+        );
+        expect(limb.height).toBe(baseline.height);
+      }
+    }
+    expect(body).toBeGreaterThan(0.12);
+    expect(arm).toBeGreaterThan(0.2);
+  },
+);
+
+it("alternates the jumping arm without breaking contact or changing flight time", () => {
+  for (const period of [0.36, 0.5, 0.74]) {
+    const sample = (beat: number) => {
+      const pose = new ClubPose();
+      addDancePhrase(pose, 8, 1, beat, 1, 0.7, period);
+      return pose;
+    };
+    const top = 0.55 + Math.min(0.48 / period, 0.88) * 0.5;
+    const air = sample(top),
+      next = sample(top + 2);
+    expect(air.limbs[1].reach - air.limbs[0].reach).toBeGreaterThan(0.65);
+    expect(next.limbs[0].reach - next.limbs[1].reach).toBeGreaterThan(0.65);
+    for (let i = 0; i < 240; i++) {
+      const beat = i / 60;
+      const p = sample(beat);
+      if (beat % 2 <= 0.55 || beat % 2 >= 0.55 + Math.min(0.48 / period, 0.88)) {
+        for (const limb of p.limbs) {
+          expect(limb.height).toBe(0);
+          expect(limb.depth).toBe(0);
+        }
+      }
+    }
+    for (const boundary of [2, 4]) {
+      expect(sample(boundary - 1e-7).limbs[0].reach).toBeCloseTo(
+        sample(boundary).limbs[0].reach,
+        4,
+      );
+    }
+  }
+});
+
+it("locks the measured turn to a single revolution in either direction", () => {
+  for (const side of [-1, 1]) {
+    let prev = 0,
+      topSpeed = 0;
+    for (let i = 0; i < 240; i++) {
+      const angle = pivotAngle(i / 60, side) * side;
+      expect(angle).toBeGreaterThanOrEqual(prev);
+      topSpeed = Math.max(topSpeed, angle - prev);
+      prev = angle;
+    }
+    expect(prev).toBe(Math.PI * 2);
+    expect(topSpeed).toBeLessThan(0.2);
+    expect(pivotAngle(4, side)).toBe(0);
+  }
+});

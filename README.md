@@ -1,5 +1,9 @@
 # KC / FIRST STAGE
 
+## 2027-01-02 · SUBLEVEL 01 댄스 9종
+
+걷기와 달리기에 이어 1~9번 춤 모두에 모션캡처를 적용했다. 로컬에서 새 빌드를 준비한 뒤 아래 체험 명령을 사용한다. 각 동작을 4박 이상 확인하고 0으로 해제한다. [원본 구간과 검증 방법](docs/VENUE_MOTION_KO.md)
+
 ## 2027-01-01 · SUBLEVEL 01 모션캡처와 이동
 
 운영 키가 없는 작업본에서 `npm run build` 후 `node scripts/verify-venue-local.mjs dance --interactive`를 실행하면 Chrome에 로컬 임시 계정으로 입장한다. WASD로 걷고 Shift를 누른 채 이동하면 달린다. 1~9로 춤을 바꾸고 0으로 해제한다. [동작·검증·재실행 안내](docs/VENUE_MOTION_KO.md)

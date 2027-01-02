@@ -1,3 +1,5 @@
+import bank from "../../public/world/b03-motion.json";
+
 // Local metres and radians. Reuse the same targets across beats and blend
 // routines before solving the knees, so the supporting shoe stays planted.
 export class ClubLimb {
@@ -405,5 +407,12 @@ export class ClubPose {
 }
 export function pivotAngle(beat: number, side: number) {
   const t = ((beat % 4) + 4) % 4;
-  return side * tau * ramp(t, 0.94, 2.16);
+  if (t <= 0.94) return 0;
+  if (t >= 2.16) return side * tau;
+  // Ease into and out of the captured rotation. Keep both exact endpoints
+  // for the ankle lock and for late arrivals on a different dance.
+  const pos = ramp(t, 0.94, 2.16) * (bank.turn.length - 1);
+  const i = Math.min(Math.floor(pos), bank.turn.length - 2);
+  const turn = bank.turn[i] + (bank.turn[i + 1] - bank.turn[i]) * (pos - i);
+  return side * tau * turn * 0.0001;
 }
